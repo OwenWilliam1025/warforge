@@ -1,69 +1,42 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="战争工坊" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#0e110d" />
-  <link rel="manifest" href="manifest.json" />
-  <title>战争工坊 | WAR FORGE</title>
-  <style>
-    * { box-sizing: border-box; }
-    html, body {
-      margin: 0; padding: 0; width: 100%; height: 100vh; height: 100dvh;
-      background: #0e110d; color: #e6eadf;
-      font-family: "Songti SC", "STSong", "SimSun", Georgia, serif;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 18px; text-align: center;
-    }
-    .title {
-      font-family: "Impact", "Arial Narrow", "STZhongsong", "Songti SC", serif;
-      font-size: clamp(24px, 5vw, 38px); letter-spacing: 6px; color: #e8c77b; margin: 0;
-    }
-    .sub { font-size: 13px; color: #9aa592; margin: 0; letter-spacing: 1px; }
-    .btns { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
-    a {
-      color: #f3d280; border: 1px solid rgba(212, 168, 79, 0.7);
-      background: rgba(24, 30, 22, 0.9);
-      padding: 10px 22px; text-decoration: none; border-radius: 6px;
-      font-size: 14px; font-weight: 700; min-width: 112px;
-      transition: background 0.15s ease, border-color 0.15s ease;
-    }
-    a:hover { background: rgba(45, 56, 38, 0.95); border-color: #ffe5a3; }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="战争工坊" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="theme-color" content="#0e110d" />
+<link rel="manifest" href="manifest.json" />
+<link rel="preload" as="image" href="bg.webp" type="image/webp" />
+<title>战争工坊 | WAR FORGE</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:100%;height:100vh;height:100dvh;background:#0e110d;color:#e6eadf;font-family:"Songti SC","STSong","SimSun",Georgia,serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center}
+.title{font-family:"Impact","Arial Narrow","STZhongsong","Songti SC",serif;font-size:clamp(24px,5vw,38px);letter-spacing:6px;color:#e8c77b;margin:0}
+.sub{font-size:13px;color:#9aa592;margin:0;letter-spacing:1px}
+.btns{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+a{color:#f3d280;border:1px solid rgba(212,168,79,0.7);background:rgba(24,30,22,0.9);padding:10px 22px;text-decoration:none;border-radius:6px;font-size:14px;font-weight:700;min-width:112px}
+</style>
 </head>
 <body>
-  <h1 class="title">战争工坊</h1>
-  <p class="sub">正在为您匹配最合适的操作界面…</p>
-  <div class="btns">
-    <a href="./pc.html?ui=pc" onclick="try{localStorage.setItem('wf_ui_mode','pc');}catch(e){}">电脑版（键鼠）</a>
-    <a href="./mobile.html?ui=mobile" onclick="try{localStorage.setItem('wf_ui_mode','mobile');}catch(e){}">手机版（触控）</a>
-  </div>
-  <script>
-    (function () {
-      var params = new URLSearchParams(location.search);
-      var forced = params.get('ui');
-      if (forced === 'pc' || forced === 'mobile') {
-        try { localStorage.setItem('wf_ui_mode', forced); } catch (_) {}
-      }
-      var saved = forced;
-      if (!saved) {
-        try { saved = localStorage.getItem('wf_ui_mode'); } catch (_) {}
-      }
-      var isTouchDevice = false;
-      try {
-        isTouchDevice = window.matchMedia('(pointer: coarse) and (hover: none)').matches;
-      } catch (_) {}
-      var isMobileUA = /Android|iPhone|iPod|iPad|Mobile|HarmonyOS/i.test(navigator.userAgent || '');
-      var isMobile = (saved === 'mobile' || saved === 'pc')
-        ? (saved === 'mobile')
-        : (isTouchDevice || isMobileUA);
-      var target = isMobile ? './mobile.html' : './pc.html';
-      location.replace(target + location.search + location.hash);
-    })();
-  </script>
+<h1 class="title">战争工坊</h1>
+<p class="sub">正在为您匹配最合适的操作界面…</p>
+<div class="btns">
+<a href="./pc.html?ui=pc" onclick="try{localStorage.setItem('wf_ui_mode','pc');}catch(e){}">电脑版（键鼠）</a>
+<a href="./mobile.html?ui=mobile" onclick="try{localStorage.setItem('wf_ui_mode','mobile');}catch(e){}">手机版（触控）</a>
+</div>
+<script>
+(function(){
+var p=new URLSearchParams(location.search),f=p.get('ui');
+if(f==='pc'||f==='mobile'){try{localStorage.setItem('wf_ui_mode',f);}catch(_){}}
+var s=f;if(!s){try{s=localStorage.getItem('wf_ui_mode');}catch(_){}}
+var t=false;try{t=window.matchMedia('(pointer: coarse) and (hover: none)').matches;}catch(_){}
+var u=/Android|iPhone|iPod|iPad|Mobile|HarmonyOS/i.test(navigator.userAgent||'');
+var m=(s==='mobile'||s==='pc')?(s==='mobile'):(t||u);
+location.replace((m?'./mobile.html':'./pc.html')+location.search+location.hash);
+})();
+</script>
 </body>
 </html>
