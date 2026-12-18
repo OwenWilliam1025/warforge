@@ -242,7 +242,7 @@
  }
  .log-entry {
  background: rgba(15, 19, 14, 0.8); border-left: 3px solid var(--accent-gold);
- padding: 3px 7px; font-size: 11px; border-radius: 0 4px 4px 0;
+ padding: 3px 7px; font-size: 11px; border-radius: 0 4px 4px 0; word-break: keep-all; overflow-wrap: break-word;
  color: #dde3d5; text-shadow: 0 1px 2px #000; animation: fadeIn 0.2s ease;
  }
  .log-entry.kill { border-left-color: var(--accent-red); color: #ffd6d4; }
@@ -338,41 +338,49 @@
  /* Total War style Left-Aligned Home Screen with Animated Right-Side Artwork */
  #page-home {
  padding: 0;
+ height: 100vh; height: 100dvh;
  overflow: hidden;
+ display: flex;
+ flex-direction: column;
  justify-content: center;
  align-items: flex-start;
  }
  .tw-left-rail {
  width: min(410px, 92vw);
  height: 100%;
- padding: max(48px, env(safe-area-inset-top)) max(28px, env(safe-area-inset-right)) max(54px, calc(env(safe-area-inset-bottom) + 44px)) max(48px, calc(env(safe-area-inset-left) + 28px));
+ max-height: 100dvh;
+ overflow-y: auto;
+ scrollbar-width: none;
+ padding: max(clamp(10px, 3dvh, 42px), env(safe-area-inset-top)) max(22px, env(safe-area-inset-right)) max(clamp(38px, 7.5dvh, 56px), calc(env(safe-area-inset-bottom) + 36px)) max(clamp(22px, 4vw, 54px), calc(env(safe-area-inset-left) + 18px));
  display: flex;
  flex-direction: column;
  justify-content: center;
  align-items: flex-start;
  text-align: left;
  }
+ .tw-left-rail::-webkit-scrollbar { display: none; }
  .tw-title-block {
- margin-bottom: 36px;
- padding-bottom: 18px;
+ margin-bottom: clamp(8px, 2.8dvh, 32px);
+ padding-bottom: clamp(6px, 1.8dvh, 16px);
  border-bottom: 1px solid rgba(212, 168, 79, 0.35);
  width: 100%;
+ flex-shrink: 0;
  }
  .tw-title-main {
  margin: 0;
  font-family: var(--font-title);
- font-size: 46px;
+ font-size: clamp(26px, 6.4dvh, 46px);
  font-weight: 800;
- letter-spacing: 10px;
+ letter-spacing: clamp(4px, 1.4vw, 10px);
  color: #e8c77b;
  text-shadow: 0 4px 20px rgba(0,0,0,0.92), 0 1px 0 rgba(40,28,10,0.9);
- line-height: 1.15;
+ line-height: 1.08;
  }
  .tw-title-sub {
- margin-top: 8px;
+ margin-top: clamp(3px, 1dvh, 8px);
  font-family: var(--font-en);
- font-size: 12px;
- letter-spacing: 6px;
+ font-size: clamp(10px, 2.2dvh, 12px);
+ letter-spacing: clamp(2px, 0.7vw, 6px);
  color: rgba(218, 206, 178, 0.78);
  text-transform: uppercase;
  text-shadow: 0 2px 8px rgba(0,0,0,0.9);
@@ -381,23 +389,24 @@
  display: flex;
  flex-direction: column;
  align-items: flex-start;
- gap: 8px;
+ gap: clamp(2px, 1.1dvh, 8px);
  width: 100%;
  }
  .tw-menu-btn {
  background: transparent;
  border: none;
- padding: 9px 28px 9px 6px;
+ padding: clamp(4px, 1.35dvh, 9px) 22px clamp(4px, 1.35dvh, 9px) 6px;
  font-family: var(--font-body);
- font-size: 19px;
+ font-size: clamp(14px, 3.6dvh, 19px);
  font-weight: 600;
- letter-spacing: 4px;
+ letter-spacing: clamp(2px, 0.5vw, 4px);
  color: #d9d2c0;
  cursor: pointer;
  text-align: left;
  text-shadow: 0 2px 10px rgba(0,0,0,0.95);
  transition: color 0.16s ease, transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
  width: auto;
+ line-height: 1.2;
  }
  .tw-menu-btn:hover {
  color: #f6d584;
@@ -522,7 +531,7 @@
 
  @media (max-width: 860px) {
  .tw-left-rail { padding: 36px 28px; }
- .tw-title-main { font-size: 34px; letter-spacing: 6px; margin-right: -6px; }
+ .tw-title-main { font-size: clamp(24px, 6.2dvh, 34px); letter-spacing: clamp(3px, 1vw, 6px); }
  .micro-top-row, .micro-builder-grid { grid-template-columns: 1fr; }
  .armory-grid { grid-template-columns: repeat(2, 1fr); }
  }
@@ -957,23 +966,28 @@
  #portrait-tip:not(.dismissed) { display: flex; }
  }
  #mobile-squad-strip {
- display: none; position: fixed; top: 52px; left: 8px; z-index: 36;
- max-width: calc(100vw - 20px); overflow-x: auto; gap: 5px;
- padding: 4px 6px; border-radius: 8px;
- background: rgba(16, 21, 17, 0.82); border: 1px solid rgba(120, 145, 110, 0.35);
- backdrop-filter: blur(6px); scrollbar-width: none;
+ display: none; position: fixed;
+ top: calc(max(6px, env(safe-area-inset-top)) + 68px);
+ left: max(8px, env(safe-area-inset-left));
+ z-index: 36;
+ max-width: calc(100vw - 82px - env(safe-area-inset-left) - env(safe-area-inset-right));
+ overflow-x: auto; flex-wrap: nowrap; gap: 4px;
+ padding: 3px 5px; border-radius: 7px;
+ background: rgba(14, 19, 14, 0.72); border: 1px solid rgba(120, 145, 110, 0.32);
+ backdrop-filter: blur(5px); scrollbar-width: none;
+ -webkit-overflow-scrolling: touch;
  }
  #mobile-squad-strip::-webkit-scrollbar { display: none; }
  body.touch-ui #mobile-squad-strip.show { display: flex; }
  .msq-chip {
- flex: 0 0 auto; display: flex; align-items: center; gap: 5px;
- padding: 5px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 700;
- background: rgba(32, 41, 33, 0.92); color: #d8e3d2;
- border: 1px solid rgba(110, 132, 102, 0.45); cursor: pointer;
- touch-action: manipulation; user-select: none;
+ flex: 0 0 auto; display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 3px;
+ padding: 3px 6px; border-radius: 5px; font-size: 10.5px; font-weight: 700; line-height: 1.15;
+ background: rgba(28, 36, 29, 0.88); color: #d8e3d2;
+ border: 1px solid rgba(110, 132, 102, 0.42); cursor: pointer;
+ touch-action: manipulation; user-select: none; white-space: nowrap;
  }
- .msq-chip.sel { background: rgba(65, 96, 58, 0.95); border-color: #ffd166; color: #fff6d6; }
- .msq-chip .msq-hp { width: 28px; height: 4px; background: #1d241d; border-radius: 2px; overflow: hidden; }
+ .msq-chip.sel { background: rgba(65, 96, 58, 0.94); border-color: #ffd166; color: #fff6d6; }
+ .msq-chip .msq-hp { width: 100%; min-width: 34px; height: 3.5px; background: #1a211a; border-radius: 2px; overflow: hidden; }
  .msq-chip .msq-hp >i { display: block; height: 100%; background: #64d172; }
 
  #mobile-cmd-bar {
@@ -1017,13 +1031,36 @@
  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; line-height: 1.1;
  }
  .mtool-btn:active, .mtool-btn.active { background: rgba(74, 107, 61, 0.92); border-color: #ffd166; color: #fff; }
- body.touch-ui #top-bar { top: max(6px, env(safe-area-inset-top)); left: max(6px, env(safe-area-inset-left)); right: max(6px, env(safe-area-inset-right)); }
+ body.touch-ui #top-bar {
+ top: max(6px, env(safe-area-inset-top));
+ left: max(6px, env(safe-area-inset-left));
+ right: max(6px, env(safe-area-inset-right));
+ display: grid;
+ grid-template-columns: 1fr;
+ grid-template-rows: 28px 30px;
+ row-gap: 4px;
+ padding: 0;
+ z-index: 42;
+ }
+ body.touch-ui #top-bar .hud-pill {
+ height: 100%; padding: 2px 7px; gap: 5px; font-size: 11px;
+ flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+ justify-content: space-between;
+ }
+ body.touch-ui #top-bar .hud-pill::-webkit-scrollbar { display: none; }
+ body.touch-ui #top-bar .hud-pill .btn { padding: 2px 6px; font-size: 11px; min-height: 24px; white-space: nowrap; flex-shrink: 0; }
+ body.touch-ui #top-bar .ticket-box, body.touch-ui #top-bar .phase-pill, body.touch-ui #top-bar .mp-display { white-space: nowrap; flex-shrink: 0; }
  body.touch-ui #dc-joy-zone { left: max(18px, env(safe-area-inset-left)); bottom: max(18px, env(safe-area-inset-bottom)); }
  body.touch-ui #dc-gun-cluster { right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); gap: 10px; }
- body.touch-ui #dc-touch-top-actions { top: max(48px, calc(env(safe-area-inset-top) + 40px)); right: max(12px, env(safe-area-inset-right)); gap: 10px; }
- body.touch-ui #btn-dc-touch-sight, body.touch-ui #btn-dc-touch-exit, body.touch-ui .dc-shell-pill, body.touch-ui .msq-chip {
- min-width: 48px; min-height: 48px;
+ body.touch-ui #dc-touch-top-actions {
+ top: calc(max(6px, env(safe-area-inset-top)) + 70px);
+ right: max(10px, env(safe-area-inset-right));
+ gap: 8px; z-index: 47;
  }
+ body.touch-ui #btn-dc-touch-sight, body.touch-ui #btn-dc-touch-exit, body.touch-ui .dc-shell-pill {
+ min-width: 48px; min-height: 44px;
+ }
+ body.touch-ui .msq-chip { min-height: 36px; min-width: 48px; }
  body.touch-ui #btn-dismiss-portrait { min-height: 48px; padding: 0 22px; }
 
  /* Lightweight Alipay Donation Button & Modal */
@@ -1128,19 +1165,92 @@
  margin: 8px 0 0; font-size: 11.5px; line-height: 1.5; color: #9aa592;
  }
 
- body.touch-ui #top-bar { padding: 4px 6px; gap: 4px; }
- body.touch-ui #top-bar .hud-pill { padding: 3px 6px; gap: 4px; font-size: 11px; }
- body.touch-ui #btn-sp-025, body.touch-ui #btn-sp-05, body.touch-ui #btn-radio, body.touch-ui #btn-help { display: none; }
+ body.touch-ui #btn-sp-025, body.touch-ui #btn-sp-05, body.touch-ui #btn-cam-reset, body.touch-ui #btn-los, body.touch-ui #btn-bgm, body.touch-ui #btn-mute, body.touch-ui #btn-radio, body.touch-ui #btn-help, body.touch-ui #btn-touch-mode { display: none; }
  body.touch-ui #squad-bar { display: none !important; }
  body.touch-ui #inspector-panel { display: none !important; }
- body.touch-ui #reinf-panel { position: fixed; z-index: 39;
- bottom: 54px; right: 10px; width: min(320px, 88vw); max-height: 55vh;
+ body.touch-ui #reinf-panel { position: fixed; z-index: 43;
+ bottom: max(66px, calc(env(safe-area-inset-bottom) + 60px)); right: max(10px, env(safe-area-inset-right)); width: min(320px, 88vw); max-height: 55dvh;
  display: none;
  }
  body.touch-ui #reinf-panel.mobile-open { display: flex; }
- body.touch-ui #minimap-panel { bottom: 62px; left: 8px; width: 122px; height: 74px; }
- body.touch-ui #dc-banner { font-size: 11px; padding: 4px 10px; top: max(46px, calc(env(safe-area-inset-top) + 40px)); }
- body.touch-ui #dc-banner .dc-kbd-hint { display: none; }
+ body.touch-ui #minimap-panel { bottom: max(66px, calc(env(safe-area-inset-bottom) + 60px)); left: max(8px, env(safe-area-inset-left)); width: 122px; height: 74px; }
+ body.touch-ui #dc-banner {
+ font-size: 11px; padding: 3px 10px;
+ top: calc(max(6px, env(safe-area-inset-top)) + 70px);
+ left: max(8px, env(safe-area-inset-left)); transform: none;
+ z-index: 41; pointer-events: none;
+ transition: opacity 0.6s ease;
+ }
+ body.touch-ui #dc-banner.fade-out { opacity: 0; pointer-events: none; }
+ body.touch-ui #dc-banner .dc-kbd-hint,
+ body.touch-ui #dc-banner #btn-dc-sight,
+ body.touch-ui #dc-banner #btn-exit-dc { display: none !important; }
+ body.touch-ui #dc-aim-hint {
+ top: calc(max(6px, env(safe-area-inset-top)) + 102px);
+ left: max(8px, env(safe-area-inset-left)); transform: none;
+ font-size: 10.5px; padding: 3px 9px;
+ transition: opacity 0.6s ease;
+ }
+ body.touch-ui #dc-aim-hint.fade-out { opacity: 0; }
+ body.touch-ui #dc-aim-pad { top: calc(max(6px, env(safe-area-inset-top)) + 70px); }
+
+ /* Mobile collapsible support call-in bar */
+ #mobile-callin-toggle {
+ display: none;
+ width: 50px; height: 48px; min-width: 48px; min-height: 48px; border-radius: 12px;
+ background: rgba(24, 32, 22, 0.84); color: #ffd166;
+ border: 1px solid rgba(212, 167, 72, 0.55);
+ box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45); backdrop-filter: blur(5px);
+ font-size: 11px; font-weight: 800; cursor: pointer; touch-action: manipulation;
+ flex-direction: column; align-items: center; justify-content: center; gap: 2px; line-height: 1.1;
+ }
+ #mobile-callin-toggle.active { background: rgba(88, 42, 26, 0.92); border-color: #ff9c6e; color: #fff; }
+ body.touch-ui #mobile-callin-toggle { display: flex; }
+ body.touch-ui #callin-bar {
+ display: none;
+ position: fixed;
+ right: max(68px, calc(env(safe-area-inset-right) + 64px));
+ top: calc(max(6px, env(safe-area-inset-top)) + 70px);
+ z-index: 43;
+ background: rgba(14, 19, 14, 0.92);
+ padding: 6px; border-radius: 10px;
+ border: 1px solid rgba(212, 167, 72, 0.45);
+ box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+ }
+ body.touch-ui #callin-bar.mobile-open { display: flex; }
+ body.touch-ui #mobile-side-tools {
+ top: calc(max(6px, env(safe-area-inset-top)) + 70px);
+ transform: none;
+ gap: 6px;
+ }
+ body.touch-ui .mtool-btn { width: 48px; height: 44px; min-height: 44px; border-radius: 10px; }
+
+ /* Mobile compact collapsible combat log (2-3 latest entries, low opacity, no mid-word AI wrap) */
+ #mobile-log-toggle {
+ display: none; position: fixed;
+ top: calc(max(6px, env(safe-area-inset-top)) + 114px);
+ left: max(8px, env(safe-area-inset-left));
+ z-index: 22; padding: 2px 7px; border-radius: 5px;
+ background: rgba(14, 18, 14, 0.56); color: #cfd8c6;
+ border: 1px solid rgba(120, 145, 110, 0.35);
+ font-size: 10px; font-weight: 700; cursor: pointer; touch-action: manipulation;
+ }
+ body.touch-ui #mobile-log-toggle.show { display: inline-flex; align-items: center; gap: 3px; }
+ body.touch-ui #combat-log {
+ display: flex !important;
+ position: fixed;
+ top: calc(max(6px, env(safe-area-inset-top)) + 138px);
+ left: max(8px, env(safe-area-inset-left));
+ width: min(176px, 42vw);
+ z-index: 18; gap: 2px;
+ }
+ body.touch-ui #combat-log.collapsed { display: none !important; }
+ body.touch-ui #combat-log .log-entry {
+ background: rgba(12, 16, 12, 0.48);
+ padding: 2px 6px; font-size: 10px; line-height: 1.32;
+ word-break: keep-all; overflow-wrap: break-word;
+ }
+ body.touch-ui #combat-log .log-entry:nth-child(n+4) { display: none; }
 
  #dc-touch-overlay {
  display: none; position: fixed; inset: 0; z-index: 44; pointer-events: none;
@@ -1304,13 +1414,14 @@
  <div id="mobile-cmd-bar">
  <button type="button" class="mcmd-btn" id="mcmd-move">移动</button>
  <button type="button" class="mcmd-btn" id="mcmd-atk">攻击</button>
- <button type="button" class="mcmd-btn" id="mcmd-rev">↩ 倒车</button>
+ <button type="button" class="mcmd-btn" id="mcmd-rev"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>倒车</button>
  <button type="button" class="mcmd-btn" id="mcmd-stop">停止</button>
  <button type="button" class="mcmd-btn" id="mcmd-smoke">烟雾</button>
  <button type="button" class="mcmd-btn dc-hero" id="mcmd-dc"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/></svg>直接手操</button>
  </div>
  <button type="button" id="mobile-reinf-toggle">增援</button>
  <div id="mobile-side-tools" aria-label="手机快捷战术按钮">
+ <button type="button" id="mobile-callin-toggle" title="展开/收起战场支援"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><span>支援</span></button>
  <button type="button" class="mtool-btn" id="mtool-zoom-in" title="放大视野"><span style="font-size:18px;line-height:1;">+</span><span style="font-size:10px;">放大</span></button>
  <button type="button" class="mtool-btn" id="mtool-zoom-out" title="缩小视野"><span style="font-size:18px;line-height:1;">-</span><span style="font-size:10px;">缩小</span></button>
  <button type="button" class="mtool-btn" id="mtool-ammo" title="切换弹种/武器"><span style="font-size:11px;">切弹</span><span id="mtool-ammo-sub" style="font-size:10px;color:#ffd166;">AP</span></button>
@@ -1363,6 +1474,7 @@
  </svg>
  <div id="gunner-sight-hud">OPTIC SIGHT · 按 Shift 退出炮镜</div>
  </div>
+ <button type="button" id="mobile-log-toggle" title="展开或折叠战报">战报 ▾</button>
  <div id="combat-log"></div>
  <div id="squad-bar" title="Ctrl+1~5 编队 · F1~F5 或点击选中（双击定位镜头）">
  <button class="sq-btn" data-grp="1" id="sq-btn-1">F1 <span class="sq-cnt" id="sq-cnt-1">—</span></button>
@@ -1830,7 +1942,7 @@
  <button type="button" class="me-tool-btn" data-me-tool="erase" style="color:#ff9b90;">橡皮擦</button>
  </div>
  <div class="me-action-row">
- <button type="button" class="btn" id="me-undo">↩ 撤销</button>
+ <button type="button" class="btn" id="me-undo">撤销</button>
  <button type="button" class="btn" id="me-random">随机模板</button>
  <button type="button" class="btn" id="me-clear">清空</button>
  </div>
@@ -9341,16 +9453,16 @@ const ENGINE3D = (() =>{
  camera.lookAt(lookX, lookY + 6, lookZ);
  } else {
  const isInf = dcUnit.spec.kind === 'infantry';
- const backDist = isInf ? 72 : 132;
- const camH = isInf ? 32 : 54;
+ const backDist = isInf ? 76 : 144;
+ const camH = isInf ? 38 : 68;
  const shoulder = isInf ? 10 : 0;
  const sideX = -Math.sin(aimA) * shoulder, sideZ = Math.cos(aimA) * shoulder;
  camera.fov = isInf ? 52 : 50; camera.updateProjectionMatrix();
  const camX = clamp(dcUnit.x - Math.cos(aimA) * backDist + sideX + shX, 10, WORLD_W - 10);
  const camZ = clamp(dcUnit.y - Math.sin(aimA) * backDist + sideZ, 10, WORLD_H - 10);
- const camY = Math.max(ty + camH, getTerrainY(camX, camZ) + 14) + shY;
+ const camY = Math.max(ty + camH, getTerrainY(camX, camZ) + 18) + shY;
  camera.position.set(camX, camY, camZ);
- camera.lookAt(lookX, lookY + (isInf ? 7 : 9), lookZ);
+ camera.lookAt(lookX, lookY + (isInf ? 4 : 3), lookZ);
  }
  camera.updateMatrixWorld();
  return;
@@ -9783,6 +9895,7 @@ function screenToWorld(sx, sy) {
 }
 
 function render3DOverlay(cw, ch) {
+ render3DOverlay._labels = [];
  // Helper to draw a projected 3D ground circle/ring
  function strokeGroundRing(wx, wy, r, color, lineW = 1.4, dash = null) {
  ctx.save();
@@ -9988,12 +10101,29 @@ function render3DOverlay(cw, ch) {
  ctx.fillStyle = '#f59e0b';
  ctx.fillRect(p.x - bw / 2, p.y - 16, bw * clamp(u.suppression / 100, 0, 1), 2.5);
  }
- if (isSel || G.cam.zoom >= 0.70) {
+ const showLabel = isSel || u.id === G.dcUnitId || (!G.touchUI && G.cam.zoom >= 0.72) || (G.touchUI && G.cam.zoom >= 0.92);
+ if (showLabel) {
+ if (!render3DOverlay._labels) render3DOverlay._labels = [];
+ // Avoid crowding around DC crosshair in direct control
+ const nearDC = G.dcUnitId && Math.hypot(p.x - G.mouse.sx, p.y - G.mouse.sy) < 76 && !isSel;
+ if (!nearDC) {
+ let ly = p.y - 19;
+ let skipDup = false;
+ for (const lb of render3DOverlay._labels) {
+ if (Math.abs(p.x - lb.x) < 52 && Math.abs(ly - lb.y) < 13) {
+ if (isSel || u.id === G.dcUnitId) ly -= 13;
+ else { skipDup = true; break; }
+ }
+ }
+ if (!skipDup) {
+ render3DOverlay._labels.push({ x: p.x, y: ly });
  const extra = (u.passengerIds && u.passengerIds.length >0) ? ` [载${u.passengerIds.length}]` : (u.repairing ? ' [修]' : '');
- ctx.font = 'bold 10px FangSong, STFangsong, SimSun, serif'; ctx.textAlign = 'center';
- ctx.fillStyle = '#090c09'; ctx.fillText(u.spec.short + extra, p.x + 1, p.y - 18);
+ ctx.font = 'bold 10px "Oswald", "Huiwen-mincho", STFangsong, serif'; ctx.textAlign = 'center';
+ ctx.fillStyle = '#090c09'; ctx.fillText(u.spec.short + extra, p.x + 1, ly + 1);
  ctx.fillStyle = u.side === 'p1' ? '#eaf7e8' : '#ffd2cf';
- ctx.fillText(u.spec.short + extra, p.x, p.y - 19);
+ ctx.fillText(u.spec.short + extra, p.x, ly);
+ }
+ }
  }
  }
 
@@ -10161,8 +10291,8 @@ function render3DOverlay(cw, ch) {
  const w1 = ctx.measureText(label).width;
  const w2 = ctx.measureText(relStr).width;
  const boxW = Math.max(w1, w2) + 18;
- const bx = clamp(pM.x + 26, 10, canvas.width - boxW - 10);
- const by = clamp(pM.y - 22, 54, canvas.height - 54);
+ const bx = clamp(pM.x + 30, 12, Math.max(12, cw - boxW - 12));
+ const by = clamp(pM.y - 54, G.touchUI ? 78 : 56, Math.max(80, ch - 62));
  ctx.fillStyle = 'rgba(13, 18, 14, 0.86)';
  ctx.strokeStyle = b.color; ctx.lineWidth = 1.2;
  ctx.beginPath(); ctx.roundRect(bx, by, boxW, 38, 6); ctx.fill(); ctx.stroke();
@@ -11226,7 +11356,21 @@ function enterDirectControl(u) {
  }
  }
  document.getElementById('dc-unit-name').textContent = u.spec.name;
- document.getElementById('dc-banner').classList.add('show');
+ const dcBan = document.getElementById('dc-banner');
+ const dcHint = document.getElementById('dc-aim-hint');
+ if (dcBan) { dcBan.classList.add('show'); dcBan.classList.remove('fade-out'); }
+ if (dcHint) dcHint.classList.remove('fade-out');
+ if (window._dcHintTimer) clearTimeout(window._dcHintTimer);
+ if (G.touchUI) {
+ window._dcHintTimer = setTimeout(() => {
+ if (dcBan) dcBan.classList.add('fade-out');
+ if (dcHint) dcHint.classList.add('fade-out');
+ }, 3000);
+ }
+ const ciBar = document.getElementById('callin-bar');
+ const ciTog = document.getElementById('mobile-callin-toggle');
+ if (ciBar) ciBar.classList.remove('mobile-open');
+ if (ciTog) ciTog.classList.remove('active');
  const aimDist = clamp((u.weapon && u.weapon.rangeM ? u.weapon.rangeM * PIXELS_PER_METER * 0.45 : 220), 65, 320);
  G.dcAimYaw = Number.isFinite(u.turretAngle) ? u.turretAngle : (Number.isFinite(u.angle) ? u.angle : 0);
  G.dcAimDist = aimDist;
@@ -11856,7 +12000,7 @@ function undoLastWaypointSelected() {
  });
  if (firstU) {
  SFX.playClick();
- spawnFloatText(firstU.x, firstU.y - 22, '↩ 撤回上一段路径', '#ffd166', 11);
+ spawnFloatText(firstU.x, firstU.y - 22, '撤回上一段路径', '#ffd166', 11);
  }
 }
 
@@ -13560,7 +13704,7 @@ function startBattle(p1F, p2F, mapId, aiDiff, sandbox, customRosters = null) {
 
  buildReinfDock(); updateVisibility(); updateHUD();
  const diffCn = aiDiff === 'super' ? '超级智能AI' : (aiDiff === 'veteran' ? '老兵AI' : '标准AI');
- addLog(`战役开始：${G.map.name} | ${FACTIONS[p1F].short} vs ${FACTIONS[p2F].short} (${diffCn})`, 'good');
+ addLog(`${G.map.name} · ${FACTIONS[p1F].short}对${FACTIONS[p2F].short} · ${diffCn}`, 'good');
 }
 
 let lastTime = 0, hudTimer = 0;
@@ -13744,6 +13888,10 @@ function updateDCTouchOverlay() {
  if (sqStrip) sqStrip.classList.toggle('show', G.touchUI && !G.dcUnitId);
  if (reinfBtn) reinfBtn.classList.toggle('show', G.touchUI && !G.dcUnitId && !G.isTutorial && !G.noReinforcements);
  if (sideTools) sideTools.classList.toggle('show', G.touchUI && !G.dcUnitId && G.running);
+ const logTog = document.getElementById('mobile-log-toggle');
+ if (logTog) logTog.classList.toggle('show', G.touchUI && !G.dcUnitId && G.running);
+ const cLog = document.getElementById('combat-log');
+ if (cLog && G.touchUI && G.dcUnitId) cLog.classList.add('collapsed');
  if (show) renderDCShellStrip();
 }
 
@@ -13806,12 +13954,29 @@ function updateMobileHUD() {
  if (!strip) return;
  strip.classList.add('show');
  const mine = G.units.filter(u =>u.alive && u.side === 'p1');
+ const typeTotals = {};
+ for (const u of mine) {
+ const key = u.spec.short || u.spec.name;
+ typeTotals[key] = (typeTotals[key] || 0) + 1;
+ }
+ const typeSeen = {};
  strip.innerHTML = mine.map(u =>{
  const sel = G.selectedIds.has(u.id) ? 'sel' : '';
- const icon = u.spec.kind === 'infantry' ? '[步]' : (u.spec.kind === 'tank' ? '[坦]' : (u.spec.kind === 'artillery' ? '[炮]' : '[车]'));
+ let icon = '[车]';
+ if (u.spec.isSupply) icon = '[补]';
+ else if (u.spec.kind === 'infantry') icon = '[步]';
+ else if (u.spec.kind === 'artillery' || u.spec.kind === 'at_gun') icon = '[炮]';
+ else if (u.spec.shape === 'truck' || u.spec.shape === 'halftrack' || u.spec.shape === 'armoredcar') icon = '[车]';
+ else if (u.spec.kind === 'tank') icon = '[坦]';
  const hpPct = Math.round(clamp((u.crew / Math.max(1, u.maxCrew)) * 100, 10, 100));
- const shortName = u.spec.name.split(' ')[0].slice(0, 8);
- return `<button type="button" class="msq-chip ${sel}" data-msq-id="${u.id}"><span>${icon} ${shortName}</span><span class="msq-hp"><i style="width:${hpPct}%"></i></span></button>`;
+ const baseShort = (u.spec.short || u.spec.name.split(' ')[0]).slice(0, 6);
+ const key = u.spec.short || u.spec.name;
+ typeSeen[key] = (typeSeen[key] || 0) + 1;
+ let label = baseShort;
+ if (typeTotals[key] > 1) {
+ label = baseShort.endsWith('班') ? `${baseShort.slice(0, -1)}${typeSeen[key]}班` : `${baseShort}#${typeSeen[key]}`;
+ }
+ return `<button type="button" class="msq-chip ${sel}" data-msq-id="${u.id}"><span>${icon}${label}</span><span class="msq-hp"><i style="width:${hpPct}%"></i></span></button>`;
  }).join('');
  strip.querySelectorAll('[data-msq-id]').forEach(el =>{
  el.addEventListener('click', () =>{
@@ -13862,7 +14027,7 @@ function initMobileAndTouchControls() {
  const bindMcmd = (id, fn) =>{ const el = document.getElementById(id); if (el) el.addEventListener('click', fn); };
  bindMcmd('mcmd-move', () =>{ G.orderMode = null; addLog(' 点击战场任意位置下达行军命令', 'info'); });
  bindMcmd('mcmd-atk', () =>{ G.orderMode = 'attack'; addLog(' 点击目标位置下达攻击移动命令', 'info'); });
- bindMcmd('mcmd-rev', () =>{ G.orderMode = 'reverse'; addLog('↩ 点击后方位置下达倒车命令', 'info'); });
+ bindMcmd('mcmd-rev', () =>{ G.orderMode = 'reverse'; addLog('点击后方位置下达倒车命令', 'info'); });
  bindMcmd('mcmd-stop', () =>{
  G.units.forEach(u =>{ if (G.selectedIds.has(u.id)) { u.moveTarget = null; u.waypointQueue = []; u.attackMove = false; } });
  SFX.playClick();
@@ -13889,6 +14054,33 @@ function initMobileAndTouchControls() {
  bindMcmd('mtool-zoom-in', () =>{ G.cam.zoom = clamp(G.cam.zoom * 1.18, 0.32, 1.85); SFX.playClick(); });
  bindMcmd('mtool-zoom-out', () =>{ G.cam.zoom = clamp(G.cam.zoom / 1.18, 0.32, 1.85); SFX.playClick(); });
  bindMcmd('mtool-pause', () =>{ togglePause(); updateMobileHUD(); });
+ bindMcmd('mobile-callin-toggle', () => {
+ const ciBar = document.getElementById('callin-bar');
+ const ciTog = document.getElementById('mobile-callin-toggle');
+ if (!ciBar || !ciTog) return;
+ const open = !ciBar.classList.contains('mobile-open');
+ ciBar.classList.toggle('mobile-open', open);
+ ciTog.classList.toggle('active', open);
+ SFX.playClick();
+ });
+ document.querySelectorAll('#callin-bar .callin-btn').forEach(btn => {
+ btn.addEventListener('click', () => {
+ if (G.touchUI) {
+ const ciBar = document.getElementById('callin-bar');
+ const ciTog = document.getElementById('mobile-callin-toggle');
+ if (ciBar) ciBar.classList.remove('mobile-open');
+ if (ciTog) ciTog.classList.remove('active');
+ }
+ });
+ });
+ bindMcmd('mobile-log-toggle', () => {
+ const cLog = document.getElementById('combat-log');
+ const lTog = document.getElementById('mobile-log-toggle');
+ if (!cLog || !lTog) return;
+ const collapsed = cLog.classList.toggle('collapsed');
+ lTog.textContent = collapsed ? '战报 ▸' : '战报 ▾';
+ SFX.playClick();
+ });
  bindMcmd('mtool-ammo', () =>{
  const order = ['AP', 'APCR', 'HEAT', 'HE', 'SMOKE'];
  let switched = null;
