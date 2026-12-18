@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="战争工坊">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0e110d">
+<link rel="manifest" href="manifest.json">
 <meta name="format-detection" content="telephone=no">
 <title>战争工坊 | WAR FORGE</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fontsource-oswald/5.3.0/index.css">
@@ -47,7 +48,7 @@
  -webkit-tap-highlight-color: transparent;
  }
  html, body {
- margin: 0; padding: 0; width: 100%; height: 100%; height: 100dvh;
+ margin: 0; padding: 0; width: 100%; height: 100vh; height: 100dvh;
  overflow: hidden; overscroll-behavior: none; touch-action: none;
  background: var(--bg-dark);
  color: var(--text-main);
@@ -57,14 +58,14 @@
  font-size: 13px;
  }
  button, input, select, textarea { font-family: var(--font-body); }
- #game-wrap { position: relative; width: 100%; height: 100%; overflow: hidden; touch-action: none; }
+ #game-wrap { position: relative; width: 100%; height: 100vh; height: 100dvh; overflow: hidden; touch-action: none; }
  #game-canvas, #webgl-canvas, #minimap-canvas, #me-canvas { display: block; touch-action: none; }
  #game-canvas { width: 100%; height: 100%; cursor: crosshair; }
  .menu-page, #reinf-grid, #enc-grid, .modal-card, .donate-card { touch-action: pan-y; -webkit-overflow-scrolling: touch; }
 
  /* Top HUD Bar */
  #top-bar {
- position: absolute; top: 8px; left: 8px; right: 8px;
+ position: absolute; top: max(8px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right));
  display: flex; align-items: center; justify-content: space-between;
  gap: 6px; pointer-events: none; z-index: 20; flex-wrap: wrap;
  }
@@ -118,7 +119,7 @@
 
  /* Direct Control Banner */
  #dc-banner {
- position: absolute; top: 52px; left: 50%; transform: translateX(-50%);
+ position: absolute; top: max(52px, calc(env(safe-area-inset-top) + 46px)); left: 50%; transform: translateX(-50%);
  background: rgba(152, 36, 28, 0.93); border: 1px solid #ff9482;
  color: #fff; padding: 5px 12px; border-radius: 20px;
  font-weight: 700; font-size: 11.5px;
@@ -139,7 +140,7 @@
 
  /* Bottom Tactical Dock */
  #bottom-dock {
- position: absolute; bottom: 8px; left: 8px; right: 8px;
+ position: absolute; bottom: max(8px, env(safe-area-inset-bottom)); left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right));
  display: flex; align-items: flex-end; justify-content: space-between;
  gap: 8px; pointer-events: none; z-index: 20;
  }
@@ -344,7 +345,7 @@
  .tw-left-rail {
  width: min(410px, 92vw);
  height: 100%;
- padding: 56px 36px 40px 58px;
+ padding: max(48px, env(safe-area-inset-top)) max(28px, env(safe-area-inset-right)) max(54px, calc(env(safe-area-inset-bottom) + 44px)) max(48px, calc(env(safe-area-inset-left) + 28px));
  display: flex;
  flex-direction: column;
  justify-content: center;
@@ -1040,6 +1041,60 @@
  }
  body.touch-ui #btn-home-donate { min-width: 48px; min-height: 48px; padding: 10px 16px; }
  #btn-home-donate:hover { background: rgba(34, 41, 31, 0.92); border-color: #f3d280; color: #fff2cc; transform: translateY(-1px); }
+
+ /* Safe Fullscreen Toggle Button */
+ #btn-fullscreen {
+  display: none;
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top));
+  right: max(10px, env(safe-area-inset-right));
+  z-index: 66;
+  width: 44px; height: 44px; padding: 0; border-radius: 8px;
+  background: rgba(18, 22, 17, 0.80); color: #e2cfa0;
+  border: 1px solid rgba(212, 168, 79, 0.45);
+  backdrop-filter: blur(6px); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+  font-size: 20px; line-height: 1; cursor: pointer;
+  align-items: center; justify-content: center;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+ }
+ body.has-fullscreen-btn #btn-fullscreen { display: flex; }
+ body.has-fullscreen-btn #top-bar { right: max(62px, calc(env(safe-area-inset-right) + 56px)); }
+ body.touch-ui.has-fullscreen-btn #btn-fullscreen { width: 48px; height: 48px; font-size: 22px; }
+ body.touch-ui.has-fullscreen-btn #top-bar { right: max(66px, calc(env(safe-area-inset-right) + 60px)); }
+ #btn-fullscreen:hover, #btn-fullscreen.active {
+  background: rgba(36, 44, 32, 0.94); border-color: #f3d280; color: #fff2cc;
+ }
+
+ /* Lightweight Home-Screen PWA Fullscreen Tip (hidden in standalone mode) */
+ #pwa-install-tip {
+  display: none;
+  position: fixed;
+  left: max(14px, env(safe-area-inset-left));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  max-width: calc(100vw - 210px - env(safe-area-inset-left) - env(safe-area-inset-right));
+  z-index: 64;
+  padding: 6px 11px; border-radius: 7px;
+  background: rgba(14, 18, 13, 0.78);
+  border: 1px solid rgba(212, 168, 79, 0.28);
+  color: rgba(226, 222, 206, 0.82);
+  font-size: 11.5px; line-height: 1.45;
+  backdrop-filter: blur(5px);
+  cursor: pointer; align-items: center; gap: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.42);
+ }
+ #pwa-install-tip.show { display: inline-flex; }
+ #pwa-install-tip:hover { border-color: rgba(212, 168, 79, 0.55); color: #f6eed8; }
+ .pwa-tip-close {
+  font-size: 14px; font-weight: 700; color: #d4a84f; line-height: 1; padding-left: 2px; flex-shrink: 0;
+ }
+ @media (max-width: 640px) {
+  #pwa-install-tip {
+   bottom: max(70px, calc(env(safe-area-inset-bottom) + 66px));
+   right: max(14px, env(safe-area-inset-right));
+   max-width: none;
+   font-size: 11px;
+  }
+ }
  #donate-modal {
  position: fixed; inset: 0; z-index: 120;
  background: rgba(5, 8, 5, 0.78); backdrop-filter: blur(5px);
@@ -1084,7 +1139,7 @@
  }
  body.touch-ui #reinf-panel.mobile-open { display: flex; }
  body.touch-ui #minimap-panel { bottom: 62px; left: 8px; width: 122px; height: 74px; }
- body.touch-ui #dc-banner { font-size: 11px; padding: 4px 10px; top: 44px; }
+ body.touch-ui #dc-banner { font-size: 11px; padding: 4px 10px; top: max(46px, calc(env(safe-area-inset-top) + 40px)); }
  body.touch-ui #dc-banner .dc-kbd-hint { display: none; }
 
  #dc-touch-overlay {
@@ -1175,6 +1230,7 @@
 </head>
 <body>
 <div id="game-wrap">
+ <button type="button" id="btn-fullscreen" aria-label="切换全屏" title="切换全屏">⛶</button>
  <canvas id="webgl-canvas"></canvas>
  <canvas id="game-canvas"></canvas>
 
@@ -1441,6 +1497,7 @@
  <button type="button" class="tw-menu-btn" data-nav-page="page-encyclopedia"><svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>游戏百科</button>
  </nav>
  </div>
+ <div id="pwa-install-tip" role="button" tabindex="0" title="点击关闭提示"><span>提示：点浏览器『分享 → 添加到主屏幕』可无网页栏全屏游玩；微信内建议点右上角在浏览器打开</span><span class="pwa-tip-close" aria-hidden="true">×</span></div>
  <button type="button" id="btn-home-donate" title="支持开发者">☕ 请开发者喝奶茶</button>
  </div>
 
@@ -14111,6 +14168,69 @@ window.onload = () =>{
  if (inspDetailBtnEl) inspDetailBtnEl.addEventListener('click', openSelectedDetail);
 
  initMobileAndTouchControls();
+ (function initFullscreenAndPWATip() {
+  const fsBtn = document.getElementById('btn-fullscreen');
+  const docEl = document.documentElement;
+  const reqFS = docEl.requestFullscreen || docEl.webkitRequestFullscreen || docEl.mozRequestFullScreen || docEl.msRequestFullscreen;
+  const exitFS = document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen || document.msExitFullscreen;
+  const getFSEl = () => document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement;
+  const fsEnabled = (document.fullscreenEnabled !== false) && (document.webkitFullscreenEnabled !== false);
+  const isIPhone = /iPhone|iPod/i.test((navigator && navigator.userAgent) || '');
+  const canFS = Boolean(reqFS && fsEnabled && !isIPhone);
+
+  if (fsBtn && canFS) {
+   document.body.classList.add('has-fullscreen-btn');
+   const syncFSBtn = () => {
+    const active = Boolean(getFSEl());
+    fsBtn.classList.toggle('active', active);
+    fsBtn.title = active ? '退出全屏' : '切换全屏';
+    fsBtn.setAttribute('aria-label', active ? '退出全屏' : '切换全屏');
+    setTimeout(resizeCanvas, 80);
+   };
+   fsBtn.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); });
+   fsBtn.addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    try {
+     if (getFSEl()) {
+      const p = exitFS && exitFS.call(document);
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+     } else {
+      const p = reqFS.call(docEl);
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+     }
+    } catch (_) {}
+   });
+   document.addEventListener('fullscreenchange', syncFSBtn);
+   document.addEventListener('webkitfullscreenchange', syncFSBtn);
+  } else if (fsBtn) {
+   fsBtn.style.display = 'none';
+   document.body.classList.remove('has-fullscreen-btn');
+  }
+
+  const tipEl = document.getElementById('pwa-install-tip');
+  if (tipEl) {
+   const isStandalone = Boolean(
+    (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+    window.navigator.standalone === true ||
+    (document.referrer && document.referrer.indexOf('android-app://') !== -1)
+   );
+   let dismissed = false;
+   try { dismissed = localStorage.getItem('wf_pwa_tip_closed') === '1'; } catch (_) {}
+   if (!isStandalone && !dismissed) {
+    tipEl.classList.add('show');
+   }
+   const closeTip = (ev) => {
+    if (ev) ev.stopPropagation();
+    tipEl.classList.remove('show');
+    try { localStorage.setItem('wf_pwa_tip_closed', '1'); } catch (_) {}
+   };
+   tipEl.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); });
+   tipEl.addEventListener('click', closeTip);
+   tipEl.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); closeTip(ev); }
+   });
+  }
+ })();
  applyTouchMode();
  resizeCanvas();
  startBattle('ussr', 'ger', 'kursk', 'veteran', false);
