@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<link rel="preload" as="image" href="bg.webp" type="image/webp">
+<link rel="preload" as="image" href="menu_bg.webp" type="image/webp">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -28,7 +28,7 @@
 --usa-color: #6a8f54;
 --uk-color: #b58d4c;
 --font-body: 'DIN Alternate', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', ui-sans-serif, system-ui, sans-serif;
---font-title: 'STZhongsong', 'Songti SC', 'SimSun', 'Times New Roman', Georgia, serif;
+--font-title: 'STZhongsong', 'Songti SC', 'SimSun', Georgia, serif;
 --font-body: 'DIN Alternate', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', ui-sans-serif, system-ui, sans-serif;
 }
 * {
@@ -1251,54 +1251,44 @@ padding: 3px 11px; font-size: 11px; pointer-events: none;
 .menu-page:not(.active) { display: none !important; }
 #page-home.active { display: flex !important; }
 #menu-modal:not(.show) .menu-bg-art { animation-play-state: paused !important; }
-.tw-title-block, .wf-dossier-head { border-bottom: none !important; margin-bottom: clamp(10px, 2.2dvh, 22px) !important; padding-bottom: 4px !important; }
+.menu-bg-art { object-fit: cover; filter: brightness(0.92) contrast(1.04); }
+.tw-title-block, .wf-art-head { border-bottom: none !important; margin-bottom: clamp(8px, 1.8dvh, 18px) !important; padding-bottom: 2px !important; }
 .tw-menu-divider { display: none !important; }
-.tw-left-rail { background: linear-gradient(90deg, rgba(24,22,18,0.92) 0%, rgba(30,27,21,0.78) 82%, rgba(30,27,21,0) 100%) !important; padding-right: 36px !important; }
-.wf-file-code { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-family: ui-monospace, 'Courier New', monospace; font-size: 11px; letter-spacing: 1.5px; color: #c7bca3; opacity: 0.92; border-top: 1px dashed rgba(199,188,163,0.45); padding-top: 6px; margin-bottom: 8px; }
-.wf-secret { background: #7f1d1d; color: #f6e7cb; padding: 1px 6px; font-weight: 800; letter-spacing: 2px; border-radius: 2px; font-size: 10px; }
-.wf-stamp-wrap { display: inline-block; margin: 2px 0 8px 0; }
-.wf-red-stamp { display: inline-block !important; color: #c82b23 !important; border: 4px solid #c82b23 !important; border-radius: 6px !important; padding: 4px 16px 6px 16px !important; transform: rotate(-4.5deg); font-size: clamp(28px, 6.6dvh, 48px) !important; font-weight: 900 !important; letter-spacing: 4px !important; background: rgba(190, 38, 30, 0.08) !important; box-shadow: inset 0 0 0 2px rgba(200,43,35,0.42), 0 3px 12px rgba(0,0,0,0.45) !important; text-shadow: 0 1px 0 rgba(0,0,0,0.5) !important; line-height: 1.08 !important; margin: 0 !important; }
-.tw-title-sub { color: #d6cbb2 !important; font-family: ui-monospace, 'Courier New', monospace !important; font-size: 11.5px !important; letter-spacing: 1.5px !important; opacity: 0.9 !important; }
+.tw-left-rail { background: linear-gradient(90deg, rgba(22,19,14,0.92) 0%, rgba(28,24,18,0.72) 78%, rgba(28,24,18,0) 100%) !important; padding-right: 28px !important; }
+.wf-art-kicker { display: block; font-family: ui-monospace, Consolas, monospace; font-size: 10px; letter-spacing: 2px; color: #d5c7ab; margin-bottom: 4px; }
+.wf-art-stamp { display: inline-block !important; color: #b82921 !important; border: 3px solid #b82921 !important; border-radius: 4px !important; padding: 3px 14px 5px 14px !important; transform: rotate(-2.5deg); font-size: clamp(26px, 5.8dvh, 42px) !important; font-weight: 900 !important; letter-spacing: 4px !important; background: rgba(235, 223, 194, 0.90) !important; box-shadow: 0 3px 10px rgba(0,0,0,0.45) !important; line-height: 1.08 !important; margin: 0 0 6px 0 !important; }
 .tw-menu-list { width: 100%; display: flex; flex-direction: column; gap: 6px !important; }
-.tw-menu-btn { position: relative; background: linear-gradient(90deg, #ded1b0 0%, #cfc09a 100%) !important; color: #241e16 !important; border: 1px solid #968460 !important; border-left: 7px solid #59442e !important; border-radius: 2px 5px 5px 2px !important; padding: clamp(7px, 1.35dvh, 10px) 14px !important; font-weight: 800 !important; letter-spacing: 1px !important; text-shadow: none !important; box-shadow: 2px 2px 6px rgba(0,0,0,0.42) !important; width: min(295px, 84vw) !important; text-align: left !important; display: flex !important; align-items: center !important; gap: 8px !important; transition: transform 0.12s, background 0.12s !important; }
-.tw-menu-btn::after { content: '卷宗'; margin-left: auto; font-family: ui-monospace, 'Courier New', monospace; font-size: 10px; color: #7a261f; border: 1px solid rgba(122,38,31,0.45); padding: 1px 4px; border-radius: 2px; }
-.tw-menu-btn:hover { transform: translateX(5px) !important; background: linear-gradient(90deg, #ece0c2 0%, #ded0aa 100%) !important; }
-.tw-menu-btn.primary-resume { border-left-color: #b4261f !important; background: linear-gradient(90deg, #ebd7a8 0%, #d8be80 100%) !important; }
-.tw-menu-btn.primary-resume::after { content: '加急'; color: #fff; background: #b4261f; border-color: #b4261f; }
-.tw-menu-btn .ico { stroke: #2f261b !important; }
-#btn-edition-switch::after { content: '切换'; color: #2b4428; border-color: rgba(43,68,40,0.45); }
-#btn-home-donate::after { content: '补给'; color: #7a5216; border-color: rgba(122,82,22,0.45); }
+.tw-menu-btn { position: relative; background: linear-gradient(180deg, #e5d8b9 0%, #d1c19c 100%) !important; color: #221c14 !important; border: 1px solid #8a7858 !important; border-left: 6px solid #594630 !important; border-radius: 2px 4px 4px 2px !important; padding: clamp(7px, 1.3dvh, 10px) 14px !important; font-weight: 800 !important; text-shadow: none !important; width: min(300px, 86vw) !important; text-align: left !important; display: flex !important; align-items: center !important; gap: 8px !important; }
+.tw-menu-btn .wf-tag { font-style: normal; margin-left: auto; font-family: ui-monospace, Consolas, monospace; font-size: 9.5px; padding: 1px 5px; border: 1px solid rgba(138,44,34,0.55); color: #8a2c22; border-radius: 2px; letter-spacing: 1px; }
+.tw-menu-btn .ico { stroke: #2b2217 !important; }
 .page-head, .subpage-header { display: flex !important; justify-content: space-between !important; align-items: center !important; gap: 12px !important; flex-wrap: nowrap !important; width: 100%; padding-bottom: 10px !important; margin-bottom: 10px !important; border-bottom: 1px solid #3c4936 !important; }
 .wf-back-top { margin-left: auto !important; flex-shrink: 0 !important; order: 99 !important; padding: 6px 14px !important; font-weight: 700 !important; background: #3b2622 !important; border: 1px solid #b55a4c !important; color: #f7dfd8 !important; }
-.wf-back-top:hover { background: #5a3129 !important; }
-#page-map-editor .cb-panel { display: flex; flex-direction: column; gap: 10px; flex: 0 0 auto !important; min-height: auto !important; }
-#page-map-editor .me-layout { display: grid !important; grid-template-columns: 232px minmax(0, 1fr) !important; gap: 12px !important; flex: 0 0 auto !important; min-height: 0 !important; align-items: start !important; }
-#page-map-editor .me-sidebar { overflow: visible !important; max-height: none !important; }
-#page-map-editor .me-canvas-wrap { width: 100% !important; min-height: 200px; }
+#page-map-editor .cb-panel { display: flex; flex-direction: column; gap: 10px; flex: 0 0 auto !important; }
+#page-map-editor .me-layout { display: grid !important; grid-template-columns: 232px minmax(0, 1fr) !important; gap: 12px !important; align-items: start !important; }
 #page-map-editor #me-canvas { width: min(100%, calc(54dvh * 920 / 520)) !important; height: auto !important; aspect-ratio: 920 / 520; }
-#page-map-editor .subpage-footer { flex-shrink: 0 !important; margin-top: 12px !important; position: relative !important; z-index: 3; }
 @media (max-width: 820px) { #page-map-editor .me-layout { grid-template-columns: 1fr !important; } }
 #gunner-sight-overlay { z-index: 16 !important; pointer-events: none !important; }
-#gunner-sight-hud { bottom: calc(var(--wf-dock-h, 76px) + 12px) !important; z-index: 34 !important; }
+#gunner-sight-hud { bottom: calc(var(--wf-dock-h, 74px) + 10px) !important; z-index: 34 !important; }
 #dc-banner { top: calc(var(--wf-top-end, 44px) + 4px) !important; padding: 3px 12px !important; font-size: 11.5px !important; z-index: 35 !important; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; }
 body.dc-active #side-tools, body.dc-active #mobile-side-tools, body.dc-active #squad-strip, body.dc-active #log-panel, body.dc-active #callin-bar, body.dc-active #radio-ticker, body.dc-active #mobile-callin-toggle { display: none !important; }
-#dc-aim-joy-zone { display: none; position: fixed; right: 118px; bottom: 22px; z-index: 46; width: 112px; height: 112px; touch-action: none; pointer-events: auto; }
-#dc-aim-joy-base { width: 112px; height: 112px; border-radius: 50%; position: relative; background: radial-gradient(circle, rgba(24,31,25,0.42) 0%, rgba(16,22,17,0.74) 100%); border: 2px solid rgba(140, 205, 224, 0.58); box-shadow: 0 0 18px rgba(0,0,0,0.48), inset 0 0 12px rgba(140,205,224,0.12); }
-#dc-aim-joy-knob { width: 44px; height: 44px; border-radius: 50%; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: radial-gradient(circle at 35% 30%, #a5e6f8, #2d7a94); border: 2px solid #e6faff; box-shadow: 0 3px 12px rgba(0,0,0,0.6); }
-#dc-aim-joy-tag { position: absolute; top: -18px; left: 50%; transform: translateX(-50%); font-size: 10px; font-weight: 800; color: #bfefff; white-space: nowrap; text-shadow: 0 1px 4px #000; }
+.wf-popover { display: none; position: fixed; z-index: 52; background: rgba(18,22,17,0.96); border: 1px solid #8a7858; border-radius: 6px; padding: 6px; gap: 6px; box-shadow: 0 8px 24px rgba(0,0,0,0.65); }
+.wf-popover.show { display: flex; flex-wrap: wrap; }
+#wf-unit-drawer { display: none; position: fixed; left: 50%; transform: translateX(-50%); bottom: 6px; z-index: 44; max-width: 92vw; }
+body.touch-ui #wf-unit-drawer.has-unit { display: flex; flex-direction: column; align-items: center; }
+#wf-unit-drawer-toggle { padding: 3px 14px; border-radius: 999px; border: 1px solid #8a7858; background: rgba(20,25,19,0.92); color: #efe3c6; font-size: 11px; font-weight: 700; cursor: pointer; }
+#wf-unit-drawer-body { display: none; margin-top: 4px; padding: 7px 12px; border-radius: 6px; background: rgba(16,20,15,0.95); border: 1px solid #6b5e46; color: #e8e1ce; font-size: 11.5px; }
+#wf-unit-drawer.open #wf-unit-drawer-body { display: block; }
+#dc-aim-joy-zone { display: none; position: fixed; right: 118px; bottom: 22px; z-index: 46; width: 108px; height: 108px; touch-action: none; }
+#dc-aim-joy-base { width: 108px; height: 108px; border-radius: 50%; position: relative; background: radial-gradient(circle, rgba(24,31,25,0.42) 0%, rgba(16,22,17,0.74) 100%); border: 2px solid rgba(140,205,224,0.58); }
+#dc-aim-joy-knob { width: 42px; height: 42px; border-radius: 50%; position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); background: radial-gradient(circle at 35% 30%, #a5e6f8, #2d7a94); border: 2px solid #e6faff; }
+#dc-aim-joy-tag { position: absolute; top: -17px; left: 50%; transform: translateX(-50%); font-size: 10px; font-weight: 800; color: #bfefff; white-space: nowrap; }
 body.touch-ui.dc-active #dc-aim-joy-zone { display: block !important; }
-body.touch-ui #dc-aim-pad { width: 55vw; right: 0; }
-body.touch-ui #dc-gun-cluster { right: 12px !important; bottom: 18px !important; }
-body.touch-ui #dc-joy-zone { left: 16px !important; bottom: 18px !important; }
-body.touch-ui #btn-dc-fire { width: 78px !important; height: 78px !important; }
-@media (max-height: 440px) {
-.tw-red-stamp { font-size: 26px !important; padding: 2px 12px 4px 12px !important; border-width: 3px !important; }
-.tw-menu-btn { padding: 5px 12px !important; font-size: 12.5px !important; }
-.tw-left-rail { padding-top: 8px !important; padding-bottom: 18px !important; }
-#dc-joy-zone, #dc-joy-base { width: 108px !important; height: 108px !important; }
-#dc-aim-joy-zone, #dc-aim-joy-base { width: 98px !important; height: 98px !important; }
-#dc-aim-joy-zone { right: 112px !important; bottom: 14px !important; }
-}
+body.touch-ui .menu-bg-art { filter: brightness(0.55) contrast(1.06) !important; }
+body.touch-ui #page-home.active { align-items: center !important; justify-content: center !important; }
+body.touch-ui .tw-left-rail { width: min(360px, 92vw) !important; align-items: center !important; text-align: center !important; background: rgba(20,18,14,0.82) !important; border-radius: 8px; padding: 14px 18px !important; }
+body.touch-ui .tw-menu-btn { width: min(290px, 84vw) !important; }
+body.touch-ui #tutorial-hud { max-height: 24dvh !important; overflow-y: auto !important; font-size: 11px !important; padding: 6px 10px !important; }
+body.touch-ui #inspector-panel { display: none !important; }
 </style>
 </head>
 <body>
@@ -1385,13 +1375,7 @@ body.touch-ui #btn-dc-fire { width: 78px !important; height: 78px !important; }
  </div>
  <div id="dc-touch-overlay">
  <div id="dc-aim-pad"></div>
- <div id="dc-aim-joy-zone" aria-label="视野瞄准摇杆">
- <div id="dc-aim-joy-base">
- <div id="dc-aim-joy-tag">视野/瞄准</div>
- <div id="dc-aim-joy-knob"></div>
- </div>
- </div>
- <div id="dc-aim-hint">左摇杆移动 · 右摇杆转向/瞄准 · 右下开火</div>
+ <div id="dc-aim-hint">右侧滑屏精密瞄准弱点 · 炮镜模式自动降敏精瞄</div>
  <div id="dc-touch-top-actions">
  <button type="button" class="btn gold" id="btn-dc-touch-sight"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 4v3M12 17v3M4 12h3M17 12h3"/></svg>炮镜</button>
  <button type="button" class="btn" id="btn-dc-touch-exit" style="background:#5a2626;border-color:#d96666;">× 退出</button>
@@ -1540,29 +1524,25 @@ body.touch-ui #btn-dc-fire { width: 78px !important; height: 78px !important; }
  </div>
  </div>
  <div class="modal-backdrop show" id="menu-modal">
- <img class="menu-bg-art" src="bg.webp" alt="" decoding="async" fetchpriority="high">
+ <img class="menu-bg-art" src="menu_bg.webp" alt="战争工坊绝密战场档案" decoding="async" fetchpriority="high">
  <div class="menu-bg-vignette"></div>
  <div class="menu-shell home-mode" id="menu-shell">
  <div class="menu-page active" id="page-home">
  <div class="tw-left-rail">
- <div class="tw-title-block wf-dossier-head">
- <div class="wf-file-code"><span>档案编号 WF-1944</span><span class="wf-secret">绝密作战卷宗</span></div>
- <div class="wf-stamp-wrap"><h1 class="tw-title-main wf-red-stamp">战争工坊</h1></div>
- <div class="tw-title-sub">WAR FORGE · 战术指挥司令部档案</div>
- </div>
+ <div class="tw-title-block wf-art-head"><span class="wf-art-kicker">WAR DEPARTMENT · WF-19444</span><h1 class="tw-title-main wf-art-stamp">战争工坊</h1><div class="tw-title-sub">WAR FORGE · 战术指挥与模拟集</div></div>
  <nav class="tw-menu-list" aria-label="主菜单">
- <button type="button" class="tw-menu-btn primary-resume" id="btn-close-menu" style="display:none;">继续当前战斗</button>
- <button type="button" class="tw-menu-btn" data-nav-page="page-tutorial"><svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>新手教学</button>
- <button type="button" class="tw-menu-btn" data-nav-page="page-campaign"><svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l6-6M14 4l6 6-10 10H4v-6L14 4z"/></svg>单人战役</button>
+ <button type="button" class="tw-menu-btn primary-resume" id="btn-close-menu" style="display:none;">继续当前战斗<em class="wf-tag">ACTIVE</em></button>
+ <button type="button" class="tw-menu-btn" data-nav-page="page-tutorial"><svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>新手教学<em class="wf-tag">TRAINING</em></button>
+ <button type="button" class="tw-menu-btn" data-nav-page="page-campaign"><svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l6-6M14 4l6 6-10 10H4v-6L14 4z"/></svg>单人战役<em class="wf-tag">CLASSIFIED</em></button>
  <button type="button" class="tw-menu-btn" data-nav-page="page-map-editor"><svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>自设战场</button>
  <div class="tw-menu-divider"></div>
  <button type="button" class="tw-menu-btn" data-nav-page="page-settings"><svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>游戏设置</button>
  <button type="button" class="tw-menu-btn" data-nav-page="page-encyclopedia"><svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>游戏百科</button>
-  <button type="button" class="tw-menu-btn" id="btn-edition-switch">切换至电脑版</button>
+  <button type="button" class="tw-menu-btn" id="btn-edition-switch">切换至电脑版<em class="wf-tag">PC</em></button>
 </nav>
  </div>
  <div id="pwa-install-tip" role="button" tabindex="0" title="点击关闭提示"><span>提示：点浏览器『分享 → 添加到主屏幕』可无网页栏全屏游玩；微信内建议点右上角在浏览器打开</span><span class="pwa-tip-close" aria-hidden="true">×</span></div>
- <button type="button" id="btn-home-donate" title="支持开发者">☕ 请开发者喝奶茶</button>
+ <button type="button" id="btn-home-donate" title="支持开发者">可怜下开发者</button>
  </div>
  <div class="menu-page" id="page-conquest">
  <div class="page-head">
@@ -1818,10 +1798,7 @@ body.touch-ui #btn-dc-fire { width: 78px !important; height: 78px !important; }
  </div>
  <button type="button" class="btn wf-back-top" data-nav-page="page-home" aria-label="返回主菜单">← 返回</button>
  </div>
- <div class="cb-tabs">
- <button type="button" class="cb-tab-btn active" data-cb-tab="map">① 创建战场地图</button>
- <button type="button" class="cb-tab-btn" data-cb-tab="forces">② 配置双方部队</button>
- </div>
+ <div class="cb-tabs" style="display:none;"></div>
  <div class="cb-panel active" id="cb-panel-map">
  <div class="me-topbar">
  <label>名称 <input type="text" id="me-name" value="自定义战区 1944" maxlength="24" style="width:142px;"></label>
@@ -1889,7 +1866,7 @@ body.touch-ui #btn-dc-fire { width: 78px !important; height: 78px !important; }
  </div>
  </div>
  </div>
- <div class="cb-panel" id="cb-panel-forces">
+ <div class="cb-panel active" id="cb-panel-forces" style="margin-top:12px;">
  <div class="cb-force-grid">
  <div class="cb-side-box">
  <div class="cb-side-head" style="color:#8ce899;">
@@ -2034,6 +2011,9 @@ body.touch-ui #btn-dc-fire { width: 78px !important; height: 78px !important; }
  <button type="button" class="btn wf-back-top" data-nav-page="page-home" aria-label="返回主菜单">← 返回</button>
  </div>
  <div class="settings-grid">
+ <div class="set-row"><span>手操转视角灵敏度</span><label style="display:flex;align-items:center;gap:8px;"><input type="range" id="set-dc-sens" min="0.4" max="2.5" step="0.1" value="1.0" style="width:120px;accent-color:#d4a748;"><span id="set-dc-sens-val" style="min-width:36px;text-align:right;">1.0x</span></label></div>
+ <div class="set-row"><span>背景音乐音量 (BGM)</span><label style="display:flex;align-items:center;gap:8px;"><input type="range" id="set-bgm-vol" min="0" max="100" step="2" value="80" style="width:120px;accent-color:#d4a748;"><span id="set-bgm-vol-val" style="min-width:36px;text-align:right;">80%</span></label></div>
+ <div class="set-row"><span>战斗音效音量 (SFX)</span><label style="display:flex;align-items:center;gap:8px;"><input type="range" id="set-sfx-vol" min="0" max="100" step="2" value="85" style="width:120px;accent-color:#d4a748;"><span id="set-sfx-vol-val" style="min-width:36px;text-align:right;">85%</span></label></div>
  <div class="set-card">
  <div style="font-weight:700;color:#ffe299;font-size:13px;">画面与战场显示</div>
  <div class="set-row">
@@ -2172,7 +2152,7 @@ body.touch-ui #btn-dc-fire { width: 78px !important; height: 78px !important; }
  <button class="btn" id="btn-end-continue" style="min-height:44px;">继续自由交战</button>
  <button class="btn gold" id="btn-end-conquest" style="display:none;min-height:44px;">返回征服指挥部（保存老兵与缴获）</button>
  <button class="btn gold" id="btn-end-restart" style="min-height:44px;">返回战役选择</button>
- <button class="btn" id="btn-end-donate" style="min-height:44px;border-color:rgba(212,168,79,0.55);color:#f0d89a;">☕ 请开发者喝奶茶</button>
+ <button class="btn" id="btn-end-donate" style="min-height:44px;border-color:rgba(212,168,79,0.55);color:#f0d89a;">可怜下开发者</button>
  </div>
  </div>
  </div>
@@ -2274,19 +2254,27 @@ class AudioManager {
  this.ctx.resume().catch(() =>{});
  }
  }
+ setBgmVol(v) {
+  this.bgmVol = Math.max(0, Math.min(1, Number(v)));
+  if (this.bgmGain && this.ctx) {
+   const t = this.ctx.currentTime;
+   this.bgmGain.gain.cancelScheduledValues(t);
+   this.bgmGain.gain.setTargetAtTime(this.bgmMuted ? 0.0001 : Math.max(0.0001, this.bgmVol), t, 0.04);
+  }
+ }
+ setSfxVol(v) { this.sfxVol = Math.max(0, Math.min(1, Number(v))); }
  setBgmMuted(muted) {
  this.bgmMuted = !!muted;
  if (this.bgmGain && this.ctx) {
  const t = this.ctx.currentTime;
  this.bgmGain.gain.cancelScheduledValues(t);
- this.bgmGain.gain.setTargetAtTime(this.bgmMuted ? 0.0001 : 1.0, t, 0.04);
+ this.bgmGain.gain.setTargetAtTime(this.bgmMuted ? 0.0001 : Math.max(0.0001, (this.bgmVol != null ? this.bgmVol : 0.8)), t, 0.04);
  }
  }
  addHeat(v) { this.combatHeat = Math.min(1, this.combatHeat + v); }
  decayHeat(dt) { this.combatHeat = Math.max(0, this.combatHeat - dt * 0.08); }
  // Dynamic 4-Movement Epic WWII Orchestral War Score (Heroic Brass, Key Modulation, Tense Phrygian Suspense, Choir Finale & Adaptive Percussion)
  startBGM() {
- if (this.ctx && this.ctx.state === "suspended") this.ctx.resume().catch(() =>{});
  if (this.bgmTimer) return;
  const STEP_MS = 215; // ~139.5 BPM urgent martial eighth-note drive
  const STEP_S = STEP_MS / 1000;
@@ -2554,6 +2542,7 @@ class AudioManager {
  return true;
  }
  playClick() {
+ if (this.sfxMuted || !this.ctx || this.ctx.state !== "running") return;
  if (!this.can('clk', 0.05)) return;
  const ctx = this.ctx, t = ctx.currentTime;
  const osc = ctx.createOscillator(), g = ctx.createGain();
@@ -4620,20 +4609,11 @@ function buildTerrainCache() {
  if (br.ford) {
  traceOrganicBlob(tctx, 0, 0, (br.w || 128) * 0.52, (br.h || 72) * 0.52, Math.round(br.y), 14, 0.14);
  tctx.fillStyle = 'rgba(164, 148, 110, 0.80)'; tctx.fill();
- for (let st = 0; st < 18; st++) {
- tctx.fillStyle = st % 2 ? 'rgba(196,184,152,0.7)' : 'rgba(122,110,86,0.6)';
- tctx.beginPath(); tctx.arc((rand() - 0.5) * (br.w || 120) * 0.8, (rand() - 0.5) * (br.h || 64) * 0.75, 2 + rand() * 4, 0, Math.PI * 2); tctx.fill();
- }
  tctx.strokeStyle = 'rgba(220,242,250,0.52)'; tctx.lineWidth = 2; tctx.setLineDash([7, 5]); tctx.stroke(); tctx.setLineDash([]);
  } else {
  const bw = br.w || 150, bh = br.h || 72;
  tctx.fillStyle = 'rgba(8,14,18,0.48)'; tctx.fillRect(-bw/2 + 10, -bh/2 + 14, bw, bh);
- tctx.fillStyle = '#5c5852'; tctx.fillRect(-bw/2 - 12, -bh/2 - 6, 18, bh + 12); tctx.fillRect(bw/2 - 6, -bh/2 - 6, 18, bh + 12);
  tctx.fillStyle = '#756652'; tctx.fillRect(-bw/2, -bh/2, bw, bh);
- tctx.strokeStyle = 'rgba(38,32,24,0.42)'; tctx.lineWidth = 2;
- for (let x = -bw/2 + 8; x < bw/2; x += 12) { tctx.beginPath(); tctx.moveTo(x, -bh/2 + 4); tctx.lineTo(x, bh/2 - 4); tctx.stroke(); }
- tctx.fillStyle = '#48433c'; tctx.fillRect(-bw/2, -bh/2 - 3, bw, 8); tctx.fillRect(-bw/2, bh/2 - 5, bw, 8);
- tctx.strokeStyle = '#9a9284'; tctx.lineWidth = 1.5; tctx.strokeRect(-bw/2, -bh/2 - 3, bw, 8); tctx.strokeRect(-bw/2, bh/2 - 5, bw, 8);
  }
  tctx.restore(); continue;
  if (false) {
@@ -5158,7 +5138,8 @@ function getElevation(x, y) {
  if (G.map.rivers && G.map.rivers.length >0) {
  for (const rv of G.map.rivers) {
  const info = getRiverDistInfo(rv, x, y), rw = info.hw * 2, valleyW = rw * (info.isPoly ? 1.8 : 2.6) + (info.isPoly ? 90 : 180);
- if (info.dist < valleyW) { const vt = clamp((info.dist - rw * 0.6) / Math.max(1, valleyW - rw * 0.6), 0, 1); baseRelief *= vt * vt * (3 - 2 * vt); }
+ const hf = getRiverHillFactor(x, y);
+ if (info.dist < valleyW && hf > 0.2) { const vt = clamp((info.dist - rw * 0.6) / Math.max(1, valleyW - rw * 0.6), 0, 1); baseRelief *= (1 - (1 - vt*vt*(3-2*vt)) * hf); }
  }
  }
  let elev = baseRelief;
@@ -5355,30 +5336,45 @@ function getRiverCenterX(rv, y) {
 }
 function getRiverPts(rv) { if (Array.isArray(rv)) return rv; if (rv && Array.isArray(rv.pts)) return rv.pts; return null; }
 function getRiverDefaultWidth(rv) { if (Array.isArray(rv)) return 76; return (rv && typeof rv.w === 'number') ? rv.w : 76; }
+function getRiverHillFactor(x, y) {
+  if (!G.map || !G.map.hills || G.map.hills.length === 0) return 1.0;
+  let f = 1.0;
+  for (const h of G.map.hills) {
+    const dx = x - h.x, dy = y - h.y;
+    const c = Math.cos(-(h.angle||0)), s = Math.sin(-(h.angle||0));
+    const lx = (dx*c - dy*s) / Math.max(1, h.rx * 1.15);
+    const ly = (dx*s + dy*c) / Math.max(1, h.ry * 1.15);
+    const r2 = lx*lx + ly*ly;
+    if (r2 < 1.25 && (h.height || 1.5) > 1.2) {
+      f = Math.min(f, clamp((r2 - 0.35) / 0.90, 0.0, 1.0));
+    }
+  }
+  return f;
+}
 function getRiverDistInfo(rv, x, y) {
- const pts = getRiverPts(rv);
- if (pts && pts.length >= 2) {
- let best = Infinity, bx = x, by = y, ang = 0; const hw = getRiverDefaultWidth(rv) * 0.5;
- for (let i = 0; i < pts.length - 1; i++) {
- const a = pts[i], b = pts[i+1], dx = b.x - a.x, dy = b.y - a.y, l2 = dx*dx + dy*dy || 1;
- const t = clamp(((x-a.x)*dx + (y-a.y)*dy) / l2, 0, 1);
- const px = a.x + t*dx, py = a.y + t*dy, d = Math.hypot(x-px, y-py);
- if (d < best) { best = d; bx = px; by = py; ang = Math.atan2(dy, dx); }
- }
- return { dist: best, hw, x: bx, y: by, angle: ang, isPoly: true };
- }
- const cx = getRiverCenterX(rv, y), hw = getRiverHalfW(rv, y);
- return { dist: Math.abs(x - cx), hw, x: cx, y, angle: Math.PI/2, isPoly: false };
+  const pts = getRiverPts(rv);
+  if (pts && pts.length >= 2) {
+    let best = Infinity, bx = x, by = y, ang = 0; const hw = getRiverDefaultWidth(rv) * 0.5;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i], b = pts[i+1], dx = b.x - a.x, dy = b.y - a.y, l2 = dx*dx + dy*dy || 1;
+      const t = clamp(((x-a.x)*dx + (y-a.y)*dy) / l2, 0, 1);
+      const px = a.x + t*dx, py = a.y + t*dy, d = Math.hypot(x-px, y-py);
+      if (d < best) { best = d; bx = px; by = py; ang = Math.atan2(dy, dx); }
+    }
+    return { dist: best, hw, x: bx, y: by, angle: ang, isPoly: true };
+  }
+  const cx = getRiverCenterX(rv, y), hw = getRiverHalfW(rv, y);
+  return { dist: Math.abs(x - cx), hw, x: cx, y, angle: Math.PI/2, isPoly: false };
 }
 function pointOnBridgeOrFord(x, y, includeFord = true) {
- if (!G.map || !G.map.bridges) return null;
- for (const br of G.map.bridges) {
- if (br.ford && !includeFord) continue;
- const ang = br.angle || 0, dx = x - br.x, dy = y - br.y;
- const lx = dx * Math.cos(-ang) - dy * Math.sin(-ang), ly = dx * Math.sin(-ang) + dy * Math.cos(-ang);
- if (Math.abs(lx) <= (br.w || 150) * 0.58 && Math.abs(ly) <= (br.h || 72) * 0.56) return br;
- }
- return null;
+  if (!G.map || !G.map.bridges) return null;
+  for (const br of G.map.bridges) {
+    if (br.ford && !includeFord) continue;
+    const ang = br.angle || 0, dx = x - br.x, dy = y - br.y;
+    const lx = dx * Math.cos(-ang) - dy * Math.sin(-ang), ly = dx * Math.sin(-ang) + dy * Math.cos(-ang);
+    if (Math.abs(lx) <= (br.w || 150) * 0.58 && Math.abs(ly) <= (br.h || 72) * 0.56) return br;
+  }
+  return null;
 }
 function pointInShallowFord(x, y) { const br = pointOnBridgeOrFord(x, y, true); return !!(br && br.ford); }
 function getRiverHalfW(rv, y) {
@@ -5388,6 +5384,7 @@ function getRiverHalfW(rv, y) {
 function pointBlockedByRiver(x, y) {
  if (!G.map.rivers || G.map.rivers.length === 0) return false;
  if (pointOnBridgeOrFord(x, y, true)) return false;
+ if (getRiverHillFactor(x, y) < 0.25) return false;
  for (const rv of G.map.rivers) {
  const info = getRiverDistInfo(rv, x, y);
  if (info.dist < info.hw * (info.isPoly ? 0.92 : 1.0)) return true;
@@ -6454,7 +6451,8 @@ function updateUnit(u, dt) {
  } else u.turretAngle = lerpAngle(u.turretAngle, aimA, turrRad);
  }
  if (window._wfAimJoy && window._wfAimJoy.active) {
- const jScale = G.dcSight ? 0.85 : 2.15;
+ const sMul = (G.settings && G.settings.dcSens) || 1.0;
+ const jScale = (G.dcSight ? 0.85 : 2.15) * sMul;
  G.dcAimYaw = normAngle((typeof G.dcAimYaw === 'number' ? G.dcAimYaw : u.turretAngle) + window._wfAimJoy.x * jScale * dt);
  G.dcAimPitch = clamp((typeof G.dcAimPitch === 'number' ? G.dcAimPitch : 0.03) - window._wfAimJoy.y * (jScale * 0.55) * dt, -0.24, 0.36);
  }
@@ -6620,18 +6618,7 @@ function moveUnitWithCollision(u, dx, dy) {
  else { nx = u.x; ny = u.y; }
  }
  }
-  if (u.spec.kind !== 'infantry' && u.spec.kind !== 'atgun' && Math.abs(u.speedCur) > 12) {
- const crushR = u.radius + 8;
- for (const e of G.units) {
- if (!e.alive || e.side === u.side || e.spec.kind !== 'infantry' || e.garrisonBldId != null || e.inVehicleId != null) continue;
- if (dist(nx, ny, e.x, e.y) < crushR) {
- tryDownOrKillInfantry(e, u.side, '装甲碾压', true, u.id);
- spawnParticles(e.x, e.y, 12, '#a3261d', 18, 70, 2, 4.5, 0.5);
- spawnFloatText(e.x, e.y - 18, '碾压!', '#ff6b54', 12);
- if (G.dcUnitId === u.id && typeof ENGINE3D !== 'undefined' && ENGINE3D.shake) ENGINE3D.shake(3.2);
- }
- }
- }
+  if (u.spec.kind !== 'infantry' && u.spec.kind !== 'atgun' && Math.abs(u.speedCur) > 12) { const crushR = u.radius + 8; for (const e of G.units) { if (!e.alive || e.side === u.side || e.spec.kind !== 'infantry' || e.garrisonBldId != null || e.inVehicleId != null) continue; if (dist(nx, ny, e.x, e.y) < crushR) { tryDownOrKillInfantry(e, u.side, '装甲碾压', true, u.id); spawnParticles(e.x, e.y, 12, '#a3261d', 18, 70, 2, 4.5, 0.5); spawnFloatText(e.x, e.y - 18, '碾压!', '#ff6b54', 12); if (G.dcUnitId === u.id && typeof ENGINE3D !== 'undefined' && ENGINE3D.shake) ENGINE3D.shake(3.2); } } }
  // Tanks crush standing trees into fallen trunks, dynamically clearing forest cover!
  if (G.map.trees && u.spec.kind === 'tank' && u.spec.armor.front >= 35) {
  for (const t of G.map.trees) {
@@ -7564,7 +7551,7 @@ const ENGINE3D = (() =>{
  if (G.map.rivers) {
  for (const rv of G.map.rivers) {
  const info = getRiverDistInfo(rv, wx, wy), pad = info.isPoly ? 20 : 24;
- if (info.dist < info.hw + pad) { const t = clamp(1 - info.dist / (info.hw + pad), 0, 1); const sm = t*t*(3-2*t); const onFord = info.isPoly && pointInShallowFord(wx, wy); h -= sm * (info.isPoly ? (onFord ? 2.4 : 6.4) : 11); }
+ if (info.dist < info.hw + pad) { const t = clamp(1 - info.dist / (info.hw + pad), 0, 1); const sm = t*t*(3-2*t); const hf = getRiverHillFactor(wx, wy); const onFord = info.isPoly && pointInShallowFord(wx, wy); h -= sm * hf * (info.isPoly ? (onFord ? 2.2 : 5.8) : 11); }
  }
  }
  return h;
@@ -7694,7 +7681,7 @@ const ENGINE3D = (() =>{
  terrainMesh.position.set(WORLD_W / 2, 0, WORLD_H / 2);
  terrainMesh.receiveShadow = true;
  mapGroup.add(terrainMesh);
- // 2. Animated 3D Water Surface (Legacy Plane + Custom Creek Ribbons)
+ // 2. Animated 3D Water Surface (Terrain-clamped creek ribbon so water never climbs hills!)
  if (G.map.rivers && G.map.rivers.length >0) {
  const legacyRivers = G.map.rivers.filter(rv => !Array.isArray(rv) && !(rv && Array.isArray(rv.pts)));
  const polyRivers = G.map.rivers.filter(rv => Array.isArray(rv) || (rv && Array.isArray(rv.pts)));
@@ -7708,25 +7695,24 @@ const ENGINE3D = (() =>{
  g.fillStyle = '#3b7d94'; g.fillRect(0,0,128,128); g.strokeStyle = 'rgba(205,238,250,0.34)'; g.lineWidth = 3;
  for (let i=0;i<18;i++){ const y=(i*17)%128, x=(i*37)%128; g.beginPath(); g.moveTo(x,y); g.quadraticCurveTo(x+14,y+6,x+28,y); g.stroke(); }
  const cTex = new THREE.CanvasTexture(cv); cTex.wrapS = cTex.wrapT = THREE.RepeatWrapping; cTex.repeat.set(1, 6);
- const cMat = new THREE.MeshStandardMaterial({ map: cTex, color: 0x5ca4bd, roughness: 0.18, metalness: 0.25, transparent: true, opacity: 0.82, side: THREE.DoubleSide });
- const bankMat = new THREE.MeshStandardMaterial({ color: 0x7a6a4d, roughness: 0.94, metalness: 0.04, side: THREE.DoubleSide });
+ const cMat = new THREE.MeshStandardMaterial({ map: cTex, color: 0x5ca4bd, roughness: 0.18, metalness: 0.25, transparent: true, opacity: 0.80, side: THREE.DoubleSide });
  for (const rv of polyRivers) {
  const pts = getRiverPts(rv); if (!pts || pts.length < 2) continue;
  const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p.x, 0, p.y)));
- const samples = Math.max(24, pts.length * 8), halfW = getRiverDefaultWidth(rv) * 0.52;
- const wPos = [], wUv = [], wIdx = [], bPos = [], bIdx = [];
+ const samples = Math.max(24, pts.length * 8), halfW = getRiverDefaultWidth(rv) * 0.50;
+ const wPos = [], wUv = [], wIdx = [];
  for (let i = 0; i <= samples; i++) {
  const t = i/samples, p = curve.getPoint(t), tan = curve.getTangent(t);
  const nL = Math.hypot(-tan.z, tan.x) || 1, ux = -tan.z/nL, uz = tan.x/nL;
- wPos.push(p.x - ux*halfW, -1.6, p.z - uz*halfW, p.x + ux*halfW, -1.6, p.z + uz*halfW);
+ const hf = getRiverHillFactor(p.x, p.z);
+ const gy = getTerrainY(p.x, p.z);
+ const wy = hf < 0.22 ? (gy - 25) : (gy + 0.65);
+ wPos.push(p.x - ux*halfW, wy, p.z - uz*halfW, p.x + ux*halfW, wy, p.z + uz*halfW);
  wUv.push(0, t*8, 1, t*8);
- const bw = halfW + 14; bPos.push(p.x - ux*bw, -2.5, p.z - uz*bw, p.x + ux*bw, -2.5, p.z + uz*bw);
- if (i < samples) { const k = i*2; wIdx.push(k,k+1,k+2,k+1,k+3,k+2); bIdx.push(k,k+1,k+2,k+1,k+3,k+2); }
+ if (i < samples) { const k = i*2; wIdx.push(k,k+1,k+2,k+1,k+3,k+2); }
  }
  const wGeo = new THREE.BufferGeometry(); wGeo.setAttribute('position', new THREE.Float32BufferAttribute(wPos,3)); wGeo.setAttribute('uv', new THREE.Float32BufferAttribute(wUv,2)); wGeo.setIndex(wIdx); wGeo.computeVertexNormals();
  const wMesh = new THREE.Mesh(wGeo, cMat); wMesh.receiveShadow = true; mapGroup.add(wMesh);
- const bGeo = new THREE.BufferGeometry(); bGeo.setAttribute('position', new THREE.Float32BufferAttribute(bPos,3)); bGeo.setIndex(bIdx); bGeo.computeVertexNormals();
- const bMesh = new THREE.Mesh(bGeo, bankMat); bMesh.receiveShadow = true; mapGroup.add(bMesh);
  }
  }
  }
@@ -7864,9 +7850,7 @@ const ENGINE3D = (() =>{
  if (br.ford) {
  const fGrp = new THREE.Group();
  const bed = new THREE.Mesh(new THREE.BoxGeometry(bw*0.92, 2.8, bh*0.86), fordMat); bed.position.set(0,-1.9,0); bed.receiveShadow = true; fGrp.add(bed);
- for (let s=0;s<10;s++){ const st = new THREE.Mesh(new THREE.DodecahedronGeometry(3.5+(s%3)*1.6,0), fordMat); st.scale.y=0.45; st.position.set(((s*29)%bw)-bw*0.5,-0.5,(((s*43)%bh)-bh*0.5)*0.8); st.receiveShadow=true; st.castShadow=true; fGrp.add(st); }
- [[-bw*0.44,-bh*0.42],[-bw*0.44,bh*0.42],[bw*0.44,-bh*0.42],[bw*0.44,bh*0.42]].forEach(([sx,sz])=>{ const stake=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.3,14,6),stakeMat); stake.position.set(sx,5,sz); stake.castShadow=true; fGrp.add(stake); });
- fGrp.position.set(br.x,0,br.y); fGrp.rotation.y=-(br.angle||0); mapGroup.add(fGrp); continue;
+ fGrp.position.set(br.x,getTerrainY(br.x,br.y),br.y); fGrp.rotation.y=-(br.angle||0); mapGroup.add(fGrp); continue;
  }
  const grp = new THREE.Group();
  const deck = new THREE.Mesh(new THREE.BoxGeometry(bw, 5.5, bh), deckMat);
@@ -7897,7 +7881,7 @@ const ENGINE3D = (() =>{
  }
  }
  });
- grp.position.set(br.x, 0, br.y);
+ grp.position.set(br.x, getTerrainY(br.x, br.y), br.y);
  grp.rotation.y = -(br.angle || 0);
  mapGroup.add(grp);
  }
@@ -10659,7 +10643,27 @@ function fmtClock(sec) {
  const m = Math.floor(sec / 60), s = Math.floor(sec % 60);
  return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
 }
+function wfSyncContextualActions(primary) {
+  if (!primary || !primary.spec) return;
+  const isInf = primary.spec.kind === 'infantry';
+  const hasGren = isInf && ((primary.grenades || 0) > 0 || (primary.smokeGrenades || 0) > 0 || (primary.molotovs || 0) > 0);
+  const gBtn = document.getElementById('ord-grenade'); if (gBtn) gBtn.style.display = hasGren ? '' : 'none';
+  const tBtn = document.getElementById('ord-trench'); if (tBtn) tBtn.style.display = primary.spec.isEngineer ? '' : 'none';
+  const atBtn = document.getElementById('ord-atmine'); if (atBtn) atBtn.style.display = primary.spec.isEngineer ? '' : 'none';
+  const apBtn = document.getElementById('ord-apmine'); if (apBtn) apBtn.style.display = primary.spec.isEngineer ? '' : 'none';
+  const towBtn = document.getElementById('ord-tow'); if (towBtn) towBtn.style.display = (primary.canTow || primary.isTowable) ? '' : 'none';
+  const depBtn = document.getElementById('ord-deploy'); if (depBtn) depBtn.style.display = primary.isTowable ? '' : 'none';
+  const revBtn = document.getElementById('ord-reverse'); if (revBtn) revBtn.style.display = isInf ? 'none' : '';
+  const mGren = document.getElementById('mcmd-grenade'); if (mGren) mGren.style.display = hasGren ? '' : 'none';
+  const drawerBody = document.getElementById('wf-unit-drawer-body');
+  if (drawerBody) {
+    const w = WEAPONS[primary.weapon];
+    drawerBody.innerHTML = '<b>' + (primary.spec.name || primary.spec.short) + '</b> · ' + (w ? w.name + ' (' + w.rangeM + 'm)' : '支援') + (primary.spec.armor ? ' · 前甲 ' + primary.spec.armor.front + 'mm' : '') + ' · 乘员 ' + primary.crew + '/' + primary.maxCrew;
+  }
+}
 function updateHUD() {
+ const _p = G.dcUnitId ? G.units.find(x=>x.id===G.dcUnitId&&x.alive) : G.units.find(x=>x.alive&&G.selectedIds.has(x.id));
+ wfSyncContextualActions(_p);
  const f1 = FACTIONS[G.p1Faction], f2 = FACTIONS[G.p2Faction];
  document.getElementById('p1-name-tag').textContent = f1.short;
  document.getElementById('p1-name-tag').style.color = f1.color;
@@ -10835,7 +10839,7 @@ function buildReinfDock() {
  btn.title = spec.desc + (locked ? `（将在阶段 ${spec.phase} 解锁）` : '');
  const meta = locked ? ` 阶段${spec.phase} (${fmtClock(PHASE_TIMES[spec.phase - 1])}) 解锁`
  : (spec.isSupply ? '45m自动补弹与维修' : (spec.kind === 'infantry' ? `${w.name} (${w.rangeM}m)` : `前甲${spec.armor.front}mm · ${w.rangeM}m · ${w.reload}s`));
- btn.innerHTML = `<button type="button" class="info-mini-btn" title="查看详细数据">i</button><div class="reinf-thumb-row"><img class="reinf-thumb" src="${getUnitPortrait(id)}" alt=""><div class="reinf-info-col"><div class="reinf-top"><span>${spec.short}</span><span class="${locked ? 'reinf-lock' : 'reinf-cost'}" style="margin-right:16px;">${locked ? 'P' + spec.phase : 'MP ' + spec.cost}</span></div><div class="reinf-meta">${meta}</div></div></div>`;
+ btn.innerHTML = `<button type="button" class="info-mini-btn" title="查看详细数据">i</button><div class="reinf-thumb-row"><img class="reinf-thumb" src="${wfSafePortrait(id)}" onerror="this.onerror=null;this.src=window.__WF_FALLBACK_PORTRAIT__;" alt=""><div class="reinf-info-col"><div class="reinf-top"><span>${spec.short}</span><span class="${locked ? 'reinf-lock' : 'reinf-cost'}" style="margin-right:16px;">${locked ? 'P' + spec.phase : 'MP ' + spec.cost}</span></div><div class="reinf-meta">${meta}</div></div></div>`;
  const infoBtn = btn.querySelector('.info-mini-btn');
  if (infoBtn) {
  infoBtn.addEventListener('click', (ev) =>{
@@ -11109,7 +11113,8 @@ canvas.addEventListener('pointermove', e =>{
  else if (G.dcLastPtr) { dx = clamp(e.clientX - G.dcLastPtr.x, -64, 64); dy = clamp(e.clientY - G.dcLastPtr.y, -64, 64); }
  G.dcLastPtr = { x: e.clientX, y: e.clientY };
  const maxR = Math.max(120, ((dc.weapon && dc.weapon.rangeM) || 180) * PIXELS_PER_METER);
- const yawSens = G.dcSight ? 0.0018 : 0.0040, pitchSens = G.dcSight ? 0.0014 : 0.0028;
+ const sMul = (G.settings && G.settings.dcSens) || 1.0;
+ const yawSens = (G.dcSight ? 0.0018 : 0.0040) * sMul, pitchSens = (G.dcSight ? 0.0014 : 0.0028) * sMul;
  G.dcAimYaw = normAngle((typeof G.dcAimYaw === 'number' ? G.dcAimYaw : dc.turretAngle) + dx * yawSens);
  G.dcAimPitch = clamp((typeof G.dcAimPitch === 'number' ? G.dcAimPitch : 0.03) - dy * pitchSens, -0.24, 0.36);
  G.dcAimDist = clamp(240 + G.dcAimPitch * 900, 65, maxR);
@@ -12277,7 +12282,7 @@ function initMapEditorIfNeeded() {
  document.querySelectorAll('[data-cb-tab]').forEach(btn =>{
  btn.addEventListener('click', () =>{
  document.querySelectorAll('[data-cb-tab]').forEach(x =>x.classList.remove('active'));
- document.querySelectorAll('.cb-panel').forEach(p =>p.classList.remove('active'));
+ document.querySelectorAll('.cb-panel').forEach(p =>p.classList.add('active'));
  btn.classList.add('active');
  const panel = document.getElementById(btn.dataset.cbTab === 'forces' ? 'cb-panel-forces' : 'cb-panel-map');
  if (panel) panel.classList.add('active');
@@ -12708,7 +12713,7 @@ function renderMicroBuilder(side) {
  slotsEl.innerHTML = roster.map((id, idx) =>{
  const t = UNIT_TYPES[id];
  if (!t) return '';
- return `<span class="roster-chip"><img class="chip-thumb" src="${getUnitPortrait(id)}" data-detail-id="${id}" title="查看数据" alt=""><span class="chip-name-link" data-detail-id="${id}" title="点击查看具体数据">${idx + 1}. ${t.short}</span><span class="chip-cost">${t.cost}</span><button type="button" class="chip-del" data-del-side="${side}" data-del-idx="${idx}" title="移除">×</button></span>`;
+ return `<span class="roster-chip"><img class="chip-thumb" src="${wfSafePortrait(id)}" onerror="this.onerror=null;this.src=window.__WF_FALLBACK_PORTRAIT__;" data-detail-id="${id}" title="查看数据" alt=""><span class="chip-name-link" data-detail-id="${id}" title="点击查看具体数据">${idx + 1}. ${t.short}</span><span class="chip-cost">${t.cost}</span><button type="button" class="chip-del" data-del-side="${side}" data-del-idx="${idx}" title="移除">×</button></span>`;
  }).join('');
  slotsEl.querySelectorAll('[data-detail-id]').forEach(el =>{
  el.addEventListener('click', (ev) =>{ ev.stopPropagation(); SFX.init(); SFX.playClick(); openUnitDetailModal(el.dataset.detailId); });
@@ -13117,6 +13122,16 @@ function startBattle(p1F, p2F, mapId, aiDiff, sandbox, customRosters = null) {
  addLog(`${G.map.name} · ${FACTIONS[p1F].short}对${FACTIONS[p2F].short} · ${diffCn}`, 'good');
 }
 let lastTime = 0, hudTimer = 0;
+window.__WF_FALLBACK_PORTRAIT__ = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="64" viewBox="0 0 96 64"><rect width="96" height="64" rx="4" fill="#1e241b" stroke="#6d7b5f" stroke-width="2"/><polygon points="20,42 32,26 64,26 76,42" fill="#5b6a4e"/><rect x="44" y="18" width="32" height="5" fill="#8b967d"/><circle cx="28" cy="46" r="6" fill="#2c3128"/><circle cx="48" cy="46" r="6" fill="#2c3128"/><circle cx="68" cy="46" r="6" fill="#2c3128"/></svg>');
+function wfSafePortrait(id) {
+  try {
+    if (typeof getUnitPortrait === 'function') {
+      const u = getUnitPortrait(id);
+      if (u && typeof u === 'string' && u.length > 20) return u;
+    }
+  } catch (_) {}
+  return window.__WF_FALLBACK_PORTRAIT__;
+}
 function loop(ts) {
  requestAnimationFrame(loop);
  if (!lastTime) lastTime = ts;
@@ -13840,6 +13855,36 @@ window.onload = () =>{
     if (typeof G !== 'undefined') { G.touchUI = true; if (G.settings) G.settings.touchMode = 'on'; }
     if (/iPhone|iPod/i.test(navigator.userAgent)) { const fsb = document.getElementById('btn-fullscreen'); if (fsb) fsb.style.display = 'none'; document.body.classList.remove('has-fullscreen-btn'); }
   }
+  // Settings sliders: dcSens, bgmVol, sfxVol
+  const sensEl = document.getElementById('set-dc-sens'), sensVal = document.getElementById('set-dc-sens-val');
+  const bgmEl = document.getElementById('set-bgm-vol'), bgmVal = document.getElementById('set-bgm-vol-val');
+  const sfxEl = document.getElementById('set-sfx-vol'), sfxVal = document.getElementById('set-sfx-vol-val');
+  if (typeof G !== 'undefined' && G.settings) {
+    if (G.settings.dcSens == null) G.settings.dcSens = 1.0;
+    if (G.settings.bgmVol == null) G.settings.bgmVol = 0.8;
+    if (G.settings.sfxVol == null) G.settings.sfxVol = 0.85;
+    if (sensEl) { sensEl.value = G.settings.dcSens; if (sensVal) sensVal.textContent = Number(G.settings.dcSens).toFixed(1) + 'x'; sensEl.addEventListener('input', () => { G.settings.dcSens = Number(sensEl.value); if (sensVal) sensVal.textContent = G.settings.dcSens.toFixed(1) + 'x'; saveGameSettings(); }); }
+    if (bgmEl) { bgmEl.value = Math.round(G.settings.bgmVol * 100); if (bgmVal) bgmVal.textContent = bgmEl.value + '%'; bgmEl.addEventListener('input', () => { G.settings.bgmVol = Number(bgmEl.value) / 100; if (bgmVal) bgmVal.textContent = bgmEl.value + '%'; if (typeof SFX !== 'undefined' && SFX.setBgmVol) SFX.setBgmVol(G.settings.bgmVol); saveGameSettings(); }); }
+    if (sfxEl) { sfxEl.value = Math.round(G.settings.sfxVol * 100); if (sfxVal) sfxVal.textContent = sfxEl.value + '%'; sfxEl.addEventListener('input', () => { G.settings.sfxVol = Number(sfxEl.value) / 100; if (sfxVal) sfxVal.textContent = sfxEl.value + '%'; if (typeof SFX !== 'undefined' && SFX.setSfxVol) SFX.setSfxVol(G.settings.sfxVol); saveGameSettings(); }); }
+  }
+  // Mobile collapsible unit drawer & speed/skill popovers
+  const drawer = document.getElementById('wf-unit-drawer'), dToggle = document.getElementById('wf-unit-drawer-toggle');
+  if (dToggle && drawer) dToggle.addEventListener('click', () => drawer.classList.toggle('open'));
+  const spPop = document.getElementById('wf-speed-pop');
+  document.querySelectorAll('[data-wf-speed]').forEach(btn => btn.addEventListener('click', () => {
+    if (typeof setSpeed === 'function') setSpeed(Number(btn.dataset.wfSpeed));
+    if (spPop) spPop.classList.remove('show');
+  }));
+  const spBtn = document.getElementById('btn-sp-025') || document.getElementById('mtool-speed');
+  if (spBtn && spPop) spBtn.addEventListener('click', (e) => { e.stopPropagation(); spPop.classList.toggle('show'); const r = spBtn.getBoundingClientRect(); spPop.style.top = (r.bottom + 6) + 'px'; spPop.style.left = Math.max(8, r.left) + 'px'; });
+  document.addEventListener('click', () => { if (spPop) spPop.classList.remove('show'); });
+  // Visual + audio feedback on every button click
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('button,.btn,.tw-menu-btn,.me-tool-btn,.cb-unit-btn');
+    if (!b) return;
+    b.style.transform = 'scale(0.97)'; setTimeout(() => { b.style.transform = ''; }, 95);
+    try { if (typeof SFX !== 'undefined' && SFX.playClick) SFX.playClick(); } catch (_) {}
+  }, true);
   function syncTopBarOffsets() {
     const topBar = document.getElementById('top-bar'), botDock = document.getElementById('bottom-dock');
     document.documentElement.style.setProperty('--wf-top-end', (topBar ? Math.ceil(topBar.getBoundingClientRect().bottom) : 44) + 'px');
@@ -13847,7 +13892,7 @@ window.onload = () =>{
   }
   syncTopBarOffsets(); window.addEventListener('resize', syncTopBarOffsets); window.addEventListener('orientationchange', () => setTimeout(syncTopBarOffsets, 150));
   window.__WF_UNLOCK_AUDIO__ = function() {
-    try { if (typeof SFX !== 'undefined' && SFX) { SFX.init(); if (SFX.ctx && SFX.ctx.state === 'suspended') SFX.ctx.resume().catch(() => {}); if (!SFX.bgmTimer && typeof SFX.startBGM === 'function') SFX.startBGM(); } } catch (_) {}
+    try { if (typeof SFX !== 'undefined' && SFX) { SFX.init(); if (G && G.settings && SFX.setBgmVol) SFX.setBgmVol(G.settings.bgmVol != null ? G.settings.bgmVol : 0.8); if (SFX.ctx && SFX.ctx.state === 'suspended') SFX.ctx.resume().catch(() => {}); if (!SFX.bgmTimer && typeof SFX.startBGM === 'function') SFX.startBGM(); } } catch (_) {}
   };
   ['pointerdown','touchstart','mousedown','keydown','click'].forEach(ev => document.addEventListener(ev, window.__WF_UNLOCK_AUDIO__, { once: true, passive: true }));
   const gc = document.getElementById('game-canvas');
@@ -13869,5 +13914,16 @@ window.onload = () =>{
   if ('requestIdleCallback' in window) requestIdleCallback(loadThreeAsync, { timeout: 600 }); else setTimeout(loadThreeAsync, 120);
 })();
 </script>
+<div id="wf-speed-pop" class="wf-popover" aria-hidden="true">
+ <button type="button" class="btn" data-wf-speed="0.25">0.25×</button>
+ <button type="button" class="btn" data-wf-speed="0.5">0.5×</button>
+ <button type="button" class="btn" data-wf-speed="1">1×</button>
+ <button type="button" class="btn" data-wf-speed="2">2×</button>
+</div>
+<div id="wf-skill-pop" class="wf-popover" aria-hidden="true"></div>
+<div id="wf-unit-drawer" aria-hidden="true">
+ <button type="button" id="wf-unit-drawer-toggle" title="展开/收起单位详情">▲ 单位详情</button>
+ <div id="wf-unit-drawer-body"></div>
+</div>
 </body>
 </html>
