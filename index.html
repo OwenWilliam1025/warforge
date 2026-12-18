@@ -1,42 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="战争工坊" />
-<meta name="mobile-web-app-capable" content="yes" />
-<meta name="theme-color" content="#0e110d" />
-<link rel="manifest" href="manifest.json" />
-<link rel="preload" as="image" href="bg.webp" type="image/webp" />
-<title>战争工坊 | WAR FORGE</title>
-<style>
-*{box-sizing:border-box}
-html,body{margin:0;padding:0;width:100%;height:100vh;height:100dvh;background:#0e110d;color:#e6eadf;font-family:"Songti SC","STSong","SimSun",Georgia,serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center}
-.title{font-family:"Impact","Arial Narrow","STZhongsong","Songti SC",serif;font-size:clamp(24px,5vw,38px);letter-spacing:6px;color:#e8c77b;margin:0}
-.sub{font-size:13px;color:#9aa592;margin:0;letter-spacing:1px}
-.btns{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:6px}
-a{color:#f3d280;border:1px solid rgba(212,168,79,0.7);background:rgba(24,30,22,0.9);padding:10px 22px;text-decoration:none;border-radius:6px;font-size:14px;font-weight:700;min-width:112px}
-</style>
-</head>
-<body>
-<h1 class="title">战争工坊</h1>
-<p class="sub">正在为您匹配最合适的操作界面…</p>
-<div class="btns">
-<a href="./pc.html?ui=pc" onclick="try{localStorage.setItem('wf_ui_mode','pc');}catch(e){}">电脑版（键鼠）</a>
-<a href="./mobile.html?ui=mobile" onclick="try{localStorage.setItem('wf_ui_mode','mobile');}catch(e){}">手机版（触控）</a>
-</div>
-<script>
-(function(){
-var p=new URLSearchParams(location.search),f=p.get('ui');
-if(f==='pc'||f==='mobile'){try{localStorage.setItem('wf_ui_mode',f);}catch(_){}}
-var s=f;if(!s){try{s=localStorage.getItem('wf_ui_mode');}catch(_){}}
-var t=false;try{t=window.matchMedia('(pointer: coarse) and (hover: none)').matches;}catch(_){}
-var u=/Android|iPhone|iPod|iPad|Mobile|HarmonyOS/i.test(navigator.userAgent||'');
-var m=(s==='mobile'||s==='pc')?(s==='mobile'):(t||u);
-location.replace((m?'./mobile.html':'./pc.html')+location.search+location.hash);
-})();
-</script>
-</body>
-</html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"><title>战争工坊 | WAR FORGE</title><link rel="manifest" href="manifest.json">
+<style>*{box-sizing:border-box}html,body{margin:0;height:100%;background:#12110d;color:#e6dcc6;font-family:'PingFang SC','Microsoft YaHei',system-ui,sans-serif;display:flex;align-items:center;justify-content:center}.box{text-align:center;padding:28px 24px;border:1px solid #594b34;border-radius:6px;background:#1c1914;max-width:340px;width:90vw;box-shadow:0 12px 32px rgba(0,0,0,.6)}.stamp{display:inline-block;color:#c82b23;border:3px solid #c82b23;padding:4px 14px;transform:rotate(-3deg);font-size:24px;font-weight:900;letter-spacing:3px;margin-bottom:14px}p{font-size:13px;color:#bfb298;margin:0 0 16px}.btns{display:flex;gap:10px;justify-content:center}a{flex:1;padding:10px 8px;border-radius:4px;text-decoration:none;font-weight:700;font-size:13px;background:#d6c7a1;color:#241e16;border-left:5px solid #6b3b24}a:hover{background:#ece0c2}</style>
+<script>(function(){try{var p=new URLSearchParams(location.search).get('ui');if(p==='pc'||p==='mobile'){localStorage.setItem('wf_ui_mode',p);location.replace(p+'.html');return;}var s=localStorage.getItem('wf_ui_mode');if(s==='pc'||s==='mobile'){location.replace(s+'.html');return;}var t=(window.matchMedia&&window.matchMedia('(pointer: coarse) and (hover: none)').matches)||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent||'');location.replace(t?'mobile.html':'pc.html');}catch(_){}})();</script>
+</head><body><div class="box"><div class="stamp">战争工坊</div><p>正在为您匹配最佳作战界面，如未自动跳转请手动选择：</p><div class="btns"><a href="pc.html?ui=pc">电脑键鼠版</a><a href="mobile.html?ui=mobile">手机触屏版</a></div></div></body></html>
