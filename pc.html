@@ -1473,9 +1473,57 @@ body.touch-ui #dc-aim-pad { width: 62vw; right: 0; top: calc(var(--wf-top-end, 3
 body.touch-ui #dc-gun-cluster { right: 14px !important; bottom: 18px !important; }
 body.touch-ui #dc-joy-zone { left: 16px !important; bottom: 18px !important; }
 body.touch-ui #btn-dc-fire { width: 78px !important; height: 78px !important; }
+
+/* === SPACIOUS CLEAN UI UPGRADE (PC & MOBILE) === */
+#top-bar { gap: 10px; }
+.hud-pill { padding: 6px 12px; gap: 10px; border-radius: 8px; }
+#bottom-dock { gap: 12px; bottom: max(10px, env(safe-area-inset-bottom)); left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right)); }
+.dock-panel { padding: 10px 12px; border-radius: 9px; }
+#inspector-panel { gap: 8px; min-height: 168px; }
+.orders-row { gap: 6px; }
+.orders-row .btn { padding: 5px 9px; font-size: 12px; }
+
+/* Mobile Spacious Top Bar & Controls (with mtool-ammo & btn-dc-coax removed) */
+body.touch-ui #top-bar {
+  height: 38px !important;
+  gap: 6px !important;
+  top: max(4px, env(safe-area-inset-top)) !important;
+  left: max(6px, env(safe-area-inset-left)) !important;
+  right: max(6px, env(safe-area-inset-right)) !important;
+}
+body.touch-ui #top-bar .hud-pill {
+  height: 34px !important;
+  padding: 3px 8px !important;
+  gap: 6px !important;
+  font-size: 11px !important;
+  border-radius: 7px !important;
+}
+body.touch-ui #top-bar .flag-badge { width: 17px !important; height: 17px !important; font-size: 9.5px !important; line-height: 17px !important; }
+body.touch-ui #top-bar #btn-menu { padding: 3px 9px !important; font-size: 11px !important; min-height: 26px !important; }
+body.touch-ui #mobile-side-tools { gap: 5px !important; }
+body.touch-ui #mobile-side-tools .mtool-btn,
+body.touch-ui #mobile-side-tools #mobile-callin-toggle {
+  min-width: 30px !important; height: 28px !important; min-height: 28px !important;
+  padding: 0 8px !important; border-radius: 6px !important; font-size: 11px !important;
+}
+body.touch-ui #mobile-side-tools #mtool-zoom-in,
+body.touch-ui #mobile-side-tools #mtool-zoom-out { padding: 0 9px !important; font-size: 14px !important; }
+body.touch-ui #mobile-cmd-bar {
+  gap: 7px !important; padding: 6px 10px !important; border-radius: 14px !important;
+  bottom: max(8px, env(safe-area-inset-bottom)) !important;
+}
+body.touch-ui .mcmd-btn { padding: 6px 12px !important; font-size: 12px !important; min-height: 40px !important; border-radius: 9px !important; }
+body.touch-ui #inspector-panel {
+  left: 10px !important; right: 10px !important; bottom: 58px !important;
+  padding: 12px 14px !important; border-radius: 10px !important;
+}
+body.touch-ui #dc-gun-cluster { right: 20px !important; bottom: 22px !important; gap: 10px !important; }
+body.touch-ui #dc-joy-zone { left: 20px !important; bottom: 22px !important; }
+body.touch-ui #btn-dc-fire { width: 84px !important; height: 84px !important; }
+
 </style>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+<script src="https://cdn.bootcdn.net/ajax/libs/three.js/r128/three.min.js" defer></script>
 </head>
 <body>
 <div id="wf-boot-screen" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="12" style="position:fixed;inset:0;z-index:20000;background:#14130f;color:#e6dcc6;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;font-family:'Songti SC','STSong','PingFang SC','Microsoft YaHei',serif;transition:opacity .38s ease;">
@@ -1518,259 +1566,6 @@ body.touch-ui #btn-dc-fire { width: 78px !important; height: 78px !important; }
     else if(pct<82) setP(pct+1.5);
   }, 180);
   setTimeout(function(){ if(!done) window.__WF_BOOT_FINISH__(); }, 6500);
-// === EDITION WIRING (INSIDE MAIN IIFE SCOPE) ===
-(function() {
-  window.__WF_EDITION__ = 'pc';
-  const IS_MOBILE = false;
-  let _mainReady = false, _bgReady = false, _threeReady = false;
-  function _checkBootDone() {
-    if (_mainReady && _bgReady && _threeReady) {
-      if (window.__WF_BOOT_FINISH__) window.__WF_BOOT_FINISH__();
-    }
-  }
-  if (window.__WF_BOOT_SET__) window.__WF_BOOT_SET__(52, '主程序已加载，正在准备 3D 引擎…');
-  const bgEl = document.querySelector('.menu-bg-art');
-  if (!bgEl || bgEl.complete) {
-    _bgReady = true;
-  } else {
-    bgEl.addEventListener('load', () => { _bgReady = true; if (window.__WF_BOOT_SET__) window.__WF_BOOT_SET__(74, '战场背景已就绪…'); _checkBootDone(); }, { once: true });
-    bgEl.addEventListener('error', () => { _bgReady = true; _checkBootDone(); }, { once: true });
-    setTimeout(() => { _bgReady = true; _checkBootDone(); }, 2500);
-  }
-  window.__WF_ON_MAIN_READY__ = function() {
-    _mainReady = true;
-    if (window.THREE) { activate3DEngine(); _threeReady = true; }
-    if (window.__WF_BOOT_SET__) window.__WF_BOOT_SET__(82, '正在初始化 3D 渲染与音效…');
-    _checkBootDone();
-  };
-  const loadMask = document.getElementById('wf-loading-mask');
-  const loadText = document.getElementById('wf-loading-text');
-  ['btn-start-game','btn-start-micro','btn-start-custom-map','btn-start-tutorial','btn-start-conquest','btn-quick-start'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.addEventListener('click', () => {
-      if (loadText) loadText.textContent = '正在部署战场…';
-      if (loadMask) loadMask.classList.add('show');
-      setTimeout(() => { if (loadMask) loadMask.classList.remove('show'); }, 1200);
-    }, true);
-  });
-  const origStartBattle = startBattle;
-  startBattle = function(...args) {
-    if (window.THREE && ENGINE3D) {
-      if (!ENGINE3D.isReady() && ENGINE3D.init) ENGINE3D.init();
-      if (ENGINE3D.isReady() && (!G.settings || G.settings.renderMode !== '2d')) {
-        G.is3D = true;
-        const wcv = document.getElementById('webgl-canvas');
-        if (wcv) wcv.style.display = 'block';
-        const b3d = document.getElementById('btn-3d');
-        if (b3d) { b3d.classList.add('active'); b3d.textContent = '3D 视角'; }
-      }
-    }
-    try { return origStartBattle.apply(this, args); }
-    finally {
-      requestAnimationFrame(() => { if (loadMask) loadMask.classList.remove('show'); });
-    }
-  };
-  if (!IS_MOBILE) {
-    document.body.classList.remove('touch-ui', 'has-fullscreen-btn');
-    const pwa = document.getElementById('pwa-install-tip'); if (pwa) pwa.remove();
-    const fsb = document.getElementById('btn-fullscreen'); if (fsb) fsb.style.display = 'none';
-    const dco = document.getElementById('dc-touch-overlay'); if (dco) dco.style.display = 'none';
-    G.touchUI = false; if (G.settings) G.settings.touchMode = 'off';
-  } else {
-    document.body.classList.add('touch-ui');
-    G.touchUI = true; if (G.settings) G.settings.touchMode = 'on';
-    if (/iPhone|iPod/i.test(navigator.userAgent)) { const fsb = document.getElementById('btn-fullscreen'); if (fsb) fsb.style.display = 'none'; document.body.classList.remove('has-fullscreen-btn'); }
-    // 1. Move #mobile-side-tools inline into #top-bar right before #btn-menu
-    const topBar = document.getElementById('top-bar');
-    const sideTools = document.getElementById('mobile-side-tools');
-    const menuBtn = document.getElementById('btn-menu');
-    if (topBar && sideTools) {
-      if (menuBtn && menuBtn.parentElement) menuBtn.parentElement.insertBefore(sideTools, menuBtn);
-      else topBar.appendChild(sideTools);
-      sideTools.classList.add('show');
-    }
-    // 2. Reparent #inspector-panel directly under #game-wrap so #bottom-dock NEVER hides it!
-    const gWrap = document.getElementById('game-wrap');
-    const inspPanel = document.getElementById('inspector-panel');
-    if (gWrap && inspPanel && inspPanel.parentElement !== gWrap) {
-      gWrap.appendChild(inspPanel);
-    }
-  }
-  ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => {
-    document.addEventListener(ev, (e) => { e.preventDefault(); }, { passive: false });
-  });
-  document.addEventListener('dblclick', (e) => { e.preventDefault(); }, { passive: false });
-  function syncTopBarOffsets() {
-    const topBar = document.getElementById('top-bar'), botDock = document.getElementById('bottom-dock');
-    document.documentElement.style.setProperty('--wf-top-end', (topBar ? Math.ceil(topBar.getBoundingClientRect().bottom) : 36) + 'px');
-    document.documentElement.style.setProperty('--wf-dock-h', (botDock ? Math.ceil(botDock.getBoundingClientRect().height) : 72) + 'px');
-  }
-  syncTopBarOffsets(); window.addEventListener('resize', syncTopBarOffsets); window.addEventListener('orientationchange', () => setTimeout(syncTopBarOffsets, 150));
-  window.__WF_UNLOCK_AUDIO__ = function() {
-    try {
-      SFX.init();
-      if (SFX.ctx && SFX.ctx.state === 'suspended') SFX.ctx.resume().catch(() => {});
-      if (G.settings && SFX.setVolumes) SFX.setVolumes(G.settings.bgmVol ?? 0.8, G.settings.sfxVol ?? 0.85);
-      if (!SFX.bgmTimer && typeof SFX.startBGM === 'function') SFX.startBGM();
-    } catch (_) {}
-  };
-  window.__WF_UNLOCK_AUDIO__();
-  ['pointerdown','touchstart','mousedown','keydown','click'].forEach(ev => document.addEventListener(ev, window.__WF_UNLOCK_AUDIO__, { once: true, passive: true }));
-  document.addEventListener('click', (e) => {
-    const t = e.target && e.target.closest ? e.target.closest('button, .opt-card, .hub-card, select') : null;
-    if (t && !t.disabled && SFX && SFX.playClick) {
-      window.__WF_UNLOCK_AUDIO__();
-      SFX.playClick();
-    }
-  }, true);
-  if (IS_MOBILE) {
-    // Wire Mobile 视野 (LOS) toggle button
-    const mLosBtn = document.getElementById('mtool-los');
-    if (mLosBtn) {
-      mLosBtn.classList.toggle('active', !!G.showLOS);
-      mLosBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        G.showLOS = !G.showLOS;
-        mLosBtn.classList.toggle('active', G.showLOS);
-        const dLos = document.getElementById('btn-los');
-        if (dLos) dLos.classList.toggle('active', G.showLOS);
-      });
-    }
-    const spBtn = document.getElementById('mtool-speed');
-    const spPop = document.getElementById('mobile-speed-pop');
-    const spVal = document.getElementById('mtool-speed-val');
-    if (spBtn && spPop) {
-      spBtn.addEventListener('click', (e) => { e.stopPropagation(); spPop.classList.toggle('open'); const skp = document.getElementById('mobile-skill-pop'); if (skp) skp.classList.remove('open'); const ci = document.getElementById('callin-bar'); if (ci) ci.classList.remove('mobile-open'); });
-      spPop.querySelectorAll('[data-msp]').forEach(b => {
-        b.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const v = Number(b.dataset.msp);
-          setSpeed(v);
-          if (spVal) spVal.textContent = v + 'x';
-          spPop.querySelectorAll('[data-msp]').forEach(x => x.classList.toggle('active', x === b));
-          spPop.classList.remove('open');
-        });
-      });
-    }
-    const drwBtn = document.getElementById('mcmd-drawer-toggle');
-    const inspPanel = document.getElementById('inspector-panel');
-    if (drwBtn && inspPanel) {
-      drwBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const open = inspPanel.classList.toggle('mobile-drawer-open');
-        drwBtn.textContent = open ? '▼ 收起' : '▲ 详情';
-        if (open) {
-          updateHUD();
-          if (spPop) spPop.classList.remove('open');
-          const skp = document.getElementById('mobile-skill-pop'); if (skp) skp.classList.remove('open');
-        }
-      });
-    }
-    const skBtn = document.getElementById('mcmd-skills');
-    const skPop = document.getElementById('mobile-skill-pop');
-    let _lastSkillSig = '';
-    function rebuildSkillPopover(force) {
-      if (!skPop) return;
-      const u = G.units.find(x => x.alive && G.selectedIds.has(x.id));
-      const revBtn = document.getElementById('mcmd-rev');
-      if (revBtn) revBtn.style.display = (u && u.spec.kind === 'infantry') ? 'none' : '';
-      if (!u) {
-        _lastSkillSig = '';
-        skPop.classList.remove('open');
-        if (skBtn) skBtn.style.display = 'none';
-        if (inspPanel) inspPanel.classList.remove('mobile-drawer-open');
-        if (drwBtn) drwBtn.textContent = '▲ 详情';
-        return;
-      }
-      const items = [];
-      if (u.spec.kind === 'infantry') {
-        if (u.grenades > 0) items.push(['破片雷(' + u.grenades + ')', () => { G.orderMode = 'grenade'; }]);
-        if (u.smokeGrenades > 0) items.push(['烟雾雷(' + u.smokeGrenades + ')', () => { G.orderMode = 'smoke'; }]);
-        if (u.molotovs > 0) items.push(['燃烧瓶(' + u.molotovs + ')', () => { G.orderMode = 'molotov'; }]);
-        if (u.spec.isEngineer) {
-          items.push(['挖战壕', () => { G.orderMode = 'trench'; }]);
-          if (u.atMines > 0) items.push(['反坦雷(' + u.atMines + ')', () => { G.orderMode = 'atmine'; }]);
-          if (u.apMines > 0) items.push(['反步雷(' + u.apMines + ')', () => { G.orderMode = 'apmine'; }]);
-        }
-      } else {
-        const damaged = u.mods && (u.mods.tracks < 95 || u.mods.engine < 95 || u.mods.turret < 95 || u.mods.gun < 95);
-        if (damaged) items.push(['抢修', () => { repairSelected(); }]);
-        if (u.spec.kind === 'tank') items.push([u.hatchOpen ? '闭舱' : '开舱', () => { toggleHatchSelected(); }]);
-        if (u.isTowable) items.push([u.deployState === 'deployed' ? '收起火炮' : '架设火炮', () => { triggerDeployOrRecrewSelected(); }]);
-        if (u.ammo && (u.ammo.SMOKE || 0) > 0) items.push(['释放烟幕', () => { u.ammo.SMOKE--; G.smokes.push({ x: u.x, y: u.y, r: 78, life: 16, maxLife: 16 }); }]);
-      }
-      if (skBtn) skBtn.style.display = items.length > 0 ? '' : 'none';
-      const sig = u.id + '|' + items.map(x => x[0]).join(',');
-      if (!force && sig === _lastSkillSig) return;
-      _lastSkillSig = sig;
-      if (items.length === 0) { skPop.classList.remove('open'); skPop.innerHTML = ''; return; }
-      skPop.innerHTML = '';
-      items.forEach(([label, fn]) => {
-        const b = document.createElement('button'); b.type = 'button'; b.className = 'wf-pop-btn'; b.textContent = label;
-        b.addEventListener('click', () => { fn(); skPop.classList.remove('open'); });
-        skPop.appendChild(b);
-      });
-    }
-    if (skBtn && skPop) {
-      skBtn.addEventListener('click', (e) => { e.stopPropagation(); rebuildSkillPopover(true); if (skPop.children.length > 0) skPop.classList.toggle('open'); if (spPop) spPop.classList.remove('open'); });
-    }
-    setInterval(() => rebuildSkillPopover(false), 500);
-  }
-  const gc = document.getElementById('game-canvas');
-  if (gc && !IS_MOBILE) gc.addEventListener('mousedown', () => { try { if (G.dcUnitId && document.pointerLockElement !== gc && gc.requestPointerLock) gc.requestPointerLock(); } catch (_) {} });
-  function activate3DEngine() {
-    try {
-      if (ENGINE3D && ENGINE3D.init && !ENGINE3D.isReady()) ENGINE3D.init();
-      if (ENGINE3D && ENGINE3D.isReady()) {
-        if (!G.settings || G.settings.renderMode !== '2d' || G.dcUnitId) {
-          G.is3D = true;
-          const wcv = document.getElementById('webgl-canvas');
-          if (wcv) wcv.style.display = 'block';
-          const b3d = document.getElementById('btn-3d');
-          if (b3d) { b3d.classList.add('active'); b3d.textContent = '3D 视角'; }
-          ENGINE3D.resize();
-          if (G.map && ENGINE3D.buildMap) ENGINE3D.buildMap();
-        }
-      }
-    } catch (_) {}
-  }
-  function ensureThreeLoaded() {
-    if (window.THREE) { activate3DEngine(); _threeReady = true; _checkBootDone(); return; }
-    const urls = [
-      'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js',
-      'https://unpkg.com/three@0.128.0/build/three.min.js',
-      'https://cdn.bootcdn.net/ajax/libs/three.js/r128/three.min.js'
-    ];
-    let idx = 0, done = false;
-    setTimeout(() => { if (!_threeReady) { _threeReady = true; _checkBootDone(); } }, 4500);
-    function tryNext() {
-      if (done || window.THREE || idx >= urls.length) { if (window.THREE) activate3DEngine(); _threeReady = true; _checkBootDone(); return; }
-      const s = document.createElement('script'); s.src = urls[idx++]; s.async = true;
-      const timer = setTimeout(() => { if (!window.THREE && !done) { s.onload = s.onerror = null; tryNext(); } }, 2500);
-      s.onload = () => {
-        clearTimeout(timer); done = true;
-        activate3DEngine();
-        _threeReady = true;
-        if (window.__WF_BOOT_SET__) window.__WF_BOOT_SET__(94, '3D 战场引擎已就绪…');
-        _checkBootDone();
-      };
-      s.onerror = () => { clearTimeout(timer); tryNext(); };
-      document.head.appendChild(s);
-    }
-    setTimeout(() => { if (!window.THREE) tryNext(); else { activate3DEngine(); _threeReady = true; _checkBootDone(); } }, 350);
-  }
-  ensureThreeLoaded();
-  // 51.LA V6 Analytics
-  function load51LA() {
-    if (document.getElementById('LA_COLLECT')) return;
-    const s = document.createElement('script');
-    s.id = 'LA_COLLECT'; s.charset = 'UTF-8'; s.async = true;
-    s.src = 'https://sdk.51.la/js-sdk-pro.min.js';
-    s.onload = () => { try { if (window.LA && typeof window.LA.init === 'function') window.LA.init({ id: '3SBRyMUV8HNAWomW', ck: '3SBRyMUV8HNAWomW' }); } catch (_) {} };
-    document.head.appendChild(s);
-  }
-  if ('requestIdleCallback' in window) requestIdleCallback(load51LA, { timeout: 1500 }); else setTimeout(load51LA, 400);
-})();
 })();
 </script>
 <div id="wf-loading-mask" aria-live="polite"><div class="wf-spinner"></div><div id="wf-loading-text">正在加载…</div></div>
@@ -1835,8 +1630,8 @@ body.touch-ui #btn-dc-fire { width: 78px !important; height: 78px !important; }
  <div id="portrait-tip">
  <div style="font-size:15px;font-weight:900;letter-spacing:2px;color:#d4a748;border:1px solid #d4a748;padding:6px 14px;border-radius:6px;">LANDSCAPE MODE</div>
  <div style="font-size:16px;font-weight:800;color:#ffe08a;">建议横屏体验 3D 战场与直接手操</div>
- <div style="font-size:12.5px;color:#b8c7ae;max-width:300px;line-height:1.5;">横屏下左手虚拟摇杆驾驶、右手滑动精密瞄准装甲弱点，视野更开阔、微操更顺手。</div>
- <button type="button" class="btn gold" id="btn-dismiss-portrait" style="padding:8px 18px;font-size:13px;">继续竖屏游玩</button>
+ <div style="font-size:12.5px;color:#b8c7ae;max-width:300px;line-height:1.5;">横屏下左手虚拟摇杆驾驶、右手滑动精密瞄准装甲弱点，视野更开阔、微操更顺手。（QQ/微信内置浏览器如未自动旋转，可先点下方直接进入）</div>
+ <button type="button" class="btn gold" id="btn-dismiss-portrait" onclick="var p=document.getElementById('portrait-tip');if(p)p.classList.add('dismissed');" style="padding:10px 22px;font-size:14px;">继续竖屏游玩</button>
  </div>
  <div id="mobile-squad-strip"></div>
  <div id="mobile-speed-pop" class="wf-mobile-pop" aria-label="倍速选择">
@@ -1861,8 +1656,7 @@ body.touch-ui #btn-dc-fire { width: 78px !important; height: 78px !important; }
  <button type="button" id="mobile-callin-toggle" title="展开/收起3项战场支援"><span>支援▾</span></button>
  <button type="button" class="mtool-btn" id="mtool-zoom-in" title="放大视野"><span style="font-size:18px;line-height:1;">+</span><span style="font-size:10px;">放大</span></button>
  <button type="button" class="mtool-btn" id="mtool-zoom-out" title="缩小视野"><span style="font-size:18px;line-height:1;">-</span><span style="font-size:10px;">缩小</span></button>
- <button type="button" class="mtool-btn" id="mtool-ammo" title="切换弹种/武器"><span style="font-size:11px;">切弹</span><span id="mtool-ammo-sub" style="font-size:10px;color:#ffd166;">AP</span></button>
- <button type="button" class="mtool-btn" id="mtool-speed" title="调整战斗倍速"><span id="mtool-speed-val" style="font-size:10.5px;color:#e6dcc6;">1.0x</span><span style="font-size:9px;">▾</span></button>
+  <button type="button" class="mtool-btn" id="mtool-speed" title="调整战斗倍速"><span id="mtool-speed-val" style="font-size:10.5px;color:#e6dcc6;">1.0x</span><span style="font-size:9px;">▾</span></button>
  <button type="button" class="mtool-btn" id="mtool-pause" title="暂停/继续"><span style="font-size:10.5px;">暂停</span></button>
  </div>
  <div id="dc-touch-overlay">
@@ -1881,8 +1675,7 @@ body.touch-ui #btn-dc-fire { width: 78px !important; height: 78px !important; }
  <div id="dc-gun-cluster">
  <div id="dc-shell-strip"></div>
  <div class="dc-gun-row">
- <button type="button" class="dc-sub-btn" id="btn-dc-coax"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/></svg><span style="font-size:10px;">机枪/雷</span></button>
- <button type="button" id="btn-dc-fire"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>开火</span><span id="dc-fire-sub" style="font-size:10px;font-weight:700;">就绪</span></button>
+  <button type="button" id="btn-dc-fire"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>开火</span><span id="dc-fire-sub" style="font-size:10px;font-weight:700;">就绪</span></button>
  </div>
  </div>
  </div>
@@ -2451,12 +2244,12 @@ body.touch-ui #btn-dc-fire { width: 78px !important; height: 78px !important; }
  <button type="button" class="btn wf-back-top" data-nav-page="page-home">← 返回</button>
  </div>
  <div class="tut-step-list">
- <div class="tut-step-card"><strong>1. 镜头移动与 3D 视角观察</strong>使用 <span class="kbd">WASD</span>平移镜头、<span class="kbd">Q/E</span>旋转 3D 视角、鼠标滚轮缩放，随时看清地形高低差。</div>
- <div class="tut-step-card"><strong>2. 选中单位与行军路径</strong>左键点选/框选部队（或按 <span class="kbd">F1</span>/<span class="kbd">F2</span>选中编队），右键点击地面行军，按住 <span class="kbd">Shift</span>+右键规划多段路径，<span class="kbd">Backspace</span>撤回，<span class="kbd">H</span>立即停止。</div>
- <div class="tut-step-card"><strong>3. 步兵进驻建筑与掩体</strong>选中步兵右键点击完整建筑即可进驻，获得 70% 减伤与全向射击视野；依托战壕同样提供高额方向性掩护。</div>
- <div class="tut-step-card"><strong>4. 弹种切换与精准歼敌</strong>选中坦克按 <span class="kbd">1</span>切换 AP 穿甲弹打击装甲目标、按 <span class="kbd">4</span>切换 HE 高爆弹杀伤步兵，或按 <span class="kbd">X</span>+右键执行攻击移动。</div>
- <div class="tut-step-card"><strong>5. 体验直接手操模式</strong>选中单位按 <span class="kbd">Enter</span>（或双击单位）进入直接手操：<span class="kbd">WASD</span>驾驶、鼠标瞄准左键开火、<span class="kbd">Shift</span>开炮镜，再按 <span class="kbd">Enter</span>退出。</div>
- <div class="tut-step-card"><strong>6. 夺取战略据点结业</strong>将部队推进至中央 A 号训练据点占领圈内，等待绿色进度环填满或全歼靶标部队，完成新兵结业！</div>
+ <div class="tut-step-card"><strong>1. 单指拖图与顶栏缩放</strong>单指在战场滑动即可平移镜头，点击右上顶栏 <span class="kbd">+</span>/<span class="kbd">-</span> 缩放视野，随时看清地形高低差。</div>
+ <div class="tut-step-card"><strong>2. 点选、双指框选与行军</strong>单指轻点选中单位，<strong>两根手指同时按屏</strong>可拉出绿框多选部队；选中后轻点地面行军，底部「停止」可随时急停。</div>
+ <div class="tut-step-card"><strong>3. 步兵进驻建筑与掩体</strong>选中步兵后轻点完整建筑即可进驻，获得 70% 减伤与全向视野；移至战壕后方同样提供方向性掩护。</div>
+ <div class="tut-step-card"><strong>4. 切弹、技能与详情抽屉</strong>点右上顶栏弹种切换 <span class="kbd">AP</span>/<span class="kbd">HE</span>，点底部「▲ 详情」上滑查看装甲模块，有投掷物或专属技能时会显示「技能 ▾」。</div>
+ <div class="tut-step-card"><strong>5. 体验手机直接手操</strong>选中单位点底部「手操」（或双击单位）：左手摇杆移动/驾驶，右侧滑屏转向瞄准，右下红色按钮开火，右上可开「炮镜」。</div>
+ <div class="tut-step-card"><strong>6. 夺取战略据点结业</strong>指挥部队推进至中央 A 号训练据点占领圈内，等待占领进度填满或全歼靶标部队，完成新兵结业！</div>
  </div>
  <div class="subpage-footer" style="margin-top:auto;">
  <span style="font-size:12px;color:#9eb096;">教学关卡中敌方靶标不会主动呼叫增援，您可以从容练习每一项战术动作。</span>
@@ -2562,6 +2355,10 @@ body.touch-ui #btn-dc-fire { width: 78px !important; height: 78px !important; }
  <option value="on">始终开启 (手机/平板)</option>
  <option value="off">关闭 (纯键鼠)</option>
  </select>
+ </div>
+ <div class="set-row">
+ <span>版本切换（电脑版 / 手机版）</span>
+ <a href="mobile.html?ui=mobile" class="btn" style="text-decoration:none;display:inline-flex;align-items:center;padding:4px 12px;">切换到手机触屏版</a>
  </div>
  <div class="set-row">
  <span>非手操时智能自动切弹 (AP/HE)</span>
@@ -3152,7 +2949,7 @@ const Radio = {
  osc.frequency.exponentialRampToValueAtTime(840, now + 0.055);
  gain.gain.setValueAtTime(0.04, now);
  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
- osc.connect(gain); gain.connect(this.sfxGain || ctx.destination);
+ osc.connect(gain); gain.connect(SFX.sfxGain || ctx.destination);
  osc.start(now); osc.stop(now + 0.07);
  } catch (_) {}
  },
@@ -4019,7 +3816,7 @@ function openUnitDetailModal(unitId, liveUnit = null) {
  <div class="udm-kv"><span>最大射程</span><span>${w.rangeM} m</span></div>
  <div class="udm-kv"><span>装填时间</span><span>${w.reload} s</span></div>
  <div class="udm-kv"><span>散布精度</span><span>${w.dispDeg}°</span></div>
- <div class="udm-kv"><span>副武器</span><span>${u.hasMG ? (u.mgFast ? '高频机枪' : '同轴机枪') : '无'}</span></div>
+ 
  </div>
  <table class="udm-table">
  <thead><tr><th>弹种</th><th>载弹</th><th>10/100/200m 穿深</th><th>初速</th></tr></thead>
@@ -4107,6 +3904,8 @@ function buildCustomMapData(cfg) {
  }
  }
  }
+ }
+ }
  for (const riv of m.rivers) {
  let acc = 0, nextFord = isMicro ? 380 : 620;
  for (let j = 0; j < riv.length - 1; j++) {
@@ -4121,8 +3920,6 @@ function buildCustomMapData(cfg) {
  if (riv.length >= 2 && !m.bridges.some(br => getRiverDistInfo(riv, br.x, br.y).dist < 90)) {
  const mi = Math.floor((riv.length - 1) / 2), a = riv[mi], b = riv[mi + 1];
  m.bridges.push({ x: (a.x+b.x)/2, y: (a.y+b.y)/2, w: 132, h: 78, angle: Math.atan2(b.y-a.y, b.x-a.x) + Math.PI/2, ford: true });
- }
- }
  }
  }
  // Auto-deconflict roads & railroads around hills, clean trenches around roads, and populate 3D trees in forests
@@ -5520,9 +5317,9 @@ class Unit {
 function getFactionRoleWeapon(faction, role) {
  const map = {
  ussr: { leader: 'ppsh41', lmg: 'mosin_dp', at: 'ptrs41', rifle: 'mosin_dp' },
- ger: { leader: 'mp40', lmg: 'kar98_mg42', at: 'panzerschreck', rifle: 'kar98_mg42' },
- usa: { leader: 'thompson', lmg: 'garand_bar', at: 'bazooka', rifle: 'garand_bar' },
- uk: { leader: 'sten', lmg: 'enfield_bren', at: 'piat', rifle: 'enfield_bren' }
+ ger: { leader: 'kar98_mg42', lmg: 'kar98_mg42', at: 'panzerschreck', rifle: 'kar98_mg42' },
+ usa: { leader: 'thompson', lmg: 'garand_bar', at: 'bazooka_m9', rifle: 'garand_bar' },
+ uk: { leader: 'enfield_bren', lmg: 'enfield_bren', at: 'piat_uk', rifle: 'enfield_bren' }
  }[faction] || { leader: 'ppsh41', lmg: 'mosin_dp', at: 'ptrs41', rifle: 'mosin_dp' };
  const wk = map[role];
  return (wk && WEAPONS[wk]) ? wk : null;
@@ -6198,7 +5995,8 @@ function bailOutSelected() {
  if (!u.alive || u.abandoned || u.side !== 'p1' || u.spec.kind === 'infantry' || !G.selectedIds.has(u.id)) continue;
  if (u.crew <= 0) continue;
  const crewCount = Math.min(2, u.crew);
- const crewType = { ussr: 'ussr_smg', ger: 'ger_smg', usa: 'usa_smg', uk: 'uk_smg' }[u.faction] || 'ussr_smg';
+ const rawCrew = { ussr: 'ussr_smg', ger: 'ger_grenadier', usa: 'usa_rifle', uk: 'uk_rifle' }[u.faction] || 'ussr_smg';
+ const crewType = UNIT_TYPES[rawCrew] ? rawCrew : 'ussr_smg';
  for (let i = 0; i < crewCount; i++) {
  const cu = new Unit(crewType, 'p1', clamp(u.x + (i ? 22 : -22), 45, WORLD_W - 45), clamp(u.y + 18, 45, WORLD_H - 45), u.angle);
  cu.role = 'crew'; cu.roleLabel = '坦克车组'; cu.hp = 85; cu.maxHp = 85; cu.grenades = 1;
@@ -6934,7 +6732,7 @@ function updateUnit(u, dt) {
  G.mouse.wy = clamp(u.y + Math.sin(G.dcAimYaw) * G.dcAimDist, 20, WORLD_H - 20);
  G.mouse.sx = (canvas.clientWidth || window.innerWidth) * 0.5; G.mouse.sy = (canvas.clientHeight || window.innerHeight) * 0.5;
  if (G.mouse.leftDown || G.touchFire) fireMainWeapon(u, G.mouse.wx, G.mouse.wy);
- if (G.mouse.rightDown || G.touchCoax || (!G.dcSight && (G.keys['ShiftLeft'] || G.keys['ShiftRight']))) fireCoaxMG(u);
+ // Secondary/coax weapon removed in Direct Control
  leaveTrackMarks(u, dt);
  return;
  }
@@ -7525,10 +7323,11 @@ const ENGINE3D = (() =>{
  try {
  const wcv = document.getElementById('webgl-canvas');
  if (!wcv) return false;
- renderer = new THREE.WebGLRenderer({ canvas: wcv, antialias: true, powerPreference: 'high-performance' });
- renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+ const isMobGpu = (window.__WF_EDITION__ === 'mobile') || Boolean(G && G.touchUI);
+ renderer = new THREE.WebGLRenderer({ canvas: wcv, antialias: !isMobGpu, powerPreference: 'high-performance' });
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobGpu ? 1.35 : 2));
  renderer.shadowMap.enabled = true;
- renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+ renderer.shadowMap.type = isMobGpu ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
  renderer.toneMapping = THREE.ACESFilmicToneMapping;
  renderer.toneMappingExposure = 1.02;
  scene = new THREE.Scene();
@@ -7564,8 +7363,9 @@ const ENGINE3D = (() =>{
  sunLight = new THREE.DirectionalLight(0xf2e6d0, 1.44);
  sunLight.position.set(600, 950, 480);
  sunLight.castShadow = true;
- sunLight.shadow.mapSize.width = 2048;
- sunLight.shadow.mapSize.height = 2048;
+ const shSz = ((window.__WF_EDITION__ === 'mobile') || Boolean(G && G.touchUI)) ? 1024 : 2048;
+ sunLight.shadow.mapSize.width = shSz;
+ sunLight.shadow.mapSize.height = shSz;
  sunLight.shadow.camera.near = 100;
  sunLight.shadow.camera.far = 2600;
  const d = 820;
@@ -8040,6 +7840,21 @@ const ENGINE3D = (() =>{
  return h;
  }
  function clearGroup(grp) {
+ const sharedMats = new Set(Object.values(matCache));
+ grp.traverse(obj => {
+ if (obj.geometry && obj.geometry !== matCache._pGeo && typeof obj.geometry.dispose === 'function') {
+ try { obj.geometry.dispose(); } catch (_) {}
+ }
+ if (obj.material) {
+ const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+ for (const m of mats) {
+ if (m && !sharedMats.has(m)) {
+ if (m.map && typeof m.map.dispose === 'function') { try { m.map.dispose(); } catch (_) {} }
+ if (typeof m.dispose === 'function') { try { m.dispose(); } catch (_) {} }
+ }
+ }
+ }
+ });
  while (grp.children.length >0) grp.remove(grp.children[0]);
  }
  function buildMap() {
@@ -9755,9 +9570,11 @@ const ENGINE3D = (() =>{
  let pm = projPool[pi];
  if (!pm) { pm = new THREE.Mesh(pGeo, pMatAP); fxGroup.add(pm); projPool.push(pm); }
  pm.visible = true;
- const isHeavy = (p.shellType === 'HE' || p.isArtillery);
+ const isArty = Boolean(p.indirect || p.rocket);
+ const isHeavy = Boolean(isArty || (p.shell && p.shell.shellType === 'HE'));
  pm.material = isHeavy ? pMatHE : pMatAP;
- const arcH = p.isArtillery ? Math.sin(clamp(p.traveled / Math.max(1, p.maxDist), 0, 1) * Math.PI) * 165 : 12;
+ const traveled = Math.hypot(p.x - (p.startX != null ? p.startX : p.x), p.y - (p.startY != null ? p.startY : p.y));
+ const arcH = isArty ? Math.sin(clamp(traveled / Math.max(1, p.maxDist || 1), 0, 1) * Math.PI) * (p.isGrenade ? 48 : 165) : 12;
  pm.position.set(p.x, getTerrainY(p.x, p.y) + arcH, p.y);
  pm.scale.set(isHeavy ? 20 : 15, isHeavy ? 2.1 : 1.35, isHeavy ? 2.1 : 1.35);
  pm.rotation.y = -Math.atan2(p.vy, p.vx);
@@ -9890,14 +9707,15 @@ const ENGINE3D = (() =>{
  let ei = 0;
  for (let k = 0; k < G.particles.length && ei < 64; k++) {
  const pt = G.particles[k];
- if (!pt || pt.life <= 0 || (pt.r || 0) < 3) continue;
+ const ptR = pt ? (pt.r || pt.size || 0) : 0;
+ if (!pt || pt.life <= 0 || ptR < 2.2) continue;
  let em = expPool[ei];
  const isFire = pt.color && (pt.color.includes('ff') || pt.color.includes('fa') || pt.color.includes('f5'));
  if (!em) { em = new THREE.Sprite(matCache._volFireMat); fxGroup.add(em); expPool.push(em); }
  em.visible = true;
  em.material = isFire ? matCache._volFireMat : matCache._volSootMat;
  const lifeFrac = clamp(pt.life / (pt.maxLife || 1), 0, 1);
- const r = clamp((pt.r || 6) * (isFire ? 2.6 : 3.2) * (1.25 - lifeFrac * 0.35), 6, 86);
+ const r = clamp((ptR || 6) * (isFire ? 2.6 : 3.2) * (1.25 - lifeFrac * 0.35), 6, 86);
  em.position.set(pt.x, getTerrainY(pt.x, pt.y) + 7 + (1 - lifeFrac) * 36, pt.y);
  em.scale.set(r, r, 1);
  ei++;
@@ -9941,6 +9759,7 @@ const ENGINE3D = (() =>{
  return {
  init, resize, buildMap, renderFrame, screenToWorld3D, worldToScreen3D, pickBuilding3D,
  flash, shake,
+ setPixelRatio: (r) => { if (renderer) renderer.setPixelRatio(r); },
  isReady: () =>ready
  };
 })();
@@ -9992,12 +9811,13 @@ function render3DOverlay(cw, ch) {
  if (!pm) continue;
  ctx.save();
  ctx.translate(pm.x, pm.y);
- ctx.fillStyle = mn.type === 'atmine' ? 'rgba(255,140,50,0.85)' : 'rgba(255,220,70,0.85)';
+ const isATMine = (mn.kind === 'AT' || mn.type === 'atmine');
+ ctx.fillStyle = isATMine ? 'rgba(255,140,50,0.85)' : 'rgba(255,220,70,0.85)';
  ctx.strokeStyle = '#141812'; ctx.lineWidth = 1.2;
  ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(6, 0); ctx.lineTo(0, 6); ctx.lineTo(-6, 0); ctx.closePath();
  ctx.fill(); ctx.stroke();
  ctx.font = 'bold 8.5px FangSong, STFangsong, SimSun, serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff5d6';
- ctx.fillText(mn.type === 'atmine' ? 'AT雷' : 'AP雷', 0, -9);
+ ctx.fillText(isATMine ? 'AT雷' : 'AP雷', 0, -9);
  ctx.restore();
  }
  }
@@ -11638,7 +11458,53 @@ const _handleCanvasPointerUp = e =>{
  }
  if (wasTracked && !G.dcUnitId && _tState.mode === 'one' && !_tState.moved) {
  const rect = canvas.getBoundingClientRect();
- const w = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
+ const sxT = e.clientX - rect.left, syT = e.clientY - rect.top;
+ const w = screenToWorld(sxT, syT);
+ if (G.orderMode && G.orderMode.startsWith('callin_')) {
+  executeCallin(G.orderMode.replace('callin_', ''), w.x, w.y);
+  G.orderMode = null; _tState.mode = 'none'; return;
+ }
+ if ((G.orderMode === 'grenade' || G.orderMode === 'smoke' || G.orderMode === 'molotov') && G.selectedIds.size > 0) {
+  const kind = G.orderMode === 'grenade' ? 'frag' : G.orderMode;
+  const inf = G.units.find(u => u.alive && G.selectedIds.has(u.id) && (kind === 'frag' ? u.grenades > 0 : (kind === 'smoke' ? u.smokeGrenades > 0 : u.molotovs > 0)));
+  if (inf) throwGrenade(inf, w.x, w.y, kind);
+  G.orderMode = null; _tState.mode = 'none'; return;
+ }
+ if (G.orderMode === 'firearc' && G.selectedIds.size > 0) {
+  G.units.forEach(u => {
+   if (u.alive && G.selectedIds.has(u.id) && !u.spec.isSupply) {
+    u.fireArc = { angle: Math.atan2(w.y - u.y, w.x - u.x), halfWidth: 0.52 };
+    spawnFloatText(u.x, u.y - 24, '已锁定伏击射界 (±30°)', '#ffd166', 11);
+   }
+  });
+  G.orderMode = null; _tState.mode = 'none'; return;
+ }
+ if (G.orderMode === 'board' && G.selectedIds.size > 0) {
+  const veh = G.units.find(u => u.alive && !u.abandoned && u.side === 'p1' && u.cargoCapacity > 0 && dist(w.x, w.y, u.x, u.y) < u.radius + 32);
+  if (veh) {
+   G.units.forEach(u => { if (u.alive && G.selectedIds.has(u.id) && u.spec.kind === 'infantry') u.pendingBoardId = veh.id; });
+   spawnFloatText(veh.x, veh.y - 24, '步兵前往登车', '#8be07b', 11);
+  }
+  G.orderMode = null; _tState.mode = 'none'; return;
+ }
+ if (G.orderMode === 'tow' && G.selectedIds.size > 0) {
+  const tr = G.units.find(u => u.alive && G.selectedIds.has(u.id) && u.canTow && !u.towingId);
+  const gun = G.units.find(u => u.alive && !u.abandoned && u.side === 'p1' && u.isTowable && !u.towedById && dist(w.x, w.y, u.x, u.y) < u.radius + 32);
+  if (tr && gun) { tr.pendingTowGunId = gun.id; spawnFloatText(gun.x, gun.y - 22, '前往挂接火炮', '#ffd166', 11); }
+  else spawnFloatText(w.x, w.y - 16, '请点击友军反坦克炮/火炮', '#f7c768', 11);
+  G.orderMode = null; _tState.mode = 'none'; return;
+ }
+ if ((G.orderMode === 'trench' || G.orderMode === 'atmine' || G.orderMode === 'apmine') && G.selectedIds.size > 0) {
+  const eng = G.units.find(u => u.alive && G.selectedIds.has(u.id) && u.spec.isEngineer);
+  if (eng) {
+   const ang = Math.atan2(w.y - eng.y, w.x - eng.x);
+   const dur = G.orderMode === 'trench' ? 3.5 : 2.0;
+   eng.engTask = { type: G.orderMode, x: w.x, y: w.y, angle: ang, progress: 0, duration: dur };
+   const lbl = G.orderMode === 'trench' ? '前往挖掘战壕' : (G.orderMode === 'atmine' ? '前往埋反坦雷' : '前往埋反步雷');
+   spawnFloatText(w.x, w.y - 18, lbl, '#8be07b', 11);
+  }
+  G.orderMode = null; _tState.mode = 'none'; return;
+ }
  let hitFriendly = null;
  for (const u of G.units) {
  if (u.alive && u.side === 'p1' && dist(w.x, w.y, u.x, u.y) < u.radius + 26) { hitFriendly = u; break; }
@@ -12920,8 +12786,8 @@ function applyGameSettings(showNotice = true) {
  const muteBtn = document.getElementById('btn-mute');
  if (muteBtn) { muteBtn.classList.toggle('active', !SFX.sfxMuted); }
  SFX.bgmMuted = !st.bgm;
- if (SFX.bgmMaster && SFX.ctx) {
- try { SFX.bgmMaster.gain.setTargetAtTime(SFX.bgmMuted ? 0 : 0.34, SFX.ctx.currentTime, 0.08); } catch (e) {}
+ if (SFX.bgmGain && SFX.ctx) {
+ try { SFX.bgmGain.gain.setTargetAtTime(SFX.bgmMuted ? 0.0001 : Math.max(0.0001, SFX.bgmVol || 0.34), SFX.ctx.currentTime, 0.08); } catch (e) {}
  }
  const bgmBtn = document.getElementById('btn-bgm');
  if (bgmBtn) bgmBtn.classList.toggle('active', !SFX.bgmMuted);
@@ -12991,34 +12857,34 @@ const TUT = {
 };
 const TUT_STEPS = [
  {
- title: '步骤 1：镜头移动与 3D 视角观察',
- body: '欢迎来到新兵训练营！按住 <span class="kbd">W</span><span class="kbd">A</span><span class="kbd">S</span><span class="kbd">D</span>平移战场镜头，按 <span class="kbd">Q</span>/ <span class="kbd">E</span>旋转 3D 视角，滚动鼠标滚轮可拉近特写或拉远全局。',
- goal: ' 目标：使用 WASD 平移镜头，或按 Q / E 旋转一下视角'
+  title: '步骤 1：移动镜头与缩放视野',
+  body: '欢迎来到新兵训练营！按 <span class="kbd">W</span><span class="kbd">A</span><span class="kbd">S</span><span class="kbd">D</span> 或方向键平移镜头，<strong>鼠标滚轮</strong>拉近特写或拉远全局，按住<strong>鼠标中键</strong>（或 Alt+左键）可旋转 3D 视角。',
+  goal: ' 目标：平移一次战场镜头'
  },
  {
- title: '步骤 2：选中坦克与下达行军命令',
- body: '左键点击我方 <strong>T-34-85 坦克</strong>（或直接按 <span class="kbd">F1</span>选中 1 号编队），然后<strong>右键点击</strong>前方公路位置下达行军命令。提示：按住 <span class="kbd">Shift</span>+右键可规划多段路径点，按 <span class="kbd">Backspace</span>撤回，按 <span class="kbd">H</span>立即停止。',
- goal: ' 目标：选中 T-34-85 坦克并右键指挥其向前推进'
+  title: '步骤 2：选中坦克并下达行军',
+  body: '<strong>左键点击或框选</strong>我方 <strong>T-34-85 坦克</strong>，再<strong>右键点击前方公路地面</strong>即可下达行军命令（按住右键拖动可指定车体朝向）！',
+  goal: ' 目标：选中 T-34-85 坦克并右键点击前方公路让其推进'
  },
  {
- title: '步骤 3：步兵进驻建筑获得掩护',
- body: '步兵在开阔地极易被压制！请左键选中我方<strong>步枪班</strong>（或按 <span class="kbd">F2</span>），然后<strong>右键点击</strong>公路北侧的完整农舍建筑，让步兵进驻屋内（获得 70% 减伤与全向射击视野），或移动至公路南侧战壕后方。',
- goal: ' 目标：指挥步枪班进驻公路旁农舍，或进入南侧战壕掩体'
+  title: '步骤 3：步兵进驻建筑获得掩护',
+  body: '步兵在开阔地极易被压制！左键选中我方<strong>步枪班</strong>，再<strong>右键点击公路北侧完整农舍</strong>即可进驻（70% 减伤与全向视野），或移至南侧战壕后方。',
+  goal: ' 目标：指挥步枪班进驻公路旁农舍，或进入南侧战壕掩体'
  },
  {
- title: '步骤 4：切换弹种与火力歼敌',
- body: '选中 T-34-85 坦克，按 <span class="kbd">1</span>切换 <strong>AP 穿甲弹</strong>（专克装甲），按 <span class="kbd">4</span>切换 <strong>HE 高爆弹</strong>（专克步兵与建筑）。右键点击前方公路上的敌方 <strong>Sd.Kfz.222 侦察靶车</strong>（或按 <span class="kbd">X</span>+右键攻击移动），将其摧毁！',
- goal: ' 目标：使用坦克击毁前方的敌方侦察靶车'
+  title: '步骤 4：切换弹种与火力歼敌',
+  body: '选中 T-34-85 坦克，在底部状态栏或按数字键切换 <strong>AP 穿甲弹</strong>（克装甲）或 <strong>HE 高爆弹</strong>（克步兵），再<strong>右键点击敌方 Sd.Kfz.222 侦察靶车</strong>集火（或按 <span class="kbd">A</span>+左键攻击移动）将其摧毁！',
+  goal: ' 目标：使用坦克击毁前方的敌方侦察靶车'
  },
  {
- title: '步骤 5：体验直接手操模式',
- body: '《战争工坊》支持随时接管任意单兵或坦克！选中任意我方单位后按 <span class="kbd">Enter</span>键（或直接双击单位）进入<strong>直接手操</strong>：用 <span class="kbd">WASD</span>驾驶、鼠标瞄准左键开火、按 <span class="kbd">Shift</span>开启炮镜。体验后可再按 <span class="kbd">Enter</span>或 <span class="kbd">Esc</span>退出。',
- goal: ' 目标：按 Enter 键（或双击单位）进入一次直接手操模式'
+  title: '步骤 5：体验直接手操模式',
+  body: '选中任意我方单位后，<strong>双击单位</strong>（或按 <span class="kbd">E</span>）即可接管：<strong>WASD</strong> 驾驶/移动、<strong>鼠标</strong>瞄准、<strong>左键</strong>主炮开火、<strong>Shift</strong> 开炮镜、<strong>Esc</strong> 退出手操。',
+  goal: ' 目标：双击任意我方单位（或按 E）进入一次直接手操'
  },
  {
- title: '步骤 6：夺取战略据点，完成结业！',
- body: '最后一项考核：指挥你的部队开进前方中央的 <strong>A 号训练据点</strong>占领圈内（屏幕中显眼的黄色/绿色圆环），等待占领进度条填满，或彻底消灭剩余敌方靶标，即可光荣结业！',
- goal: ' 目标：占领 A 号训练据点，或消灭全部敌方靶标'
+  title: '步骤 6：夺取战略据点，完成结业！',
+  body: '最后一项考核：指挥你的部队开进中央的 <strong>A 号训练据点</strong>占领圈内（黄色/绿色圆环），等待占领进度条填满，或消灭剩余敌方靶标即可光荣结业！',
+  goal: ' 目标：占领 A 号训练据点，或消灭全部敌方靶标'
  }
 ];
 function renderTutorialHUD() {
@@ -13397,7 +13263,7 @@ document.getElementById('btn-end-restart').addEventListener('click', () =>{
 // ============================================================================
 // DYNAMIC CONQUEST MODE (Persistent Veteran Roster, Captured Equipment, Tech Tree)
 // ============================================================================
-const CONQUEST_MAPS = ['kursk', 'stalingrad', 'normandy', 'el_alamein', 'ardennes', 'river_crossing'];
+const CONQUEST_MAPS = ['kursk', 'stalingrad', 'normandy', 'el_alamein', 'ardennes', 'twin_bridges'];
 const CONQUEST_STORAGE_KEY = 'gates_of_iron_conquest_v4';
 let CONQ = {
  p1Faction: 'ussr', p2Faction: 'ger', day: 1, mp: 420, rp: 2, techPhase: 1,
@@ -13783,8 +13649,8 @@ function applyTouchMode() {
  if (sel) sel.value = pref;
  const aa = document.getElementById('set-auto-ammo');
  if (aa && G.settings) aa.checked = G.settings.autoAmmo !== false;
- if (typeof ENGINE3D !== 'undefined' && ENGINE3D.renderer && ENGINE3D.renderer.setPixelRatio) {
- ENGINE3D.renderer.setPixelRatio(Math.min(G.touchUI ? 1.5 : 2.0, window.devicePixelRatio || 1));
+ if (typeof ENGINE3D !== 'undefined' && ENGINE3D.setPixelRatio) {
+ ENGINE3D.setPixelRatio(Math.min(G.touchUI ? 1.35 : 2.0, window.devicePixelRatio || 1));
  }
  updateDCTouchOverlay();
  updateMobileHUD();
@@ -14108,7 +13974,10 @@ function initMobileAndTouchControls() {
  aimPad.addEventListener('pointercancel', endAim);
  }
 }
-window.onload = () =>{
+let __wfAppBooted = false;
+function __wfInitApp() {
+ if (__wfAppBooted) return;
+ __wfAppBooted = true;
  // Wire 3D WebGL toggle, reset angle & 3D orbit/pitch controls
  const wcvEl = document.getElementById('webgl-canvas');
  const btn3d = document.getElementById('btn-3d');
@@ -14322,7 +14191,296 @@ window.onload = () =>{
  if (window.__WF_ON_MAIN_READY__) window.__WF_ON_MAIN_READY__();
  document.getElementById('pause-toast').classList.remove('show');
  requestAnimationFrame(loop);
-};
+}
+if (document.readyState === 'loading') {
+ document.addEventListener('DOMContentLoaded', () => setTimeout(__wfInitApp, 0), { once: true });
+} else {
+ setTimeout(__wfInitApp, 0);
+}
+
+// === EDITION WIRING (INSIDE MAIN IIFE SCOPE) ===
+(function() {
+  window.__WF_EDITION__ = 'pc';
+  const IS_MOBILE = false;
+  let _mainReady = false, _bgReady = false, _threeReady = false;
+  function _checkBootDone() {
+    if (_mainReady && _bgReady && _threeReady) {
+      if (window.__WF_BOOT_FINISH__) window.__WF_BOOT_FINISH__();
+    }
+  }
+  if (window.__WF_BOOT_SET__) window.__WF_BOOT_SET__(52, '主程序已加载，正在准备 3D 引擎…');
+  const bgEl = document.querySelector('.menu-bg-art');
+  if (!bgEl || bgEl.complete) {
+    _bgReady = true;
+  } else {
+    bgEl.addEventListener('load', () => { _bgReady = true; if (window.__WF_BOOT_SET__) window.__WF_BOOT_SET__(74, '战场背景已就绪…'); _checkBootDone(); }, { once: true });
+    bgEl.addEventListener('error', () => { _bgReady = true; _checkBootDone(); }, { once: true });
+    setTimeout(() => { _bgReady = true; _checkBootDone(); }, 2500);
+  }
+  window.__WF_ON_MAIN_READY__ = function() {
+    _mainReady = true;
+    if (window.THREE) { activate3DEngine(); _threeReady = true; }
+    if (window.__WF_BOOT_SET__) window.__WF_BOOT_SET__(82, '正在初始化 3D 渲染与音效…');
+    _checkBootDone();
+  };
+  const loadMask = document.getElementById('wf-loading-mask');
+  const loadText = document.getElementById('wf-loading-text');
+  ['btn-start-game','btn-start-micro','btn-start-custom-map','btn-start-tutorial','btn-start-conquest','btn-quick-start'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('click', () => {
+      if (loadText) loadText.textContent = '正在部署战场…';
+      if (loadMask) loadMask.classList.add('show');
+      setTimeout(() => { if (loadMask) loadMask.classList.remove('show'); }, 1200);
+    }, true);
+  });
+  const origStartBattle = startBattle;
+  startBattle = function(...args) {
+    if (window.THREE && ENGINE3D) {
+      if (!ENGINE3D.isReady() && ENGINE3D.init) ENGINE3D.init();
+      if (ENGINE3D.isReady() && (!G.settings || G.settings.renderMode !== '2d')) {
+        G.is3D = true;
+        const wcv = document.getElementById('webgl-canvas');
+        if (wcv) wcv.style.display = 'block';
+        const b3d = document.getElementById('btn-3d');
+        if (b3d) { b3d.classList.add('active'); b3d.textContent = '3D 视角'; }
+      }
+    }
+    try { return origStartBattle.apply(this, args); }
+    finally {
+      requestAnimationFrame(() => { if (loadMask) loadMask.classList.remove('show'); });
+    }
+  };
+  if (!IS_MOBILE) {
+    document.body.classList.remove('touch-ui', 'has-fullscreen-btn');
+    const pwa = document.getElementById('pwa-install-tip'); if (pwa) pwa.remove();
+    const fsb = document.getElementById('btn-fullscreen'); if (fsb) fsb.style.display = 'none';
+    const dco = document.getElementById('dc-touch-overlay'); if (dco) dco.style.display = 'none';
+    G.touchUI = false; if (G.settings) G.settings.touchMode = 'off';
+  } else {
+    document.body.classList.add('touch-ui');
+    G.touchUI = true; if (G.settings) G.settings.touchMode = 'on';
+    if (/iPhone|iPod/i.test(navigator.userAgent)) { const fsb = document.getElementById('btn-fullscreen'); if (fsb) fsb.style.display = 'none'; document.body.classList.remove('has-fullscreen-btn'); }
+    // 1. Move #mobile-side-tools inline into #top-bar right before #btn-menu
+    const topBar = document.getElementById('top-bar');
+    const sideTools = document.getElementById('mobile-side-tools');
+    const menuBtn = document.getElementById('btn-menu');
+    if (topBar && sideTools) {
+      if (menuBtn && menuBtn.parentElement) menuBtn.parentElement.insertBefore(sideTools, menuBtn);
+      else topBar.appendChild(sideTools);
+      sideTools.classList.add('show');
+    }
+    // 2. Reparent #inspector-panel directly under #game-wrap so #bottom-dock NEVER hides it!
+    const gWrap = document.getElementById('game-wrap');
+    const inspPanel = document.getElementById('inspector-panel');
+    if (gWrap && inspPanel && inspPanel.parentElement !== gWrap) {
+      gWrap.appendChild(inspPanel);
+    }
+  }
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => {
+    document.addEventListener(ev, (e) => { e.preventDefault(); }, { passive: false });
+  });
+  document.addEventListener('dblclick', (e) => { e.preventDefault(); }, { passive: false });
+  function syncTopBarOffsets() {
+    const topBar = document.getElementById('top-bar'), botDock = document.getElementById('bottom-dock');
+    document.documentElement.style.setProperty('--wf-top-end', (topBar ? Math.ceil(topBar.getBoundingClientRect().bottom) : 36) + 'px');
+    document.documentElement.style.setProperty('--wf-dock-h', (botDock ? Math.ceil(botDock.getBoundingClientRect().height) : 72) + 'px');
+  }
+  syncTopBarOffsets(); window.addEventListener('resize', syncTopBarOffsets); window.addEventListener('orientationchange', () => setTimeout(syncTopBarOffsets, 150));
+  window.__WF_UNLOCK_AUDIO__ = function() {
+    try {
+      SFX.init();
+      if (SFX.ctx && SFX.ctx.state === 'suspended') SFX.ctx.resume().catch(() => {});
+      if (G.settings && SFX.setVolumes) SFX.setVolumes(G.settings.bgmVol ?? 0.8, G.settings.sfxVol ?? 0.85);
+      if (!SFX.bgmTimer && typeof SFX.startBGM === 'function') SFX.startBGM();
+    } catch (_) {}
+  };
+  window.__WF_UNLOCK_AUDIO__();
+  ['pointerdown','touchstart','mousedown','keydown','click'].forEach(ev => document.addEventListener(ev, window.__WF_UNLOCK_AUDIO__, { once: true, passive: true }));
+  document.addEventListener('click', (e) => {
+    const t = e.target && e.target.closest ? e.target.closest('button, .opt-card, .hub-card, select') : null;
+    if (t && !t.disabled && SFX && SFX.playClick) {
+      window.__WF_UNLOCK_AUDIO__();
+      SFX.playClick();
+    }
+  }, true);
+  if (IS_MOBILE) {
+    // Wire Mobile 视野 (LOS) toggle button
+    const mLosBtn = document.getElementById('mtool-los');
+    if (mLosBtn) {
+      mLosBtn.classList.toggle('active', !!G.showLOS);
+      mLosBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        G.showLOS = !G.showLOS;
+        mLosBtn.classList.toggle('active', G.showLOS);
+        const dLos = document.getElementById('btn-los');
+        if (dLos) dLos.classList.toggle('active', G.showLOS);
+      });
+    }
+    const spBtn = document.getElementById('mtool-speed');
+    const spPop = document.getElementById('mobile-speed-pop');
+    const spVal = document.getElementById('mtool-speed-val');
+    if (spBtn && spPop) {
+      spBtn.addEventListener('click', (e) => { e.stopPropagation(); spPop.classList.toggle('open'); const skp = document.getElementById('mobile-skill-pop'); if (skp) skp.classList.remove('open'); const ci = document.getElementById('callin-bar'); if (ci) ci.classList.remove('mobile-open'); });
+      spPop.querySelectorAll('[data-msp]').forEach(b => {
+        b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const v = Number(b.dataset.msp);
+          setSpeed(v);
+          if (spVal) spVal.textContent = v + 'x';
+          spPop.querySelectorAll('[data-msp]').forEach(x => x.classList.toggle('active', x === b));
+          spPop.classList.remove('open');
+        });
+      });
+    }
+    const drwBtn = document.getElementById('mcmd-drawer-toggle');
+    const inspPanel = document.getElementById('inspector-panel');
+    if (drwBtn && inspPanel) {
+      drwBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const open = inspPanel.classList.toggle('mobile-drawer-open');
+        if (open) { inspPanel.style.setProperty('display', 'flex', 'important'); inspPanel.style.setProperty('flex-direction', 'column', 'important'); }
+        else { inspPanel.style.setProperty('display', 'none', 'important'); }
+        drwBtn.textContent = open ? '▼ 收起' : '▲ 详情';
+        if (open) {
+          updateHUD();
+          if (spPop) spPop.classList.remove('open');
+          const skp = document.getElementById('mobile-skill-pop'); if (skp) skp.classList.remove('open');
+        }
+      });
+    }
+    const skBtn = document.getElementById('mcmd-skills');
+    const skPop = document.getElementById('mobile-skill-pop');
+    let _lastSkillSig = '';
+    function rebuildSkillPopover(force) {
+      if (!skPop) return;
+      const u = G.units.find(x => x.alive && G.selectedIds.has(x.id));
+      const revBtn = document.getElementById('mcmd-rev');
+      if (revBtn) revBtn.style.display = (u && u.spec.kind === 'infantry') ? 'none' : '';
+      if (!u) {
+        _lastSkillSig = '';
+        skPop.classList.remove('open');
+        if (skBtn) skBtn.style.display = 'none';
+        if (inspPanel) { inspPanel.classList.remove('mobile-drawer-open'); inspPanel.style.setProperty('display', 'none', 'important'); }
+        if (drwBtn) drwBtn.textContent = '▲ 详情';
+        return;
+      }
+      const items = [];
+      if (u.spec.kind === 'infantry') {
+        if (u.grenades > 0) items.push(['破片雷(' + u.grenades + ')', () => { G.orderMode = 'grenade'; }]);
+        if (u.smokeGrenades > 0) items.push(['烟雾雷(' + u.smokeGrenades + ')', () => { G.orderMode = 'smoke'; }]);
+        if (u.molotovs > 0) items.push(['燃烧瓶(' + u.molotovs + ')', () => { G.orderMode = 'molotov'; }]);
+        if (u.spec.isEngineer) {
+          items.push(['挖战壕', () => { G.orderMode = 'trench'; }]);
+          if (u.atMines > 0) items.push(['反坦雷(' + u.atMines + ')', () => { G.orderMode = 'atmine'; }]);
+          if (u.apMines > 0) items.push(['反步雷(' + u.apMines + ')', () => { G.orderMode = 'apmine'; }]);
+        }
+      } else {
+        const damaged = u.mods && (u.mods.tracks < 95 || u.mods.engine < 95 || u.mods.turret < 95 || u.mods.gun < 95);
+        if (damaged) items.push(['抢修', () => { repairSelected(); }]);
+        if (u.spec.kind === 'tank') items.push([u.hatchOpen ? '闭舱' : '开舱', () => { toggleHatchSelected(); }]);
+        if (u.isTowable) items.push([u.deployState === 'deployed' ? '收起火炮' : '架设火炮', () => { triggerDeployOrRecrewSelected(); }]);
+        if (u.ammo && (u.ammo.SMOKE || 0) > 0) items.push(['释放烟幕', () => { u.ammo.SMOKE--; G.smokes.push({ x: u.x, y: u.y, r: 78, life: 16, maxLife: 16 }); }]);
+      }
+      if (skBtn) skBtn.style.display = items.length > 0 ? '' : 'none';
+      const sig = u.id + '|' + items.map(x => x[0]).join(',');
+      if (!force && sig === _lastSkillSig) return;
+      _lastSkillSig = sig;
+      if (items.length === 0) { skPop.classList.remove('open'); skPop.innerHTML = ''; return; }
+      skPop.innerHTML = '';
+      items.forEach(([label, fn]) => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'wf-pop-btn'; b.textContent = label;
+        b.addEventListener('click', () => { fn(); skPop.classList.remove('open'); });
+        skPop.appendChild(b);
+      });
+    }
+    if (skBtn && skPop) {
+      skBtn.addEventListener('click', (e) => { e.stopPropagation(); rebuildSkillPopover(true); if (skPop.children.length > 0) skPop.classList.toggle('open'); if (spPop) spPop.classList.remove('open'); });
+    }
+    setInterval(() => rebuildSkillPopover(false), 500);
+  }
+  const gc = document.getElementById('game-canvas');
+  if (gc && !IS_MOBILE) gc.addEventListener('mousedown', () => { try { if (G.dcUnitId && document.pointerLockElement !== gc && gc.requestPointerLock) gc.requestPointerLock(); } catch (_) {} });
+  function activate3DEngine() {
+    try {
+      if (ENGINE3D && ENGINE3D.init && !ENGINE3D.isReady()) ENGINE3D.init();
+      if (ENGINE3D && ENGINE3D.isReady()) {
+        if (!G.settings || G.settings.renderMode !== '2d' || G.dcUnitId) {
+          G.is3D = true;
+          const wcv = document.getElementById('webgl-canvas');
+          if (wcv) wcv.style.display = 'block';
+          const b3d = document.getElementById('btn-3d');
+          if (b3d) { b3d.classList.add('active'); b3d.textContent = '3D 视角'; }
+          ENGINE3D.resize();
+          if (G.map && ENGINE3D.buildMap) ENGINE3D.buildMap();
+        }
+      }
+    } catch (_) {}
+  }
+  function ensureThreeLoaded() {
+    if (window.THREE) { activate3DEngine(); _threeReady = true; _checkBootDone(); return; }
+    const urls = [
+      './lib/three.min.js',
+      'https://cdn.staticfile.net/three.js/r128/three.min.js',
+      'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js',
+      'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'
+    ];
+    let idx = 0, done = false;
+    setTimeout(() => { if (!_threeReady) { _threeReady = true; _checkBootDone(); } }, 4500);
+    function tryNext() {
+      if (done || window.THREE || idx >= urls.length) { if (window.THREE) activate3DEngine(); _threeReady = true; _checkBootDone(); return; }
+      const s = document.createElement('script'); s.src = urls[idx++]; s.async = true;
+      const timer = setTimeout(() => { if (!window.THREE && !done) { s.onload = s.onerror = null; tryNext(); } }, 2500);
+      s.onload = () => {
+        clearTimeout(timer); done = true;
+        activate3DEngine();
+        _threeReady = true;
+        if (window.__WF_BOOT_SET__) window.__WF_BOOT_SET__(94, '3D 战场引擎已就绪…');
+        _checkBootDone();
+      };
+      s.onerror = () => { clearTimeout(timer); tryNext(); };
+      document.head.appendChild(s);
+    }
+    setTimeout(() => { if (!window.THREE) tryNext(); else { activate3DEngine(); _threeReady = true; _checkBootDone(); } }, 350);
+  }
+  ensureThreeLoaded();
+  // Auto-pause when switching back to QQ/WeChat so phone doesn't overheat in background
+  document.addEventListener('visibilitychange', () => {
+    try {
+      if (document.hidden && G && G.running && !G.paused) {
+        G.paused = true;
+        const pBtn = document.getElementById('btn-pause');
+        if (pBtn) pBtn.classList.add('paused-btn');
+      }
+    } catch (_) {}
+  });
+  // First-battle newbie one-line hint so new players immediately know how to move & attack
+  const _origStart2 = startBattle;
+  let _newbieHintShown = false;
+  startBattle = function(...args) {
+    const res = _origStart2.apply(this, args);
+    if (!_newbieHintShown && !G.isTutorial) {
+      _newbieHintShown = true;
+      setTimeout(() => {
+        if (G && G.running && typeof Radio !== 'undefined' && Radio.call) {
+          Radio.call(IS_MOBILE
+            ? '操作提示：点选我方部队再点地面前进，进入射程会自动开火；双击单位可亲自手操！'
+            : '操作提示：左键选兵、右键行军或集火，进入射程会自动开火；双击单位可亲自手操！', 'good', true);
+        }
+      }, 900);
+    }
+    return res;
+  };
+  // 51.LA V6 Analytics
+  function load51LA() {
+    if (document.getElementById('LA_COLLECT')) return;
+    const s = document.createElement('script');
+    s.id = 'LA_COLLECT'; s.charset = 'UTF-8'; s.async = true;
+    s.src = 'https://sdk.51.la/js-sdk-pro.min.js';
+    s.onload = () => { try { if (window.LA && typeof window.LA.init === 'function') window.LA.init({ id: '3SBRyMUV8HNAWomW', ck: '3SBRyMUV8HNAWomW' }); } catch (_) {} };
+    document.head.appendChild(s);
+  }
+  if ('requestIdleCallback' in window) requestIdleCallback(load51LA, { timeout: 1500 }); else setTimeout(load51LA, 400);
+})();
 })();
 </script>
 </body>

@@ -1473,9 +1473,57 @@ body.touch-ui #dc-aim-pad { width: 62vw; right: 0; top: calc(var(--wf-top-end, 3
 body.touch-ui #dc-gun-cluster { right: 14px !important; bottom: 18px !important; }
 body.touch-ui #dc-joy-zone { left: 16px !important; bottom: 18px !important; }
 body.touch-ui #btn-dc-fire { width: 78px !important; height: 78px !important; }
+
+/* === SPACIOUS CLEAN UI UPGRADE (PC & MOBILE) === */
+#top-bar { gap: 10px; }
+.hud-pill { padding: 6px 12px; gap: 10px; border-radius: 8px; }
+#bottom-dock { gap: 12px; bottom: max(10px, env(safe-area-inset-bottom)); left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right)); }
+.dock-panel { padding: 10px 12px; border-radius: 9px; }
+#inspector-panel { gap: 8px; min-height: 168px; }
+.orders-row { gap: 6px; }
+.orders-row .btn { padding: 5px 9px; font-size: 12px; }
+
+/* Mobile Spacious Top Bar & Controls (with mtool-ammo & btn-dc-coax removed) */
+body.touch-ui #top-bar {
+  height: 38px !important;
+  gap: 6px !important;
+  top: max(4px, env(safe-area-inset-top)) !important;
+  left: max(6px, env(safe-area-inset-left)) !important;
+  right: max(6px, env(safe-area-inset-right)) !important;
+}
+body.touch-ui #top-bar .hud-pill {
+  height: 34px !important;
+  padding: 3px 8px !important;
+  gap: 6px !important;
+  font-size: 11px !important;
+  border-radius: 7px !important;
+}
+body.touch-ui #top-bar .flag-badge { width: 17px !important; height: 17px !important; font-size: 9.5px !important; line-height: 17px !important; }
+body.touch-ui #top-bar #btn-menu { padding: 3px 9px !important; font-size: 11px !important; min-height: 26px !important; }
+body.touch-ui #mobile-side-tools { gap: 5px !important; }
+body.touch-ui #mobile-side-tools .mtool-btn,
+body.touch-ui #mobile-side-tools #mobile-callin-toggle {
+  min-width: 30px !important; height: 28px !important; min-height: 28px !important;
+  padding: 0 8px !important; border-radius: 6px !important; font-size: 11px !important;
+}
+body.touch-ui #mobile-side-tools #mtool-zoom-in,
+body.touch-ui #mobile-side-tools #mtool-zoom-out { padding: 0 9px !important; font-size: 14px !important; }
+body.touch-ui #mobile-cmd-bar {
+  gap: 7px !important; padding: 6px 10px !important; border-radius: 14px !important;
+  bottom: max(8px, env(safe-area-inset-bottom)) !important;
+}
+body.touch-ui .mcmd-btn { padding: 6px 12px !important; font-size: 12px !important; min-height: 40px !important; border-radius: 9px !important; }
+body.touch-ui #inspector-panel {
+  left: 10px !important; right: 10px !important; bottom: 58px !important;
+  padding: 12px 14px !important; border-radius: 10px !important;
+}
+body.touch-ui #dc-gun-cluster { right: 20px !important; bottom: 22px !important; gap: 10px !important; }
+body.touch-ui #dc-joy-zone { left: 20px !important; bottom: 22px !important; }
+body.touch-ui #btn-dc-fire { width: 84px !important; height: 84px !important; }
+
 </style>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+<script src="https://cdn.bootcdn.net/ajax/libs/three.js/r128/three.min.js" defer></script>
 </head>
 <body>
 <div id="wf-boot-screen" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="12" style="position:fixed;inset:0;z-index:20000;background:#14130f;color:#e6dcc6;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;font-family:'Songti SC','STSong','PingFang SC','Microsoft YaHei',serif;transition:opacity .38s ease;">
@@ -1582,8 +1630,8 @@ body.touch-ui #btn-dc-fire { width: 78px !important; height: 78px !important; }
  <div id="portrait-tip">
  <div style="font-size:15px;font-weight:900;letter-spacing:2px;color:#d4a748;border:1px solid #d4a748;padding:6px 14px;border-radius:6px;">LANDSCAPE MODE</div>
  <div style="font-size:16px;font-weight:800;color:#ffe08a;">建议横屏体验 3D 战场与直接手操</div>
- <div style="font-size:12.5px;color:#b8c7ae;max-width:300px;line-height:1.5;">横屏下左手虚拟摇杆驾驶、右手滑动精密瞄准装甲弱点，视野更开阔、微操更顺手。</div>
- <button type="button" class="btn gold" id="btn-dismiss-portrait" style="padding:8px 18px;font-size:13px;">继续竖屏游玩</button>
+ <div style="font-size:12.5px;color:#b8c7ae;max-width:300px;line-height:1.5;">横屏下左手虚拟摇杆驾驶、右手滑动精密瞄准装甲弱点，视野更开阔、微操更顺手。（QQ/微信内置浏览器如未自动旋转，可先点下方直接进入）</div>
+ <button type="button" class="btn gold" id="btn-dismiss-portrait" onclick="var p=document.getElementById('portrait-tip');if(p)p.classList.add('dismissed');" style="padding:10px 22px;font-size:14px;">继续竖屏游玩</button>
  </div>
  <div id="mobile-squad-strip"></div>
  <div id="mobile-speed-pop" class="wf-mobile-pop" aria-label="倍速选择">
@@ -1608,8 +1656,7 @@ body.touch-ui #btn-dc-fire { width: 78px !important; height: 78px !important; }
  <button type="button" id="mobile-callin-toggle" title="展开/收起3项战场支援"><span>支援▾</span></button>
  <button type="button" class="mtool-btn" id="mtool-zoom-in" title="放大视野"><span style="font-size:18px;line-height:1;">+</span><span style="font-size:10px;">放大</span></button>
  <button type="button" class="mtool-btn" id="mtool-zoom-out" title="缩小视野"><span style="font-size:18px;line-height:1;">-</span><span style="font-size:10px;">缩小</span></button>
- <button type="button" class="mtool-btn" id="mtool-ammo" title="切换弹种/武器"><span style="font-size:11px;">切弹</span><span id="mtool-ammo-sub" style="font-size:10px;color:#ffd166;">AP</span></button>
- <button type="button" class="mtool-btn" id="mtool-speed" title="调整战斗倍速"><span id="mtool-speed-val" style="font-size:10.5px;color:#e6dcc6;">1.0x</span><span style="font-size:9px;">▾</span></button>
+  <button type="button" class="mtool-btn" id="mtool-speed" title="调整战斗倍速"><span id="mtool-speed-val" style="font-size:10.5px;color:#e6dcc6;">1.0x</span><span style="font-size:9px;">▾</span></button>
  <button type="button" class="mtool-btn" id="mtool-pause" title="暂停/继续"><span style="font-size:10.5px;">暂停</span></button>
  </div>
  <div id="dc-touch-overlay">
@@ -1628,8 +1675,7 @@ body.touch-ui #btn-dc-fire { width: 78px !important; height: 78px !important; }
  <div id="dc-gun-cluster">
  <div id="dc-shell-strip"></div>
  <div class="dc-gun-row">
- <button type="button" class="dc-sub-btn" id="btn-dc-coax"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/></svg><span style="font-size:10px;">机枪/雷</span></button>
- <button type="button" id="btn-dc-fire"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>开火</span><span id="dc-fire-sub" style="font-size:10px;font-weight:700;">就绪</span></button>
+  <button type="button" id="btn-dc-fire"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>开火</span><span id="dc-fire-sub" style="font-size:10px;font-weight:700;">就绪</span></button>
  </div>
  </div>
  </div>
@@ -2311,6 +2357,10 @@ body.touch-ui #btn-dc-fire { width: 78px !important; height: 78px !important; }
  </select>
  </div>
  <div class="set-row">
+ <span>版本切换（电脑版 / 手机版）</span>
+ <a href="pc.html?ui=pc" class="btn" style="text-decoration:none;display:inline-flex;align-items:center;padding:4px 12px;">切换到电脑键鼠版</a>
+ </div>
+ <div class="set-row">
  <span>非手操时智能自动切弹 (AP/HE)</span>
  <input type="checkbox" id="set-auto-ammo" checked>
  </div>
@@ -2899,7 +2949,7 @@ const Radio = {
  osc.frequency.exponentialRampToValueAtTime(840, now + 0.055);
  gain.gain.setValueAtTime(0.04, now);
  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
- osc.connect(gain); gain.connect(this.sfxGain || ctx.destination);
+ osc.connect(gain); gain.connect(SFX.sfxGain || ctx.destination);
  osc.start(now); osc.stop(now + 0.07);
  } catch (_) {}
  },
@@ -3766,7 +3816,7 @@ function openUnitDetailModal(unitId, liveUnit = null) {
  <div class="udm-kv"><span>最大射程</span><span>${w.rangeM} m</span></div>
  <div class="udm-kv"><span>装填时间</span><span>${w.reload} s</span></div>
  <div class="udm-kv"><span>散布精度</span><span>${w.dispDeg}°</span></div>
- <div class="udm-kv"><span>副武器</span><span>${u.hasMG ? (u.mgFast ? '高频机枪' : '同轴机枪') : '无'}</span></div>
+ 
  </div>
  <table class="udm-table">
  <thead><tr><th>弹种</th><th>载弹</th><th>10/100/200m 穿深</th><th>初速</th></tr></thead>
@@ -3854,6 +3904,8 @@ function buildCustomMapData(cfg) {
  }
  }
  }
+ }
+ }
  for (const riv of m.rivers) {
  let acc = 0, nextFord = isMicro ? 380 : 620;
  for (let j = 0; j < riv.length - 1; j++) {
@@ -3868,8 +3920,6 @@ function buildCustomMapData(cfg) {
  if (riv.length >= 2 && !m.bridges.some(br => getRiverDistInfo(riv, br.x, br.y).dist < 90)) {
  const mi = Math.floor((riv.length - 1) / 2), a = riv[mi], b = riv[mi + 1];
  m.bridges.push({ x: (a.x+b.x)/2, y: (a.y+b.y)/2, w: 132, h: 78, angle: Math.atan2(b.y-a.y, b.x-a.x) + Math.PI/2, ford: true });
- }
- }
  }
  }
  // Auto-deconflict roads & railroads around hills, clean trenches around roads, and populate 3D trees in forests
@@ -5267,9 +5317,9 @@ class Unit {
 function getFactionRoleWeapon(faction, role) {
  const map = {
  ussr: { leader: 'ppsh41', lmg: 'mosin_dp', at: 'ptrs41', rifle: 'mosin_dp' },
- ger: { leader: 'mp40', lmg: 'kar98_mg42', at: 'panzerschreck', rifle: 'kar98_mg42' },
- usa: { leader: 'thompson', lmg: 'garand_bar', at: 'bazooka', rifle: 'garand_bar' },
- uk: { leader: 'sten', lmg: 'enfield_bren', at: 'piat', rifle: 'enfield_bren' }
+ ger: { leader: 'kar98_mg42', lmg: 'kar98_mg42', at: 'panzerschreck', rifle: 'kar98_mg42' },
+ usa: { leader: 'thompson', lmg: 'garand_bar', at: 'bazooka_m9', rifle: 'garand_bar' },
+ uk: { leader: 'enfield_bren', lmg: 'enfield_bren', at: 'piat_uk', rifle: 'enfield_bren' }
  }[faction] || { leader: 'ppsh41', lmg: 'mosin_dp', at: 'ptrs41', rifle: 'mosin_dp' };
  const wk = map[role];
  return (wk && WEAPONS[wk]) ? wk : null;
@@ -5945,7 +5995,8 @@ function bailOutSelected() {
  if (!u.alive || u.abandoned || u.side !== 'p1' || u.spec.kind === 'infantry' || !G.selectedIds.has(u.id)) continue;
  if (u.crew <= 0) continue;
  const crewCount = Math.min(2, u.crew);
- const crewType = { ussr: 'ussr_smg', ger: 'ger_smg', usa: 'usa_smg', uk: 'uk_smg' }[u.faction] || 'ussr_smg';
+ const rawCrew = { ussr: 'ussr_smg', ger: 'ger_grenadier', usa: 'usa_rifle', uk: 'uk_rifle' }[u.faction] || 'ussr_smg';
+ const crewType = UNIT_TYPES[rawCrew] ? rawCrew : 'ussr_smg';
  for (let i = 0; i < crewCount; i++) {
  const cu = new Unit(crewType, 'p1', clamp(u.x + (i ? 22 : -22), 45, WORLD_W - 45), clamp(u.y + 18, 45, WORLD_H - 45), u.angle);
  cu.role = 'crew'; cu.roleLabel = '坦克车组'; cu.hp = 85; cu.maxHp = 85; cu.grenades = 1;
@@ -6681,7 +6732,7 @@ function updateUnit(u, dt) {
  G.mouse.wy = clamp(u.y + Math.sin(G.dcAimYaw) * G.dcAimDist, 20, WORLD_H - 20);
  G.mouse.sx = (canvas.clientWidth || window.innerWidth) * 0.5; G.mouse.sy = (canvas.clientHeight || window.innerHeight) * 0.5;
  if (G.mouse.leftDown || G.touchFire) fireMainWeapon(u, G.mouse.wx, G.mouse.wy);
- if (G.mouse.rightDown || G.touchCoax || (!G.dcSight && (G.keys['ShiftLeft'] || G.keys['ShiftRight']))) fireCoaxMG(u);
+ // Secondary/coax weapon removed in Direct Control
  leaveTrackMarks(u, dt);
  return;
  }
@@ -7272,10 +7323,11 @@ const ENGINE3D = (() =>{
  try {
  const wcv = document.getElementById('webgl-canvas');
  if (!wcv) return false;
- renderer = new THREE.WebGLRenderer({ canvas: wcv, antialias: true, powerPreference: 'high-performance' });
- renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+ const isMobGpu = (window.__WF_EDITION__ === 'mobile') || Boolean(G && G.touchUI);
+ renderer = new THREE.WebGLRenderer({ canvas: wcv, antialias: !isMobGpu, powerPreference: 'high-performance' });
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobGpu ? 1.35 : 2));
  renderer.shadowMap.enabled = true;
- renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+ renderer.shadowMap.type = isMobGpu ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
  renderer.toneMapping = THREE.ACESFilmicToneMapping;
  renderer.toneMappingExposure = 1.02;
  scene = new THREE.Scene();
@@ -7311,8 +7363,9 @@ const ENGINE3D = (() =>{
  sunLight = new THREE.DirectionalLight(0xf2e6d0, 1.44);
  sunLight.position.set(600, 950, 480);
  sunLight.castShadow = true;
- sunLight.shadow.mapSize.width = 2048;
- sunLight.shadow.mapSize.height = 2048;
+ const shSz = ((window.__WF_EDITION__ === 'mobile') || Boolean(G && G.touchUI)) ? 1024 : 2048;
+ sunLight.shadow.mapSize.width = shSz;
+ sunLight.shadow.mapSize.height = shSz;
  sunLight.shadow.camera.near = 100;
  sunLight.shadow.camera.far = 2600;
  const d = 820;
@@ -7787,6 +7840,21 @@ const ENGINE3D = (() =>{
  return h;
  }
  function clearGroup(grp) {
+ const sharedMats = new Set(Object.values(matCache));
+ grp.traverse(obj => {
+ if (obj.geometry && obj.geometry !== matCache._pGeo && typeof obj.geometry.dispose === 'function') {
+ try { obj.geometry.dispose(); } catch (_) {}
+ }
+ if (obj.material) {
+ const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+ for (const m of mats) {
+ if (m && !sharedMats.has(m)) {
+ if (m.map && typeof m.map.dispose === 'function') { try { m.map.dispose(); } catch (_) {} }
+ if (typeof m.dispose === 'function') { try { m.dispose(); } catch (_) {} }
+ }
+ }
+ }
+ });
  while (grp.children.length >0) grp.remove(grp.children[0]);
  }
  function buildMap() {
@@ -9502,9 +9570,11 @@ const ENGINE3D = (() =>{
  let pm = projPool[pi];
  if (!pm) { pm = new THREE.Mesh(pGeo, pMatAP); fxGroup.add(pm); projPool.push(pm); }
  pm.visible = true;
- const isHeavy = (p.shellType === 'HE' || p.isArtillery);
+ const isArty = Boolean(p.indirect || p.rocket);
+ const isHeavy = Boolean(isArty || (p.shell && p.shell.shellType === 'HE'));
  pm.material = isHeavy ? pMatHE : pMatAP;
- const arcH = p.isArtillery ? Math.sin(clamp(p.traveled / Math.max(1, p.maxDist), 0, 1) * Math.PI) * 165 : 12;
+ const traveled = Math.hypot(p.x - (p.startX != null ? p.startX : p.x), p.y - (p.startY != null ? p.startY : p.y));
+ const arcH = isArty ? Math.sin(clamp(traveled / Math.max(1, p.maxDist || 1), 0, 1) * Math.PI) * (p.isGrenade ? 48 : 165) : 12;
  pm.position.set(p.x, getTerrainY(p.x, p.y) + arcH, p.y);
  pm.scale.set(isHeavy ? 20 : 15, isHeavy ? 2.1 : 1.35, isHeavy ? 2.1 : 1.35);
  pm.rotation.y = -Math.atan2(p.vy, p.vx);
@@ -9637,14 +9707,15 @@ const ENGINE3D = (() =>{
  let ei = 0;
  for (let k = 0; k < G.particles.length && ei < 64; k++) {
  const pt = G.particles[k];
- if (!pt || pt.life <= 0 || (pt.r || 0) < 3) continue;
+ const ptR = pt ? (pt.r || pt.size || 0) : 0;
+ if (!pt || pt.life <= 0 || ptR < 2.2) continue;
  let em = expPool[ei];
  const isFire = pt.color && (pt.color.includes('ff') || pt.color.includes('fa') || pt.color.includes('f5'));
  if (!em) { em = new THREE.Sprite(matCache._volFireMat); fxGroup.add(em); expPool.push(em); }
  em.visible = true;
  em.material = isFire ? matCache._volFireMat : matCache._volSootMat;
  const lifeFrac = clamp(pt.life / (pt.maxLife || 1), 0, 1);
- const r = clamp((pt.r || 6) * (isFire ? 2.6 : 3.2) * (1.25 - lifeFrac * 0.35), 6, 86);
+ const r = clamp((ptR || 6) * (isFire ? 2.6 : 3.2) * (1.25 - lifeFrac * 0.35), 6, 86);
  em.position.set(pt.x, getTerrainY(pt.x, pt.y) + 7 + (1 - lifeFrac) * 36, pt.y);
  em.scale.set(r, r, 1);
  ei++;
@@ -9688,6 +9759,7 @@ const ENGINE3D = (() =>{
  return {
  init, resize, buildMap, renderFrame, screenToWorld3D, worldToScreen3D, pickBuilding3D,
  flash, shake,
+ setPixelRatio: (r) => { if (renderer) renderer.setPixelRatio(r); },
  isReady: () =>ready
  };
 })();
@@ -9739,12 +9811,13 @@ function render3DOverlay(cw, ch) {
  if (!pm) continue;
  ctx.save();
  ctx.translate(pm.x, pm.y);
- ctx.fillStyle = mn.type === 'atmine' ? 'rgba(255,140,50,0.85)' : 'rgba(255,220,70,0.85)';
+ const isATMine = (mn.kind === 'AT' || mn.type === 'atmine');
+ ctx.fillStyle = isATMine ? 'rgba(255,140,50,0.85)' : 'rgba(255,220,70,0.85)';
  ctx.strokeStyle = '#141812'; ctx.lineWidth = 1.2;
  ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(6, 0); ctx.lineTo(0, 6); ctx.lineTo(-6, 0); ctx.closePath();
  ctx.fill(); ctx.stroke();
  ctx.font = 'bold 8.5px FangSong, STFangsong, SimSun, serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff5d6';
- ctx.fillText(mn.type === 'atmine' ? 'AT雷' : 'AP雷', 0, -9);
+ ctx.fillText(isATMine ? 'AT雷' : 'AP雷', 0, -9);
  ctx.restore();
  }
  }
@@ -11385,7 +11458,53 @@ const _handleCanvasPointerUp = e =>{
  }
  if (wasTracked && !G.dcUnitId && _tState.mode === 'one' && !_tState.moved) {
  const rect = canvas.getBoundingClientRect();
- const w = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
+ const sxT = e.clientX - rect.left, syT = e.clientY - rect.top;
+ const w = screenToWorld(sxT, syT);
+ if (G.orderMode && G.orderMode.startsWith('callin_')) {
+  executeCallin(G.orderMode.replace('callin_', ''), w.x, w.y);
+  G.orderMode = null; _tState.mode = 'none'; return;
+ }
+ if ((G.orderMode === 'grenade' || G.orderMode === 'smoke' || G.orderMode === 'molotov') && G.selectedIds.size > 0) {
+  const kind = G.orderMode === 'grenade' ? 'frag' : G.orderMode;
+  const inf = G.units.find(u => u.alive && G.selectedIds.has(u.id) && (kind === 'frag' ? u.grenades > 0 : (kind === 'smoke' ? u.smokeGrenades > 0 : u.molotovs > 0)));
+  if (inf) throwGrenade(inf, w.x, w.y, kind);
+  G.orderMode = null; _tState.mode = 'none'; return;
+ }
+ if (G.orderMode === 'firearc' && G.selectedIds.size > 0) {
+  G.units.forEach(u => {
+   if (u.alive && G.selectedIds.has(u.id) && !u.spec.isSupply) {
+    u.fireArc = { angle: Math.atan2(w.y - u.y, w.x - u.x), halfWidth: 0.52 };
+    spawnFloatText(u.x, u.y - 24, '已锁定伏击射界 (±30°)', '#ffd166', 11);
+   }
+  });
+  G.orderMode = null; _tState.mode = 'none'; return;
+ }
+ if (G.orderMode === 'board' && G.selectedIds.size > 0) {
+  const veh = G.units.find(u => u.alive && !u.abandoned && u.side === 'p1' && u.cargoCapacity > 0 && dist(w.x, w.y, u.x, u.y) < u.radius + 32);
+  if (veh) {
+   G.units.forEach(u => { if (u.alive && G.selectedIds.has(u.id) && u.spec.kind === 'infantry') u.pendingBoardId = veh.id; });
+   spawnFloatText(veh.x, veh.y - 24, '步兵前往登车', '#8be07b', 11);
+  }
+  G.orderMode = null; _tState.mode = 'none'; return;
+ }
+ if (G.orderMode === 'tow' && G.selectedIds.size > 0) {
+  const tr = G.units.find(u => u.alive && G.selectedIds.has(u.id) && u.canTow && !u.towingId);
+  const gun = G.units.find(u => u.alive && !u.abandoned && u.side === 'p1' && u.isTowable && !u.towedById && dist(w.x, w.y, u.x, u.y) < u.radius + 32);
+  if (tr && gun) { tr.pendingTowGunId = gun.id; spawnFloatText(gun.x, gun.y - 22, '前往挂接火炮', '#ffd166', 11); }
+  else spawnFloatText(w.x, w.y - 16, '请点击友军反坦克炮/火炮', '#f7c768', 11);
+  G.orderMode = null; _tState.mode = 'none'; return;
+ }
+ if ((G.orderMode === 'trench' || G.orderMode === 'atmine' || G.orderMode === 'apmine') && G.selectedIds.size > 0) {
+  const eng = G.units.find(u => u.alive && G.selectedIds.has(u.id) && u.spec.isEngineer);
+  if (eng) {
+   const ang = Math.atan2(w.y - eng.y, w.x - eng.x);
+   const dur = G.orderMode === 'trench' ? 3.5 : 2.0;
+   eng.engTask = { type: G.orderMode, x: w.x, y: w.y, angle: ang, progress: 0, duration: dur };
+   const lbl = G.orderMode === 'trench' ? '前往挖掘战壕' : (G.orderMode === 'atmine' ? '前往埋反坦雷' : '前往埋反步雷');
+   spawnFloatText(w.x, w.y - 18, lbl, '#8be07b', 11);
+  }
+  G.orderMode = null; _tState.mode = 'none'; return;
+ }
  let hitFriendly = null;
  for (const u of G.units) {
  if (u.alive && u.side === 'p1' && dist(w.x, w.y, u.x, u.y) < u.radius + 26) { hitFriendly = u; break; }
@@ -12667,8 +12786,8 @@ function applyGameSettings(showNotice = true) {
  const muteBtn = document.getElementById('btn-mute');
  if (muteBtn) { muteBtn.classList.toggle('active', !SFX.sfxMuted); }
  SFX.bgmMuted = !st.bgm;
- if (SFX.bgmMaster && SFX.ctx) {
- try { SFX.bgmMaster.gain.setTargetAtTime(SFX.bgmMuted ? 0 : 0.34, SFX.ctx.currentTime, 0.08); } catch (e) {}
+ if (SFX.bgmGain && SFX.ctx) {
+ try { SFX.bgmGain.gain.setTargetAtTime(SFX.bgmMuted ? 0.0001 : Math.max(0.0001, SFX.bgmVol || 0.34), SFX.ctx.currentTime, 0.08); } catch (e) {}
  }
  const bgmBtn = document.getElementById('btn-bgm');
  if (bgmBtn) bgmBtn.classList.toggle('active', !SFX.bgmMuted);
@@ -12754,7 +12873,7 @@ const TUT_STEPS = [
  },
  {
   title: '步骤 4：切换弹种与火力歼敌',
-  body: '选中 T-34-85 坦克，点击右上顶栏弹种按钮切换 <strong>AP 穿甲弹</strong>（克装甲）或 <strong>HE 高爆弹</strong>（克步兵），再轻点前方公路上的敌方 <strong>Sd.Kfz.222 侦察靶车</strong>（或点底部「攻击」再点目标）将其摧毁！',
+  body: '选中 T-34-85 坦克，轻点前方公路上的敌方 <strong>Sd.Kfz.222 侦察靶车</strong>即可集火（或点底部「攻击」再点地面边推进边打；部队会自动选最佳弹种，手操时也可手动切弹）！',
   goal: ' 目标：使用坦克击毁前方的敌方侦察靶车'
  },
  {
@@ -13144,7 +13263,7 @@ document.getElementById('btn-end-restart').addEventListener('click', () =>{
 // ============================================================================
 // DYNAMIC CONQUEST MODE (Persistent Veteran Roster, Captured Equipment, Tech Tree)
 // ============================================================================
-const CONQUEST_MAPS = ['kursk', 'stalingrad', 'normandy', 'el_alamein', 'ardennes', 'river_crossing'];
+const CONQUEST_MAPS = ['kursk', 'stalingrad', 'normandy', 'el_alamein', 'ardennes', 'twin_bridges'];
 const CONQUEST_STORAGE_KEY = 'gates_of_iron_conquest_v4';
 let CONQ = {
  p1Faction: 'ussr', p2Faction: 'ger', day: 1, mp: 420, rp: 2, techPhase: 1,
@@ -13530,8 +13649,8 @@ function applyTouchMode() {
  if (sel) sel.value = pref;
  const aa = document.getElementById('set-auto-ammo');
  if (aa && G.settings) aa.checked = G.settings.autoAmmo !== false;
- if (typeof ENGINE3D !== 'undefined' && ENGINE3D.renderer && ENGINE3D.renderer.setPixelRatio) {
- ENGINE3D.renderer.setPixelRatio(Math.min(G.touchUI ? 1.5 : 2.0, window.devicePixelRatio || 1));
+ if (typeof ENGINE3D !== 'undefined' && ENGINE3D.setPixelRatio) {
+ ENGINE3D.setPixelRatio(Math.min(G.touchUI ? 1.35 : 2.0, window.devicePixelRatio || 1));
  }
  updateDCTouchOverlay();
  updateMobileHUD();
@@ -13855,7 +13974,10 @@ function initMobileAndTouchControls() {
  aimPad.addEventListener('pointercancel', endAim);
  }
 }
-window.onload = () =>{
+let __wfAppBooted = false;
+function __wfInitApp() {
+ if (__wfAppBooted) return;
+ __wfAppBooted = true;
  // Wire 3D WebGL toggle, reset angle & 3D orbit/pitch controls
  const wcvEl = document.getElementById('webgl-canvas');
  const btn3d = document.getElementById('btn-3d');
@@ -14069,7 +14191,12 @@ window.onload = () =>{
  if (window.__WF_ON_MAIN_READY__) window.__WF_ON_MAIN_READY__();
  document.getElementById('pause-toast').classList.remove('show');
  requestAnimationFrame(loop);
-};
+}
+if (document.readyState === 'loading') {
+ document.addEventListener('DOMContentLoaded', () => setTimeout(__wfInitApp, 0), { once: true });
+} else {
+ setTimeout(__wfInitApp, 0);
+}
 
 // === EDITION WIRING (INSIDE MAIN IIFE SCOPE) ===
 (function() {
@@ -14292,9 +14419,10 @@ window.onload = () =>{
   function ensureThreeLoaded() {
     if (window.THREE) { activate3DEngine(); _threeReady = true; _checkBootDone(); return; }
     const urls = [
+      './lib/three.min.js',
+      'https://cdn.staticfile.net/three.js/r128/three.min.js',
       'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js',
-      'https://unpkg.com/three@0.128.0/build/three.min.js',
-      'https://cdn.bootcdn.net/ajax/libs/three.js/r128/three.min.js'
+      'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'
     ];
     let idx = 0, done = false;
     setTimeout(() => { if (!_threeReady) { _threeReady = true; _checkBootDone(); } }, 4500);
@@ -14315,6 +14443,33 @@ window.onload = () =>{
     setTimeout(() => { if (!window.THREE) tryNext(); else { activate3DEngine(); _threeReady = true; _checkBootDone(); } }, 350);
   }
   ensureThreeLoaded();
+  // Auto-pause when switching back to QQ/WeChat so phone doesn't overheat in background
+  document.addEventListener('visibilitychange', () => {
+    try {
+      if (document.hidden && G && G.running && !G.paused) {
+        G.paused = true;
+        const pBtn = document.getElementById('btn-pause');
+        if (pBtn) pBtn.classList.add('paused-btn');
+      }
+    } catch (_) {}
+  });
+  // First-battle newbie one-line hint so new players immediately know how to move & attack
+  const _origStart2 = startBattle;
+  let _newbieHintShown = false;
+  startBattle = function(...args) {
+    const res = _origStart2.apply(this, args);
+    if (!_newbieHintShown && !G.isTutorial) {
+      _newbieHintShown = true;
+      setTimeout(() => {
+        if (G && G.running && typeof Radio !== 'undefined' && Radio.call) {
+          Radio.call(IS_MOBILE
+            ? '操作提示：点选我方部队再点地面前进，进入射程会自动开火；双击单位可亲自手操！'
+            : '操作提示：左键选兵、右键行军或集火，进入射程会自动开火；双击单位可亲自手操！', 'good', true);
+        }
+      }, 900);
+    }
+    return res;
+  };
   // 51.LA V6 Analytics
   function load51LA() {
     if (document.getElementById('LA_COLLECT')) return;
