@@ -1250,9 +1250,9 @@ padding: 3px 11px; font-size: 11px; pointer-events: none;
 .ico-lg { width: 17px; height: 17px; vertical-align: -3px; margin-right: 6px; }
 #wf-loading-mask {
 display: none; position: fixed; inset: 0; z-index: 9999;
-background: rgba(12, 14, 11, 0.72);
+background: rgba(12, 14, 11, 0.65);
 flex-direction: column; align-items: center; justify-content: center; gap: 12px;
-pointer-events: all;
+pointer-events: none;
 }
 #wf-loading-mask.show { display: flex; }
 .wf-spinner {
@@ -1263,9 +1263,7 @@ animation: wfSpin 0.75s linear infinite;
 }
 #wf-loading-text { font-family: var(--font-body); font-size: 13px; font-weight: 700; color: #e8e0cc; letter-spacing: 1.5px; }
 @keyframes wfSpin { to { transform: rotate(360deg); } }
-#pause-toast {
-opacity: 0; pointer-events: none; transition: opacity 0.6s ease;
-}
+#pause-toast { opacity: 0; pointer-events: none; transition: opacity 0.6s ease; }
 #pause-toast.show { display: block; opacity: 1; }
 #pause-toast.fade-out { opacity: 0; }
 html, body {
@@ -1329,12 +1327,7 @@ background: rgba(20, 18, 14, 0.86) !important; border: 1px solid rgba(171, 160, 
 border-radius: 4px !important; padding: 14px 20px !important; box-shadow: 0 12px 36px rgba(0,0,0,0.65) !important;
 }
 body.touch-ui .wf-dossier-head { width: 100%; text-align: center; margin-bottom: 10px !important; }
-body.touch-ui .wf-stamp-seal {
-font-size: clamp(34px, 9.2dvh, 52px) !important;
-padding: 6px 20px 8px 26px !important;
-letter-spacing: 8px !important;
-border-width: 4px !important;
-}
+body.touch-ui .wf-stamp-seal { font-size: clamp(34px, 9.2dvh, 52px) !important; padding: 6px 20px 8px 26px !important; letter-spacing: 8px !important; border-width: 4px !important; }
 body.touch-ui .tw-menu-list { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 7px !important; width: 100% !important; }
 body.touch-ui .tw-menu-btn { justify-content: center !important; padding: 8px 10px !important; font-size: 13.5px !important; }
 body.touch-ui .tw-menu-btn.primary-resume { grid-column: 1 / -1; }
@@ -13981,20 +13974,23 @@ window.onload = () =>{
 (function() {
   window.__WF_EDITION__ = 'pc';
   const IS_MOBILE = false;
+  // SAFE loading spinner: triggered on click (capture) with pointer-events:none so it NEVER blocks button clicks!
   const loadMask = document.getElementById('wf-loading-mask');
   const loadText = document.getElementById('wf-loading-text');
   ['btn-start-game','btn-start-micro','btn-start-custom-map','btn-start-tutorial','btn-start-conquest','btn-quick-start'].forEach(id => {
     const el = document.getElementById(id);
-    if (el) el.addEventListener('pointerdown', () => {
+    if (el) el.addEventListener('click', () => {
       if (loadText) loadText.textContent = '正在部署战场…';
       if (loadMask) loadMask.classList.add('show');
-      setTimeout(() => { if (loadMask) loadMask.classList.remove('show'); }, 1800);
+      setTimeout(() => { if (loadMask) loadMask.classList.remove('show'); }, 1200);
     }, true);
   });
   const origStartBattle = startBattle;
   startBattle = function(...args) {
     try { return origStartBattle.apply(this, args); }
-    finally { if (loadMask) loadMask.classList.remove('show'); }
+    finally {
+      requestAnimationFrame(() => { if (loadMask) loadMask.classList.remove('show'); });
+    }
   };
   if (!IS_MOBILE) {
     document.body.classList.remove('touch-ui', 'has-fullscreen-btn');
