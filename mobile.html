@@ -1019,8 +1019,12 @@ transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
 }
 body.has-fullscreen-btn #btn-fullscreen { display: flex; }
 body.has-fullscreen-btn #top-bar { right: max(62px, calc(env(safe-area-inset-right) + 56px)); }
-body.touch-ui.has-fullscreen-btn #btn-fullscreen { width: 48px; height: 48px; font-size: 22px; }
-body.touch-ui.has-fullscreen-btn #top-bar { right: max(66px, calc(env(safe-area-inset-right) + 60px)); }
+body.touch-ui.has-fullscreen-btn #btn-fullscreen {
+ top: calc(var(--wf-top-end, 42px) + 6px) !important;
+ right: max(8px, env(safe-area-inset-right)) !important;
+ width: 36px !important; height: 36px !important; font-size: 17px !important;
+ opacity: 0.86;
+}
 #btn-fullscreen:hover, #btn-fullscreen.active {
 background: rgba(36, 44, 32, 0.94); border-color: #f3d280; color: #fff2cc;
 }
@@ -2305,8 +2309,9 @@ body.touch-ui #btn-dc-fire { width: 84px !important; height: 84px !important; }
  <div class="set-row">
  <span>渲染视角模式</span>
  <select id="set-render-mode">
- <option value="3d">3D 写实 PBR 视角 (推荐)</option>
- <option value="2d">2D 战术平面图</option>
+ <option value="3d_fast">3D 流畅模式 (手机推荐 · 省电不卡)</option>
+ <option value="3d">3D 高清写实 (旗舰机)</option>
+ <option value="2d">2D 极速平面 (千元机零卡顿)</option>
  </select>
  </div>
  <div class="set-row">
@@ -7323,19 +7328,20 @@ const ENGINE3D = (() =>{
  try {
  const wcv = document.getElementById('webgl-canvas');
  if (!wcv) return false;
- const isMobGpu = (window.__WF_EDITION__ === 'mobile') || Boolean(G && G.touchUI);
- renderer = new THREE.WebGLRenderer({ canvas: wcv, antialias: !isMobGpu, powerPreference: 'high-performance' });
- renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobGpu ? 1.35 : 2));
- renderer.shadowMap.enabled = true;
- renderer.shadowMap.type = isMobGpu ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
- renderer.toneMapping = THREE.ACESFilmicToneMapping;
+ const isFast3D = () => !G.settings || G.settings.renderMode === '3d_fast';
+ const fastMode = isFast3D();
+ renderer = new THREE.WebGLRenderer({ canvas: wcv, antialias: !fastMode, powerPreference: 'high-performance' });
+ renderer.setPixelRatio(fastMode ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
+ renderer.shadowMap.enabled = !fastMode;
+ renderer.shadowMap.type = THREE.PCFShadowMap;
+ renderer.toneMapping = fastMode ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
  renderer.toneMappingExposure = 1.02;
  scene = new THREE.Scene();
  scene.background = new THREE.Color(0x181d1c);
  scene.fog = new THREE.FogExp2(0x212726, 0.00030);
  // Cool Overcast-Sun Ostfront PMREM IBL Environment Map (authentic gritty metallic reflections!)
  try {
- if (THREE.PMREMGenerator) {
+ if (THREE.PMREMGenerator && !fastMode) {
  const pmrem = new THREE.PMREMGenerator(renderer);
  const envScene = new THREE.Scene();
  const skyGeo = new THREE.SphereGeometry(60, 16, 12);
@@ -7382,7 +7388,7 @@ const ENGINE3D = (() =>{
  scene.add(fxGroup);
  // Pool of 4 dynamic muzzle/explosion 3D PointLights
  flashPool = [];
- for (let i = 0; i < 4; i++) {
+ for (let i = 0; i < (fastMode ? 0 : 4); i++) {
  const pl = new THREE.PointLight(0xff9933, 0, 260, 1.8);
  pl.visible = false;
  scene.add(pl);
@@ -7758,8 +7764,11 @@ const ENGINE3D = (() =>{
  return mat;
  }
  function getMat(hex, rough = 0.78, metal = 0.15) {
- const k = `s_${hex}_${rough}_${metal}`;
- if (!matCache[k]) matCache[k] = new THREE.MeshStandardMaterial({ color: hex, roughness: rough, metalness: metal });
+ const fast = !G.settings || G.settings.renderMode === '3d_fast';
+ const k = `${fast ? 'l' : 's'}_${hex}_${rough}_${metal}`;
+ if (!matCache[k]) matCache[k] = fast
+  ? new THREE.MeshLambertMaterial({ color: hex })
+  : new THREE.MeshStandardMaterial({ color: hex, roughness: rough, metalness: metal });
  return matCache[k];
  }
  function getFactionArmorMat(u) {
@@ -7918,7 +7927,8 @@ const ENGINE3D = (() =>{
  scene.add(weatherPoints);
  }
  // 1. Displaced 3D Terrain Mesh wrapping G.terrainCache!
- const segX = 200, segY = 114;
+ const isFastMap = !G.settings || G.settings.renderMode === '3d_fast';
+ const segX = isFastMap ? 80 : 160, segY = isFastMap ? 46 : 92;
  const tGeo = new THREE.PlaneGeometry(WORLD_W, WORLD_H, segX, segY);
  tGeo.rotateX(-Math.PI / 2);
  const pos = tGeo.attributes.position;
@@ -8437,8 +8447,18 @@ const ENGINE3D = (() =>{
  // Gnarled textured bark trunk with root flare + forked upper limbs
  const trunkH = kind === 0 ? 34 * sc : 26 * sc;
  const bMat = kind === 2 ? birchMat : trunkMat;
- const trunk = new THREE.Mesh(new THREE.CylinderGeometry(1.4 * sc, 3.6 * sc, trunkH, 8), bMat);
- trunk.position.y = trunkH * 0.42; trunk.castShadow = true; grp.add(trunk);
+ const trunk = new THREE.Mesh(new THREE.CylinderGeometry(1.4 * sc, 3.6 * sc, trunkH, isFastMap ? 5 : 8), bMat);
+ trunk.position.y = trunkH * 0.42; trunk.castShadow = !isFastMap; grp.add(trunk);
+ if (isFastMap) {
+ const fMat = kind === 0 ? pineCardMat : (kind === 2 ? birchCardMat : oakCardMat);
+ for (let v = 0; v < 2; v++) {
+  const vc = new THREE.Mesh(matCache._folPlane, fMat);
+  vc.position.y = (kind === 0 ? 23 : 26) * sc;
+  vc.rotation.y = idx * 0.9 + v * (Math.PI / 2);
+  vc.scale.set((kind === 0 ? 28 : 30) * sc, (kind === 0 ? 32 : 28) * sc, 1);
+  grp.add(vc);
+ }
+ } else {
  if (kind !== 0) {
  for (let lb = 0; lb < 3; lb++) {
  const la = idx * 1.1 + lb * 2.1;
@@ -8449,7 +8469,6 @@ const ENGINE3D = (() =>{
  }
  }
  if (kind === 0) {
- // Volumetric Pine: 5 stacked rotated feathery bough tiers + 2 crossed vertical needle cards
  const tiers = [
  { y: 12, s: 32, tilt: 0.14 },
  { y: 19, s: 27, tilt: -0.12 },
@@ -8474,7 +8493,6 @@ const ENGINE3D = (() =>{
  grp.add(vc);
  }
  } else {
- // Volumetric Oak / Birch: forked branches + 7 multi-angled painted leaf-cluster cards!
  const lMat = kind === 2 ? birchCardMat : oakCardMat;
  const cards = [
  { x: 0, y: 26, z: 0, s: 26, rx: 0.25, ry: 0.3 },
@@ -8493,6 +8511,7 @@ const ENGINE3D = (() =>{
  pl.castShadow = true; pl.receiveShadow = true;
  grp.add(pl);
  });
+ }
  }
  mapGroup.add(grp);
  treeMeshes.push({ t, grp, fallen: false, phase: idx * 0.73 });
@@ -9760,11 +9779,13 @@ const ENGINE3D = (() =>{
  init, resize, buildMap, renderFrame, screenToWorld3D, worldToScreen3D, pickBuilding3D,
  flash, shake,
  setPixelRatio: (r) => { if (renderer) renderer.setPixelRatio(r); },
+ setFastQuality: (fast) => { if (!renderer) return; renderer.setPixelRatio(fast ? 1 : Math.min(window.devicePixelRatio || 1, 1.5)); renderer.shadowMap.enabled = !fast; renderer.shadowMap.needsUpdate = true; renderer.toneMapping = fast ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping; },
  isReady: () =>ready
  };
 })();
 function resizeCanvas() {
- const dpr = Math.min(window.devicePixelRatio || 1, 2);
+ const isFastMob = !G.settings || G.settings.renderMode === '3d_fast';
+ const dpr = isFastMob ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
  const cw = Math.max(1, canvas.clientWidth || window.innerWidth);
  const ch = Math.max(1, canvas.clientHeight || window.innerHeight);
  canvas.width = Math.floor(cw * dpr);
@@ -10911,7 +10932,9 @@ function drawDirectControlReticle(dc) {
  ctx.fillRect(wx + 18, wy - 12, ctx.measureText(infoLine).width + 12, 20);
  ctx.fillStyle = retCol; ctx.fillText(infoLine, wx + 24, wy + 2);
 }
-function renderMinimap() {
+let __miniFrame = 0;
+function renderMinimap(force) {
+ if (!force && (++__miniFrame % 6 !== 0)) return;
  const mw = miniCanvas.width, mh = miniCanvas.height, sx = mw / WORLD_W, sy = mh / WORLD_H;
  mctx.fillStyle = '#1b2219'; mctx.fillRect(0, 0, mw, mh);
  for (const rv of G.map.rivers) {
@@ -11509,7 +11532,14 @@ const _handleCanvasPointerUp = e =>{
  for (const u of G.units) {
  if (u.alive && u.side === 'p1' && dist(w.x, w.y, u.x, u.y) < u.radius + 26) { hitFriendly = u; break; }
  }
+ const selInfsT = G.units.filter(u => u.alive && G.selectedIds.has(u.id) && u.spec.kind === 'infantry');
  if (hitFriendly) {
+ // If only infantry selected and tapping a friendly transport/tank with cargo space, board it unless double-tapping
+ if (hitFriendly.cargoCapacity > 0 && !hitFriendly.abandoned && selInfsT.length > 0 && selInfsT.length === G.selectedIds.size && !G.selectedIds.has(hitFriendly.id) && G.orderMode === 'board') {
+  selInfsT.forEach(inf => { inf.pendingBoardId = hitFriendly.id; });
+  spawnFloatText(hitFriendly.x, hitFriendly.y - 24, '步兵前往登车', '#8be07b', 11);
+  G.orderMode = null; _tState.mode = 'none'; return;
+ }
  const now = performance.now();
  if (_tState.lastTapUnit === hitFriendly.id && now - _tState.lastTapTime < 380) {
  enterDirectControl(hitFriendly);
@@ -11522,14 +11552,41 @@ const _handleCanvasPointerUp = e =>{
  _tState.mode = 'none';
  return;
  }
+ // Check 3D building pick (roof/wall) or 2D footprint with generous touch margin
+ const hitBld = (G.is3D && ENGINE3D.isReady() ? ENGINE3D.pickBuilding3D(sxT, syT) : null) || pointInBuilding(w.x, w.y, 16);
  if (G.selectedIds.size > 0) {
  let hitEnemy = null;
  for (const en of G.units) {
  if (en.alive && en.side === 'p2' && en.spottedByP1 && dist(w.x, w.y, en.x, en.y) < en.radius + 28) { hitEnemy = en; break; }
  }
+ let hitAbandoned = null;
+ if (!hitEnemy && selInfsT.length > 0) {
+  for (const ab of G.units) {
+   if (ab.alive && ab.abandoned && dist(w.x, w.y, ab.x, ab.y) < ab.radius + 28) { hitAbandoned = ab; break; }
+  }
+ }
  if (hitEnemy) {
  G.units.forEach(u =>{ if (G.selectedIds.has(u.id)) u.priorityTargetId = hitEnemy.id; });
  spawnClickRipple(hitEnemy.x, hitEnemy.y, '#ff5e57');
+ SFX.playClick();
+ } else if (hitAbandoned && selInfsT.length > 0) {
+ selInfsT[0].recrewTargetId = hitAbandoned.id;
+ spawnClickRipple(hitAbandoned.x, hitAbandoned.y, '#8be07b');
+ spawnFloatText(hitAbandoned.x, hitAbandoned.y - 22, '前往接管白车!', '#8be07b', 11);
+ SFX.playClick();
+ } else if (hitBld && hitBld.hp > 0 && selInfsT.length > 0 && selInfsT.some(inf => inf.garrisonBldId !== hitBld.id)) {
+ selInfsT.forEach(inf => {
+  if (inf.garrisonBldId === hitBld.id) return;
+  if (inf.garrisonBldId != null) {
+   const oldB = G.map.buildings.find(x => x.id === inf.garrisonBldId);
+   if (oldB) oldB.garrisonIds = oldB.garrisonIds.filter(id => id !== inf.id);
+   inf.garrisonBldId = null;
+  }
+  inf.pendingGarrisonId = hitBld.id;
+ });
+ spawnClickRipple(hitBld.x + hitBld.w / 2, hitBld.y + hitBld.h / 2, '#8be07b');
+ spawnFloatText(hitBld.x + hitBld.w / 2, hitBld.y - 14, '步兵前往进驻建筑', '#8be07b', 11);
+ G.orderMode = null;
  SFX.playClick();
  } else {
  let faceA = null, bestD = 1e9;
@@ -11542,6 +11599,17 @@ const _handleCanvasPointerUp = e =>{
  const isRev = G.orderMode === 'reverse', isAtk = G.orderMode === 'attack';
  issueMoveOrder(w.x, w.y, faceA, isRev, isAtk);
  G.orderMode = null;
+ }
+ } else if (hitBld && hitBld.garrisonIds && hitBld.garrisonIds.length > 0) {
+ // Tap a garrisoned building with nothing selected -> select friendly infantry inside!
+ let cnt = 0;
+ hitBld.garrisonIds.forEach(gid => {
+  const gu = G.units.find(x => x.id === gid && x.alive && x.side === 'p1');
+  if (gu) { G.selectedIds.add(gu.id); cnt++; }
+ });
+ if (cnt > 0) {
+  spawnFloatText(hitBld.x + hitBld.w / 2, hitBld.y - 16, '已选中屋内驻军 (' + cnt + '人) · 点空地撤离', '#ffd166', 11);
+  SFX.playClick(); updateHUD(); updateMobileHUD();
  }
  }
  }
@@ -12766,7 +12834,7 @@ function renderCBForceBuilder(side) {
 // GAME SETTINGS (游戏设置) — Live Sync + localStorage Persistence
 // ============================================================================
 const SETTINGS_KEY = 'gates_of_iron_settings_v1';
-G.settings = { renderMode: '3d', showLOS: true, defaultSpeed: 1.0, sfx: true, bgm: true, bgmVol: 0.8, sfxVol: 0.85, panSens: 1.0, dcSens: 1.0, touchMode: 'auto', autoAmmo: true };
+G.settings = { renderMode: '3d_fast', showLOS: true, defaultSpeed: 1.0, sfx: true, bgm: true, bgmVol: 0.8, sfxVol: 0.85, panSens: 1.0, dcSens: 1.0, touchMode: 'auto', autoAmmo: true };
 function loadGameSettings() {
  try {
  const raw = localStorage.getItem(SETTINGS_KEY);
@@ -12792,6 +12860,8 @@ function applyGameSettings(showNotice = true) {
  const bgmBtn = document.getElementById('btn-bgm');
  if (bgmBtn) bgmBtn.classList.toggle('active', !SFX.bgmMuted);
  const want3D = st.renderMode !== '2d';
+ if (typeof ENGINE3D !== 'undefined' && ENGINE3D.setFastQuality) ENGINE3D.setFastQuality(st.renderMode === '3d_fast');
+ if (typeof resizeCanvas === 'function') resizeCanvas();
  if (G.is3D !== want3D) {
  G.is3D = want3D;
  const b3d = document.getElementById('btn-3d');
@@ -12837,7 +12907,7 @@ function applyGameSettings(showNotice = true) {
 });
 const btnSetReset = document.getElementById('btn-set-reset');
 if (btnSetReset) btnSetReset.addEventListener('click', () =>{
- G.settings = { renderMode: '3d', showLOS: true, defaultSpeed: 1.0, sfx: true, bgm: true, bgmVol: 0.8, sfxVol: 0.85, panSens: 1.0, dcSens: 1.0, touchMode: 'auto', autoAmmo: true };
+ G.settings = { renderMode: '3d_fast', showLOS: true, defaultSpeed: 1.0, sfx: true, bgm: true, bgmVol: 0.8, sfxVol: 0.85, panSens: 1.0, dcSens: 1.0, touchMode: 'auto', autoAmmo: true };
  saveGameSettings();
  applyGameSettings(true);
 });
@@ -13503,11 +13573,26 @@ function startBattle(p1F, p2F, mapId, aiDiff, sandbox, customRosters = null) {
  addLog(`${G.map.name} · ${FACTIONS[p1F].short}对${FACTIONS[p2F].short} · ${diffCn}`, 'good');
 }
 let lastTime = 0, hudTimer = 0;
+let __visTimer = 0, __fpsFrames = 0, __fpsAccum = 0, __lowFpsWarned = false;
 function loop(ts) {
  requestAnimationFrame(loop);
  if (!lastTime) lastTime = ts;
- const rawDt = Math.min(0.05, (ts - lastTime) / 1000);
+ const elapsedMs = ts - lastTime;
+ const isFastMob = !G.settings || G.settings.renderMode === '3d_fast';
+ if (isFastMob && G.is3D && elapsedMs < 31) return;
+ const rawDt = Math.min(0.05, elapsedMs / 1000);
  lastTime = ts;
+ if (G.running && !G.paused && G.is3D && !__lowFpsWarned) {
+  __fpsFrames++; __fpsAccum += rawDt;
+  if (__fpsAccum >= 4.0) {
+   const avgFps = __fpsFrames / __fpsAccum;
+   if (avgFps < 18 && typeof Radio !== 'undefined' && Radio.call) {
+    __lowFpsWarned = true;
+    Radio.call('检测到当前设备 3D 较卡，可在右上「菜单 → 设置」切为 2D 极速平面模式，流畅不掉帧！', 'warn', true);
+   }
+   __fpsFrames = 0; __fpsAccum = 0;
+  }
+ }
  SFX.decayHeat(rawDt);
  // Camera Control (Supports Look-Ahead AND Free-Look in Direct Control!)
  const panSp = (680 / G.cam.zoom) * rawDt * ((G.settings && G.settings.panSens) || 1.0);
@@ -13560,7 +13645,8 @@ function loop(ts) {
  // Throttled into hudTimer below
  if (G.running && !G.paused) {
  const dt = rawDt * G.speed; G.time += dt;
- updateVisibility();
+ __visTimer += rawDt;
+ if (__visTimer >= 0.18) { __visTimer = 0; updateVisibility(); }
  for (const u of G.units) updateUnit(u, dt);
  updateProjectiles(dt);
  updateAI(dt);
@@ -13650,7 +13736,8 @@ function applyTouchMode() {
  const aa = document.getElementById('set-auto-ammo');
  if (aa && G.settings) aa.checked = G.settings.autoAmmo !== false;
  if (typeof ENGINE3D !== 'undefined' && ENGINE3D.setPixelRatio) {
- ENGINE3D.setPixelRatio(Math.min(G.touchUI ? 1.35 : 2.0, window.devicePixelRatio || 1));
+ const fast3d = !G.settings || G.settings.renderMode === '3d_fast';
+ ENGINE3D.setPixelRatio(fast3d ? 1 : Math.min(G.touchUI ? 1.5 : 2.0, window.devicePixelRatio || 1));
  }
  updateDCTouchOverlay();
  updateMobileHUD();

@@ -11509,7 +11509,14 @@ const _handleCanvasPointerUp = e =>{
  for (const u of G.units) {
  if (u.alive && u.side === 'p1' && dist(w.x, w.y, u.x, u.y) < u.radius + 26) { hitFriendly = u; break; }
  }
+ const selInfsT = G.units.filter(u => u.alive && G.selectedIds.has(u.id) && u.spec.kind === 'infantry');
  if (hitFriendly) {
+ // If only infantry selected and tapping a friendly transport/tank with cargo space, board it unless double-tapping
+ if (hitFriendly.cargoCapacity > 0 && !hitFriendly.abandoned && selInfsT.length > 0 && selInfsT.length === G.selectedIds.size && !G.selectedIds.has(hitFriendly.id) && G.orderMode === 'board') {
+  selInfsT.forEach(inf => { inf.pendingBoardId = hitFriendly.id; });
+  spawnFloatText(hitFriendly.x, hitFriendly.y - 24, '步兵前往登车', '#8be07b', 11);
+  G.orderMode = null; _tState.mode = 'none'; return;
+ }
  const now = performance.now();
  if (_tState.lastTapUnit === hitFriendly.id && now - _tState.lastTapTime < 380) {
  enterDirectControl(hitFriendly);
@@ -11522,14 +11529,41 @@ const _handleCanvasPointerUp = e =>{
  _tState.mode = 'none';
  return;
  }
+ // Check 3D building pick (roof/wall) or 2D footprint with generous touch margin
+ const hitBld = (G.is3D && ENGINE3D.isReady() ? ENGINE3D.pickBuilding3D(sxT, syT) : null) || pointInBuilding(w.x, w.y, 16);
  if (G.selectedIds.size > 0) {
  let hitEnemy = null;
  for (const en of G.units) {
  if (en.alive && en.side === 'p2' && en.spottedByP1 && dist(w.x, w.y, en.x, en.y) < en.radius + 28) { hitEnemy = en; break; }
  }
+ let hitAbandoned = null;
+ if (!hitEnemy && selInfsT.length > 0) {
+  for (const ab of G.units) {
+   if (ab.alive && ab.abandoned && dist(w.x, w.y, ab.x, ab.y) < ab.radius + 28) { hitAbandoned = ab; break; }
+  }
+ }
  if (hitEnemy) {
  G.units.forEach(u =>{ if (G.selectedIds.has(u.id)) u.priorityTargetId = hitEnemy.id; });
  spawnClickRipple(hitEnemy.x, hitEnemy.y, '#ff5e57');
+ SFX.playClick();
+ } else if (hitAbandoned && selInfsT.length > 0) {
+ selInfsT[0].recrewTargetId = hitAbandoned.id;
+ spawnClickRipple(hitAbandoned.x, hitAbandoned.y, '#8be07b');
+ spawnFloatText(hitAbandoned.x, hitAbandoned.y - 22, '前往接管白车!', '#8be07b', 11);
+ SFX.playClick();
+ } else if (hitBld && hitBld.hp > 0 && selInfsT.length > 0 && selInfsT.some(inf => inf.garrisonBldId !== hitBld.id)) {
+ selInfsT.forEach(inf => {
+  if (inf.garrisonBldId === hitBld.id) return;
+  if (inf.garrisonBldId != null) {
+   const oldB = G.map.buildings.find(x => x.id === inf.garrisonBldId);
+   if (oldB) oldB.garrisonIds = oldB.garrisonIds.filter(id => id !== inf.id);
+   inf.garrisonBldId = null;
+  }
+  inf.pendingGarrisonId = hitBld.id;
+ });
+ spawnClickRipple(hitBld.x + hitBld.w / 2, hitBld.y + hitBld.h / 2, '#8be07b');
+ spawnFloatText(hitBld.x + hitBld.w / 2, hitBld.y - 14, '步兵前往进驻建筑', '#8be07b', 11);
+ G.orderMode = null;
  SFX.playClick();
  } else {
  let faceA = null, bestD = 1e9;
@@ -11542,6 +11576,17 @@ const _handleCanvasPointerUp = e =>{
  const isRev = G.orderMode === 'reverse', isAtk = G.orderMode === 'attack';
  issueMoveOrder(w.x, w.y, faceA, isRev, isAtk);
  G.orderMode = null;
+ }
+ } else if (hitBld && hitBld.garrisonIds && hitBld.garrisonIds.length > 0) {
+ // Tap a garrisoned building with nothing selected -> select friendly infantry inside!
+ let cnt = 0;
+ hitBld.garrisonIds.forEach(gid => {
+  const gu = G.units.find(x => x.id === gid && x.alive && x.side === 'p1');
+  if (gu) { G.selectedIds.add(gu.id); cnt++; }
+ });
+ if (cnt > 0) {
+  spawnFloatText(hitBld.x + hitBld.w / 2, hitBld.y - 16, '已选中屋内驻军 (' + cnt + '人) · 点空地撤离', '#ffd166', 11);
+  SFX.playClick(); updateHUD(); updateMobileHUD();
  }
  }
  }
