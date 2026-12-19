@@ -1538,6 +1538,472 @@ body.touch-ui #btn-dc-fire { width: 84px !important; height: 84px !important; }
   body:not(.touch-ui) #top-bar .mp-display { font-size: 12px; }
   body:not(.touch-ui) #top-bar .btn { padding: 3px 5px; font-size: 11px; }
 }
+
+/* === WARFORGE ARCHIVAL DOSSIER UI (PHASE 1: MAIN MENU + FORCE LANDSCAPE) === */
+@font-face {
+  font-family: 'WFSerifZH';
+  src: url('./wf_serif_zh.woff2') format('woff2');
+  font-weight: 700 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'WFTypewriter';
+  src: url('./wf_typewriter.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+#page-home {
+  position: relative !important;
+  padding: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  overflow: hidden !important;
+  display: none;
+  flex-direction: row !important;
+  justify-content: flex-start !important;
+  align-items: stretch !important;
+  background: #141210 url('./wf_bg_dossier_battle.webp') center right / cover no-repeat !important;
+  box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.72);
+}
+#page-home.active {
+  display: flex !important;
+}
+#page-home::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 68% 50%, rgba(0,0,0,0) 35%, rgba(0,0,0,0.42) 100%);
+  z-index: 1;
+}
+
+/* Override mobile/touch-ui legacy centered rail so landscape dossier layout stays identical */
+#page-home .tw-left-rail,
+body.touch-ui #page-home .tw-left-rail {
+  position: relative !important;
+  z-index: 4 !important;
+  width: clamp(290px, 37.5vw, 468px) !important;
+  max-width: 48vw !important;
+  height: 100% !important;
+  max-height: 100dvh !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: clamp(6px, 1.8dvh, 18px) clamp(10px, 1.5vw, 22px) clamp(8px, 2dvh, 18px) max(clamp(16px, 2.8vw, 34px), env(safe-area-inset-left)) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  align-items: flex-start !important;
+  text-align: left !important;
+  overflow: visible !important;
+  gap: clamp(4px, 1.1dvh, 12px) !important;
+}
+
+/* Top-Left Torn Kraft Dossier Header Sheet */
+#page-home .tw-title-block.wf-dossier-head {
+  position: relative !important;
+  width: clamp(285px, 36vw, 452px) !important;
+  margin: 0 0 clamp(2px, 0.8dvh, 8px) clamp(-16px, -1.6vw, -6px) !important;
+  padding: clamp(10px, 2.3dvh, 22px) clamp(18px, 2.4vw, 34px) clamp(14px, 3dvh, 28px) clamp(26px, 3.2vw, 44px) !important;
+  background: url('./wf_header_paper_sheet.webp') top left / 100% 100% no-repeat !important;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.78));
+  border: none !important;
+  flex-shrink: 0 !important;
+  box-sizing: border-box !important;
+}
+
+#page-home .wf-dossier-meta-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: clamp(2px, 0.7dvh, 8px);
+}
+#page-home .wf-file-meta {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 1px !important;
+  font-family: 'WFTypewriter', 'Courier New', monospace !important;
+  font-size: clamp(8px, 1.45dvh, 11.5px) !important;
+  line-height: 1.28 !important;
+  letter-spacing: 0.4px !important;
+  color: rgba(28, 22, 16, 0.86) !important;
+  text-shadow: none !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+#page-home .wf-file-meta .wf-dept-title {
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+#page-home .wf-top-secret-stamp {
+  display: inline-block;
+  font-family: 'WFTypewriter', 'Courier New', monospace;
+  font-size: clamp(9px, 1.8dvh, 15px);
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: #8c1e19;
+  border: 2px solid #8c1e19;
+  outline: 1px solid rgba(140, 30, 25, 0.55);
+  outline-offset: 2px;
+  padding: clamp(1px, 0.3dvh, 3px) clamp(5px, 0.7vw, 9px);
+  transform: rotate(-10deg) translate(-12%, 4px);
+  opacity: 0.88;
+  -webkit-mask-image: url('./wf_stamp_grunge_mask.webp');
+  mask-image: url('./wf_stamp_grunge_mask.webp');
+  -webkit-mask-size: 160px 160px;
+  mask-size: 160px 160px;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+#page-home .wf-stamp-frame {
+  display: inline-block !important;
+  margin: clamp(1px, 0.4dvh, 5px) 0 clamp(2px, 0.6dvh, 7px) 0 !important;
+  transform: rotate(-2deg);
+}
+#page-home .tw-title-main.wf-stamp-seal {
+  display: inline-block !important;
+  margin: 0 !important;
+  font-family: 'WFSerifZH', 'Source Han Serif CN', 'Songti SC', 'SimSun', serif !important;
+  font-size: clamp(24px, 5.4dvh, 48px) !important;
+  font-weight: 900 !important;
+  letter-spacing: clamp(5px, 0.9vw, 12px) !important;
+  color: #821b17 !important;
+  border: clamp(2px, 0.35dvh, 3.5px) double #821b17 !important;
+  outline: 1px solid rgba(130, 27, 23, 0.5) !important;
+  outline-offset: -5px !important;
+  padding: clamp(2px, 0.6dvh, 6px) clamp(10px, 1.3vw, 18px) clamp(3px, 0.7dvh, 7px) clamp(14px, 1.8vw, 24px) !important;
+  text-shadow: none !important;
+  background: rgba(130, 27, 23, 0.03) !important;
+  line-height: 1.08 !important;
+  transform: none !important;
+  -webkit-mask-image: url('./wf_stamp_grunge_mask.webp');
+  mask-image: url('./wf_stamp_grunge_mask.webp');
+  -webkit-mask-size: 210px 210px;
+  mask-size: 210px 210px;
+}
+#page-home .tw-title-sub {
+  margin-top: clamp(2px, 0.5dvh, 5px) !important;
+  font-family: 'WFTypewriter', 'WFSerifZH', serif !important;
+  font-size: clamp(9px, 1.6dvh, 13px) !important;
+  font-weight: 700 !important;
+  letter-spacing: clamp(1px, 0.25vw, 3px) !important;
+  color: rgba(34, 26, 18, 0.88) !important;
+  text-shadow: none !important;
+  text-transform: none !important;
+}
+
+/* Left Menu Stack: 7 Torn Kraft Paper Strips */
+#page-home .tw-menu-list,
+body.touch-ui #page-home .tw-menu-list {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: clamp(3px, 0.85dvh, 8px) !important;
+  width: clamp(248px, 31vw, 372px) !important;
+  margin-left: clamp(2px, 0.6vw, 10px) !important;
+}
+
+#page-home .tw-menu-btn,
+body.touch-ui #page-home .tw-menu-btn {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+  min-height: clamp(30px, 7.2dvh, 52px) !important;
+  height: clamp(30px, 7.2dvh, 52px) !important;
+  padding: 0 clamp(12px, 1.4vw, 18px) 0 clamp(24px, 2.6vw, 36px) !important;
+  background-color: transparent !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  background-size: 100% 100% !important;
+  border: none !important;
+  border-radius: 0 !important;
+  color: #1c1610 !important;
+  font-family: 'WFSerifZH', 'Source Han Serif CN', 'Songti SC', serif !important;
+  font-size: clamp(13px, 2.55dvh, 20px) !important;
+  font-weight: 800 !important;
+  letter-spacing: clamp(1.5px, 0.3vw, 3.5px) !important;
+  text-shadow: 0 1px 0 rgba(255, 244, 218, 0.35) !important;
+  text-decoration: none !important;
+  cursor: pointer !important;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.72));
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.16s ease !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
+}
+#page-home .tw-menu-btn:nth-of-type(3n+1) { background-image: url('./wf_strip_1.webp') !important; }
+#page-home .tw-menu-btn:nth-of-type(3n+2) { background-image: url('./wf_strip_2.webp') !important; }
+#page-home .tw-menu-btn:nth-of-type(3n)   { background-image: url('./wf_strip_3.webp') !important; }
+
+/* Realistic metallic staple pinned on left edge of standard strips */
+#page-home .tw-menu-btn::before {
+  content: '';
+  position: absolute;
+  left: clamp(5px, 0.7vw, 10px);
+  top: 50%;
+  width: clamp(11px, 1.4vw, 17px);
+  height: clamp(18px, 3.4dvh, 26px);
+  transform: translateY(-50%) rotate(-74deg);
+  background: url('./wf_decor_staple.webp') center / contain no-repeat;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,0.55));
+  z-index: 3;
+}
+/* Primary Resume strip gets crimson cloth tab + silver metallic paperclip */
+#page-home .tw-menu-btn.primary-resume {
+  margin-bottom: clamp(1px, 0.3dvh, 4px) !important;
+}
+#page-home .tw-menu-btn.primary-resume::after {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: 6%;
+  width: clamp(11px, 1.2vw, 16px);
+  height: 88%;
+  background: url('./wf_decor_red_tab.webp') center / contain no-repeat;
+  pointer-events: none;
+  z-index: 2;
+}
+#page-home .tw-menu-btn.primary-resume::before {
+  left: clamp(1px, 0.3vw, 4px);
+  top: -18%;
+  width: clamp(14px, 1.7vw, 22px);
+  height: clamp(32px, 6.2dvh, 48px);
+  transform: rotate(-8deg);
+  background: url('./wf_decor_paperclip.webp') center / contain no-repeat;
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,0.65));
+  z-index: 4;
+}
+
+#page-home .tw-menu-btn:hover {
+  transform: translateX(7px) rotate(-0.45deg) !important;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.85)) brightness(1.05) !important;
+  color: #140f0a !important;
+}
+#page-home .tw-menu-btn:active {
+  transform: translateX(3px) scale(0.985) !important;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.78)) brightness(0.97) !important;
+}
+
+#page-home .wf-btn-main {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(6px, 0.8vw, 11px);
+  min-width: 0;
+}
+#page-home .tw-menu-btn .ico {
+  width: clamp(14px, 2.5dvh, 21px) !important;
+  height: clamp(14px, 2.5dvh, 21px) !important;
+  stroke: #1f1812 !important;
+  stroke-width: 2.1 !important;
+  flex-shrink: 0;
+  opacity: 0.9;
+}
+#page-home .tw-menu-btn.primary-resume .ico {
+  fill: #8d1f19 !important;
+  stroke: #8d1f19 !important;
+}
+
+/* Right Rubber Stamp Badge on Each Paper Strip */
+#page-home .wf-btn-stamp {
+  font-family: 'WFTypewriter', 'Courier New', monospace;
+  font-size: clamp(7.5px, 1.35dvh, 11px);
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  color: rgba(136, 36, 30, 0.84);
+  border: 1.5px solid rgba(136, 36, 30, 0.72);
+  padding: clamp(1px, 0.25dvh, 2px) clamp(4px, 0.6vw, 7px);
+  transform: rotate(-7deg);
+  flex-shrink: 0;
+  line-height: 1.1;
+  user-select: none;
+  -webkit-mask-image: url('./wf_stamp_grunge_mask.webp');
+  mask-image: url('./wf_stamp_grunge_mask.webp');
+  -webkit-mask-size: 130px 130px;
+  mask-size: 130px 130px;
+}
+#page-home .tw-menu-btn:nth-of-type(even) .wf-btn-stamp {
+  transform: rotate(-4.5deg);
+  color: rgba(105, 42, 34, 0.78);
+  border-color: rgba(105, 42, 34, 0.65);
+}
+#page-home .tw-menu-btn.primary-resume .wf-btn-stamp {
+  color: #931f19;
+  border-color: #931f19;
+}
+
+/* Top-Right Official Classification Stamps */
+#page-home .wf-home-classified {
+  position: absolute;
+  top: max(clamp(10px, 2.4dvh, 24px), env(safe-area-inset-top));
+  right: max(clamp(14px, 2.4vw, 34px), env(safe-area-inset-right));
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: clamp(3px, 0.7dvh, 7px);
+  pointer-events: none;
+  user-select: none;
+}
+#page-home .wf-official-line {
+  font-family: 'WFTypewriter', 'Courier New', monospace;
+  font-size: clamp(8.5px, 1.5dvh, 12px);
+  letter-spacing: 1.5px;
+  color: rgba(235, 224, 198, 0.78);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+#page-home .wf-confidential-stamp {
+  font-family: 'WFTypewriter', 'Courier New', monospace;
+  font-size: clamp(10px, 1.85dvh, 15px);
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: rgba(186, 46, 38, 0.88);
+  border: 2px solid rgba(186, 46, 38, 0.78);
+  padding: clamp(2px, 0.35dvh, 4px) clamp(7px, 0.9vw, 12px);
+  transform: rotate(-2deg);
+  -webkit-mask-image: url('./wf_stamp_grunge_mask.webp');
+  mask-image: url('./wf_stamp_grunge_mask.webp');
+  -webkit-mask-size: 160px 160px;
+  mask-size: 160px 160px;
+}
+
+/* Bottom-Right Archival Paper Scrap Note */
+#page-home .wf-home-note {
+  position: absolute;
+  right: max(clamp(14px, 2.2vw, 30px), env(safe-area-inset-right));
+  bottom: max(clamp(10px, 2dvh, 22px), env(safe-area-inset-bottom));
+  z-index: 4;
+  padding: clamp(5px, 1.1dvh, 10px) clamp(12px, 1.6vw, 20px);
+  background: url('./wf_strip_2.webp') center / 100% 100% no-repeat;
+  font-family: 'WFTypewriter', 'Courier New', monospace;
+  font-size: clamp(8px, 1.35dvh, 11px);
+  line-height: 1.35;
+  color: #1e1812;
+  transform: rotate(-3deg);
+  filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.78));
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Harmonize Donate Button in Archival Style (positioned cleanly left of bottom-right scrap) */
+#page-home #btn-home-donate {
+  position: absolute !important;
+  right: max(clamp(196px, 22vw, 278px), env(safe-area-inset-right)) !important;
+  bottom: max(clamp(10px, 2dvh, 22px), env(safe-area-inset-bottom)) !important;
+  z-index: 6 !important;
+  min-height: clamp(28px, 4.8dvh, 38px) !important;
+  padding: 4px 12px !important;
+  border-radius: 2px !important;
+  background: rgba(24, 20, 16, 0.76) !important;
+  color: #e4d3ab !important;
+  border: 1px solid rgba(212, 184, 130, 0.42) !important;
+  font-family: 'WFSerifZH', serif !important;
+  font-size: clamp(10.5px, 1.7dvh, 13px) !important;
+  letter-spacing: 1px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65) !important;
+}
+#page-home #btn-home-donate:hover {
+  background: rgba(130, 27, 23, 0.85) !important;
+  border-color: rgba(235, 205, 150, 0.7) !important;
+  color: #fff3d4 !important;
+}
+
+#page-home #pwa-install-tip {
+  display: none !important;
+}
+
+/* === MANDATORY FORCE-LANDSCAPE LOCK SCREEN (NO PORTRAIT PLAY) === */
+#portrait-tip {
+  display: none !important;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 99999 !important;
+  background: radial-gradient(circle at center, rgba(28, 24, 20, 0.96), rgba(10, 9, 8, 0.99)) !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  padding: 24px !important;
+}
+.wf-landscape-card {
+  max-width: 340px;
+  width: 90%;
+  padding: 26px 22px 24px;
+  background: #cbb48a url('./wf_header_paper_sheet.webp') center / cover no-repeat;
+  color: #1c1610;
+  border: 2px solid #4a3a26;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.85);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.wf-landscape-stamp {
+  font-family: 'WFTypewriter', 'Courier New', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #8c1e19;
+  border: 2px solid #8c1e19;
+  padding: 3px 10px;
+  transform: rotate(-3deg);
+}
+.wf-landscape-icon {
+  width: 54px;
+  height: 54px;
+  stroke: #1c1610;
+  animation: wfRotatePhone 2.2s ease-in-out infinite;
+}
+@keyframes wfRotatePhone {
+  0%, 15% { transform: rotate(0deg); }
+  50%, 75% { transform: rotate(-90deg); }
+  100% { transform: rotate(0deg); }
+}
+.wf-landscape-title {
+  font-family: 'WFSerifZH', 'Songti SC', serif;
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: #1a140e;
+}
+.wf-landscape-desc {
+  font-size: 13px;
+  line-height: 1.55;
+  color: #32281e;
+}
+#btn-force-landscape {
+  margin-top: 4px;
+  padding: 10px 20px;
+  background: #821b17;
+  color: #f6ead0;
+  border: 1px solid #4e0f0d;
+  font-family: 'WFSerifZH', serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+}
+@media (orientation: portrait) and (max-width: 1024px) {
+  #portrait-tip {
+    display: flex !important;
+  }
+}
+body.wf-portrait-locked #portrait-tip {
+  display: flex !important;
+}
+/* === END WARFORGE ARCHIVAL DOSSIER UI === */
+
 </style>
 
 <!-- Three.js 改由底部本地优先异步加载，避免外链阻塞首屏 -->
@@ -1656,11 +2122,17 @@ body.touch-ui #btn-dc-fire { width: 84px !important; height: 84px !important; }
  <button class="btn gold" id="btn-dc-sight" style="padding:2px 7px;"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 4v3M12 17v3M4 12h3M17 12h3"/></svg>炮镜 [Shift]</button>
  <button class="btn" id="btn-exit-dc" style="padding:2px 7px;">退出</button>
  </div>
- <div id="portrait-tip">
- <div style="font-size:15px;font-weight:900;letter-spacing:2px;color:#d4a748;border:1px solid #d4a748;padding:6px 14px;border-radius:6px;">LANDSCAPE MODE</div>
- <div style="font-size:16px;font-weight:800;color:#ffe08a;">建议横屏体验 3D 战场与直接手操</div>
- <div style="font-size:12.5px;color:#b8c7ae;max-width:300px;line-height:1.5;">横屏下左手虚拟摇杆驾驶、右手滑动精密瞄准装甲弱点，视野更开阔、微操更顺手。（QQ/微信内置浏览器如未自动旋转，可先点下方直接进入）</div>
- <button type="button" class="btn gold" id="btn-dismiss-portrait" onclick="var p=document.getElementById('portrait-tip');if(p)p.classList.add('dismissed');" style="padding:10px 22px;font-size:14px;">继续竖屏游玩</button>
+ <div id="portrait-tip" role="dialog" aria-modal="true" aria-label="请横屏游玩">
+ <div class="wf-landscape-card">
+ <div class="wf-landscape-stamp">LANDSCAPE REQUIRED</div>
+ <svg class="wf-landscape-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+ <rect x="6" y="2" width="12" height="20" rx="2.2"/>
+ <line x1="12" y1="18" x2="12.01" y2="18"/>
+ </svg>
+ <div class="wf-landscape-title">请将设备横屏游玩</div>
+ <div class="wf-landscape-desc">《战争工坊》已锁定为横屏战术指挥模式。请关闭系统「竖屏锁定」并将手机横向握持，画面将自动进入战场档案。</div>
+ <button type="button" id="btn-force-landscape">尝试自动横屏全屏</button>
+ </div>
  </div>
  <div id="mobile-squad-strip"></div>
  <div id="mobile-speed-pop" class="wf-mobile-pop" aria-label="倍速选择">
@@ -1932,20 +2404,28 @@ body.touch-ui #btn-dc-fire { width: 84px !important; height: 84px !important; }
  <div class="menu-page active" id="page-home">
  <div class="tw-left-rail">
  <div class="tw-title-block wf-dossier-head">
- <div class="wf-file-meta"><span>FILE NO. 1944-WF</span><span>机密作战卷宗</span></div>
+ <div class="wf-dossier-meta-row">
+ <div class="wf-file-meta"><span class="wf-dept-title">WAR DEPARTMENT</span><span>Military Operations Division</span><span>File No. WF-1944</span></div>
+ <span class="wf-top-secret-stamp">TOP SECRET</span>
+ </div>
  <div class="wf-stamp-frame"><h1 class="tw-title-main wf-stamp-seal">战争工坊</h1></div>
- <div class="tw-title-sub">WAR FORGE · 战术沙盘档案</div>
+ <div class="tw-title-sub">WAR FORGE · 战术指挥与模拟集</div>
  </div>
  <nav class="tw-menu-list" aria-label="主菜单">
- <button type="button" class="tw-menu-btn primary-resume" id="btn-close-menu" style="display:none;">继续当前战斗</button>
- <button type="button" class="tw-menu-btn" data-nav-page="page-tutorial"><svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>新手教学</button>
- <button type="button" class="tw-menu-btn" data-nav-page="page-campaign"><svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l6-6M14 4l6 6-10 10H4v-6L14 4z"/></svg>单人战役</button>
- <button type="button" class="tw-menu-btn" data-nav-page="page-map-editor"><svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>自设战场</button>
- <div class="tw-menu-divider"></div>
- <button type="button" class="tw-menu-btn" data-nav-page="page-settings"><svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>游戏设置</button>
- <button type="button" class="tw-menu-btn" data-nav-page="page-encyclopedia"><svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>游戏百科</button>
+ <button type="button" class="tw-menu-btn primary-resume" id="btn-close-menu" style="display:none;"><span class="wf-btn-main"><svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg><span>继续当前战斗</span></span><span class="wf-btn-stamp">ACTIVE</span></button>
+ <button type="button" class="tw-menu-btn" data-nav-page="page-tutorial"><span class="wf-btn-main"><svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg><span>新手教学</span></span><span class="wf-btn-stamp">TRAINING</span></button>
+ <button type="button" class="tw-menu-btn" data-nav-page="page-campaign"><span class="wf-btn-main"><svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l6-6M14 4l6 6-10 10H4v-6L14 4z"/></svg><span>单人战役</span></span><span class="wf-btn-stamp">CLASSIFIED</span></button>
+ <button type="button" class="tw-menu-btn" data-nav-page="page-map-editor"><span class="wf-btn-main"><svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg><span>自设战场</span></span><span class="wf-btn-stamp">FIELD OPS</span></button>
+ <button type="button" class="tw-menu-btn" data-nav-page="page-settings"><span class="wf-btn-main"><svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg><span>游戏设置</span></span><span class="wf-btn-stamp">TM-12</span></button>
+ <button type="button" class="tw-menu-btn" data-nav-page="page-encyclopedia"><span class="wf-btn-main"><svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>游戏百科</span></span><span class="wf-btn-stamp">REFERENCE</span></button>
+ <a class="tw-menu-btn wf-switch-mode-btn" href="mobile.html?ui=mobile"><span class="wf-btn-main"><svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg><span>切换至触屏版</span></span><span class="wf-btn-stamp">MOBILE</span></a>
  </nav>
  </div>
+ <div class="wf-home-classified" aria-hidden="true">
+ <span class="wf-official-line">FOR OFFICIAL USE ONLY</span>
+ <span class="wf-confidential-stamp">CONFIDENTIAL</span>
+ </div>
+ <div class="wf-home-note" aria-hidden="true">Prepare for battle.<br>Build a stronger tomorrow.</div>
  <div id="pwa-install-tip" role="button" tabindex="0" title="点击关闭提示"><span>提示：点浏览器『分享 → 添加到主屏幕』可无网页栏全屏游玩；微信内建议点右上角在浏览器打开</span><span class="pwa-tip-close" aria-hidden="true">×</span></div>
  <button type="button" id="btn-home-donate" title="支持开发者">支持开发者</button>
  </div>
@@ -15042,6 +15522,94 @@ if (document.readyState === 'loading') {
   if ('requestIdleCallback' in window) requestIdleCallback(load51LA, { timeout: 1500 }); else setTimeout(load51LA, 400);
 })();
 })();
+
+
+// === WARFORGE FORCE-LANDSCAPE + PAPER RUSTLE SFX ===
+(function() {
+  function tryLockLandscape() {
+    try {
+      const el = document.documentElement;
+      const reqFs = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+      const p = (reqFs && !document.fullscreenElement && !document.webkitFullscreenElement) ? reqFs.call(el) : Promise.resolve();
+      Promise.resolve(p).then(() => {
+        if (screen.orientation && screen.orientation.lock) {
+          return screen.orientation.lock('landscape').catch(() => {});
+        }
+      }).catch(() => {
+        if (screen.orientation && screen.orientation.lock) {
+          screen.orientation.lock('landscape').catch(() => {});
+        }
+      });
+    } catch (_) {}
+  }
+
+  function syncLandscapeLock() {
+    const isTouchEnv = document.body.classList.contains('touch-ui') || /mobile\.html/i.test(location.pathname) || (window.innerWidth <= 1024 && ('ontouchstart' in window || navigator.maxTouchPoints > 0));
+    const isPortrait = window.innerHeight > window.innerWidth;
+    document.body.classList.toggle('wf-portrait-locked', !!(isTouchEnv && isPortrait));
+  }
+
+  const btnLock = document.getElementById('btn-force-landscape');
+  if (btnLock) {
+    btnLock.addEventListener('click', () => {
+      tryLockLandscape();
+      setTimeout(syncLandscapeLock, 320);
+    });
+  }
+  window.addEventListener('resize', syncLandscapeLock);
+  window.addEventListener('orientationchange', () => setTimeout(syncLandscapeLock, 120));
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', syncLandscapeLock);
+  } else {
+    syncLandscapeLock();
+  }
+
+  // Auto-attempt orientation lock on first touch interaction in mobile mode
+  let lockedOnce = false;
+  window.addEventListener('pointerdown', () => {
+    if (lockedOnce) return;
+    const isMob = document.body.classList.contains('touch-ui') || /mobile\.html/i.test(location.pathname);
+    if (isMob && window.innerWidth > window.innerHeight) {
+      lockedOnce = true;
+      if (screen.orientation && screen.orientation.lock) {
+        screen.orientation.lock('landscape').catch(() => {});
+      }
+    }
+  }, { passive: true });
+
+  // Subtle archival paper-rustle sound on main menu paper strips
+  function playPaperRustle() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = (window.SFX && SFX.ctx) ? SFX.ctx : null;
+      if (!ctx || ctx.state !== 'running') return;
+      const dur = 0.065;
+      const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) {
+        const env = Math.sin((i / data.length) * Math.PI);
+        data[i] = (Math.random() * 2 - 1) * env * 0.12;
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const flt = ctx.createBiquadFilter();
+      flt.type = 'bandpass';
+      flt.frequency.value = 1850;
+      flt.Q.value = 1.4;
+      const g = ctx.createGain();
+      g.gain.value = 0.28;
+      src.connect(flt); flt.connect(g); g.connect(ctx.destination);
+      src.start();
+    } catch (_) {}
+  }
+
+  document.querySelectorAll('#page-home .tw-menu-btn').forEach(btn => {
+    btn.addEventListener('mouseenter', playPaperRustle);
+    btn.addEventListener('pointerdown', playPaperRustle, { passive: true });
+  });
+})();
+
 </script>
 </body>
 </html>
