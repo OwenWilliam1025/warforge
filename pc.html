@@ -113,7 +113,7 @@ box-shadow: 0 4px 16px rgba(0,0,0,0.6); pointer-events: auto; flex-wrap: wrap;
 }
 #dc-banner.show { display: flex; }
 #pause-toast {
-position: absolute; top: 96px; left: 50%; transform: translateX(-50%);
+position: absolute; top: calc(var(--wf-top-end, 48px) + 46px); left: 50%; transform: translateX(-50%);
 background: rgba(25, 29, 22, 0.88); border: 1px solid var(--accent-gold);
 color: #ffe5a3; padding: 5px 18px; border-radius: 6px;
 font-weight: 800; font-size: 13px; letter-spacing: 1px;
@@ -196,7 +196,7 @@ display: flex; flex-direction: column; gap: 1px; position: relative;
 .reinf-lock { color: #e89b48; font-size: 9.5px; font-weight: 700; }
 .reinf-meta { font-size: 9.5px; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #squad-bar {
-position: fixed; left: 10px; top: 52px; z-index: 24;
+position: fixed; left: 10px; top: calc(var(--wf-top-end, 48px) + 6px); z-index: 24;
 display: flex; gap: 4px; pointer-events: auto;
 }
 .sq-btn {
@@ -209,7 +209,7 @@ display: flex; align-items: center; gap: 4px; transition: all 0.12s;
 .sq-btn.active { border-color: #ffd166; color: #ffd166; background: rgba(45, 52, 32, 0.92); }
 .sq-cnt { font-size: 9.5px; color: #8be07b; background: rgba(0,0,0,0.45); padding: 0 4px; border-radius: 3px; }
 #combat-log {
-position: absolute; top: 84px; left: 8px; width: 290px;
+position: absolute; top: calc(var(--wf-top-end, 48px) + 38px); left: 8px; width: 290px;
 pointer-events: none; z-index: 15; display: flex; flex-direction: column; gap: 3px;
 }
 .log-entry {
@@ -664,7 +664,7 @@ display: block; pointer-events: none; z-index: 0;
 position: relative; z-index: 1; background: transparent;
 }
 #callin-bar {
-position: absolute; right: 12px; top: 54px; z-index: 25;
+position: absolute; right: 12px; top: calc(var(--wf-top-end, 48px) + 6px); z-index: 25;
 display: flex; flex-direction: column; gap: 5px; pointer-events: auto;
 }
 .callin-btn {
@@ -679,7 +679,7 @@ transition: all 0.15s; box-shadow: 0 2px 8px rgba(0,0,0,0.45);
 .callin-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .callin-cost { color: #ffd166; font-size: 10px; font-weight: 800; }
 #radio-ticker {
-position: absolute; left: 50%; top: 54px; transform: translateX(-50%);
+position: absolute; left: 50%; top: calc(var(--wf-top-end, 48px) + 6px); transform: translateX(-50%);
 z-index: 26; pointer-events: none;
 background: rgba(14, 19, 14, 0.88); border: 1px solid #6b7d5c;
 border-left: 3px solid #ffd166; border-radius: 4px;
@@ -1521,6 +1521,16 @@ body.touch-ui #dc-gun-cluster { right: 20px !important; bottom: 22px !important;
 body.touch-ui #dc-joy-zone { left: 20px !important; bottom: 22px !important; }
 body.touch-ui #btn-dc-fire { width: 84px !important; height: 84px !important; }
 
+@media (max-width: 1480px) {
+  body:not(.touch-ui) #top-bar { gap: 4px; }
+  body:not(.touch-ui) #top-bar .hud-pill { padding: 3px 6px; gap: 5px; }
+  body:not(.touch-ui) #top-bar .ticket-box { font-size: 11.5px; gap: 4px; }
+  body:not(.touch-ui) #top-bar .ticket-bar-wrap { width: 42px; }
+  body:not(.touch-ui) #top-bar .flag-badge { width: 19px; height: 19px; font-size: 10px; }
+  body:not(.touch-ui) #top-bar .phase-pill { font-size: 11px; gap: 4px; padding: 0 2px; }
+  body:not(.touch-ui) #top-bar .mp-display { font-size: 12px; }
+  body:not(.touch-ui) #top-bar .btn { padding: 3px 5px; font-size: 11px; }
+}
 </style>
 
 <!-- Three.js 改由底部本地优先异步加载，避免外链阻塞首屏 -->
@@ -14338,10 +14348,20 @@ if (document.readyState === 'loading') {
   document.addEventListener('dblclick', (e) => { e.preventDefault(); }, { passive: false });
   function syncTopBarOffsets() {
     const topBar = document.getElementById('top-bar'), botDock = document.getElementById('bottom-dock');
-    document.documentElement.style.setProperty('--wf-top-end', (topBar ? Math.ceil(topBar.getBoundingClientRect().bottom) : 36) + 'px');
-    document.documentElement.style.setProperty('--wf-dock-h', (botDock ? Math.ceil(botDock.getBoundingClientRect().height) : 72) + 'px');
+    const topEnd = topBar ? Math.ceil(topBar.getBoundingClientRect().bottom) : 0;
+    const dockH = botDock ? Math.ceil(botDock.getBoundingClientRect().height) : 0;
+    document.documentElement.style.setProperty('--wf-top-end', (topEnd > 10 ? topEnd : 48) + 'px');
+    document.documentElement.style.setProperty('--wf-dock-h', (dockH > 10 ? dockH : 72) + 'px');
   }
-  syncTopBarOffsets(); window.addEventListener('resize', syncTopBarOffsets); window.addEventListener('orientationchange', () => setTimeout(syncTopBarOffsets, 150));
+  syncTopBarOffsets();
+  window.addEventListener('resize', syncTopBarOffsets);
+  window.addEventListener('orientationchange', () => setTimeout(syncTopBarOffsets, 150));
+  if (typeof ResizeObserver !== 'undefined') {
+    const _tbRo = new ResizeObserver(syncTopBarOffsets);
+    const _tbEl = document.getElementById('top-bar'), _bdEl = document.getElementById('bottom-dock');
+    if (_tbEl) _tbRo.observe(_tbEl);
+    if (_bdEl) _tbRo.observe(_bdEl);
+  }
   window.__WF_UNLOCK_AUDIO__ = function() {
     try {
       SFX.init();
@@ -14540,6 +14560,7 @@ if (document.readyState === 'loading') {
   let _newbieHintShown = false;
   startBattle = function(...args) {
     const res = _origStart2.apply(this, args);
+    requestAnimationFrame(syncTopBarOffsets);
     if (!_newbieHintShown && !G.isTutorial) {
       _newbieHintShown = true;
       setTimeout(() => {
