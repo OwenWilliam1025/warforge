@@ -1462,6 +1462,8 @@ body.touch-ui #dc-gun-cluster { right: 14px !important; bottom: 18px !important;
 body.touch-ui #dc-joy-zone { left: 16px !important; bottom: 18px !important; }
 body.touch-ui #btn-dc-fire { width: 78px !important; height: 78px !important; }
 </style>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
 </head>
 <body>
 <div id="wf-boot-screen" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="12" style="position:fixed;inset:0;z-index:20000;background:#14130f;color:#e6dcc6;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;font-family:'Songti SC','STSong','PingFang SC','Microsoft YaHei',serif;transition:opacity .38s ease;">
@@ -1525,6 +1527,7 @@ body.touch-ui #btn-dc-fire { width: 78px !important; height: 78px !important; }
   }
   window.__WF_ON_MAIN_READY__ = function() {
     _mainReady = true;
+    if (window.THREE) { activate3DEngine(); _threeReady = true; }
     if (window.__WF_BOOT_SET__) window.__WF_BOOT_SET__(82, '正在初始化 3D 渲染与音效…');
     _checkBootDone();
   };
@@ -1540,10 +1543,10 @@ body.touch-ui #btn-dc-fire { width: 78px !important; height: 78px !important; }
   });
   const origStartBattle = startBattle;
   startBattle = function(...args) {
-    // Ensure 3D is re-enabled before battle starts if Three.js is ready and user didn't pick 2D
-    if ((!G.settings || G.settings.renderMode !== '2d') && window.THREE && ENGINE3D) {
+    // ALWAYS default to 3D when Three.js is available
+    if (window.THREE && ENGINE3D) {
       if (!ENGINE3D.isReady() && ENGINE3D.init) ENGINE3D.init();
-      if (ENGINE3D.isReady()) {
+      if (ENGINE3D.isReady() && (!G.settings || G.settings.renderMode !== '2d')) {
         G.is3D = true;
         const wcv = document.getElementById('webgl-canvas');
         if (wcv) wcv.style.display = 'block';
@@ -1678,30 +1681,37 @@ body.touch-ui #btn-dc-fire { width: 78px !important; height: 78px !important; }
   }
   const gc = document.getElementById('game-canvas');
   if (gc && !IS_MOBILE) gc.addEventListener('mousedown', () => { try { if (G.dcUnitId && document.pointerLockElement !== gc && gc.requestPointerLock) gc.requestPointerLock(); } catch (_) {} });
-  // Load Three.js immediately and RESTORE G.is3D = true + webgl-canvas + buildMap on load!
   function activate3DEngine() {
     try {
       if (ENGINE3D && ENGINE3D.init && !ENGINE3D.isReady()) ENGINE3D.init();
-      if (ENGINE3D && ENGINE3D.isReady() && (!G.settings || G.settings.renderMode !== '2d')) {
-        G.is3D = true;
-        const wcv = document.getElementById('webgl-canvas');
-        if (wcv) wcv.style.display = 'block';
-        const b3d = document.getElementById('btn-3d');
-        if (b3d) { b3d.classList.add('active'); b3d.textContent = '3D 视角'; }
-        ENGINE3D.resize();
-        if (G.map && ENGINE3D.buildMap) ENGINE3D.buildMap();
+      if (ENGINE3D && ENGINE3D.isReady()) {
+        // Reset stale '2d' fallback if user didn't explicitly choose 2D, or always if in DC
+        if (!G.settings || G.settings.renderMode !== '2d' || G.dcUnitId) {
+          G.is3D = true;
+          const wcv = document.getElementById('webgl-canvas');
+          if (wcv) wcv.style.display = 'block';
+          const b3d = document.getElementById('btn-3d');
+          if (b3d) { b3d.classList.add('active'); b3d.textContent = '3D 视角'; }
+          ENGINE3D.resize();
+          if (G.map && ENGINE3D.buildMap) ENGINE3D.buildMap();
+        }
       }
     } catch (_) {}
   }
-  function loadThreeAsync() {
+  function ensureThreeLoaded() {
     if (window.THREE) { activate3DEngine(); _threeReady = true; _checkBootDone(); return; }
-    const urls = ['https://cdn.bootcdn.net/ajax/libs/three.js/r128/three.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'];
+    // Fallback CDNs if deferred cdnjs hasn't loaded yet
+    const urls = [
+      'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js',
+      'https://unpkg.com/three@0.128.0/build/three.min.js',
+      'https://cdn.bootcdn.net/ajax/libs/three.js/r128/three.min.js'
+    ];
     let idx = 0, done = false;
-    setTimeout(() => { if (!_threeReady) { _threeReady = true; _checkBootDone(); } }, 4200);
+    setTimeout(() => { if (!_threeReady) { _threeReady = true; _checkBootDone(); } }, 4500);
     function tryNext() {
-      if (done || window.THREE || idx >= urls.length) { _threeReady = true; _checkBootDone(); return; }
+      if (done || window.THREE || idx >= urls.length) { if (window.THREE) activate3DEngine(); _threeReady = true; _checkBootDone(); return; }
       const s = document.createElement('script'); s.src = urls[idx++]; s.async = true;
-      const timer = setTimeout(() => { if (!window.THREE && !done) { s.onload = s.onerror = null; tryNext(); } }, 3500);
+      const timer = setTimeout(() => { if (!window.THREE && !done) { s.onload = s.onerror = null; tryNext(); } }, 2500);
       s.onload = () => {
         clearTimeout(timer); done = true;
         activate3DEngine();
@@ -1712,20 +1722,16 @@ body.touch-ui #btn-dc-fire { width: 78px !important; height: 78px !important; }
       s.onerror = () => { clearTimeout(timer); tryNext(); };
       document.head.appendChild(s);
     }
-    tryNext();
+    setTimeout(() => { if (!window.THREE) tryNext(); else { activate3DEngine(); _threeReady = true; _checkBootDone(); } }, 350);
   }
-  loadThreeAsync();
-  // 51.LA V6 Analytics (non-blocking async load)
+  ensureThreeLoaded();
+  // 51.LA V6 Analytics
   function load51LA() {
     if (document.getElementById('LA_COLLECT')) return;
     const s = document.createElement('script');
-    s.id = 'LA_COLLECT';
-    s.charset = 'UTF-8';
-    s.async = true;
+    s.id = 'LA_COLLECT'; s.charset = 'UTF-8'; s.async = true;
     s.src = 'https://sdk.51.la/js-sdk-pro.min.js';
-    s.onload = () => {
-      try { if (window.LA && typeof window.LA.init === 'function') window.LA.init({ id: '3SBRyMUV8HNAWomW', ck: '3SBRyMUV8HNAWomW' }); } catch (_) {}
-    };
+    s.onload = () => { try { if (window.LA && typeof window.LA.init === 'function') window.LA.init({ id: '3SBRyMUV8HNAWomW', ck: '3SBRyMUV8HNAWomW' }); } catch (_) {} };
     document.head.appendChild(s);
   }
   if ('requestIdleCallback' in window) requestIdleCallback(load51LA, { timeout: 1500 }); else setTimeout(load51LA, 400);
