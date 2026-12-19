@@ -1248,6 +1248,21 @@ padding: 3px 11px; font-size: 11px; pointer-events: none;
 }
 .ico { display: inline-block; width: 14px; height: 14px; vertical-align: -2px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .ico-lg { width: 17px; height: 17px; vertical-align: -3px; margin-right: 6px; }
+html, body {
+touch-action: manipulation;
+-webkit-text-size-adjust: 100%;
+overscroll-behavior: none;
+-webkit-user-select: none;
+user-select: none;
+-webkit-touch-callout: none;
+}
+button, .btn, .mcmd-btn, .mtool-btn, .tw-menu-btn, .wf-pop-btn, .dc-shell-pill, .dc-sub-btn, #btn-dc-fire {
+touch-action: manipulation;
+-webkit-user-select: none;
+user-select: none;
+-webkit-touch-callout: none;
+}
+input, textarea, select { -webkit-user-select: auto; user-select: auto; }
 .menu-page:not(.active) { display: none !important; }
 #page-home.active { display: flex !important; }
 #menu-modal:not(.show) .menu-bg-art { animation-play-state: paused !important; }
@@ -1271,81 +1286,38 @@ padding: 4px 0; margin-bottom: 14px;
 }
 .wf-stamp-frame { display: inline-block; margin: 2px 0 8px 0; }
 .wf-stamp-seal {
-display: inline-block !important;
-font-family: var(--font-title) !important;
-font-size: clamp(28px, 6.2dvh, 44px) !important;
-font-weight: 900 !important;
-letter-spacing: 6px !important;
-color: #a8251d !important;
-border: 3px double #a8251d !important;
-outline: 1px solid rgba(168, 37, 29, 0.45);
-outline-offset: -6px;
-padding: 5px 16px 6px 20px !important;
-transform: rotate(-3.5deg);
-background: rgba(168, 37, 29, 0.06) !important;
-text-shadow: none !important;
-box-shadow: none !important;
-line-height: 1.1 !important;
-margin: 0 !important;
+display: inline-block !important; font-family: var(--font-title) !important;
+font-size: clamp(28px, 6.2dvh, 44px) !important; font-weight: 900 !important; letter-spacing: 6px !important;
+color: #a8251d !important; border: 3px double #a8251d !important;
+outline: 1px solid rgba(168, 37, 29, 0.45); outline-offset: -6px;
+padding: 5px 16px 6px 20px !important; transform: rotate(-3.5deg);
+background: rgba(168, 37, 29, 0.06) !important; text-shadow: none !important; box-shadow: none !important;
+line-height: 1.1 !important; margin: 0 !important;
 }
-.tw-title-sub {
-font-family: ui-monospace, 'Courier New', monospace !important;
-font-size: 11px !important; letter-spacing: 2px !important;
-color: #b7ac96 !important; margin-top: 6px !important;
-}
+.tw-title-sub { font-family: ui-monospace, 'Courier New', monospace !important; font-size: 11px !important; letter-spacing: 2px !important; color: #b7ac96 !important; margin-top: 6px !important; }
 .tw-menu-list { width: 100%; display: flex; flex-direction: column; gap: 7px !important; }
 .tw-menu-btn {
-background: rgba(219, 207, 180, 0.92) !important;
-color: #221d16 !important;
-border: 1px solid #8c7f66 !important;
-border-left: 5px solid #4d4332 !important;
-border-radius: 2px !important;
-padding: clamp(7px, 1.3dvh, 10px) 14px !important;
-font-family: var(--font-title) !important;
-font-size: clamp(14px, 2.2dvh, 16px) !important;
-font-weight: 700 !important;
-letter-spacing: 1.5px !important;
-text-shadow: none !important;
-box-shadow: 0 2px 6px rgba(0,0,0,0.35) !important;
-width: 100% !important;
-text-align: left !important;
-display: flex !important; align-items: center !important; gap: 9px !important;
+background: rgba(219, 207, 180, 0.92) !important; color: #221d16 !important;
+border: 1px solid #8c7f66 !important; border-left: 5px solid #4d4332 !important; border-radius: 2px !important;
+padding: clamp(7px, 1.3dvh, 10px) 14px !important; font-family: var(--font-title) !important;
+font-size: clamp(14px, 2.2dvh, 16px) !important; font-weight: 700 !important; letter-spacing: 1.5px !important;
+text-shadow: none !important; box-shadow: 0 2px 6px rgba(0,0,0,0.35) !important;
+width: 100% !important; text-align: left !important; display: flex !important; align-items: center !important; gap: 9px !important;
 }
-.tw-menu-btn:hover {
-background: #ebe1c8 !important;
-border-left-color: #a8251d !important;
-transform: translateX(4px);
-}
-.tw-menu-btn.primary-resume {
-background: #d4c094 !important;
-border-left-color: #a8251d !important;
-}
+.tw-menu-btn:hover { background: #ebe1c8 !important; border-left-color: #a8251d !important; transform: translateX(4px); }
+.tw-menu-btn.primary-resume { background: #d4c094 !important; border-left-color: #a8251d !important; }
 .tw-menu-btn .ico { stroke: #332b20 !important; opacity: 0.85; }
-#btn-home-donate {
-background: rgba(26, 24, 19, 0.88) !important;
-color: #d6cbb2 !important;
-border: 1px solid rgba(171, 160, 138, 0.45) !important;
-border-radius: 3px !important;
-font-family: var(--font-body) !important;
-font-size: 12px !important;
-}
+#btn-home-donate { background: rgba(26, 24, 19, 0.88) !important; color: #d6cbb2 !important; border: 1px solid rgba(171, 160, 138, 0.45) !important; border-radius: 3px !important; font-family: var(--font-body) !important; font-size: 12px !important; }
 #btn-home-donate:hover { background: #332c22 !important; color: #f2e8d2 !important; }
 body.touch-ui #page-home { align-items: center !important; justify-content: center !important; padding: 10px !important; }
 body.touch-ui .tw-left-rail {
-width: min(540px, 92vw) !important;
-height: auto !important; max-height: 92dvh !important;
+width: min(540px, 92vw) !important; height: auto !important; max-height: 92dvh !important;
 align-items: center !important; text-align: center !important;
-background: rgba(20, 18, 14, 0.86) !important;
-border: 1px solid rgba(171, 160, 138, 0.42) !important;
-border-radius: 4px !important;
-padding: 14px 20px !important;
-box-shadow: 0 12px 36px rgba(0,0,0,0.65) !important;
+background: rgba(20, 18, 14, 0.86) !important; border: 1px solid rgba(171, 160, 138, 0.42) !important;
+border-radius: 4px !important; padding: 14px 20px !important; box-shadow: 0 12px 36px rgba(0,0,0,0.65) !important;
 }
 body.touch-ui .wf-dossier-head { width: 100%; text-align: center; margin-bottom: 10px !important; }
-body.touch-ui .tw-menu-list {
-display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-gap: 7px !important; width: 100% !important;
-}
+body.touch-ui .tw-menu-list { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 7px !important; width: 100% !important; }
 body.touch-ui .tw-menu-btn { justify-content: center !important; padding: 8px 10px !important; font-size: 13.5px !important; }
 body.touch-ui .tw-menu-btn.primary-resume { grid-column: 1 / -1; }
 @media (max-height: 440px) {
@@ -1353,17 +1325,8 @@ body.touch-ui .tw-left-rail { padding: 10px 16px !important; }
 body.touch-ui .wf-stamp-seal { font-size: 24px !important; padding: 3px 12px 4px 14px !important; }
 body.touch-ui .tw-menu-btn { padding: 6px 8px !important; font-size: 12.5px !important; }
 }
-.page-head, .subpage-header {
-display: flex !important; justify-content: space-between !important; align-items: center !important;
-gap: 12px !important; flex-wrap: nowrap !important; width: 100%;
-padding-bottom: 10px !important; margin-bottom: 10px !important;
-border-bottom: 1px solid #3c4936 !important;
-}
-.wf-back-top {
-margin-left: auto !important; flex-shrink: 0 !important; order: 99 !important;
-padding: 6px 14px !important; font-weight: 700 !important;
-background: #3b2622 !important; border: 1px solid #b55a4c !important; color: #f7dfd8 !important;
-}
+.page-head, .subpage-header { display: flex !important; justify-content: space-between !important; align-items: center !important; gap: 12px !important; flex-wrap: nowrap !important; width: 100%; padding-bottom: 10px !important; margin-bottom: 10px !important; border-bottom: 1px solid #3c4936 !important; }
+.wf-back-top { margin-left: auto !important; flex-shrink: 0 !important; order: 99 !important; padding: 6px 14px !important; font-weight: 700 !important; background: #3b2622 !important; border: 1px solid #b55a4c !important; color: #f7dfd8 !important; }
 .wf-back-top:hover { background: #5a3129 !important; }
 #page-map-editor .cb-panel { display: flex !important; flex-direction: column; gap: 10px; flex: 0 0 auto !important; min-height: auto !important; }
 #page-map-editor .me-layout { display: grid !important; grid-template-columns: 232px minmax(0, 1fr) !important; gap: 12px !important; flex: 0 0 auto !important; min-height: 0 !important; align-items: start !important; }
@@ -1372,10 +1335,40 @@ background: #3b2622 !important; border: 1px solid #b55a4c !important; color: #f7
 #page-map-editor #me-canvas { width: min(100%, calc(50dvh * 920 / 520)) !important; height: auto !important; aspect-ratio: 920 / 520; }
 #page-map-editor .subpage-footer { flex-shrink: 0 !important; margin-top: 12px !important; position: relative !important; z-index: 3; }
 @media (max-width: 820px) { #page-map-editor .me-layout { grid-template-columns: 1fr !important; } }
+#mobile-squad-strip { display: none !important; }
+body.touch-ui #top-bar {
+display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important;
+align-items: center !important; justify-content: space-between !important; gap: 4px !important;
+top: max(4px, env(safe-area-inset-top)) !important;
+left: max(6px, env(safe-area-inset-left)) !important;
+right: max(6px, env(safe-area-inset-right)) !important;
+padding: 0 !important; height: 32px !important;
+}
+body.touch-ui #top-bar .hud-pill {
+display: flex !important; align-items: center !important; gap: 5px !important;
+padding: 2px 7px !important; height: 30px !important; font-size: 10.5px !important;
+white-space: nowrap !important; overflow-x: auto !important; scrollbar-width: none;
+}
+body.touch-ui #top-bar .hud-pill:first-child { flex: 1 1 auto; min-width: 0; justify-content: space-between; }
+body.touch-ui #top-bar .hud-pill:last-child { flex: 0 0 auto; }
+body.touch-ui #top-bar #btn-pause,
+body.touch-ui #top-bar #btn-sp-025,
+body.touch-ui #top-bar #btn-sp-05,
+body.touch-ui #top-bar #btn-sp-1,
+body.touch-ui #top-bar #btn-sp-2,
+body.touch-ui #top-bar .speed-group,
+body.touch-ui #top-bar #btn-3d,
+body.touch-ui #top-bar .ticket-bar { display: none !important; }
+body.touch-ui #top-bar #btn-menu { padding: 3px 8px !important; font-size: 11px !important; min-height: 24px !important; }
+body.touch-ui #mobile-side-tools { top: calc(var(--wf-top-end, 38px) + 4px) !important; }
+body.touch-ui #mobile-log-toggle { top: calc(var(--wf-top-end, 38px) + 6px) !important; }
+body.touch-ui #combat-log { top: calc(var(--wf-top-end, 38px) + 32px) !important; }
+body.touch-ui #dc-touch-top-actions { top: calc(var(--wf-top-end, 38px) + 6px) !important; }
+body.touch-ui #mtool-boxsel.active { background: #3e5c2e !important; border-color: #75e67f !important; color: #eaffec !important; box-shadow: 0 0 10px rgba(117,230,127,0.55); }
 #gunner-sight-overlay { z-index: 16 !important; pointer-events: none !important; }
 #gunner-sight-hud { bottom: calc(var(--wf-dock-h, 76px) + 12px) !important; z-index: 34 !important; }
-#dc-banner { top: calc(var(--wf-top-end, 44px) + 4px) !important; padding: 3px 12px !important; font-size: 11.5px !important; z-index: 35 !important; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; }
-body.dc-active #mobile-side-tools, body.dc-active #mobile-squad-strip, body.dc-active #mobile-cmd-bar,
+#dc-banner { top: calc(var(--wf-top-end, 38px) + 4px) !important; padding: 3px 12px !important; font-size: 11.5px !important; z-index: 35 !important; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; }
+body.dc-active #mobile-side-tools, body.dc-active #mobile-cmd-bar,
 body.dc-active #mobile-reinf-toggle, body.dc-active #mobile-log-toggle, body.dc-active #combat-log,
 body.dc-active #callin-bar, body.dc-active #radio-ticker, body.dc-active #mobile-speed-pop,
 body.dc-active #mobile-skill-pop, body.dc-active #inspector-panel { display: none !important; }
@@ -1383,49 +1376,34 @@ body.dc-active #mobile-skill-pop, body.dc-active #inspector-panel { display: non
 display: none; position: fixed; z-index: 52;
 background: rgba(18, 22, 17, 0.96); border: 1px solid #8a7f64; border-radius: 6px;
 padding: 6px; box-shadow: 0 8px 24px rgba(0,0,0,0.7);
-flex-direction: column; gap: 4px; min-width: 112px;
+flex-direction: column; gap: 4px; min-width: 108px;
 }
 .wf-mobile-pop.open { display: flex; }
-#mobile-speed-pop { right: 64px; top: calc(var(--wf-top-end, 64px) + 110px); }
-#mobile-skill-pop { left: 50%; transform: translateX(-50%); bottom: 58px; flex-direction: row; flex-wrap: wrap; justify-content: center; max-width: 88vw; }
-.wf-pop-btn {
-background: #242b22; color: #e8e2d0; border: 1px solid #485643; border-radius: 4px;
-padding: 7px 10px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
-}
+#mobile-speed-pop { right: 64px; top: calc(var(--wf-top-end, 38px) + 110px); }
+#mobile-skill-pop { left: 50%; transform: translateX(-50%); bottom: 54px; flex-direction: row; flex-wrap: wrap; justify-content: center; max-width: 88vw; }
+.wf-pop-btn { background: #242b22; color: #e8e2d0; border: 1px solid #485643; border-radius: 4px; padding: 7px 10px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
 .wf-pop-btn.active { background: #465838; border-color: #d4a748; color: #fff4d2; }
 body.touch-ui #inspector-panel {
-display: none !important;
-position: fixed !important; left: 8px !important; right: 8px !important; bottom: 54px !important;
-max-height: 52dvh !important; overflow-y: auto !important; z-index: 48 !important;
+display: none !important; position: fixed !important; left: 8px !important; right: 8px !important; bottom: 52px !important;
+max-height: 54dvh !important; overflow-y: auto !important; z-index: 48 !important;
 background: rgba(16, 20, 15, 0.96) !important; border: 1px solid #6b7d5c !important;
 border-radius: 8px !important; box-shadow: 0 -8px 28px rgba(0,0,0,0.72) !important;
 }
 body.touch-ui #inspector-panel.mobile-drawer-open { display: flex !important; }
-body.touch-ui #mobile-cmd-bar {
-gap: 5px !important; padding: 4px 6px !important;
-bottom: max(6px, env(safe-area-inset-bottom)) !important;
-}
+body.touch-ui #mobile-cmd-bar { gap: 5px !important; padding: 4px 6px !important; bottom: max(6px, env(safe-area-inset-bottom)) !important; }
 body.touch-ui .mcmd-btn { padding: 6px 9px !important; font-size: 11.5px !important; min-height: 36px !important; }
 body.touch-ui #mcmd-drawer-toggle { background: #2c3627 !important; border-color: #8ea878 !important; color: #e2f0d8 !important; }
 body.touch-ui #tutorial-hud {
-top: calc(var(--wf-top-end, 64px) + 2px) !important;
+top: calc(var(--wf-top-end, 38px) + 4px) !important;
 width: min(360px, calc(100vw - 128px)) !important;
 padding: 6px 10px !important; font-size: 11px !important; line-height: 1.35 !important;
 }
 body.touch-ui #tutorial-hud.wf-tut-collapsed p,
 body.touch-ui #tutorial-hud.wf-tut-collapsed .tut-desc,
 body.touch-ui #tutorial-hud.wf-tut-collapsed #tut-desc { display: none !important; }
-#wf-tut-toggle {
-float: right; margin-left: 8px; padding: 2px 7px; font-size: 10.5px;
-background: #2a3326; color: #e8e0c8; border: 1px solid #6b7d5c; border-radius: 3px; cursor: pointer;
-}
-#dc-aim-joy-zone { display: none; position: fixed; right: 118px; bottom: 22px; z-index: 46; width: 112px; height: 112px; touch-action: none; pointer-events: auto; }
-#dc-aim-joy-base { width: 112px; height: 112px; border-radius: 50%; position: relative; background: radial-gradient(circle, rgba(24,31,25,0.42) 0%, rgba(16,22,17,0.74) 100%); border: 2px solid rgba(140, 205, 224, 0.58); box-shadow: 0 0 18px rgba(0,0,0,0.48), inset 0 0 12px rgba(140,205,224,0.12); }
-#dc-aim-joy-knob { width: 44px; height: 44px; border-radius: 50%; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: radial-gradient(circle at 35% 30%, #a5e6f8, #2d7a94); border: 2px solid #e6faff; box-shadow: 0 3px 12px rgba(0,0,0,0.6); }
-#dc-aim-joy-tag { position: absolute; top: -18px; left: 50%; transform: translateX(-50%); font-size: 10px; font-weight: 800; color: #bfefff; white-space: nowrap; text-shadow: 0 1px 4px #000; }
-body.touch-ui.dc-active #dc-aim-joy-zone { display: block !important; }
-body.touch-ui #dc-aim-pad { width: 55vw; right: 0; }
-body.touch-ui #dc-gun-cluster { right: 12px !important; bottom: 18px !important; }
+#wf-tut-toggle { float: right; margin-left: 8px; padding: 2px 7px; font-size: 10.5px; background: #2a3326; color: #e8e0c8; border: 1px solid #6b7d5c; border-radius: 3px; cursor: pointer; }
+body.touch-ui #dc-aim-pad { width: 62vw; right: 0; top: calc(var(--wf-top-end, 38px) + 2px); }
+body.touch-ui #dc-gun-cluster { right: 14px !important; bottom: 18px !important; }
 body.touch-ui #dc-joy-zone { left: 16px !important; bottom: 18px !important; }
 body.touch-ui #btn-dc-fire { width: 78px !important; height: 78px !important; }
 </style>
@@ -1509,11 +1487,12 @@ body.touch-ui #btn-dc-fire { width: 78px !important; height: 78px !important; }
  <button type="button" class="mcmd-btn" id="mcmd-atk">攻击</button>
  <button type="button" class="mcmd-btn" id="mcmd-rev">倒车</button>
  <button type="button" class="mcmd-btn" id="mcmd-stop">停止</button>
- <button type="button" class="mcmd-btn" id="mcmd-skills">技能 ▾</button>
+ <button type="button" class="mcmd-btn" id="mcmd-skills" style="display:none;">技能 ▾</button>
  <button type="button" class="mcmd-btn dc-hero" id="mcmd-dc">手操</button>
  </div>
  <button type="button" id="mobile-reinf-toggle">增援</button>
  <div id="mobile-side-tools" aria-label="手机快捷战术按钮">
+ <button type="button" class="mtool-btn" id="mtool-boxsel" title="开启/关闭手指拖拽框选单位"><span style="font-size:12px;font-weight:800;">框选</span></button>
  <button type="button" id="mobile-callin-toggle" title="展开/收起战场支援"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><span>支援</span></button>
  <button type="button" class="mtool-btn" id="mtool-zoom-in" title="放大视野"><span style="font-size:18px;line-height:1;">+</span><span style="font-size:10px;">放大</span></button>
  <button type="button" class="mtool-btn" id="mtool-zoom-out" title="缩小视野"><span style="font-size:18px;line-height:1;">-</span><span style="font-size:10px;">缩小</span></button>
@@ -1523,13 +1502,7 @@ body.touch-ui #btn-dc-fire { width: 78px !important; height: 78px !important; }
  </div>
  <div id="dc-touch-overlay">
  <div id="dc-aim-pad"></div>
- <div id="dc-aim-joy-zone" aria-label="视野瞄准摇杆">
- <div id="dc-aim-joy-base">
- <div id="dc-aim-joy-tag">视野/瞄准</div>
- <div id="dc-aim-joy-knob"></div>
- </div>
- </div>
- <div id="dc-aim-hint">左摇杆移动 · 右摇杆转向/瞄准 · 右下开火</div>
+ <div id="dc-aim-hint">右侧滑屏精密瞄准弱点 · 炮镜模式自动降敏精瞄</div>
  <div id="dc-touch-top-actions">
  <button type="button" class="btn gold" id="btn-dc-touch-sight"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 4v3M12 17v3M4 12h3M17 12h3"/></svg>炮镜</button>
  <button type="button" class="btn" id="btn-dc-touch-exit" style="background:#5a2626;border-color:#d96666;">× 退出</button>
@@ -2427,8 +2400,7 @@ class AudioManager {
  }
  }
  setBgmMuted(muted) {
- this.bgmMuted = !!muted;
- this.applyVolumes();
+ this.bgmMuted = !!muted; this.applyVolumes();
  }
  setVolumes(bgmV, sfxV) {
  if (typeof bgmV === 'number') this.bgmVol = clamp(bgmV, 0, 1);
@@ -3776,9 +3748,7 @@ function buildCustomMapData(cfg) {
  const a = riv[j], b = riv[j + 1], segLen = Math.hypot(b.x - a.x, b.y - a.y);
  if (acc + segLen >= nextFord && segLen > 40) {
  const t = clamp((nextFord - acc) / segLen, 0.2, 0.8), fx = a.x + (b.x - a.x)*t, fy = a.y + (b.y - a.y)*t;
- if (!m.bridges.some(br =>Math.hypot(br.x - fx, br.y - fy) < (isMicro ? 220 : 320))) {
- m.bridges.push({ x: fx, y: fy, w: 128, h: 74, angle: Math.atan2(b.y-a.y, b.x-a.x) + Math.PI/2, ford: true });
- }
+ if (!m.bridges.some(br =>Math.hypot(br.x - fx, br.y - fy) < (isMicro ? 220 : 320))) m.bridges.push({ x: fx, y: fy, w: 128, h: 74, angle: Math.atan2(b.y-a.y, b.x-a.x) + Math.PI/2, ford: true });
  nextFord += isMicro ? 420 : 760;
  }
  acc += segLen;
@@ -6593,11 +6563,6 @@ function updateUnit(u, dt) {
  else { if (!u.isImmobilized()) u.angle = lerpAngle(u.angle, aimA, turnRad * 0.85); u.turretAngle = normAngle(u.angle + clamp(normAngle(aimA - u.angle), -0.24, 0.24)); }
  } else u.turretAngle = lerpAngle(u.turretAngle, aimA, turrRad);
  }
- if (window._wfAimJoy && window._wfAimJoy.active) {
- const jScale = (G.dcSight ? 0.85 : 2.15) * ((G.settings && G.settings.dcSens) || 1.0);
- G.dcAimYaw = normAngle((typeof G.dcAimYaw === 'number' ? G.dcAimYaw : u.turretAngle) + window._wfAimJoy.x * jScale * dt);
- G.dcAimPitch = clamp((typeof G.dcAimPitch === 'number' ? G.dcAimPitch : 0.03) - window._wfAimJoy.y * (jScale * 0.55) * dt, -0.24, 0.36);
- }
  const _maxR = Math.max(120, ((u.weapon && u.weapon.rangeM) || 180) * PIXELS_PER_METER);
  G.dcAimDist = clamp(240 + (G.dcAimPitch || 0.03) * 900, 65, _maxR);
  G.mouse.wx = clamp(u.x + Math.cos(G.dcAimYaw) * G.dcAimDist, 20, WORLD_W - 20);
@@ -7704,12 +7669,7 @@ const ENGINE3D = (() =>{
  if (G.map.rivers) {
  for (const rv of G.map.rivers) {
  const info = getRiverDistInfo(rv, wx, wy), pad = info.isPoly ? 26 : 28;
- if (info.dist < info.hw + pad) {
- const t = clamp(1 - info.dist / (info.hw + pad), 0, 1); const sm = t*t*(3-2*t);
- const onFord = info.isPoly && pointInShallowFord(wx, wy);
- const targetBed = info.isPoly ? (onFord ? -2.2 : -6.4) : -11;
- h = h * (1 - sm) + targetBed * sm;
- }
+ if (info.dist < info.hw + pad) { const t = clamp(1 - info.dist / (info.hw + pad), 0, 1); const sm = t*t*(3-2*t); const onFord = info.isPoly && pointInShallowFord(wx, wy); const targetBed = info.isPoly ? (onFord ? -2.2 : -6.4) : -11; h = h * (1 - sm) + targetBed * sm; }
  }
  }
  return h;
@@ -10957,11 +10917,7 @@ function updateHUD() {
  btnArc.disabled = primary.spec.isSupply;
  btnArc.textContent = primary.fireArc ? ' 解除射界 [Y]' : ' 伏击射界 [Y]';
  btnArc.classList.toggle('active', !!primary.fireArc);
- // Hide unavailable order buttons instead of showing greyed-out clutter
- ['ord-attack','ord-reverse','ord-stop','ord-repair','ord-grenade','ord-stance','ord-holdfire','ord-hatch','ord-tow','ord-deploy','ord-trench','ord-atmine','ord-apmine','ord-smoke','ord-molotov','ord-board','ord-firearc','ord-loot','ord-bail'].forEach(id => {
-  const el = document.getElementById(id);
-  if (el) el.style.display = el.disabled ? 'none' : '';
- });
+ ['ord-attack','ord-reverse','ord-stop','ord-repair','ord-grenade','ord-stance','ord-holdfire','ord-hatch','ord-tow','ord-deploy','ord-trench','ord-atmine','ord-apmine','ord-smoke','ord-molotov','ord-board','ord-firearc','ord-loot','ord-bail'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = el.disabled ? 'none' : ''; });
 }
 function buildReinfDock() {
  const f = FACTIONS[G.p1Faction];
@@ -11064,7 +11020,6 @@ function exitDirectControl() {
  G.dcUnitId = null; G.dcFreeCam = false; G.dcCamMode = 'follow'; G.dcSight = false;
  G.touchFire = false; G.touchCoax = false;
  if (G.touchJoy) { G.touchJoy.active = false; G.touchJoy.x = 0; G.touchJoy.y = 0; }
- if (window._wfAimJoy) { window._wfAimJoy.active = false; window._wfAimJoy.x = 0; window._wfAimJoy.y = 0; }
  if (document.pointerLockElement && document.exitPointerLock) { try { document.exitPointerLock(); } catch (_) {} }
  const s = document.getElementById('gunner-sight-overlay'); if (s) s.classList.remove('show');
  document.body.classList.remove('dc-active');
@@ -11125,7 +11080,14 @@ canvas.addEventListener('pointerdown', e =>{
  _canvasPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
  const pts = Array.from(_canvasPointers.values());
  if (pts.length === 1) {
+ if (G.mobileBoxSelect) {
+ const rectB = canvas.getBoundingClientRect();
+ const bx0 = pts[0].x - rectB.left, by0 = pts[0].y - rectB.top;
+ _tState.mode = 'box'; _tState.x0 = pts[0].x; _tState.y0 = pts[0].y; _tState.moved = false;
+ G.mouse.leftDown = true; G.mouse.dragStartS = { x: bx0, y: by0 }; G.mouse.sx = bx0; G.mouse.sy = by0;
+ } else {
  _tState.mode = 'one'; _tState.x0 = pts[0].x; _tState.y0 = pts[0].y; _tState.lx = pts[0].x; _tState.ly = pts[0].y; _tState.moved = false;
+ }
  } else if (pts.length >= 2) {
  _tState.mode = 'two';
  _tState.pinchD = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
@@ -11215,7 +11177,11 @@ canvas.addEventListener('pointermove', e =>{
  e.preventDefault();
  _canvasPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
  const pts = Array.from(_canvasPointers.values());
- if (_tState.mode === 'one' && pts.length === 1) {
+ if (_tState.mode === 'box' && pts.length === 1) {
+ const rectB = canvas.getBoundingClientRect();
+ G.mouse.sx = pts[0].x - rectB.left; G.mouse.sy = pts[0].y - rectB.top;
+ if (Math.hypot(pts[0].x - _tState.x0, pts[0].y - _tState.y0) > 8) _tState.moved = true;
+ } else if (_tState.mode === 'one' && pts.length === 1) {
  const dx = pts[0].x - _tState.lx, dy = pts[0].y - _tState.ly;
  if (Math.hypot(pts[0].x - _tState.x0, pts[0].y - _tState.y0) > 10) _tState.moved = true;
  if (_tState.moved) {
@@ -11278,6 +11244,29 @@ const _handleCanvasPointerUp = e =>{
  _orbitDrag = false;
  if (e.pointerType === 'touch') {
  const wasTracked = _canvasPointers.delete(e.pointerId);
+ if (wasTracked && !G.dcUnitId && _tState.mode === 'box') {
+ const rectB = canvas.getBoundingClientRect();
+ const sxE = e.clientX - rectB.left, syE = e.clientY - rectB.top;
+ const ds = G.mouse.dragStartS;
+ G.mouse.leftDown = false; G.mouse.dragStartS = null;
+ if (ds && Math.hypot(sxE - ds.x, syE - ds.y) >= 10) {
+  const x1 = Math.min(ds.x, sxE), x2 = Math.max(ds.x, sxE), y1 = Math.min(ds.y, syE), y2 = Math.max(ds.y, syE);
+  G.selectedIds.clear();
+  for (const u of G.units) {
+   if (!u.alive || u.side !== 'p1' || u.inVehicleId != null || u.garrisonBldId != null) continue;
+   let ps = null;
+   if (G.is3D && ENGINE3D.isReady()) ps = ENGINE3D.worldToScreen3D(u.x, u.y, u.spec.kind === 'infantry' ? 10 : 14);
+   else ps = { x: (u.x - G.cam.x) * G.cam.zoom + canvas.clientWidth / 2, y: (u.y - G.cam.y) * G.cam.zoom + canvas.clientHeight / 2 };
+   if (ps && ps.x >= x1 && ps.x <= x2 && ps.y >= y1 && ps.y <= y2) G.selectedIds.add(u.id);
+  }
+  if (G.selectedIds.size > 0) addLog('已框选 ' + G.selectedIds.size + ' 个单位', 'good');
+ }
+ G.mobileBoxSelect = false;
+ const bBtn = document.getElementById('mtool-boxsel'); if (bBtn) bBtn.classList.remove('active');
+ _tState.mode = 'none';
+ SFX.playClick(); updateHUD(); updateMobileHUD();
+ return;
+ }
  if (wasTracked && !G.dcUnitId && _tState.mode === 'one' && !_tState.moved) {
  const rect = canvas.getBoundingClientRect();
  const w = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
@@ -13333,7 +13322,7 @@ function loop(ts) {
  }
  }
  if (G.isTutorial && G.running) updateTutorialProgress();
- if (G.touchUI && typeof updateMobileHUD === 'function') updateMobileHUD();
+ // Throttled into hudTimer below to prevent 60fps DOM thrashing!
  if (G.running && !G.paused) {
  const dt = rawDt * G.speed; G.time += dt;
  updateVisibility();
@@ -13350,7 +13339,7 @@ function loop(ts) {
  }
  render();
  hudTimer += rawDt;
- if (hudTimer >= 0.12) { hudTimer = 0; updateHUD(); }
+ if (hudTimer >= 0.14) { hudTimer = 0; updateHUD(); if (G.touchUI && typeof updateMobileHUD === 'function') updateMobileHUD(); }
 }
 // ============================================================================
 // ENHANCED DIRECT CONTROL BALLISTICS + MOBILE LANDSCAPE TOUCH ENGINE
@@ -13503,8 +13492,8 @@ function updateMobileHUD() {
  const mpBtn = document.getElementById('mtool-pause');
  if (mpBtn) { mpBtn.classList.toggle('active', G.paused); mpBtn.querySelector('span').textContent = G.paused ? '继续' : '暂停'; }
  const strip = document.getElementById('mobile-squad-strip');
- if (!strip) return;
- strip.classList.add('show');
+ if (strip) { strip.classList.remove('show'); strip.style.display = 'none'; }
+ return; // Squad strip removed per user request
  const mine = G.units.filter(u =>u.alive && u.side === 'p1');
  const typeTotals = {};
  for (const u of mine) {
@@ -13723,10 +13712,12 @@ function initMobileAndTouchControls() {
  const dc = G.dcUnitId ? G.units.find(u =>u.id === G.dcUnitId && u.alive) : null;
  if (!dc) return;
  const maxR = Math.max(120, ((dc.weapon && dc.weapon.rangeM) || 180) * PIXELS_PER_METER);
- const yawSens = G.dcSight ? 0.0024 : 0.0052;
- const distSens = G.dcSight ? 1.0 : 1.55;
+ const sMult = (G.settings && G.settings.dcSens) || 1.0;
+ const yawSens = (G.dcSight ? 0.0022 : 0.0048) * sMult;
+ const pitchSens = (G.dcSight ? 0.0016 : 0.0032) * sMult;
  G.dcAimYaw = normAngle((typeof G.dcAimYaw === 'number' ? G.dcAimYaw : dc.turretAngle) + dx * yawSens);
- G.dcAimDist = clamp((typeof G.dcAimDist === 'number' ? G.dcAimDist : 200) - dy * distSens, 35, maxR);
+ G.dcAimPitch = clamp((typeof G.dcAimPitch === 'number' ? G.dcAimPitch : 0.03) - dy * pitchSens, -0.24, 0.36);
+ G.dcAimDist = clamp(240 + G.dcAimPitch * 900, 65, maxR);
  G.mouse.wx = clamp(dc.x + Math.cos(G.dcAimYaw) * G.dcAimDist, 20, WORLD_W - 20);
  G.mouse.wy = clamp(dc.y + Math.sin(G.dcAimYaw) * G.dcAimDist, 20, WORLD_H - 20);
  const pr = dcProjectAim(G.mouse.wx, G.mouse.wy);
@@ -13746,23 +13737,6 @@ function initMobileAndTouchControls() {
  const endAim = e =>{ if (e.pointerId === aimPtrId) aimPtrId = null; };
  aimPad.addEventListener('pointerup', endAim);
  aimPad.addEventListener('pointercancel', endAim);
- }
- window._wfAimJoy = { active: false, x: 0, y: 0 };
- const aimJoyZone = document.getElementById('dc-aim-joy-zone'), aimJoyKnob = document.getElementById('dc-aim-joy-knob');
- if (aimJoyZone && aimJoyKnob) {
- let aPtr = null; const aMaxR = 44;
- const updateAimJoy = (cx0, cy0) => {
- const r = aimJoyZone.getBoundingClientRect();
- let dx = cx0 - (r.left + r.width / 2), dy = cy0 - (r.top + r.height / 2), d = Math.hypot(dx, dy);
- if (d > aMaxR) { dx = (dx/d)*aMaxR; dy = (dy/d)*aMaxR; }
- window._wfAimJoy.active = d > 4; window._wfAimJoy.x = dx / aMaxR; window._wfAimJoy.y = dy / aMaxR;
- aimJoyKnob.style.transform = `translate(calc(-50% + ${dx.toFixed(1)}px), calc(-50% + ${dy.toFixed(1)}px))`;
- };
- const resetAimJoy = () => { aPtr = null; window._wfAimJoy.active = false; window._wfAimJoy.x = 0; window._wfAimJoy.y = 0; aimJoyKnob.style.transform = 'translate(-50%, -50%)'; };
- aimJoyZone.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); SFX.init(); aPtr = e.pointerId; try { aimJoyZone.setPointerCapture(e.pointerId); } catch (_) {} updateAimJoy(e.clientX, e.clientY); });
- aimJoyZone.addEventListener('pointermove', e => { if (e.pointerId !== aPtr) return; e.preventDefault(); updateAimJoy(e.clientX, e.clientY); });
- aimJoyZone.addEventListener('pointerup', e => { if (e.pointerId === aPtr) resetAimJoy(); });
- aimJoyZone.addEventListener('pointercancel', e => { if (e.pointerId === aPtr) resetAimJoy(); });
  }
 }
 window.onload = () =>{
@@ -14002,13 +13976,18 @@ window.onload = () =>{
     if (typeof G !== 'undefined') { G.touchUI = true; if (G.settings) G.settings.touchMode = 'on'; }
     if (/iPhone|iPod/i.test(navigator.userAgent)) { const fsb = document.getElementById('btn-fullscreen'); if (fsb) fsb.style.display = 'none'; document.body.classList.remove('has-fullscreen-btn'); }
   }
+  // Safe iOS anti-pinch/dblclick zoom (NEVER preventDefault on touchend so button clicks stay 100% instant!)
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => {
+    document.addEventListener(ev, (e) => { e.preventDefault(); }, { passive: false });
+  });
+  document.addEventListener('dblclick', (e) => { e.preventDefault(); }, { passive: false });
   function syncTopBarOffsets() {
     const topBar = document.getElementById('top-bar'), botDock = document.getElementById('bottom-dock');
-    document.documentElement.style.setProperty('--wf-top-end', (topBar ? Math.ceil(topBar.getBoundingClientRect().bottom) : 44) + 'px');
+    document.documentElement.style.setProperty('--wf-top-end', (topBar ? Math.ceil(topBar.getBoundingClientRect().bottom) : 36) + 'px');
     document.documentElement.style.setProperty('--wf-dock-h', (botDock ? Math.ceil(botDock.getBoundingClientRect().height) : 72) + 'px');
   }
   syncTopBarOffsets(); window.addEventListener('resize', syncTopBarOffsets); window.addEventListener('orientationchange', () => setTimeout(syncTopBarOffsets, 150));
-  // Req #4: Auto-start BGM + global click audio feedback on all interactive elements
+  // Auto-start BGM + global click audio feedback
   window.__WF_UNLOCK_AUDIO__ = function() {
     try {
       if (typeof SFX !== 'undefined' && SFX) {
@@ -14028,8 +14007,16 @@ window.onload = () =>{
       SFX.playClick();
     }
   }, true);
-  // Req #9: Mobile speed popover, skill popover, slide-up unit drawer & collapsible tutorial
   if (IS_MOBILE) {
+    // Mobile Box-Select toggle
+    const boxBtn = document.getElementById('mtool-boxsel');
+    if (boxBtn) {
+      boxBtn.addEventListener('click', () => {
+        G.mobileBoxSelect = !G.mobileBoxSelect;
+        boxBtn.classList.toggle('active', G.mobileBoxSelect);
+        if (G.mobileBoxSelect && typeof addLog === 'function') addLog('框选模式：单指在战场拖拽框选多个单位', 'info');
+      });
+    }
     const spBtn = document.getElementById('mtool-speed');
     const spPop = document.getElementById('mobile-speed-pop');
     const spVal = document.getElementById('mtool-speed-val');
@@ -14055,31 +14042,42 @@ window.onload = () =>{
     }
     const skBtn = document.getElementById('mcmd-skills');
     const skPop = document.getElementById('mobile-skill-pop');
-    function rebuildSkillPopover() {
+    let _lastSkillSig = '';
+    function rebuildSkillPopover(force) {
       if (!skPop || typeof G === 'undefined') return;
       const u = G.units.find(x => x.alive && G.selectedIds.has(x.id));
       const revBtn = document.getElementById('mcmd-rev');
       if (revBtn) revBtn.style.display = (u && u.spec.kind === 'infantry') ? 'none' : '';
-      if (!u) { skPop.classList.remove('open'); if (inspPanel) inspPanel.classList.remove('mobile-drawer-open'); if (drwBtn) drwBtn.textContent = '▲ 详情'; return; }
+      if (!u) {
+        _lastSkillSig = '';
+        skPop.classList.remove('open');
+        if (skBtn) skBtn.style.display = 'none';
+        if (inspPanel) inspPanel.classList.remove('mobile-drawer-open');
+        if (drwBtn) drwBtn.textContent = '▲ 详情';
+        return;
+      }
       const items = [];
       if (u.spec.kind === 'infantry') {
         if (u.grenades > 0) items.push(['破片雷(' + u.grenades + ')', () => { G.orderMode = 'grenade'; }]);
         if (u.smokeGrenades > 0) items.push(['烟雾雷(' + u.smokeGrenades + ')', () => { G.orderMode = 'smoke'; }]);
         if (u.molotovs > 0) items.push(['燃烧瓶(' + u.molotovs + ')', () => { G.orderMode = 'molotov'; }]);
-        items.push(['姿态:' + (u.stance === 'prone' ? '卧' : (u.stance === 'crouch' ? '蹲' : '站')), () => { if (typeof cycleStanceSelected === 'function') cycleStanceSelected(); }]);
         if (u.spec.isEngineer) {
           items.push(['挖战壕', () => { G.orderMode = 'trench'; }]);
           if (u.atMines > 0) items.push(['反坦雷(' + u.atMines + ')', () => { G.orderMode = 'atmine'; }]);
           if (u.apMines > 0) items.push(['反步雷(' + u.apMines + ')', () => { G.orderMode = 'apmine'; }]);
         }
       } else {
-        items.push(['抢修', () => { if (typeof repairSelected === 'function') repairSelected(); }]);
+        const damaged = u.mods && (u.mods.tracks < 95 || u.mods.engine < 95 || u.mods.turret < 95 || u.mods.gun < 95);
+        if (damaged) items.push(['抢修', () => { if (typeof repairSelected === 'function') repairSelected(); }]);
         if (u.spec.kind === 'tank') items.push([u.hatchOpen ? '闭舱' : '开舱', () => { if (typeof toggleHatchSelected === 'function') toggleHatchSelected(); }]);
         if (u.isTowable) items.push([u.deployState === 'deployed' ? '收起火炮' : '架设火炮', () => { if (typeof triggerDeployOrRecrewSelected === 'function') triggerDeployOrRecrewSelected(); }]);
-        if (!u.spec.isSupply) items.push([u.fireArc ? '解除射界' : '伏击射界', () => { if (u.fireArc) { u.fireArc = null; } else { G.orderMode = 'firearc'; } }]);
         if (u.ammo && (u.ammo.SMOKE || 0) > 0) items.push(['释放烟幕', () => { u.ammo.SMOKE--; G.smokes.push({ x: u.x, y: u.y, r: 78, life: 16, maxLife: 16 }); }]);
       }
-      if (skBtn) skBtn.style.display = items.length ? '' : 'none';
+      if (skBtn) skBtn.style.display = items.length > 0 ? '' : 'none';
+      const sig = u.id + '|' + items.map(x => x[0]).join(',');
+      if (!force && sig === _lastSkillSig) return;
+      _lastSkillSig = sig;
+      if (items.length === 0) { skPop.classList.remove('open'); skPop.innerHTML = ''; return; }
       skPop.innerHTML = '';
       items.forEach(([label, fn]) => {
         const b = document.createElement('button'); b.type = 'button'; b.className = 'wf-pop-btn'; b.textContent = label;
@@ -14088,10 +14086,9 @@ window.onload = () =>{
       });
     }
     if (skBtn && skPop) {
-      skBtn.addEventListener('click', (e) => { e.stopPropagation(); rebuildSkillPopover(); skPop.classList.toggle('open'); if (spPop) spPop.classList.remove('open'); });
+      skBtn.addEventListener('click', (e) => { e.stopPropagation(); rebuildSkillPopover(true); if (skPop.children.length > 0) skPop.classList.toggle('open'); if (spPop) spPop.classList.remove('open'); });
     }
-    setInterval(rebuildSkillPopover, 450);
-    // Collapsible tutorial banner on mobile
+    setInterval(() => rebuildSkillPopover(false), 500);
     const tutHud = document.getElementById('tutorial-hud');
     if (tutHud && !document.getElementById('wf-tut-toggle')) {
       const tb = document.createElement('button'); tb.type = 'button'; tb.id = 'wf-tut-toggle'; tb.textContent = '收起';
