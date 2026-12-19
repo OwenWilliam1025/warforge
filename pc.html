@@ -1523,7 +1523,7 @@ body.touch-ui #btn-dc-fire { width: 84px !important; height: 84px !important; }
 
 </style>
 
-<script src="https://cdn.bootcdn.net/ajax/libs/three.js/r128/three.min.js" defer></script>
+<!-- Three.js 改由底部本地优先异步加载，避免外链阻塞首屏 -->
 </head>
 <body>
 <div id="wf-boot-screen" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="12" style="position:fixed;inset:0;z-index:20000;background:#14130f;color:#e6dcc6;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;font-family:'Songti SC','STSong','PingFang SC','Microsoft YaHei',serif;transition:opacity .38s ease;">
@@ -1537,12 +1537,16 @@ body.touch-ui #btn-dc-fire { width: 84px !important; height: 84px !important; }
    <span id="wf-boot-msg">正在连接作战司令部…</span>
    <span id="wf-boot-pct" style="font-family:ui-monospace,'Courier New',monospace;font-weight:700;color:#e8d39e;">12%</span>
   </div>
+  <div id="wf-boot-fallback" style="display:none;margin-top:14px;padding-top:12px;border-top:1px solid rgba(171,160,138,.22);">
+   <button type="button" id="wf-btn-force-2d" style="width:100%;padding:8px 10px;background:#dbcfb4;color:#221d16;border:none;border-left:4px solid #a8251d;border-radius:2px;font-weight:700;font-size:12.5px;cursor:pointer;">网络较慢？直接以极速 2D 模式进入</button>
+  </div>
  </div>
 </div>
 <script>
 (function(){
   var pct=12, done=false;
   var bar=document.getElementById('wf-boot-bar'), txt=document.getElementById('wf-boot-msg'), num=document.getElementById('wf-boot-pct'), scr=document.getElementById('wf-boot-screen');
+  var fbWrap=document.getElementById('wf-boot-fallback'), fbBtn=document.getElementById('wf-btn-force-2d');
   function setP(p, msg){
     if(done) return;
     if(p>pct) pct=Math.min(100, p);
@@ -1560,12 +1564,19 @@ body.touch-ui #btn-dc-fire { width: 84px !important; height: 84px !important; }
       if(scr){ scr.style.opacity='0'; scr.style.pointerEvents='none'; setTimeout(function(){ scr.style.display='none'; }, 400); }
     }, 220);
   };
+  if(fbBtn){
+    fbBtn.addEventListener('click', function(){
+      if(typeof window.__WF_ENTER_2D_FALLBACK__==='function') window.__WF_ENTER_2D_FALLBACK__();
+      else window.__WF_BOOT_FINISH__();
+    });
+  }
   var tick=setInterval(function(){
     if(done){ clearInterval(tick); return; }
     if(pct<38) setP(pct+3, '正在解析战术核心引擎…');
     else if(pct<82) setP(pct+1.5);
   }, 180);
-  setTimeout(function(){ if(!done) window.__WF_BOOT_FINISH__(); }, 6500);
+  setTimeout(function(){ if(!done && fbWrap) fbWrap.style.display='block'; }, 3500);
+  setTimeout(function(){ if(!done) window.__WF_BOOT_FINISH__(); }, 6000);
 })();
 </script>
 <div id="wf-loading-mask" aria-live="polite"><div class="wf-spinner"></div><div id="wf-loading-text">正在加载…</div></div>
@@ -14461,20 +14472,46 @@ if (document.readyState === 'loading') {
       }
     } catch (_) {}
   }
+  window.__WF_ENTER_2D_FALLBACK__ = function() {
+    try {
+      if (G) {
+        G.is3D = false;
+        if (G.settings) G.settings.renderMode = '2d';
+      }
+      const wcv = document.getElementById('webgl-canvas');
+      if (wcv) wcv.style.display = 'none';
+      const b3d = document.getElementById('btn-3d');
+      if (b3d) { b3d.classList.remove('active'); b3d.textContent = '2D 视角'; }
+    } catch (_) {}
+    _threeReady = true;
+    _bgReady = true;
+    if (window.__WF_BOOT_FINISH__) window.__WF_BOOT_FINISH__();
+  };
   function ensureThreeLoaded() {
     if (window.THREE) { activate3DEngine(); _threeReady = true; _checkBootDone(); return; }
     const urls = [
+      './three.min.js',
       './lib/three.min.js',
       'https://cdn.staticfile.net/three.js/r128/three.min.js',
+      'https://cdn.bootcdn.net/ajax/libs/three.js/r128/three.min.js',
       'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js',
       'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'
     ];
     let idx = 0, done = false;
-    setTimeout(() => { if (!_threeReady) { _threeReady = true; _checkBootDone(); } }, 4500);
+    setTimeout(() => {
+      if (!_threeReady && !window.THREE) {
+        if (window.__WF_BOOT_SET__) window.__WF_BOOT_SET__(96, '3D 引擎超时，已自动切入极速 2D 模式…');
+        window.__WF_ENTER_2D_FALLBACK__();
+      }
+    }, 5500);
     function tryNext() {
-      if (done || window.THREE || idx >= urls.length) { if (window.THREE) activate3DEngine(); _threeReady = true; _checkBootDone(); return; }
+      if (done || window.THREE || idx >= urls.length) {
+        if (window.THREE) { activate3DEngine(); _threeReady = true; _checkBootDone(); }
+        else window.__WF_ENTER_2D_FALLBACK__();
+        return;
+      }
       const s = document.createElement('script'); s.src = urls[idx++]; s.async = true;
-      const timer = setTimeout(() => { if (!window.THREE && !done) { s.onload = s.onerror = null; tryNext(); } }, 2500);
+      const timer = setTimeout(() => { if (!window.THREE && !done) { s.onload = s.onerror = null; tryNext(); } }, 2200);
       s.onload = () => {
         clearTimeout(timer); done = true;
         activate3DEngine();
@@ -14485,7 +14522,7 @@ if (document.readyState === 'loading') {
       s.onerror = () => { clearTimeout(timer); tryNext(); };
       document.head.appendChild(s);
     }
-    setTimeout(() => { if (!window.THREE) tryNext(); else { activate3DEngine(); _threeReady = true; _checkBootDone(); } }, 350);
+    tryNext();
   }
   ensureThreeLoaded();
   // Auto-pause when switching back to QQ/WeChat so phone doesn't overheat in background

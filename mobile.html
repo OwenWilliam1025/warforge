@@ -1527,7 +1527,7 @@ body.touch-ui #btn-dc-fire { width: 84px !important; height: 84px !important; }
 
 </style>
 
-<script src="https://cdn.bootcdn.net/ajax/libs/three.js/r128/three.min.js" defer></script>
+<!-- Three.js 改由底部本地优先异步加载，避免外链阻塞首屏 -->
 </head>
 <body>
 <div id="wf-boot-screen" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="12" style="position:fixed;inset:0;z-index:20000;background:#14130f;color:#e6dcc6;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;font-family:'Songti SC','STSong','PingFang SC','Microsoft YaHei',serif;transition:opacity .38s ease;">
@@ -1541,12 +1541,16 @@ body.touch-ui #btn-dc-fire { width: 84px !important; height: 84px !important; }
    <span id="wf-boot-msg">正在连接作战司令部…</span>
    <span id="wf-boot-pct" style="font-family:ui-monospace,'Courier New',monospace;font-weight:700;color:#e8d39e;">12%</span>
   </div>
+  <div id="wf-boot-fallback" style="display:none;margin-top:14px;padding-top:12px;border-top:1px solid rgba(171,160,138,.22);">
+   <button type="button" id="wf-btn-force-2d" style="width:100%;padding:8px 10px;background:#dbcfb4;color:#221d16;border:none;border-left:4px solid #a8251d;border-radius:2px;font-weight:700;font-size:12.5px;cursor:pointer;">网络较慢？直接以极速 2D 模式进入</button>
+  </div>
  </div>
 </div>
 <script>
 (function(){
   var pct=12, done=false;
   var bar=document.getElementById('wf-boot-bar'), txt=document.getElementById('wf-boot-msg'), num=document.getElementById('wf-boot-pct'), scr=document.getElementById('wf-boot-screen');
+  var fbWrap=document.getElementById('wf-boot-fallback'), fbBtn=document.getElementById('wf-btn-force-2d');
   function setP(p, msg){
     if(done) return;
     if(p>pct) pct=Math.min(100, p);
@@ -1564,12 +1568,19 @@ body.touch-ui #btn-dc-fire { width: 84px !important; height: 84px !important; }
       if(scr){ scr.style.opacity='0'; scr.style.pointerEvents='none'; setTimeout(function(){ scr.style.display='none'; }, 400); }
     }, 220);
   };
+  if(fbBtn){
+    fbBtn.addEventListener('click', function(){
+      if(typeof window.__WF_ENTER_2D_FALLBACK__==='function') window.__WF_ENTER_2D_FALLBACK__();
+      else window.__WF_BOOT_FINISH__();
+    });
+  }
   var tick=setInterval(function(){
     if(done){ clearInterval(tick); return; }
     if(pct<38) setP(pct+3, '正在解析战术核心引擎…');
     else if(pct<82) setP(pct+1.5);
   }, 180);
-  setTimeout(function(){ if(!done) window.__WF_BOOT_FINISH__(); }, 6500);
+  setTimeout(function(){ if(!done && fbWrap) fbWrap.style.display='block'; }, 3500);
+  setTimeout(function(){ if(!done) window.__WF_BOOT_FINISH__(); }, 6000);
 })();
 </script>
 <div id="wf-loading-mask" aria-live="polite"><div class="wf-spinner"></div><div id="wf-loading-text">正在加载…</div></div>
@@ -2538,27 +2549,10 @@ class AudioManager {
  this.sfxGain = this.ctx.createGain();
  this.sfxGain.gain.value = this.sfxMuted ? 0.0001 : Math.max(0.0001, this.sfxVol);
  this.sfxGain.connect(this.ctx.destination);
- // Procedural 1.45s Dark Concert-Hall Stereo Impulse Response for Epic Brass/Strings/Timpani
- const revLen = Math.floor(sr * 1.45);
- const revBuf = this.ctx.createBuffer(2, revLen, sr);
- for (let ch = 0; ch < 2; ch++) {
- const chData = revBuf.getChannelData(ch);
- let lp = 0;
- for (let i = 0; i < revLen; i++) {
- const decay = Math.pow(1 - i / revLen, 2.7);
- const white = (Math.random() * 2 - 1) * decay;
- lp = lp * 0.72 + white * 0.28; // warm dark orchestral tail
- chData[i] = lp;
- }
- }
- this.bgmReverb = this.ctx.createConvolver();
- this.bgmReverb.buffer = revBuf;
- this.bgmWet = this.ctx.createGain();
- this.bgmWet.gain.value = 0.28;
+ // Mobile optimization: bypass heavy 1.45s stereo ConvolverNode reverb to save CPU & RAM
+ this.bgmReverb = null;
+ this.bgmWet = null;
  this.bgmBus.connect(this.bgmComp);
- this.bgmBus.connect(this.bgmReverb);
- this.bgmReverb.connect(this.bgmWet);
- this.bgmWet.connect(this.bgmComp);
  this.bgmComp.connect(this.bgmGain);
  this.bgmGain.connect(this.ctx.destination);
  this.startBGM();
@@ -4711,7 +4705,8 @@ function traceSmoothCurve(ctx, pts, ox = 0, oy = 0) {
  ctx.lineTo(end.x + ox, end.y + oy);
 }
 function buildTerrainCache() {
- const scale = 0.65;
+ const _fastTerrain = !G.settings || G.settings.renderMode === '3d_fast';
+ const scale = _fastTerrain ? 0.42 : 0.65;
  const tc = document.createElement('canvas');
  tc.width = Math.round(WORLD_W * scale);
  tc.height = Math.round(WORLD_H * scale);
@@ -4733,7 +4728,7 @@ function buildTerrainCache() {
  const rand = () =>{ seed = (seed * 1664525 + 1013904223) >>>0; return seed / 4294967296; };
  // 1–3. High-Resolution Smooth Hypsometric Elevation Ground + Anti-Aliased Analytic Contours (Zero Pixelation!)
  {
- const gw = 1150, gh = 650;
+ const gw = _fastTerrain ? 575 : 1150, gh = _fastTerrain ? 325 : 650;
  const elevCanvas = document.createElement('canvas');
  elevCanvas.width = gw; elevCanvas.height = gh;
  const ectx = elevCanvas.getContext('2d');
@@ -7328,6 +7323,20 @@ const ENGINE3D = (() =>{
  try {
  const wcv = document.getElementById('webgl-canvas');
  if (!wcv) return false;
+ if (!wcv.__wfCtxLostBound) {
+ wcv.__wfCtxLostBound = true;
+ wcv.addEventListener('webglcontextlost', (e) => {
+  e.preventDefault();
+  ready = false;
+  G.is3D = false;
+  wcv.style.display = 'none';
+  const b3d = document.getElementById('btn-3d');
+  if (b3d) { b3d.classList.remove('active'); b3d.textContent = '2D 视角'; }
+  if (typeof Radio !== 'undefined' && Radio.call) {
+   Radio.call('显存不足，已自动切换至 2D 战术图模式以保障流畅运行', 'warn', true);
+  }
+ }, false);
+ }
  const isFast3D = () => !G.settings || G.settings.renderMode === '3d_fast';
  const fastMode = isFast3D();
  renderer = new THREE.WebGLRenderer({ canvas: wcv, antialias: !fastMode, powerPreference: 'high-performance' });
@@ -7417,9 +7426,47 @@ const ENGINE3D = (() =>{
  }
  // High-Resolution 256x256 Procedural PBR Texture + BumpMap Engine (CoH / GoH Surface Detail!)
  function makePBRTexture(kind, baseHex, camoHex, camoHex2) {
+ const fastMat = !G.settings || G.settings.renderMode === '3d_fast';
  const biomeTag = (G.map && getMapBiomeId(G.map) === 'ardennes') ? '_w' : '';
- const key = `${kind}_${baseHex}_${camoHex || ''}_${camoHex2 || ''}${biomeTag}`;
+ const key = `${fastMat ? 'f_' : ''}${kind}_${baseHex}_${camoHex || ''}_${camoHex2 || ''}${biomeTag}`;
  if (matCache[key]) return matCache[key];
+ if (fastMat) {
+ const sz = 128;
+ const c = document.createElement('canvas'); c.width = sz; c.height = sz;
+ const g = c.getContext('2d');
+ g.fillStyle = baseHex; g.fillRect(0, 0, sz, sz);
+ let s = 1777 + kind.charCodeAt(0) * 97 + baseHex.charCodeAt(1) * 31;
+ const pr = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+ if (kind === 'armor') {
+  if (camoHex) {
+   g.fillStyle = camoHex; g.globalAlpha = 0.56;
+   for (let i = 0; i < 6; i++) { g.beginPath(); g.ellipse((i * 31) % sz, (i * 43) % sz, 28 + pr() * 14, 12 + pr() * 8, pr() * 3.14, 0, Math.PI * 2); g.fill(); }
+  }
+  if (camoHex2) {
+   g.fillStyle = camoHex2; g.globalAlpha = 0.44;
+   for (let i = 0; i < 4; i++) { g.beginPath(); g.ellipse((i * 37 + 12) % sz, (i * 29 + 10) % sz, 22 + pr() * 12, 10 + pr() * 6, -pr() * 2.5, 0, Math.PI * 2); g.fill(); }
+  }
+  g.globalAlpha = 1;
+  g.strokeStyle = 'rgba(0,0,0,0.32)'; g.lineWidth = 1.5; g.strokeRect(2, 2, sz - 4, sz - 4);
+ } else if (kind === 'brick' || kind === 'brick_dmg' || kind === 'stone') {
+  g.strokeStyle = 'rgba(16,14,12,0.38)'; g.lineWidth = 1.5;
+  for (let y = 0; y < sz; y += 16) { g.beginPath(); g.moveTo(0, y); g.lineTo(sz, y); g.stroke(); }
+  if (kind !== 'stone') {
+   g.fillStyle = '#182026';
+   for (let wy = 16; wy < 108; wy += 48) for (let wx = 14; wx < 112; wx += 38) g.fillRect(wx, wy, 18, 22);
+  }
+ } else {
+  for (let i = 0; i < 60; i++) {
+   g.fillStyle = (i % 2) ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.08)';
+   g.fillRect((i * 37) % sz, (i * 67) % sz, 4, 4);
+  }
+ }
+ const tex = new THREE.CanvasTexture(c);
+ tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+ const mat = new THREE.MeshLambertMaterial({ map: tex });
+ matCache[key] = mat;
+ return mat;
+ }
  const sz = 256;
  const c = document.createElement('canvas'); c.width = sz; c.height = sz;
  const g = c.getContext('2d');
@@ -7906,7 +7953,8 @@ const ENGINE3D = (() =>{
  sunLight.color.setHex(0xf0e4ce); sunLight.intensity = 1.44;
  weatherMode = 'sand';
  }
- if (weatherMode !== 'none') {
+ const isFastMap = !G.settings || G.settings.renderMode === '3d_fast';
+ if (weatherMode !== 'none' && !isFastMap) {
  const wCount = weatherMode === 'snow' ? 650 : (weatherMode === 'ember' ? 280 : 360);
  const wPos = new Float32Array(wCount * 3);
  for (let i = 0; i < wCount; i++) {
@@ -7927,7 +7975,6 @@ const ENGINE3D = (() =>{
  scene.add(weatherPoints);
  }
  // 1. Displaced 3D Terrain Mesh wrapping G.terrainCache!
- const isFastMap = !G.settings || G.settings.renderMode === '3d_fast';
  const segX = isFastMap ? 80 : 160, segY = isFastMap ? 46 : 92;
  const tGeo = new THREE.PlaneGeometry(WORLD_W, WORLD_H, segX, segY);
  tGeo.rotateX(-Math.PI / 2);
@@ -7939,7 +7986,7 @@ const ENGINE3D = (() =>{
  }
  tGeo.computeVertexNormals();
  // Procedural seamless soil/grass micro-detail bumpMap so terrain has realistic sunlit earth grit (zero plastic look!)
- if (!matCache._terrainBump) {
+ if (!isFastMap && !matCache._terrainBump) {
  const bsz = 256;
  const tbCv = document.createElement('canvas'); tbCv.width = bsz; tbCv.height = bsz;
  const tbg = tbCv.getContext('2d');
@@ -7974,8 +8021,10 @@ const ENGINE3D = (() =>{
  let tMat;
  if (G.terrainCache) {
  const tex = new THREE.CanvasTexture(G.terrainCache);
- tex.anisotropy = renderer.capabilities.getMaxAnisotropy ? Math.min(8, renderer.capabilities.getMaxAnisotropy()) : 1;
- tMat = new THREE.MeshStandardMaterial({
+ tex.anisotropy = isFastMap ? 1 : (renderer.capabilities.getMaxAnisotropy ? Math.min(8, renderer.capabilities.getMaxAnisotropy()) : 1);
+ tMat = isFastMap
+  ? new THREE.MeshLambertMaterial({ map: tex })
+  : new THREE.MeshStandardMaterial({
  map: tex,
  bumpMap: matCache._terrainBump,
  bumpScale: 3.6,
@@ -8583,7 +8632,7 @@ const ENGINE3D = (() =>{
  grassPts.push({ x: gx, y: gy, s: 0.7 + prand() * 0.85, r: prand() * 6.28 });
  }
  }
- if (grassPts.length >0 && G.map.id !== 'stalingrad' && G.map.id !== 'industrial_port') {
+ if (!isFastMap && grassPts.length >0 && G.map.id !== 'stalingrad' && G.map.id !== 'industrial_port') {
  const instGrass = new THREE.InstancedMesh(matCache._folPlane, grassCardMat, grassPts.length * 2);
  instGrass.receiveShadow = true;
  grassPts.forEach((p, i) =>{
@@ -14503,20 +14552,46 @@ if (document.readyState === 'loading') {
       }
     } catch (_) {}
   }
+  window.__WF_ENTER_2D_FALLBACK__ = function() {
+    try {
+      if (G) {
+        G.is3D = false;
+        if (G.settings) G.settings.renderMode = '2d';
+      }
+      const wcv = document.getElementById('webgl-canvas');
+      if (wcv) wcv.style.display = 'none';
+      const b3d = document.getElementById('btn-3d');
+      if (b3d) { b3d.classList.remove('active'); b3d.textContent = '2D 视角'; }
+    } catch (_) {}
+    _threeReady = true;
+    _bgReady = true;
+    if (window.__WF_BOOT_FINISH__) window.__WF_BOOT_FINISH__();
+  };
   function ensureThreeLoaded() {
     if (window.THREE) { activate3DEngine(); _threeReady = true; _checkBootDone(); return; }
     const urls = [
+      './three.min.js',
       './lib/three.min.js',
       'https://cdn.staticfile.net/three.js/r128/three.min.js',
+      'https://cdn.bootcdn.net/ajax/libs/three.js/r128/three.min.js',
       'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js',
       'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'
     ];
     let idx = 0, done = false;
-    setTimeout(() => { if (!_threeReady) { _threeReady = true; _checkBootDone(); } }, 4500);
+    setTimeout(() => {
+      if (!_threeReady && !window.THREE) {
+        if (window.__WF_BOOT_SET__) window.__WF_BOOT_SET__(96, '3D 引擎超时，已自动切入极速 2D 模式…');
+        window.__WF_ENTER_2D_FALLBACK__();
+      }
+    }, 5500);
     function tryNext() {
-      if (done || window.THREE || idx >= urls.length) { if (window.THREE) activate3DEngine(); _threeReady = true; _checkBootDone(); return; }
+      if (done || window.THREE || idx >= urls.length) {
+        if (window.THREE) { activate3DEngine(); _threeReady = true; _checkBootDone(); }
+        else window.__WF_ENTER_2D_FALLBACK__();
+        return;
+      }
       const s = document.createElement('script'); s.src = urls[idx++]; s.async = true;
-      const timer = setTimeout(() => { if (!window.THREE && !done) { s.onload = s.onerror = null; tryNext(); } }, 2500);
+      const timer = setTimeout(() => { if (!window.THREE && !done) { s.onload = s.onerror = null; tryNext(); } }, 2200);
       s.onload = () => {
         clearTimeout(timer); done = true;
         activate3DEngine();
@@ -14527,7 +14602,7 @@ if (document.readyState === 'loading') {
       s.onerror = () => { clearTimeout(timer); tryNext(); };
       document.head.appendChild(s);
     }
-    setTimeout(() => { if (!window.THREE) tryNext(); else { activate3DEngine(); _threeReady = true; _checkBootDone(); } }, 350);
+    tryNext();
   }
   ensureThreeLoaded();
   // Auto-pause when switching back to QQ/WeChat so phone doesn't overheat in background

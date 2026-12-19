@@ -1,5 +1,20 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,minimum-scale=1.0,user-scalable=no,viewport-fit=cover"><title>战争工坊 | WAR FORGE</title><link rel="manifest" href="manifest.json">
 <style>*{box-sizing:border-box}html,body{margin:0;height:100%;background:#14130f;color:#e6dcc6;font-family:'Songti SC','STSong','PingFang SC',serif;display:flex;align-items:center;justify-content:center;touch-action:manipulation}.box{text-align:center;padding:24px 22px;border:1px solid #6b614b;border-radius:4px;background:#1c1a15;max-width:360px;width:88vw;box-shadow:0 14px 40px rgba(0,0,0,.72)}.meta{font-family:ui-monospace,'Courier New',monospace;font-size:10.5px;letter-spacing:1.6px;color:#9e947e;border-bottom:1px solid rgba(171,160,138,.25);padding-bottom:6px;margin-bottom:14px}.stamp{display:inline-block;color:#a8251d;border:3px double #a8251d;padding:5px 18px 6px 22px;transform:rotate(-3.5deg);font-size:28px;font-weight:900;letter-spacing:6px;margin-bottom:18px;background:rgba(168,37,29,.07)}.track{width:100%;height:10px;background:#0e0d0a;border:1px solid #59503d;border-radius:999px;overflow:hidden;margin-bottom:10px}.fill{width:12%;height:100%;background:linear-gradient(90deg,#8c241c,#c99a3e)}p{font-size:12px;color:#c9bfa8;margin:0 0 14px}.btns{display:flex;gap:10px;justify-content:center}a{flex:1;padding:9px 8px;border-radius:2px;text-decoration:none;font-weight:700;font-size:12.5px;background:#dbcfb4;color:#221d16;border-left:5px solid #4d4332}a:hover{background:#ebe1c8;border-left-color:#a8251d}</style>
-<script>(function(){try{var p=new URLSearchParams(location.search).get('ui');if(p==='pc'||p==='mobile'){localStorage.setItem('wf_ui_mode',p);location.replace(p+'.html');return;}var s=localStorage.getItem('wf_ui_mode');if(s==='pc'||s==='mobile'){location.replace(s+'.html');return;}var t=(window.matchMedia&&window.matchMedia('(pointer: coarse) and (hover: none)').matches)||/Android|iPhone|iPad|iPod|Mobile|MQQBrowser|QQ\/|MicroMessenger|HeyTapBrowser|MiuiBrowser|HarmonyOS/i.test(navigator.userAgent||'');location.replace(t?'mobile.html':'pc.html');}catch(_){}})();</script>
+<script>(function(){
+  function safeGet(k){try{return localStorage.getItem(k);}catch(_){return null;}}
+  function safeSet(k,v){try{localStorage.setItem(k,v);}catch(_){}}
+  try{
+    var p=null;
+    try{p=new URLSearchParams(location.search).get('ui');}
+    catch(_){var m=/[?&]ui=(pc|mobile)(?:&|$)/.exec(location.search||'');if(m)p=m[1];}
+    var hash=location.hash||'';
+    if(p==='pc'||p==='mobile'){safeSet('wf_ui_mode',p);location.replace(p+'.html'+hash);return;}
+    var s=safeGet('wf_ui_mode');
+    if(s==='pc'||s==='mobile'){location.replace(s+'.html'+hash);return;}
+    var ua=navigator.userAgent||'';
+    var t=(window.matchMedia&&window.matchMedia('(pointer: coarse) and (hover: none)').matches)||/Android|iPhone|iPad|iPod|Mobile|MQQBrowser|QQ\/|MicroMessenger|HeyTapBrowser|MiuiBrowser|VivoBrowser|HuaweiBrowser|UCBrowser|Quark|HarmonyOS/i.test(ua);
+    location.replace((t?'mobile.html':'pc.html')+hash);
+  }catch(_){}
+})();</script>
 </head><body><div class="box"><div class="meta">FILE NO. 1944-WF · 正在展开作战档案</div><div class="stamp">战争工坊</div><div class="track"><div class="fill"></div></div><p>正在匹配作战界面并加载核心资源…</p><div class="btns"><a href="pc.html?ui=pc">电脑键鼠版</a><a href="mobile.html?ui=mobile">手机触屏版</a></div></div></body></html>
