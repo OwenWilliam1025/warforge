@@ -2004,6 +2004,359 @@ body.wf-portrait-locked #portrait-tip {
 }
 /* === END WARFORGE ARCHIVAL DOSSIER UI === */
 
+
+/* === WARFORGE ARCHIVAL DOSSIER UI (PHASE 2: DONATE SCRAP + ALL SECONDARY PAGES & MODALS) === */
+/* Fuse #btn-home-donate directly into bottom-right torn kraft paper scrap */
+#page-home #btn-home-donate {
+  position: absolute !important;
+  right: max(clamp(14px, 2.2vw, 30px), env(safe-area-inset-right)) !important;
+  bottom: max(clamp(10px, 2dvh, 22px), env(safe-area-inset-bottom)) !important;
+  z-index: 6 !important;
+  min-height: 0 !important;
+  padding: clamp(6px, 1.3dvh, 11px) clamp(14px, 1.8vw, 22px) clamp(6px, 1.3dvh, 11px) clamp(22px, 2.4vw, 30px) !important;
+  background: transparent url('./wf_strip_2.webp') center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  color: #1c1610 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 1px !important;
+  text-align: left !important;
+  transform: rotate(-2.8deg) !important;
+  filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.8)) !important;
+  box-shadow: none !important;
+  cursor: pointer !important;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.16s ease !important;
+}
+#page-home #btn-home-donate::before {
+  content: '';
+  position: absolute;
+  left: clamp(5px, 0.65vw, 9px);
+  top: 50%;
+  width: clamp(9px, 1.1vw, 13px);
+  height: clamp(14px, 2.6dvh, 20px);
+  transform: translateY(-50%) rotate(-74deg);
+  background: url('./wf_decor_staple.webp') center / contain no-repeat;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.5));
+}
+#page-home #btn-home-donate:hover {
+  transform: rotate(-1.5deg) translateY(-3px) scale(1.03) !important;
+  filter: drop-shadow(0 9px 16px rgba(0, 0, 0, 0.88)) brightness(1.05) !important;
+  background: transparent url('./wf_strip_2.webp') center / 100% 100% no-repeat !important;
+  color: #821b17 !important;
+}
+#page-home #btn-home-donate:active {
+  transform: rotate(-2.2deg) scale(0.98) !important;
+}
+#page-home .wf-donate-cn {
+  font-family: 'WFSerifZH', 'Songti SC', serif;
+  font-size: clamp(11px, 1.9dvh, 15px);
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  color: #821b17;
+  line-height: 1.15;
+}
+#page-home .wf-donate-en {
+  font-family: 'WFTypewriter', 'Courier New', monospace;
+  font-size: clamp(7.5px, 1.2dvh, 10px);
+  color: #2c2319;
+  letter-spacing: 0.3px;
+  line-height: 1.2;
+}
+
+/* Secondary Menu Pages: Dark Charcoal Archival Folder Desk */
+#menu-modal .menu-page:not(#page-home) {
+  background: #171513 url('./wf_dossier_folder_bg.webp') center / cover no-repeat fixed !important;
+  color: #e8dac0;
+}
+
+/* Unified Archival Page Headers (.page-head & .subpage-header) */
+#menu-modal .menu-page:not(#page-home) .page-head,
+#menu-modal .menu-page:not(#page-home) .subpage-header {
+  border-bottom: 2px double rgba(164, 48, 38, 0.72) !important;
+  padding-bottom: 10px !important;
+  margin-bottom: 14px !important;
+  background: transparent !important;
+}
+#menu-modal .menu-page:not(#page-home) .page-head h3,
+#menu-modal .menu-page:not(#page-home) .subpage-title {
+  font-family: 'WFSerifZH', 'Songti SC', serif !important;
+  color: #f0e0be !important;
+  letter-spacing: 2px !important;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85) !important;
+}
+#menu-modal .menu-page:not(#page-home) .page-head p {
+  color: #c2b396 !important;
+}
+#menu-modal .menu-page:not(#page-home) .subpage-badge {
+  font-family: 'WFTypewriter', 'Courier New', monospace !important;
+  background: rgba(138, 30, 24, 0.24) !important;
+  border: 1px solid rgba(186, 56, 46, 0.65) !important;
+  color: #f0c99e !important;
+  border-radius: 2px !important;
+  letter-spacing: 0.6px;
+}
+
+/* Section subheadings on dark desk */
+#menu-modal .menu-page:not(#page-home) > h2,
+#menu-modal .menu-page:not(#page-home) > h3,
+#menu-modal .menu-page:not(#page-home) .section-title {
+  font-family: 'WFSerifZH', 'Songti SC', serif !important;
+  color: #e9d7b0 !important;
+  border-bottom-color: rgba(164, 48, 38, 0.45) !important;
+  letter-spacing: 1.5px;
+}
+
+/* Back-to-Menu Button: Tactile Kraft Paper Tab with Staple */
+#menu-modal .wf-back-top {
+  position: relative !important;
+  background: transparent url('./wf_strip_1.webp') center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  color: #1c1610 !important;
+  font-family: 'WFSerifZH', 'Songti SC', serif !important;
+  font-weight: 800 !important;
+  letter-spacing: 1px !important;
+  padding: 6px 14px 6px 24px !important;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.72));
+  transition: transform 0.14s ease, filter 0.14s ease !important;
+}
+#menu-modal .wf-back-top::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 50%;
+  width: 10px;
+  height: 16px;
+  transform: translateY(-50%) rotate(-74deg);
+  background: url('./wf_decor_staple.webp') center / contain no-repeat;
+  pointer-events: none;
+}
+#menu-modal .wf-back-top:hover {
+  transform: translateX(-3px) !important;
+  filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.85)) brightness(1.06);
+  color: #821b17 !important;
+}
+
+/* Aged Manila Kraft Dossier Cards across Campaign, Tutorial, Settings, Armory, Manual */
+#menu-modal .hub-card,
+#menu-modal .tut-step-card,
+#menu-modal .set-card,
+#menu-modal .opt-card,
+#menu-modal .armory-card,
+#menu-modal .help-grid > div,
+#menu-modal .conq-stat-strip,
+#menu-modal .conq-panel,
+#menu-modal .conq-card {
+  position: relative;
+  background: #cbb68e url('./wf_dossier_paper_tile.webp') repeat !important;
+  background-size: 280px 280px !important;
+  color: #1f1912 !important;
+  border: 1px solid rgba(94, 70, 44, 0.78) !important;
+  border-radius: 2px !important;
+  box-shadow: inset 0 0 26px rgba(72, 46, 18, 0.22), 0 6px 16px rgba(0, 0, 0, 0.58) !important;
+}
+
+/* Staple accent on primary hub & tutorial cards */
+#menu-modal .hub-card::before,
+#menu-modal .tut-step-card::before {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: 7px;
+  width: 12px;
+  height: 18px;
+  transform: rotate(-52deg);
+  background: url('./wf_decor_staple.webp') center / contain no-repeat;
+  pointer-events: none;
+  opacity: 0.88;
+}
+#menu-modal .hub-card,
+#menu-modal .tut-step-card {
+  padding-left: 22px !important;
+}
+
+/* High-Contrast Ink Typography inside Manila Paper Cards */
+#menu-modal .hub-card h4,
+#menu-modal .set-card > div:first-child,
+#menu-modal .opt-card h4,
+#menu-modal .opt-card .opt-title,
+#menu-modal .armory-card .armory-name,
+#menu-modal .help-grid h2,
+#menu-modal .tut-step-card strong {
+  font-family: 'WFSerifZH', 'Songti SC', serif !important;
+  color: #7d1b16 !important;
+  text-shadow: none !important;
+}
+#menu-modal .hub-card p,
+#menu-modal .tut-step-card,
+#menu-modal .set-card,
+#menu-modal .set-row,
+#menu-modal .set-row span,
+#menu-modal .opt-card p,
+#menu-modal .opt-card div,
+#menu-modal .opt-card small,
+#menu-modal .armory-card .armory-meta,
+#menu-modal .armory-card .armory-stats,
+#menu-modal .help-grid > div,
+#menu-modal .conq-stat-strip,
+#menu-modal .conq-card {
+  color: #271f16 !important;
+  text-shadow: none !important;
+}
+#menu-modal .set-row {
+  border-bottom: 1px dashed rgba(94, 70, 44, 0.35) !important;
+}
+
+/* Selected / Hover State: Crimson Rubber-Stamp Double Frame */
+#menu-modal .hub-card:hover,
+#menu-modal .opt-card:hover,
+#menu-modal .armory-card:hover {
+  transform: translateY(-2px) !important;
+  border-color: #8a1e18 !important;
+  box-shadow: inset 0 0 22px rgba(138, 30, 24, 0.14), 0 10px 22px rgba(0, 0, 0, 0.72) !important;
+}
+#menu-modal .opt-card.selected,
+#menu-modal .opt-card.active,
+#menu-modal .hub-card.selected {
+  border: 2px solid #8a1e18 !important;
+  outline: 1px solid rgba(138, 30, 24, 0.45) !important;
+  outline-offset: -5px !important;
+  box-shadow: inset 0 0 24px rgba(138, 30, 24, 0.18), 0 8px 20px rgba(0, 0, 0, 0.72) !important;
+}
+
+/* Keep Reconnaissance Photo Windows Dark inside Armory & Unit Detail */
+#menu-modal .armory-portrait-wrap,
+#unit-detail-modal .udm-art-box {
+  background: #141210 !important;
+  border: 2px solid #3c2e1f !important;
+  border-radius: 2px !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45) !important;
+}
+#menu-modal .armory-inspect-hint {
+  background: rgba(20, 17, 13, 0.84) !important;
+  color: #f0dfbc !important;
+  font-family: 'WFTypewriter', monospace !important;
+}
+
+/* Buttons, Inputs, Keycaps inside Secondary Pages */
+#menu-modal .menu-page:not(#page-home) .btn:not(.wf-back-top) {
+  background: #282119 !important;
+  color: #efe0be !important;
+  border: 1px solid #6b563c !important;
+  border-radius: 2px !important;
+  font-family: 'WFSerifZH', 'Songti SC', serif !important;
+  letter-spacing: 0.8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.38);
+}
+#menu-modal .menu-page:not(#page-home) .btn:not(.wf-back-top):hover {
+  background: #382e23 !important;
+  border-color: #a88759 !important;
+  color: #fff4d6 !important;
+}
+#menu-modal .menu-page:not(#page-home) .btn.gold,
+#menu-modal .menu-page:not(#page-home) .btn.primary,
+#menu-modal .menu-page:not(#page-home) .btn.active {
+  background: #841d18 !important;
+  color: #faf0d8 !important;
+  border: 1px solid #4e0f0c !important;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.48) !important;
+}
+#menu-modal .menu-page:not(#page-home) .btn.gold:hover,
+#menu-modal .menu-page:not(#page-home) .btn.primary:hover {
+  background: #9d241e !important;
+  border-color: #c9463e !important;
+}
+#menu-modal .menu-page:not(#page-home) select,
+#menu-modal .menu-page:not(#page-home) input[type="text"],
+#menu-modal .menu-page:not(#page-home) input[type="number"] {
+  background: rgba(245, 234, 208, 0.88) !important;
+  color: #1c1610 !important;
+  border: 1px solid #6b563c !important;
+  border-radius: 2px !important;
+}
+#menu-modal .menu-page:not(#page-home) .kbd {
+  background: #231d17 !important;
+  color: #f0e0be !important;
+  border: 1px solid #5e4b36 !important;
+  font-family: 'WFTypewriter', monospace !important;
+  border-radius: 2px !important;
+}
+
+/* Custom Map Editor (#page-map-editor): Keep Canvas Clear, Theme Outer Chrome */
+#page-map-editor .me-topbar,
+#page-map-editor .me-footer,
+#page-map-editor .me-sidebar,
+#page-map-editor .me-tools,
+#page-map-editor .cb-tabs {
+  background: rgba(26, 22, 18, 0.92) !important;
+  border-color: rgba(120, 96, 66, 0.55) !important;
+  color: #e6d7b8 !important;
+}
+#page-map-editor .me-topbar label,
+#page-map-editor .me-footer label {
+  color: #e6d7b8 !important;
+}
+#page-map-editor .me-topbar select,
+#page-map-editor .me-topbar input[type="text"],
+#page-map-editor .me-footer select {
+  background: #221c16 !important;
+  color: #f0e0be !important;
+  border: 1px solid #6d583e !important;
+}
+#page-map-editor .me-tool,
+#page-map-editor .cb-tab {
+  background: #251f18 !important;
+  color: #dfd0b0 !important;
+  border: 1px solid #5b4934 !important;
+  border-radius: 2px !important;
+}
+#page-map-editor .me-tool.active,
+#page-map-editor .cb-tab.active {
+  background: #841d18 !important;
+  color: #faf0d8 !important;
+  border-color: #b83b33 !important;
+}
+
+/* Archival Dossier Modals (Donate, Unit Detail, Help, Battle End) */
+#donate-modal .donate-card,
+#unit-detail-modal .udm-card,
+#help-modal .modal-card,
+#end-modal .modal-card {
+  background: #cbb68e url('./wf_dossier_paper_tile.webp') repeat !important;
+  background-size: 280px 280px !important;
+  color: #1f1912 !important;
+  border: 2px solid #5b442a !important;
+  border-radius: 2px !important;
+  box-shadow: inset 0 0 36px rgba(72, 46, 18, 0.28), 0 18px 48px rgba(0, 0, 0, 0.85) !important;
+}
+#donate-modal .donate-title,
+#unit-detail-modal .udm-title,
+#help-modal h2,
+#end-modal h2 {
+  font-family: 'WFSerifZH', 'Songti SC', serif !important;
+  color: #821b17 !important;
+  text-shadow: none !important;
+}
+#donate-modal .donate-desc,
+#unit-detail-modal .udm-desc,
+#unit-detail-modal .udm-card,
+#unit-detail-modal .udm-stat-row,
+#help-modal .modal-card,
+#end-modal .modal-card {
+  color: #271f16 !important;
+  text-shadow: none !important;
+}
+#donate-modal #btn-close-donate,
+#unit-detail-modal .udm-close {
+  background: #262019 !important;
+  color: #f0e0be !important;
+  border: 1px solid #6b563c !important;
+}
+/* === END PHASE 2 ARCHIVAL DOSSIER UI === */
+
 </style>
 
 <!-- Three.js 改由底部本地优先异步加载，避免外链阻塞首屏 -->
@@ -2425,9 +2778,8 @@ body.wf-portrait-locked #portrait-tip {
  <span class="wf-official-line">FOR OFFICIAL USE ONLY</span>
  <span class="wf-confidential-stamp">CONFIDENTIAL</span>
  </div>
- <div class="wf-home-note" aria-hidden="true">Prepare for battle.<br>Build a stronger tomorrow.</div>
  <div id="pwa-install-tip" role="button" tabindex="0" title="点击关闭提示"><span>提示：点浏览器『分享 → 添加到主屏幕』可无网页栏全屏游玩；微信内建议点右上角在浏览器打开</span><span class="pwa-tip-close" aria-hidden="true">×</span></div>
- <button type="button" id="btn-home-donate" title="支持开发者">支持开发者</button>
+ <button type="button" id="btn-home-donate" title="支持开发者"><span class="wf-donate-cn">支持开发者</span><span class="wf-donate-en">Prepare for battle. · SUPPORT DEV</span></button>
  </div>
  <div class="menu-page" id="page-conquest">
  <div class="page-head">
@@ -15604,7 +15956,7 @@ if (document.readyState === 'loading') {
     } catch (_) {}
   }
 
-  document.querySelectorAll('#page-home .tw-menu-btn').forEach(btn => {
+  document.querySelectorAll('#page-home .tw-menu-btn, #btn-home-donate, .wf-back-top').forEach(btn => {
     btn.addEventListener('mouseenter', playPaperRustle);
     btn.addEventListener('pointerdown', playPaperRustle, { passive: true });
   });
