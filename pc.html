@@ -1461,6 +1461,260 @@ body.touch-ui #btn-dc-fire { width: 78px !important; height: 78px !important; }
 </style>
 </head>
 <body>
+<div id="wf-boot-screen" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="12" style="position:fixed;inset:0;z-index:20000;background:#14130f;color:#e6dcc6;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;font-family:'Songti SC','STSong','PingFang SC','Microsoft YaHei',serif;transition:opacity .38s ease;">
+ <div style="width:min(360px,88vw);background:#1c1a15;border:1px solid #6b614b;border-radius:4px;padding:24px 22px;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.72);">
+  <div style="font-family:ui-monospace,'Courier New',monospace;font-size:10.5px;letter-spacing:1.6px;color:#9e947e;border-bottom:1px solid rgba(171,160,138,.25);padding-bottom:6px;margin-bottom:14px;">FILE NO. 1944-WF · 正在展开作战档案</div>
+  <div style="display:inline-block;color:#a8251d;border:3px double #a8251d;padding:5px 18px 6px 22px;transform:rotate(-3.5deg);font-size:28px;font-weight:900;letter-spacing:6px;margin-bottom:18px;background:rgba(168,37,29,.07);">战争工坊</div>
+  <div style="width:100%;height:10px;background:#0e0d0a;border:1px solid #59503d;border-radius:999px;overflow:hidden;margin-bottom:10px;">
+   <div id="wf-boot-bar" style="width:12%;height:100%;background:linear-gradient(90deg,#8c241c,#c99a3e);transition:width .24s ease;"></div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#c9bfa8;">
+   <span id="wf-boot-msg">正在连接作战司令部…</span>
+   <span id="wf-boot-pct" style="font-family:ui-monospace,'Courier New',monospace;font-weight:700;color:#e8d39e;">12%</span>
+  </div>
+ </div>
+</div>
+<script>
+(function(){
+  var pct=12, done=false;
+  var bar=document.getElementById('wf-boot-bar'), txt=document.getElementById('wf-boot-msg'), num=document.getElementById('wf-boot-pct'), scr=document.getElementById('wf-boot-screen');
+  function setP(p, msg){
+    if(done) return;
+    if(p>pct) pct=Math.min(100, p);
+    if(bar) bar.style.width=pct+'%';
+    if(num) num.textContent=Math.round(pct)+'%';
+    if(scr) scr.setAttribute('aria-valuenow', String(Math.round(pct)));
+    if(msg && txt) txt.textContent=msg;
+  }
+  window.__WF_BOOT_SET__=setP;
+  window.__WF_BOOT_FINISH__=function(){
+    if(done) return;
+    setP(100, '作战司令部已就绪！');
+    done=true;
+    setTimeout(function(){
+      if(scr){ scr.style.opacity='0'; scr.style.pointerEvents='none'; setTimeout(function(){ scr.style.display='none'; }, 400); }
+    }, 220);
+  };
+  var tick=setInterval(function(){
+    if(done){ clearInterval(tick); return; }
+    if(pct<38) setP(pct+3, '正在解析战术核心引擎…');
+    else if(pct<82) setP(pct+1.5);
+  }, 180);
+  // Hard safety cap: never block user longer than 6.5s even on poor network
+  setTimeout(function(){ if(!done) window.__WF_BOOT_FINISH__(); }, 6500);
+// === EDITION WIRING (INSIDE MAIN IIFE SCOPE) ===
+(function() {
+  window.__WF_EDITION__ = 'pc';
+  const IS_MOBILE = false;
+  // Boot progress coordinator: waits for main script + bg.webp + Three.js (with soft 4s timeout)
+  let _mainReady = false, _bgReady = false, _threeReady = false;
+  function _checkBootDone() {
+    if (_mainReady && _bgReady && _threeReady) {
+      if (window.__WF_BOOT_FINISH__) window.__WF_BOOT_FINISH__();
+    }
+  }
+  if (window.__WF_BOOT_SET__) window.__WF_BOOT_SET__(52, '主程序已加载，正在准备 3D 引擎…');
+  const bgEl = document.querySelector('.menu-bg-art');
+  if (!bgEl || bgEl.complete) {
+    _bgReady = true;
+  } else {
+    bgEl.addEventListener('load', () => { _bgReady = true; if (window.__WF_BOOT_SET__) window.__WF_BOOT_SET__(74, '战场背景已就绪…'); _checkBootDone(); }, { once: true });
+    bgEl.addEventListener('error', () => { _bgReady = true; _checkBootDone(); }, { once: true });
+    setTimeout(() => { _bgReady = true; _checkBootDone(); }, 2500);
+  }
+  window.__WF_ON_MAIN_READY__ = function() {
+    _mainReady = true;
+    if (window.__WF_BOOT_SET__) window.__WF_BOOT_SET__(82, '正在初始化 3D 渲染与音效…');
+    _checkBootDone();
+  };
+  const loadMask = document.getElementById('wf-loading-mask');
+  const loadText = document.getElementById('wf-loading-text');
+  ['btn-start-game','btn-start-micro','btn-start-custom-map','btn-start-tutorial','btn-start-conquest','btn-quick-start'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('click', () => {
+      if (loadText) loadText.textContent = '正在部署战场…';
+      if (loadMask) loadMask.classList.add('show');
+      setTimeout(() => { if (loadMask) loadMask.classList.remove('show'); }, 1200);
+    }, true);
+  });
+  const origStartBattle = startBattle;
+  startBattle = function(...args) {
+    try { return origStartBattle.apply(this, args); }
+    finally {
+      requestAnimationFrame(() => { if (loadMask) loadMask.classList.remove('show'); });
+    }
+  };
+  if (!IS_MOBILE) {
+    document.body.classList.remove('touch-ui', 'has-fullscreen-btn');
+    const pwa = document.getElementById('pwa-install-tip'); if (pwa) pwa.remove();
+    const fsb = document.getElementById('btn-fullscreen'); if (fsb) fsb.style.display = 'none';
+    const dco = document.getElementById('dc-touch-overlay'); if (dco) dco.style.display = 'none';
+    G.touchUI = false; if (G.settings) G.settings.touchMode = 'off';
+  } else {
+    document.body.classList.add('touch-ui');
+    G.touchUI = true; if (G.settings) G.settings.touchMode = 'on';
+    if (/iPhone|iPod/i.test(navigator.userAgent)) { const fsb = document.getElementById('btn-fullscreen'); if (fsb) fsb.style.display = 'none'; document.body.classList.remove('has-fullscreen-btn'); }
+    const topBar = document.getElementById('top-bar');
+    const sideTools = document.getElementById('mobile-side-tools');
+    const menuBtn = document.getElementById('btn-menu');
+    if (topBar && sideTools) {
+      if (menuBtn && menuBtn.parentElement) menuBtn.parentElement.insertBefore(sideTools, menuBtn);
+      else topBar.appendChild(sideTools);
+    }
+  }
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => {
+    document.addEventListener(ev, (e) => { e.preventDefault(); }, { passive: false });
+  });
+  document.addEventListener('dblclick', (e) => { e.preventDefault(); }, { passive: false });
+  function syncTopBarOffsets() {
+    const topBar = document.getElementById('top-bar'), botDock = document.getElementById('bottom-dock');
+    document.documentElement.style.setProperty('--wf-top-end', (topBar ? Math.ceil(topBar.getBoundingClientRect().bottom) : 36) + 'px');
+    document.documentElement.style.setProperty('--wf-dock-h', (botDock ? Math.ceil(botDock.getBoundingClientRect().height) : 72) + 'px');
+  }
+  syncTopBarOffsets(); window.addEventListener('resize', syncTopBarOffsets); window.addEventListener('orientationchange', () => setTimeout(syncTopBarOffsets, 150));
+  window.__WF_UNLOCK_AUDIO__ = function() {
+    try {
+      SFX.init();
+      if (SFX.ctx && SFX.ctx.state === 'suspended') SFX.ctx.resume().catch(() => {});
+      if (G.settings && SFX.setVolumes) SFX.setVolumes(G.settings.bgmVol ?? 0.8, G.settings.sfxVol ?? 0.85);
+      if (!SFX.bgmTimer && typeof SFX.startBGM === 'function') SFX.startBGM();
+    } catch (_) {}
+  };
+  window.__WF_UNLOCK_AUDIO__();
+  ['pointerdown','touchstart','mousedown','keydown','click'].forEach(ev => document.addEventListener(ev, window.__WF_UNLOCK_AUDIO__, { once: true, passive: true }));
+  document.addEventListener('click', (e) => {
+    const t = e.target && e.target.closest ? e.target.closest('button, .opt-card, .hub-card, select') : null;
+    if (t && !t.disabled && SFX && SFX.playClick) {
+      window.__WF_UNLOCK_AUDIO__();
+      SFX.playClick();
+    }
+  }, true);
+  if (IS_MOBILE) {
+    const spBtn = document.getElementById('mtool-speed');
+    const spPop = document.getElementById('mobile-speed-pop');
+    const spVal = document.getElementById('mtool-speed-val');
+    if (spBtn && spPop) {
+      spBtn.addEventListener('click', (e) => { e.stopPropagation(); spPop.classList.toggle('open'); const skp = document.getElementById('mobile-skill-pop'); if (skp) skp.classList.remove('open'); });
+      spPop.querySelectorAll('[data-msp]').forEach(b => {
+        b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const v = Number(b.dataset.msp);
+          setSpeed(v);
+          if (spVal) spVal.textContent = v + 'x';
+          spPop.querySelectorAll('[data-msp]').forEach(x => x.classList.toggle('active', x === b));
+          spPop.classList.remove('open');
+        });
+      });
+    }
+    const drwBtn = document.getElementById('mcmd-drawer-toggle');
+    const inspPanel = document.getElementById('inspector-panel');
+    if (drwBtn && inspPanel) {
+      drwBtn.addEventListener('click', () => {
+        const open = inspPanel.classList.toggle('mobile-drawer-open');
+        drwBtn.textContent = open ? '▼ 收起' : '▲ 详情';
+      });
+    }
+    const skBtn = document.getElementById('mcmd-skills');
+    const skPop = document.getElementById('mobile-skill-pop');
+    let _lastSkillSig = '';
+    function rebuildSkillPopover(force) {
+      if (!skPop) return;
+      const u = G.units.find(x => x.alive && G.selectedIds.has(x.id));
+      const revBtn = document.getElementById('mcmd-rev');
+      if (revBtn) revBtn.style.display = (u && u.spec.kind === 'infantry') ? 'none' : '';
+      if (!u) {
+        _lastSkillSig = '';
+        skPop.classList.remove('open');
+        if (skBtn) skBtn.style.display = 'none';
+        if (inspPanel) inspPanel.classList.remove('mobile-drawer-open');
+        if (drwBtn) drwBtn.textContent = '▲ 详情';
+        return;
+      }
+      const items = [];
+      if (u.spec.kind === 'infantry') {
+        if (u.grenades > 0) items.push(['破片雷(' + u.grenades + ')', () => { G.orderMode = 'grenade'; }]);
+        if (u.smokeGrenades > 0) items.push(['烟雾雷(' + u.smokeGrenades + ')', () => { G.orderMode = 'smoke'; }]);
+        if (u.molotovs > 0) items.push(['燃烧瓶(' + u.molotovs + ')', () => { G.orderMode = 'molotov'; }]);
+        if (u.spec.isEngineer) {
+          items.push(['挖战壕', () => { G.orderMode = 'trench'; }]);
+          if (u.atMines > 0) items.push(['反坦雷(' + u.atMines + ')', () => { G.orderMode = 'atmine'; }]);
+          if (u.apMines > 0) items.push(['反步雷(' + u.apMines + ')', () => { G.orderMode = 'apmine'; }]);
+        }
+      } else {
+        const damaged = u.mods && (u.mods.tracks < 95 || u.mods.engine < 95 || u.mods.turret < 95 || u.mods.gun < 95);
+        if (damaged) items.push(['抢修', () => { repairSelected(); }]);
+        if (u.spec.kind === 'tank') items.push([u.hatchOpen ? '闭舱' : '开舱', () => { toggleHatchSelected(); }]);
+        if (u.isTowable) items.push([u.deployState === 'deployed' ? '收起火炮' : '架设火炮', () => { triggerDeployOrRecrewSelected(); }]);
+        if (u.ammo && (u.ammo.SMOKE || 0) > 0) items.push(['释放烟幕', () => { u.ammo.SMOKE--; G.smokes.push({ x: u.x, y: u.y, r: 78, life: 16, maxLife: 16 }); }]);
+      }
+      if (skBtn) skBtn.style.display = items.length > 0 ? '' : 'none';
+      const sig = u.id + '|' + items.map(x => x[0]).join(',');
+      if (!force && sig === _lastSkillSig) return;
+      _lastSkillSig = sig;
+      if (items.length === 0) { skPop.classList.remove('open'); skPop.innerHTML = ''; return; }
+      skPop.innerHTML = '';
+      items.forEach(([label, fn]) => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'wf-pop-btn'; b.textContent = label;
+        b.addEventListener('click', () => { fn(); skPop.classList.remove('open'); });
+        skPop.appendChild(b);
+      });
+    }
+    if (skBtn && skPop) {
+      skBtn.addEventListener('click', (e) => { e.stopPropagation(); rebuildSkillPopover(true); if (skPop.children.length > 0) skPop.classList.toggle('open'); if (spPop) spPop.classList.remove('open'); });
+    }
+    setInterval(() => rebuildSkillPopover(false), 500);
+    const tutHud = document.getElementById('tutorial-hud');
+    const tutTog = document.getElementById('wf-tut-toggle');
+    if (tutHud && tutTog) {
+      tutTog.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const c = tutHud.classList.toggle('wf-tut-collapsed');
+        tutTog.textContent = c ? '展开 ▾' : '收起 ▴';
+      });
+    }
+  }
+  const gc = document.getElementById('game-canvas');
+  if (gc && !IS_MOBILE) gc.addEventListener('mousedown', () => { try { if (G.dcUnitId && document.pointerLockElement !== gc && gc.requestPointerLock) gc.requestPointerLock(); } catch (_) {} });
+  // Start loading Three.js immediately during boot screen so 3D is ready when menu opens!
+  function loadThreeAsync() {
+    if (window.THREE) { _threeReady = true; _checkBootDone(); return; }
+    const urls = ['https://cdn.bootcdn.net/ajax/libs/three.js/r128/three.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'];
+    let idx = 0, done = false;
+    setTimeout(() => { if (!_threeReady) { _threeReady = true; _checkBootDone(); } }, 4200);
+    function tryNext() {
+      if (done || window.THREE || idx >= urls.length) { _threeReady = true; _checkBootDone(); return; }
+      const s = document.createElement('script'); s.src = urls[idx++]; s.async = true;
+      const timer = setTimeout(() => { if (!window.THREE && !done) { s.onload = s.onerror = null; tryNext(); } }, 3500);
+      s.onload = () => {
+        clearTimeout(timer); done = true;
+        try { if (ENGINE3D && ENGINE3D.init && !ENGINE3D.isReady()) { ENGINE3D.init(); if (G.map && G.is3D) ENGINE3D.buildMap(); } } catch (_) {}
+        _threeReady = true;
+        if (window.__WF_BOOT_SET__) window.__WF_BOOT_SET__(94, '3D 战场引擎已就绪…');
+        _checkBootDone();
+      };
+      s.onerror = () => { clearTimeout(timer); tryNext(); };
+      document.head.appendChild(s);
+    }
+    tryNext();
+  }
+  loadThreeAsync();
+  // 51.LA V6 Analytics (non-blocking async load)
+  function load51LA() {
+    if (document.getElementById('LA_COLLECT')) return;
+    const s = document.createElement('script');
+    s.id = 'LA_COLLECT';
+    s.charset = 'UTF-8';
+    s.async = true;
+    s.src = 'https://sdk.51.la/js-sdk-pro.min.js';
+    s.onload = () => {
+      try { if (window.LA && typeof window.LA.init === 'function') window.LA.init({ id: '3SBRyMUV8HNAWomW', ck: '3SBRyMUV8HNAWomW' }); } catch (_) {}
+    };
+    document.head.appendChild(s);
+  }
+  if ('requestIdleCallback' in window) requestIdleCallback(load51LA, { timeout: 1500 }); else setTimeout(load51LA, 400);
+})();
+})();
+</script>
 <div id="wf-loading-mask" aria-live="polite"><div class="wf-spinner"></div><div id="wf-loading-text">正在加载…</div></div>
 <div id="game-wrap">
  <button type="button" id="btn-fullscreen" aria-label="切换全屏" title="切换全屏">⛶</button>
@@ -14001,191 +14255,10 @@ window.onload = () =>{
  resizeCanvas();
  G.paused = true;
  if (window.__WF_UNLOCK_AUDIO__) window.__WF_UNLOCK_AUDIO__();
+ if (window.__WF_ON_MAIN_READY__) window.__WF_ON_MAIN_READY__();
  document.getElementById('pause-toast').classList.remove('show');
  requestAnimationFrame(loop);
 };
-// === EDITION WIRING (INSIDE MAIN IIFE SCOPE) ===
-(function() {
-  window.__WF_EDITION__ = 'pc';
-  const IS_MOBILE = false;
-  const loadMask = document.getElementById('wf-loading-mask');
-  const loadText = document.getElementById('wf-loading-text');
-  ['btn-start-game','btn-start-micro','btn-start-custom-map','btn-start-tutorial','btn-start-conquest','btn-quick-start'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.addEventListener('click', () => {
-      if (loadText) loadText.textContent = '正在部署战场…';
-      if (loadMask) loadMask.classList.add('show');
-      setTimeout(() => { if (loadMask) loadMask.classList.remove('show'); }, 1200);
-    }, true);
-  });
-  const origStartBattle = startBattle;
-  startBattle = function(...args) {
-    try { return origStartBattle.apply(this, args); }
-    finally {
-      requestAnimationFrame(() => { if (loadMask) loadMask.classList.remove('show'); });
-    }
-  };
-  if (!IS_MOBILE) {
-    document.body.classList.remove('touch-ui', 'has-fullscreen-btn');
-    const pwa = document.getElementById('pwa-install-tip'); if (pwa) pwa.remove();
-    const fsb = document.getElementById('btn-fullscreen'); if (fsb) fsb.style.display = 'none';
-    const dco = document.getElementById('dc-touch-overlay'); if (dco) dco.style.display = 'none';
-    G.touchUI = false; if (G.settings) G.settings.touchMode = 'off';
-  } else {
-    document.body.classList.add('touch-ui');
-    G.touchUI = true; if (G.settings) G.settings.touchMode = 'on';
-    if (/iPhone|iPod/i.test(navigator.userAgent)) { const fsb = document.getElementById('btn-fullscreen'); if (fsb) fsb.style.display = 'none'; document.body.classList.remove('has-fullscreen-btn'); }
-    const topBar = document.getElementById('top-bar');
-    const sideTools = document.getElementById('mobile-side-tools');
-    const menuBtn = document.getElementById('btn-menu');
-    if (topBar && sideTools) {
-      if (menuBtn && menuBtn.parentElement) menuBtn.parentElement.insertBefore(sideTools, menuBtn);
-      else topBar.appendChild(sideTools);
-    }
-  }
-  ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => {
-    document.addEventListener(ev, (e) => { e.preventDefault(); }, { passive: false });
-  });
-  document.addEventListener('dblclick', (e) => { e.preventDefault(); }, { passive: false });
-  function syncTopBarOffsets() {
-    const topBar = document.getElementById('top-bar'), botDock = document.getElementById('bottom-dock');
-    document.documentElement.style.setProperty('--wf-top-end', (topBar ? Math.ceil(topBar.getBoundingClientRect().bottom) : 36) + 'px');
-    document.documentElement.style.setProperty('--wf-dock-h', (botDock ? Math.ceil(botDock.getBoundingClientRect().height) : 72) + 'px');
-  }
-  syncTopBarOffsets(); window.addEventListener('resize', syncTopBarOffsets); window.addEventListener('orientationchange', () => setTimeout(syncTopBarOffsets, 150));
-  window.__WF_UNLOCK_AUDIO__ = function() {
-    try {
-      SFX.init();
-      if (SFX.ctx && SFX.ctx.state === 'suspended') SFX.ctx.resume().catch(() => {});
-      if (G.settings && SFX.setVolumes) SFX.setVolumes(G.settings.bgmVol ?? 0.8, G.settings.sfxVol ?? 0.85);
-      if (!SFX.bgmTimer && typeof SFX.startBGM === 'function') SFX.startBGM();
-    } catch (_) {}
-  };
-  window.__WF_UNLOCK_AUDIO__();
-  ['pointerdown','touchstart','mousedown','keydown','click'].forEach(ev => document.addEventListener(ev, window.__WF_UNLOCK_AUDIO__, { once: true, passive: true }));
-  document.addEventListener('click', (e) => {
-    const t = e.target && e.target.closest ? e.target.closest('button, .opt-card, .hub-card, select') : null;
-    if (t && !t.disabled && SFX && SFX.playClick) {
-      window.__WF_UNLOCK_AUDIO__();
-      SFX.playClick();
-    }
-  }, true);
-  if (IS_MOBILE) {
-    const spBtn = document.getElementById('mtool-speed');
-    const spPop = document.getElementById('mobile-speed-pop');
-    const spVal = document.getElementById('mtool-speed-val');
-    if (spBtn && spPop) {
-      spBtn.addEventListener('click', (e) => { e.stopPropagation(); spPop.classList.toggle('open'); const skp = document.getElementById('mobile-skill-pop'); if (skp) skp.classList.remove('open'); });
-      spPop.querySelectorAll('[data-msp]').forEach(b => {
-        b.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const v = Number(b.dataset.msp);
-          setSpeed(v);
-          if (spVal) spVal.textContent = v + 'x';
-          spPop.querySelectorAll('[data-msp]').forEach(x => x.classList.toggle('active', x === b));
-          spPop.classList.remove('open');
-        });
-      });
-    }
-    const drwBtn = document.getElementById('mcmd-drawer-toggle');
-    const inspPanel = document.getElementById('inspector-panel');
-    if (drwBtn && inspPanel) {
-      drwBtn.addEventListener('click', () => {
-        const open = inspPanel.classList.toggle('mobile-drawer-open');
-        drwBtn.textContent = open ? '▼ 收起' : '▲ 详情';
-      });
-    }
-    const skBtn = document.getElementById('mcmd-skills');
-    const skPop = document.getElementById('mobile-skill-pop');
-    let _lastSkillSig = '';
-    function rebuildSkillPopover(force) {
-      if (!skPop) return;
-      const u = G.units.find(x => x.alive && G.selectedIds.has(x.id));
-      const revBtn = document.getElementById('mcmd-rev');
-      if (revBtn) revBtn.style.display = (u && u.spec.kind === 'infantry') ? 'none' : '';
-      if (!u) {
-        _lastSkillSig = '';
-        skPop.classList.remove('open');
-        if (skBtn) skBtn.style.display = 'none';
-        if (inspPanel) inspPanel.classList.remove('mobile-drawer-open');
-        if (drwBtn) drwBtn.textContent = '▲ 详情';
-        return;
-      }
-      const items = [];
-      if (u.spec.kind === 'infantry') {
-        if (u.grenades > 0) items.push(['破片雷(' + u.grenades + ')', () => { G.orderMode = 'grenade'; }]);
-        if (u.smokeGrenades > 0) items.push(['烟雾雷(' + u.smokeGrenades + ')', () => { G.orderMode = 'smoke'; }]);
-        if (u.molotovs > 0) items.push(['燃烧瓶(' + u.molotovs + ')', () => { G.orderMode = 'molotov'; }]);
-        if (u.spec.isEngineer) {
-          items.push(['挖战壕', () => { G.orderMode = 'trench'; }]);
-          if (u.atMines > 0) items.push(['反坦雷(' + u.atMines + ')', () => { G.orderMode = 'atmine'; }]);
-          if (u.apMines > 0) items.push(['反步雷(' + u.apMines + ')', () => { G.orderMode = 'apmine'; }]);
-        }
-      } else {
-        const damaged = u.mods && (u.mods.tracks < 95 || u.mods.engine < 95 || u.mods.turret < 95 || u.mods.gun < 95);
-        if (damaged) items.push(['抢修', () => { repairSelected(); }]);
-        if (u.spec.kind === 'tank') items.push([u.hatchOpen ? '闭舱' : '开舱', () => { toggleHatchSelected(); }]);
-        if (u.isTowable) items.push([u.deployState === 'deployed' ? '收起火炮' : '架设火炮', () => { triggerDeployOrRecrewSelected(); }]);
-        if (u.ammo && (u.ammo.SMOKE || 0) > 0) items.push(['释放烟幕', () => { u.ammo.SMOKE--; G.smokes.push({ x: u.x, y: u.y, r: 78, life: 16, maxLife: 16 }); }]);
-      }
-      if (skBtn) skBtn.style.display = items.length > 0 ? '' : 'none';
-      const sig = u.id + '|' + items.map(x => x[0]).join(',');
-      if (!force && sig === _lastSkillSig) return;
-      _lastSkillSig = sig;
-      if (items.length === 0) { skPop.classList.remove('open'); skPop.innerHTML = ''; return; }
-      skPop.innerHTML = '';
-      items.forEach(([label, fn]) => {
-        const b = document.createElement('button'); b.type = 'button'; b.className = 'wf-pop-btn'; b.textContent = label;
-        b.addEventListener('click', () => { fn(); skPop.classList.remove('open'); });
-        skPop.appendChild(b);
-      });
-    }
-    if (skBtn && skPop) {
-      skBtn.addEventListener('click', (e) => { e.stopPropagation(); rebuildSkillPopover(true); if (skPop.children.length > 0) skPop.classList.toggle('open'); if (spPop) spPop.classList.remove('open'); });
-    }
-    setInterval(() => rebuildSkillPopover(false), 500);
-    const tutHud = document.getElementById('tutorial-hud');
-    const tutTog = document.getElementById('wf-tut-toggle');
-    if (tutHud && tutTog) {
-      tutTog.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const c = tutHud.classList.toggle('wf-tut-collapsed');
-        tutTog.textContent = c ? '展开 ▾' : '收起 ▴';
-      });
-    }
-  }
-  const gc = document.getElementById('game-canvas');
-  if (gc && !IS_MOBILE) gc.addEventListener('mousedown', () => { try { if (G.dcUnitId && document.pointerLockElement !== gc && gc.requestPointerLock) gc.requestPointerLock(); } catch (_) {} });
-  function loadThreeAsync() {
-    if (window.THREE) return;
-    const urls = ['https://cdn.bootcdn.net/ajax/libs/three.js/r128/three.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'];
-    let idx = 0, done = false;
-    function tryNext() {
-      if (done || window.THREE || idx >= urls.length) return;
-      const s = document.createElement('script'); s.src = urls[idx++]; s.async = true;
-      const timer = setTimeout(() => { if (!window.THREE && !done) { s.onload = s.onerror = null; tryNext(); } }, 4500);
-      s.onload = () => { clearTimeout(timer); done = true; try { if (ENGINE3D && ENGINE3D.init && !ENGINE3D.isReady()) { ENGINE3D.init(); if (G.map && G.is3D) ENGINE3D.buildMap(); } } catch (_) {} };
-      s.onerror = () => { clearTimeout(timer); tryNext(); };
-      document.head.appendChild(s);
-    }
-    tryNext();
-  }
-  if ('requestIdleCallback' in window) requestIdleCallback(loadThreeAsync, { timeout: 600 }); else setTimeout(loadThreeAsync, 120);
-  // 51.LA V6 Analytics (non-blocking async load, zero impact on first paint)
-  function load51LA() {
-    if (document.getElementById('LA_COLLECT')) return;
-    const s = document.createElement('script');
-    s.id = 'LA_COLLECT';
-    s.charset = 'UTF-8';
-    s.async = true;
-    s.src = 'https://sdk.51.la/js-sdk-pro.min.js';
-    s.onload = () => {
-      try { if (window.LA && typeof window.LA.init === 'function') window.LA.init({ id: '3SBRyMUV8HNAWomW', ck: '3SBRyMUV8HNAWomW' }); } catch (_) {}
-    };
-    document.head.appendChild(s);
-  }
-  if ('requestIdleCallback' in window) requestIdleCallback(load51LA, { timeout: 1500 }); else setTimeout(load51LA, 400);
-})();
 })();
 </script>
 </body>
