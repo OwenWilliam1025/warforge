@@ -1350,18 +1350,21 @@ body.touch-ui .tw-menu-btn { padding: 6px 8px !important; font-size: 12.5px !imp
 body.touch-ui #top-bar {
 display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important;
 align-items: center !important; justify-content: space-between !important; gap: 4px !important;
-top: max(4px, env(safe-area-inset-top)) !important;
-left: max(6px, env(safe-area-inset-left)) !important;
-right: max(6px, env(safe-area-inset-right)) !important;
+top: max(3px, env(safe-area-inset-top)) !important;
+left: max(4px, env(safe-area-inset-left)) !important;
+right: max(4px, env(safe-area-inset-right)) !important;
 padding: 0 !important; height: 32px !important;
 }
 body.touch-ui #top-bar .hud-pill {
-display: flex !important; align-items: center !important; gap: 5px !important;
-padding: 2px 7px !important; height: 30px !important; font-size: 10.5px !important;
+display: flex !important; align-items: center !important; gap: 4px !important;
+padding: 2px 5px !important; height: 30px !important; font-size: 10px !important;
 white-space: nowrap !important; overflow-x: auto !important; scrollbar-width: none;
+flex: 0 1 auto !important; min-width: 0;
 }
-body.touch-ui #top-bar .hud-pill:first-child { flex: 1 1 auto; min-width: 0; justify-content: space-between; }
-body.touch-ui #top-bar .hud-pill:last-child { flex: 0 0 auto; }
+body.touch-ui #top-bar .hud-pill::-webkit-scrollbar { display: none; }
+body.touch-ui #top-bar .ticket-bar-wrap,
+body.touch-ui #top-bar .ticket-bar,
+body.touch-ui #top-bar .mp-rate,
 body.touch-ui #top-bar #btn-pause,
 body.touch-ui #top-bar #btn-sp-025,
 body.touch-ui #top-bar #btn-sp-05,
@@ -1369,24 +1372,46 @@ body.touch-ui #top-bar #btn-sp-1,
 body.touch-ui #top-bar #btn-sp-2,
 body.touch-ui #top-bar .speed-group,
 body.touch-ui #top-bar #btn-3d,
-body.touch-ui #top-bar .ticket-bar { display: none !important; }
-body.touch-ui #top-bar #btn-menu { padding: 3px 8px !important; font-size: 11px !important; min-height: 24px !important; }
+body.touch-ui #top-bar #btn-cam-reset,
+body.touch-ui #top-bar #btn-los,
+body.touch-ui #top-bar #btn-bgm,
+body.touch-ui #top-bar #btn-mute,
+body.touch-ui #top-bar #btn-radio,
+body.touch-ui #top-bar #btn-touch-mode,
+body.touch-ui #top-bar #btn-help { display: none !important; }
+body.touch-ui #top-bar .ticket-box { gap: 3px !important; }
+body.touch-ui #top-bar #p1-name-tag,
+body.touch-ui #top-bar #p2-name-tag { display: none !important; }
+body.touch-ui #top-bar #p1-tickets { color: #7be36b !important; font-weight: 800; }
+body.touch-ui #top-bar #p2-tickets { color: #ff6b6b !important; font-weight: 800; }
+body.touch-ui #top-bar .flag-badges { gap: 2px !important; }
+body.touch-ui #top-bar .flag-badge { width: 15px !important; height: 15px !important; font-size: 9px !important; line-height: 15px !important; }
+body.touch-ui #top-bar .phase-pill { gap: 3px !important; }
+body.touch-ui #top-bar #btn-menu { padding: 2px 7px !important; font-size: 10.5px !important; min-height: 24px !important; flex-shrink: 0; }
 body.touch-ui #mobile-side-tools {
-top: calc(var(--wf-top-end, 38px) + 4px) !important;
-right: max(2px, env(safe-area-inset-right)) !important;
-gap: 4px !important;
+position: static !important; top: auto !important; right: auto !important; transform: none !important;
+display: flex !important; flex-direction: row !important; align-items: center !important;
+gap: 3px !important; margin-left: auto !important; flex-shrink: 0 !important;
 }
 body.touch-ui #mobile-side-tools .mtool-btn,
-body.touch-ui #mobile-callin-toggle {
-width: 42px !important; min-width: 42px !important;
-padding: 4px 2px !important; border-radius: 7px !important;
+body.touch-ui #mobile-side-tools #mobile-callin-toggle {
+width: auto !important; min-width: 28px !important; height: 26px !important; min-height: 26px !important;
+padding: 0 6px !important; border-radius: 5px !important;
+flex-direction: row !important; gap: 2px !important; font-size: 10.5px !important; line-height: 1 !important;
 }
-body.touch-ui #mobile-log-toggle { top: calc(var(--wf-top-end, 38px) + 6px) !important; }
-body.touch-ui #combat-log { top: calc(var(--wf-top-end, 38px) + 32px) !important; }
-body.touch-ui #dc-touch-top-actions { top: calc(var(--wf-top-end, 38px) + 6px) !important; right: max(4px, env(safe-area-inset-right)) !important; }
+body.touch-ui #mobile-side-tools #mtool-zoom-in span:last-child,
+body.touch-ui #mobile-side-tools #mtool-zoom-out span:last-child,
+body.touch-ui #mobile-side-tools #mobile-callin-toggle .ico { display: none !important; }
+body.touch-ui #mobile-side-tools #mtool-zoom-in,
+body.touch-ui #mobile-side-tools #mtool-zoom-out { padding: 0 7px !important; font-weight: 900; }
+body.touch-ui #mobile-side-tools #mtool-ammo span:first-child { display: none !important; }
+body.touch-ui #callin-bar { top: calc(var(--wf-top-end, 36px) + 4px) !important; right: max(6px, env(safe-area-inset-right)) !important; }
+body.touch-ui #mobile-log-toggle { top: calc(var(--wf-top-end, 36px) + 5px) !important; }
+body.touch-ui #combat-log { top: calc(var(--wf-top-end, 36px) + 30px) !important; }
+body.touch-ui #dc-touch-top-actions { top: calc(var(--wf-top-end, 36px) + 5px) !important; right: max(4px, env(safe-area-inset-right)) !important; }
 #gunner-sight-overlay { z-index: 16 !important; pointer-events: none !important; }
 #gunner-sight-hud { bottom: calc(var(--wf-dock-h, 76px) + 12px) !important; z-index: 34 !important; }
-#dc-banner { top: calc(var(--wf-top-end, 38px) + 4px) !important; padding: 3px 12px !important; font-size: 11.5px !important; z-index: 35 !important; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; }
+#dc-banner { top: calc(var(--wf-top-end, 36px) + 4px) !important; padding: 3px 12px !important; font-size: 11.5px !important; z-index: 35 !important; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; }
 body.dc-active #mobile-side-tools, body.dc-active #mobile-cmd-bar,
 body.dc-active #mobile-reinf-toggle, body.dc-active #mobile-log-toggle, body.dc-active #combat-log,
 body.dc-active #callin-bar, body.dc-active #radio-ticker, body.dc-active #mobile-speed-pop,
@@ -1398,7 +1423,7 @@ padding: 6px; box-shadow: 0 8px 24px rgba(0,0,0,0.7);
 flex-direction: column; gap: 4px; min-width: 108px;
 }
 .wf-mobile-pop.open { display: flex; }
-#mobile-speed-pop { right: max(48px, calc(env(safe-area-inset-right) + 48px)); top: calc(var(--wf-top-end, 38px) + 110px); }
+#mobile-speed-pop { right: max(50px, calc(env(safe-area-inset-right) + 50px)); top: calc(var(--wf-top-end, 36px) + 4px); }
 #mobile-skill-pop { left: 50%; transform: translateX(-50%); bottom: 54px; flex-direction: row; flex-wrap: wrap; justify-content: center; max-width: 88vw; }
 .wf-pop-btn { background: #242b22; color: #e8e2d0; border: 1px solid #485643; border-radius: 4px; padding: 7px 10px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
 .wf-pop-btn.active { background: #465838; border-color: #d4a748; color: #fff4d2; }
@@ -1412,16 +1437,24 @@ body.touch-ui #inspector-panel.mobile-drawer-open { display: flex !important; }
 body.touch-ui #mobile-cmd-bar { gap: 5px !important; padding: 4px 6px !important; bottom: max(6px, env(safe-area-inset-bottom)) !important; }
 body.touch-ui .mcmd-btn { padding: 6px 9px !important; font-size: 11.5px !important; min-height: 36px !important; }
 body.touch-ui #mcmd-drawer-toggle { background: #2c3627 !important; border-color: #8ea878 !important; color: #e2f0d8 !important; }
-body.touch-ui #tutorial-hud {
-top: calc(var(--wf-top-end, 38px) + 4px) !important;
-width: min(360px, calc(100vw - 128px)) !important;
-padding: 6px 10px !important; font-size: 11px !important; line-height: 1.35 !important;
+#tutorial-hud .th-head { display: flex; align-items: center; gap: 6px; }
+#tutorial-hud .th-title { flex: 1 1 auto; min-width: 0; }
+#wf-tut-toggle {
+display: none; margin-left: auto; flex-shrink: 0;
+padding: 2px 8px; font-size: 10.5px; font-weight: 700;
+background: #2a3326; color: #f0e6cc; border: 1px solid #8a9e78; border-radius: 4px; cursor: pointer;
 }
-body.touch-ui #tutorial-hud.wf-tut-collapsed p,
-body.touch-ui #tutorial-hud.wf-tut-collapsed .tut-desc,
-body.touch-ui #tutorial-hud.wf-tut-collapsed #tut-desc { display: none !important; }
-#wf-tut-toggle { float: right; margin-left: 8px; padding: 2px 7px; font-size: 10.5px; background: #2a3326; color: #e8e0c8; border: 1px solid #6b7d5c; border-radius: 3px; cursor: pointer; }
-body.touch-ui #dc-aim-pad { width: 62vw; right: 0; top: calc(var(--wf-top-end, 38px) + 2px); }
+body.touch-ui #wf-tut-toggle { display: inline-flex; align-items: center; }
+body.touch-ui #tutorial-hud {
+top: calc(var(--wf-top-end, 36px) + 4px) !important;
+width: min(380px, calc(100vw - 88px)) !important;
+padding: 6px 10px !important; font-size: 11px !important; line-height: 1.38 !important;
+}
+body.touch-ui #tutorial-hud.wf-tut-collapsed #th-body,
+body.touch-ui #tutorial-hud.wf-tut-collapsed #th-goal,
+body.touch-ui #tutorial-hud.wf-tut-collapsed .th-actions { display: none !important; }
+body.touch-ui #tutorial-hud.wf-tut-collapsed { padding: 5px 8px !important; }
+body.touch-ui #dc-aim-pad { width: 62vw; right: 0; top: calc(var(--wf-top-end, 36px) + 2px); }
 body.touch-ui #dc-gun-cluster { right: 14px !important; bottom: 18px !important; }
 body.touch-ui #dc-joy-zone { left: 16px !important; bottom: 18px !important; }
 body.touch-ui #btn-dc-fire { width: 78px !important; height: 78px !important; }
@@ -1516,7 +1549,7 @@ body.touch-ui #btn-dc-fire { width: 78px !important; height: 78px !important; }
  <button type="button" class="mtool-btn" id="mtool-zoom-in" title="放大视野"><span style="font-size:18px;line-height:1;">+</span><span style="font-size:10px;">放大</span></button>
  <button type="button" class="mtool-btn" id="mtool-zoom-out" title="缩小视野"><span style="font-size:18px;line-height:1;">-</span><span style="font-size:10px;">缩小</span></button>
  <button type="button" class="mtool-btn" id="mtool-ammo" title="切换弹种/武器"><span style="font-size:11px;">切弹</span><span id="mtool-ammo-sub" style="font-size:10px;color:#ffd166;">AP</span></button>
- <button type="button" class="mtool-btn" id="mtool-speed" title="调整战斗倍速"><span id="mtool-speed-val" style="font-size:11px;color:#e6dcc6;">1.0x</span><span style="font-size:9px;">倍速▾</span></button>
+ <button type="button" class="mtool-btn" id="mtool-speed" title="调整战斗倍速"><span id="mtool-speed-val" style="font-size:11px;color:#e6dcc6;">1.0x</span><span style="font-size:9px;">▾</span></button>
  <button type="button" class="mtool-btn" id="mtool-pause" title="暂停/继续"><span style="font-size:11px;">暂停</span></button>
  </div>
  <div id="dc-touch-overlay">
@@ -1540,7 +1573,7 @@ body.touch-ui #btn-dc-fire { width: 78px !important; height: 78px !important; }
  </div>
  </div>
  </div>
- <div id="pause-toast">战术暂停中 — 可自由缩放、下达指令与呼叫增援 (按 Space 继续)</div>
+ <div id="pause-toast">战术暂停中 — 可自由缩放、下达指令与呼叫增援</div>
  <div id="radio-ticker">战地电台就绪</div>
  <div id="callin-bar">
  <button class="callin-btn" id="ci-recon" title="呼叫侦察机飞掠目标区域，揭开沿途战争迷雾18秒"><span>侦察机飞掠</span><span class="callin-cost" id="ci-recon-cd">60 MP</span></button>
@@ -1661,6 +1694,7 @@ body.touch-ui #btn-dc-fire { width: 78px !important; height: 78px !important; }
  <div class="th-head">
  <span class="th-badge" id="th-step-badge">步骤 1 / 6</span>
  <div class="th-title" id="th-title">镜头移动与视角观察</div>
+ <button type="button" id="wf-tut-toggle" aria-label="收起或展开教学">收起 ▴</button>
  </div>
  <div class="th-body" id="th-body"></div>
  <div class="th-goal" id="th-goal"></div>
@@ -2104,12 +2138,12 @@ body.touch-ui #btn-dc-fire { width: 78px !important; height: 78px !important; }
  <button type="button" class="btn wf-back-top" data-nav-page="page-home">← 返回</button>
  </div>
  <div class="tut-step-list">
- <div class="tut-step-card"><strong>1. 镜头移动与 3D 视角观察</strong>使用 <span class="kbd">WASD</span>平移镜头、<span class="kbd">Q/E</span>旋转 3D 视角、鼠标滚轮缩放，随时看清地形高低差。</div>
- <div class="tut-step-card"><strong>2. 选中单位与行军路径</strong>左键点选/框选部队（或按 <span class="kbd">F1</span>/<span class="kbd">F2</span>选中编队），右键点击地面行军，按住 <span class="kbd">Shift</span>+右键规划多段路径，<span class="kbd">Backspace</span>撤回，<span class="kbd">H</span>立即停止。</div>
- <div class="tut-step-card"><strong>3. 步兵进驻建筑与掩体</strong>选中步兵右键点击完整建筑即可进驻，获得 70% 减伤与全向射击视野；依托战壕同样提供高额方向性掩护。</div>
- <div class="tut-step-card"><strong>4. 弹种切换与精准歼敌</strong>选中坦克按 <span class="kbd">1</span>切换 AP 穿甲弹打击装甲目标、按 <span class="kbd">4</span>切换 HE 高爆弹杀伤步兵，或按 <span class="kbd">X</span>+右键执行攻击移动。</div>
- <div class="tut-step-card"><strong>5. 体验直接手操模式</strong>选中单位按 <span class="kbd">Enter</span>（或双击单位）进入直接手操：<span class="kbd">WASD</span>驾驶、鼠标瞄准左键开火、<span class="kbd">Shift</span>开炮镜，再按 <span class="kbd">Enter</span>退出。</div>
- <div class="tut-step-card"><strong>6. 夺取战略据点结业</strong>将部队推进至中央 A 号训练据点占领圈内，等待绿色进度环填满或全歼靶标部队，完成新兵结业！</div>
+ <div class="tut-step-card"><strong>1. 单指拖图与顶栏缩放</strong>单指在战场滑动即可平移镜头，点击右上顶栏 <span class="kbd">+</span>/<span class="kbd">-</span> 缩放视野，随时看清地形高低差。</div>
+ <div class="tut-step-card"><strong>2. 点选、双指框选与行军</strong>单指轻点选中单位，<strong>两根手指同时按屏</strong>可拉出绿框多选部队；选中后轻点地面行军，底部「停止」可随时急停。</div>
+ <div class="tut-step-card"><strong>3. 步兵进驻建筑与掩体</strong>选中步兵后轻点完整建筑即可进驻，获得 70% 减伤与全向视野；移至战壕后方同样提供方向性掩护。</div>
+ <div class="tut-step-card"><strong>4. 切弹、技能与详情抽屉</strong>点右上顶栏弹种切换 <span class="kbd">AP</span>/<span class="kbd">HE</span>，点底部「▲ 详情」上滑查看装甲模块，有投掷物或专属技能时会显示「技能 ▾」。</div>
+ <div class="tut-step-card"><strong>5. 体验手机直接手操</strong>选中单位点底部「手操」（或双击单位）：左手摇杆移动/驾驶，右侧滑屏转向瞄准，右下红色按钮开火，右上可开「炮镜」。</div>
+ <div class="tut-step-card"><strong>6. 夺取战略据点结业</strong>指挥部队推进至中央 A 号训练据点占领圈内，等待占领进度填满或全歼靶标部队，完成新兵结业！</div>
  </div>
  <div class="subpage-footer" style="margin-top:auto;">
  <span style="font-size:12px;color:#9eb096;">教学关卡中敌方靶标不会主动呼叫增援，您可以从容练习每一项战术动作。</span>
@@ -12639,34 +12673,34 @@ const TUT = {
 };
 const TUT_STEPS = [
  {
- title: '步骤 1：镜头移动与 3D 视角观察',
- body: '欢迎来到新兵训练营！按住 <span class="kbd">W</span><span class="kbd">A</span><span class="kbd">S</span><span class="kbd">D</span>平移战场镜头，按 <span class="kbd">Q</span>/ <span class="kbd">E</span>旋转 3D 视角，滚动鼠标滚轮可拉近特写或拉远全局。',
- goal: ' 目标：使用 WASD 平移镜头，或按 Q / E 旋转一下视角'
+  title: '步骤 1：单指拖图与缩放视野',
+  body: '欢迎来到手机端新兵训练营！<strong>单指在战场空白处滑动</strong>即可平移镜头，点击右上顶栏的 <span class="kbd">+</span> / <span class="kbd">-</span> 可拉近特写或拉远全局。',
+  goal: ' 目标：单指滑动平移一次战场镜头'
  },
  {
- title: '步骤 2：选中坦克与下达行军命令',
- body: '左键点击我方 <strong>T-34-85 坦克</strong>（或直接按 <span class="kbd">F1</span>选中 1 号编队），然后<strong>右键点击</strong>前方公路位置下达行军命令。提示：按住 <span class="kbd">Shift</span>+右键可规划多段路径点，按 <span class="kbd">Backspace</span>撤回，按 <span class="kbd">H</span>立即停止。',
- goal: ' 目标：选中 T-34-85 坦克并右键指挥其向前推进'
+  title: '步骤 2：点选坦克与双指框选',
+  body: '轻点我方 <strong>T-34-85 坦克</strong>将其选中（以后<strong>两根手指同时按屏</strong>还可直接拉框多选），再<strong>轻点前方公路地面</strong>下达行军命令！底部「▲ 详情」可上滑查看状态。',
+  goal: ' 目标：点选 T-34-85 坦克并轻点前方公路让其推进'
  },
  {
- title: '步骤 3：步兵进驻建筑获得掩护',
- body: '步兵在开阔地极易被压制！请左键选中我方<strong>步枪班</strong>（或按 <span class="kbd">F2</span>），然后<strong>右键点击</strong>公路北侧的完整农舍建筑，让步兵进驻屋内（获得 70% 减伤与全向射击视野），或移动至公路南侧战壕后方。',
- goal: ' 目标：指挥步枪班进驻公路旁农舍，或进入南侧战壕掩体'
+  title: '步骤 3：步兵进驻建筑获得掩护',
+  body: '步兵在开阔地极易被压制！轻点选中我方<strong>步枪班</strong>（或双指框选），再<strong>轻点公路北侧完整农舍</strong>即可进驻（70% 减伤与全向视野），或移至南侧战壕后方。',
+  goal: ' 目标：指挥步枪班进驻公路旁农舍，或进入南侧战壕掩体'
  },
  {
- title: '步骤 4：切换弹种与火力歼敌',
- body: '选中 T-34-85 坦克，按 <span class="kbd">1</span>切换 <strong>AP 穿甲弹</strong>（专克装甲），按 <span class="kbd">4</span>切换 <strong>HE 高爆弹</strong>（专克步兵与建筑）。右键点击前方公路上的敌方 <strong>Sd.Kfz.222 侦察靶车</strong>（或按 <span class="kbd">X</span>+右键攻击移动），将其摧毁！',
- goal: ' 目标：使用坦克击毁前方的敌方侦察靶车'
+  title: '步骤 4：切换弹种与火力歼敌',
+  body: '选中 T-34-85 坦克，点击右上顶栏弹种按钮切换 <strong>AP 穿甲弹</strong>（克装甲）或 <strong>HE 高爆弹</strong>（克步兵），再轻点前方公路上的敌方 <strong>Sd.Kfz.222 侦察靶车</strong>（或点底部「攻击」再点目标）将其摧毁！',
+  goal: ' 目标：使用坦克击毁前方的敌方侦察靶车'
  },
  {
- title: '步骤 5：体验直接手操模式',
- body: '《战争工坊》支持随时接管任意单兵或坦克！选中任意我方单位后按 <span class="kbd">Enter</span>键（或直接双击单位）进入<strong>直接手操</strong>：用 <span class="kbd">WASD</span>驾驶、鼠标瞄准左键开火、按 <span class="kbd">Shift</span>开启炮镜。体验后可再按 <span class="kbd">Enter</span>或 <span class="kbd">Esc</span>退出。',
- goal: ' 目标：按 Enter 键（或双击单位）进入一次直接手操模式'
+  title: '步骤 5：体验手机直接手操模式',
+  body: '选中任意我方单位后，点击底部<strong>「手操」</strong>按钮（或双击单位）即可接管：<strong>左手摇杆</strong>移动/驾驶、<strong>右侧滑屏</strong>转向瞄准、右下红色按钮开火、右上可开<strong>「炮镜」</strong>或<strong>「退出」</strong>。',
+  goal: ' 目标：点击底部「手操」（或双击单位）进入一次直接手操'
  },
  {
- title: '步骤 6：夺取战略据点，完成结业！',
- body: '最后一项考核：指挥你的部队开进前方中央的 <strong>A 号训练据点</strong>占领圈内（屏幕中显眼的黄色/绿色圆环），等待占领进度条填满，或彻底消灭剩余敌方靶标，即可光荣结业！',
- goal: ' 目标：占领 A 号训练据点，或消灭全部敌方靶标'
+  title: '步骤 6：夺取战略据点，完成结业！',
+  body: '最后一项考核：指挥你的部队开进中央的 <strong>A 号训练据点</strong>占领圈内（黄色/绿色圆环），等待占领进度条填满，或消灭剩余敌方靶标即可光荣结业！',
+  goal: ' 目标：占领 A 号训练据点，或消灭全部敌方靶标'
  }
 ];
 function renderTutorialHUD() {
@@ -13974,7 +14008,6 @@ window.onload = () =>{
 (function() {
   window.__WF_EDITION__ = 'mobile';
   const IS_MOBILE = true;
-  // SAFE loading spinner: triggered on click (capture) with pointer-events:none so it NEVER blocks button clicks!
   const loadMask = document.getElementById('wf-loading-mask');
   const loadText = document.getElementById('wf-loading-text');
   ['btn-start-game','btn-start-micro','btn-start-custom-map','btn-start-tutorial','btn-start-conquest','btn-quick-start'].forEach(id => {
@@ -14002,6 +14035,13 @@ window.onload = () =>{
     document.body.classList.add('touch-ui');
     G.touchUI = true; if (G.settings) G.settings.touchMode = 'on';
     if (/iPhone|iPod/i.test(navigator.userAgent)) { const fsb = document.getElementById('btn-fullscreen'); if (fsb) fsb.style.display = 'none'; document.body.classList.remove('has-fullscreen-btn'); }
+    const topBar = document.getElementById('top-bar');
+    const sideTools = document.getElementById('mobile-side-tools');
+    const menuBtn = document.getElementById('btn-menu');
+    if (topBar && sideTools) {
+      if (menuBtn && menuBtn.parentElement) menuBtn.parentElement.insertBefore(sideTools, menuBtn);
+      else topBar.appendChild(sideTools);
+    }
   }
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => {
     document.addEventListener(ev, (e) => { e.preventDefault(); }, { passive: false });
@@ -14105,10 +14145,13 @@ window.onload = () =>{
     }
     setInterval(() => rebuildSkillPopover(false), 500);
     const tutHud = document.getElementById('tutorial-hud');
-    if (tutHud && !document.getElementById('wf-tut-toggle')) {
-      const tb = document.createElement('button'); tb.type = 'button'; tb.id = 'wf-tut-toggle'; tb.textContent = '收起';
-      tb.addEventListener('click', () => { const c = tutHud.classList.toggle('wf-tut-collapsed'); tb.textContent = c ? '展开' : '收起'; });
-      tutHud.insertBefore(tb, tutHud.firstChild);
+    const tutTog = document.getElementById('wf-tut-toggle');
+    if (tutHud && tutTog) {
+      tutTog.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const c = tutHud.classList.toggle('wf-tut-collapsed');
+        tutTog.textContent = c ? '展开 ▾' : '收起 ▴';
+      });
     }
   }
   const gc = document.getElementById('game-canvas');
