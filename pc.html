@@ -692,15 +692,21 @@ max-width: 520px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis
 #radio-ticker.good { border-left-color: #6ce072; color: #dfffe0; }
 #gunner-sight-overlay {
 position: absolute; inset: 0; z-index: 22; pointer-events: none; display: none;
-background: radial-gradient(circle at center, transparent 27%, rgba(5, 8, 5, 0.62) 44%, rgba(2, 4, 2, 0.96) 62%);
+background: radial-gradient(circle at center, rgba(168, 192, 156, 0.04) 0%, rgba(12, 16, 12, 0.08) 32%, rgba(4, 6, 4, 0.72) 45%, rgba(1, 2, 1, 0.985) 56%);
 }
 #gunner-sight-overlay.show { display: block; }
-#gunner-sight-svg { width: 100%; height: 100%; display: block; }
+#gunner-sight-svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.85)); }
 #gunner-sight-hud {
-position: absolute; bottom: 18%; left: 50%; transform: translateX(-50%);
-background: rgba(8, 12, 8, 0.82); border: 1px solid #4f6348; border-radius: 4px;
-padding: 5px 14px; font-family: var(--font-en); font-size: 12px; color: #a7f3a0; font-variant-numeric: tabular-nums;
-letter-spacing: 0.5px; text-align: center;
+position: absolute; bottom: 13%; left: 50%; transform: translateX(-50%);
+background: rgba(14, 15, 12, 0.88); border: 1px solid rgba(154, 144, 118, 0.55); border-left: 3px solid #c99a3e; border-radius: 3px;
+padding: 5px 14px; font-family: ui-monospace, 'Courier New', monospace; font-size: 11.5px; color: #e2d8be; font-variant-numeric: tabular-nums;
+letter-spacing: 0.6px; text-align: center; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.75); white-space: nowrap;
+}
+#gunner-sight-reload-bar {
+width: 100%; height: 3px; background: rgba(255,255,255,0.12); margin-top: 4px; border-radius: 1px; overflow: hidden;
+}
+#gunner-sight-reload-fill {
+height: 100%; width: 100%; background: #78c864; transition: width 0.08s linear;
 }
 .conq-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 12px; margin-top: 10px; }
 .conq-box {
@@ -1172,11 +1178,11 @@ user-select: none; -webkit-user-select: none;
 }
 #dc-touch-overlay.show { display: block; }
 #dc-aim-pad {
-position: fixed; top: 56px; right: 0; bottom: 0; left: 36%;
+position: fixed; top: 56px; left: 0; right: 0; bottom: 0; z-index: 41;
 pointer-events: auto; touch-action: none;
 }
 #dc-joy-zone {
-position: fixed; left: 18px; bottom: 18px; width: 148px; height: 148px;
+position: fixed; left: 18px; bottom: 18px; width: 148px; height: 148px; z-index: 46;
 pointer-events: auto; touch-action: none;
 display: flex; align-items: center; justify-content: center;
 }
@@ -1469,7 +1475,7 @@ padding: 6px 10px !important; font-size: 11px !important; line-height: 1.38 !imp
 #tutorial-hud.wf-tut-collapsed .th-actions { display: none !important; }
 #tutorial-hud.wf-tut-collapsed .th-head { margin-bottom: 0 !important; }
 #tutorial-hud.wf-tut-collapsed { padding: 5px 10px !important; }
-body.touch-ui #dc-aim-pad { width: 62vw; right: 0; top: calc(var(--wf-top-end, 36px) + 2px); }
+body.touch-ui #dc-aim-pad { left: 0; right: 0; width: 100vw; top: calc(var(--wf-top-end, 36px) + 2px); z-index: 41; }
 body.touch-ui #dc-gun-cluster { right: 14px !important; bottom: 18px !important; }
 body.touch-ui #dc-joy-zone { left: 16px !important; bottom: 18px !important; }
 body.touch-ui #btn-dc-fire { width: 78px !important; height: 78px !important; }
@@ -1682,7 +1688,7 @@ body.touch-ui #btn-dc-fire { width: 84px !important; height: 84px !important; }
  </div>
  <div id="dc-touch-overlay">
  <div id="dc-aim-pad"></div>
- <div id="dc-aim-hint">右侧滑屏精密瞄准弱点 · 炮镜模式自动降敏精瞄</div>
+ <div id="dc-aim-hint">全屏滑屏精密瞄准弱点 · 炮镜模式自动降敏精瞄</div>
  <div id="dc-touch-top-actions">
  <button type="button" class="btn gold" id="btn-dc-touch-sight"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 4v3M12 17v3M4 12h3M17 12h3"/></svg>炮镜</button>
  <button type="button" class="btn" id="btn-dc-touch-exit" style="background:#5a2626;border-color:#d96666;">× 退出</button>
@@ -1708,21 +1714,107 @@ body.touch-ui #btn-dc-fire { width: 84px !important; height: 84px !important; }
  <button class="callin-btn" id="ci-arty" title="呼叫152mm重炮集群对目标区域进行8发火力覆盖"><span>重炮覆盖</span><span class="callin-cost" id="ci-arty-cd">180 MP</span></button>
  </div>
  <div id="gunner-sight-overlay">
- <svg id="gunner-sight-svg" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice">
- <circle cx="500" cy="300" r="245" fill="none" stroke="rgba(160,230,150,0.45)" stroke-width="2"/>
- <line x1="255" y1="300" x2="470" y2="300" stroke="rgba(160,230,150,0.7)" stroke-width="1.5"/>
- <line x1="530" y1="300" x2="745" y2="300" stroke="rgba(160,230,150,0.7)" stroke-width="1.5"/>
- <line x1="500" y1="55" x2="500" y2="275" stroke="rgba(160,230,150,0.55)" stroke-width="1.2"/>
- <line x1="500" y1="325" x2="500" y2="545" stroke="rgba(160,230,150,0.55)" stroke-width="1.2"/>
- <polygon points="500,300 492,315 508,315" fill="none" stroke="#ffd166" stroke-width="1.8"/>
- <line x1="482" y1="340" x2="518" y2="340" stroke="rgba(160,230,150,0.65)" stroke-width="1.2"/>
- <line x1="488" y1="375" x2="512" y2="375" stroke="rgba(160,230,150,0.65)" stroke-width="1.2"/>
- <line x1="492" y1="410" x2="508" y2="410" stroke="rgba(160,230,150,0.65)" stroke-width="1.2"/>
- <text x="524" y="344" fill="rgba(160,230,150,0.75)" font-size="11" font-family="monospace">100m</text>
- <text x="518" y="379" fill="rgba(160,230,150,0.75)" font-size="11" font-family="monospace">200m</text>
- <text x="514" y="414" fill="rgba(160,230,150,0.75)" font-size="11" font-family="monospace">300m</text>
+ <svg id="gunner-sight-svg" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid meet">
+  <defs>
+   <radialGradient id="wf-lens-glare" cx="42%" cy="38%" r="55%">
+    <stop offset="0%" stop-color="rgba(220,235,210,0.06)"/>
+    <stop offset="70%" stop-color="rgba(120,145,115,0.02)"/>
+    <stop offset="100%" stop-color="rgba(0,0,0,0.28)"/>
+   </radialGradient>
+  </defs>
+  <!-- Heavy WWII Rubber Eyepiece Ring & Optical Bezel -->
+  <circle cx="500" cy="300" r="274" fill="url(#wf-lens-glare)" stroke="#050605" stroke-width="26"/>
+  <circle cx="500" cy="300" r="261" fill="none" stroke="rgba(165,158,136,0.24)" stroke-width="1.5"/>
+  <circle cx="500" cy="300" r="256" fill="none" stroke="rgba(20,24,18,0.85)" stroke-width="3"/>
+
+  <!-- GERMAN TZF 9b / 12a OPTIC RETICLE -->
+  <g id="sight-reticle-de" style="display:none;">
+   <line x1="244" y1="300" x2="365" y2="300" stroke="#0c0e0c" stroke-width="4.2"/>
+   <line x1="635" y1="300" x2="756" y2="300" stroke="#0c0e0c" stroke-width="4.2"/>
+   <line x1="244" y1="300" x2="365" y2="300" stroke="rgba(218,210,185,0.22)" stroke-width="1"/>
+   <line x1="635" y1="300" x2="756" y2="300" stroke="rgba(218,210,185,0.22)" stroke-width="1"/>
+   <line x1="365" y1="300" x2="635" y2="300" stroke="#111411" stroke-width="1.4"/>
+   <line x1="500" y1="336" x2="500" y2="556" stroke="#0c0e0c" stroke-width="3.6"/>
+   <polygon points="500,300 490,322 510,322" fill="#0d0f0d" stroke="rgba(225,212,170,0.45)" stroke-width="0.9"/>
+   <polygon points="468,300 463,311 473,311" fill="#0d0f0d"/>
+   <polygon points="436,300 431,311 441,311" fill="#0d0f0d"/>
+   <polygon points="404,300 399,311 409,311" fill="#0d0f0d"/>
+   <polygon points="532,300 527,311 537,311" fill="#0d0f0d"/>
+   <polygon points="564,300 559,311 569,311" fill="#0d0f0d"/>
+   <polygon points="596,300 591,311 601,311" fill="#0d0f0d"/>
+   <line x1="484" y1="295" x2="484" y2="300" stroke="#111" stroke-width="1.2"/>
+   <line x1="452" y1="295" x2="452" y2="300" stroke="#111" stroke-width="1.2"/>
+   <line x1="420" y1="295" x2="420" y2="300" stroke="#111" stroke-width="1.2"/>
+   <line x1="516" y1="295" x2="516" y2="300" stroke="#111" stroke-width="1.2"/>
+   <line x1="548" y1="295" x2="548" y2="300" stroke="#111" stroke-width="1.2"/>
+   <line x1="580" y1="295" x2="580" y2="300" stroke="#111" stroke-width="1.2"/>
+   <path d="M 555 82 A 226 226 0 0 1 718 242" fill="none" stroke="rgba(22,24,20,0.85)" stroke-width="2"/>
+   <text x="582" y="106" fill="rgba(215,205,175,0.72)" font-size="10" font-family="monospace">4</text>
+   <text x="626" y="132" fill="rgba(215,205,175,0.72)" font-size="10" font-family="monospace">8</text>
+   <text x="664" y="170" fill="rgba(215,205,175,0.72)" font-size="10" font-family="monospace">12</text>
+   <text x="692" y="216" fill="rgba(215,205,175,0.72)" font-size="10" font-family="monospace">16</text>
+   <text x="305" y="128" fill="rgba(205,196,168,0.52)" font-size="10" font-family="monospace" letter-spacing="1">T.Z.F. 12a · 2.5x</text>
+  </g>
+
+  <!-- SOVIET TMFD / TSH-16 OPTIC RETICLE -->
+  <g id="sight-reticle-ussr" style="display:none;">
+   <line x1="244" y1="300" x2="340" y2="300" stroke="#0c0e0c" stroke-width="3.4"/>
+   <line x1="660" y1="300" x2="756" y2="300" stroke="#0c0e0c" stroke-width="3.4"/>
+   <line x1="500" y1="44" x2="500" y2="278" stroke="#0c0e0c" stroke-width="1.3"/>
+   <line x1="340" y1="300" x2="660" y2="300" stroke="#0f120f" stroke-width="1.3"/>
+   <polyline points="492,308 500,300 508,308" fill="none" stroke="#d4a748" stroke-width="1.8"/>
+   <line x1="468" y1="292" x2="468" y2="308" stroke="#0f120f" stroke-width="1.4"/>
+   <line x1="436" y1="290" x2="436" y2="310" stroke="#0f120f" stroke-width="1.6"/>
+   <line x1="404" y1="292" x2="404" y2="308" stroke="#0f120f" stroke-width="1.4"/>
+   <line x1="372" y1="290" x2="372" y2="310" stroke="#0f120f" stroke-width="1.6"/>
+   <line x1="532" y1="292" x2="532" y2="308" stroke="#0f120f" stroke-width="1.4"/>
+   <line x1="564" y1="290" x2="564" y2="310" stroke="#0f120f" stroke-width="1.6"/>
+   <line x1="596" y1="292" x2="596" y2="308" stroke="#0f120f" stroke-width="1.4"/>
+   <line x1="628" y1="290" x2="628" y2="310" stroke="#0f120f" stroke-width="1.6"/>
+   <text x="429" y="284" fill="rgba(215,208,185,0.68)" font-size="9.5" font-family="monospace">16</text>
+   <text x="365" y="284" fill="rgba(215,208,185,0.68)" font-size="9.5" font-family="monospace">32</text>
+   <text x="557" y="284" fill="rgba(215,208,185,0.68)" font-size="9.5" font-family="monospace">16</text>
+   <text x="621" y="284" fill="rgba(215,208,185,0.68)" font-size="9.5" font-family="monospace">32</text>
+   <line x1="500" y1="308" x2="500" y2="495" stroke="#0f120f" stroke-width="1.3"/>
+   <line x1="484" y1="336" x2="516" y2="336" stroke="#0f120f" stroke-width="1.5"/>
+   <line x1="488" y1="372" x2="512" y2="372" stroke="#0f120f" stroke-width="1.5"/>
+   <line x1="490" y1="408" x2="510" y2="408" stroke="#0f120f" stroke-width="1.5"/>
+   <line x1="492" y1="444" x2="508" y2="444" stroke="#0f120f" stroke-width="1.5"/>
+   <text x="522" y="340" fill="rgba(215,208,185,0.72)" font-size="10" font-family="monospace">4</text>
+   <text x="518" y="376" fill="rgba(215,208,185,0.72)" font-size="10" font-family="monospace">8</text>
+   <text x="516" y="412" fill="rgba(215,208,185,0.72)" font-size="10" font-family="monospace">12</text>
+   <text x="514" y="448" fill="rgba(215,208,185,0.72)" font-size="10" font-family="monospace">16</text>
+   <line x1="322" y1="422" x2="418" y2="422" stroke="rgba(18,20,18,0.85)" stroke-width="1.4"/>
+   <path d="M 326 362 Q 356 398 416 410" fill="none" stroke="rgba(18,20,18,0.85)" stroke-width="1.4"/>
+   <text x="322" y="435" fill="rgba(210,202,175,0.6)" font-size="9" font-family="monospace">2.7m  4  8  12</text>
+   <text x="305" y="128" fill="rgba(205,196,168,0.52)" font-size="10" font-family="monospace" letter-spacing="1">ТШ-16 · 4x</text>
+  </g>
+
+  <!-- ALLIED M70D / NO.50 OPTIC RETICLE -->
+  <g id="sight-reticle-allied">
+   <line x1="244" y1="300" x2="486" y2="300" stroke="#0e100e" stroke-width="1.5"/>
+   <line x1="514" y1="300" x2="756" y2="300" stroke="#0e100e" stroke-width="1.5"/>
+   <line x1="500" y1="44" x2="500" y2="286" stroke="#0e100e" stroke-width="1.5"/>
+   <line x1="500" y1="314" x2="500" y2="556" stroke="#0e100e" stroke-width="1.5"/>
+   <circle cx="500" cy="300" r="2.2" fill="#d4a748"/>
+   <line x1="460" y1="294" x2="460" y2="306" stroke="#0e100e" stroke-width="1.4"/>
+   <line x1="420" y1="292" x2="420" y2="308" stroke="#0e100e" stroke-width="1.6"/>
+   <line x1="380" y1="294" x2="380" y2="306" stroke="#0e100e" stroke-width="1.4"/>
+   <line x1="540" y1="294" x2="540" y2="306" stroke="#0e100e" stroke-width="1.4"/>
+   <line x1="580" y1="292" x2="580" y2="308" stroke="#0e100e" stroke-width="1.6"/>
+   <line x1="620" y1="294" x2="620" y2="306" stroke="#0e100e" stroke-width="1.4"/>
+   <line x1="484" y1="338" x2="516" y2="338" stroke="#0e100e" stroke-width="1.5"/>
+   <line x1="488" y1="376" x2="512" y2="376" stroke="#0e100e" stroke-width="1.5"/>
+   <line x1="490" y1="414" x2="510" y2="414" stroke="#0e100e" stroke-width="1.5"/>
+   <line x1="492" y1="452" x2="508" y2="452" stroke="#0e100e" stroke-width="1.5"/>
+   <text x="522" y="342" fill="rgba(215,208,185,0.72)" font-size="10" font-family="monospace">200</text>
+   <text x="518" y="380" fill="rgba(215,208,185,0.72)" font-size="10" font-family="monospace">400</text>
+   <text x="516" y="418" fill="rgba(215,208,185,0.72)" font-size="10" font-family="monospace">600</text>
+   <text x="514" y="456" fill="rgba(215,208,185,0.72)" font-size="10" font-family="monospace">800</text>
+   <text x="305" y="128" fill="rgba(205,196,168,0.52)" font-size="10" font-family="monospace" letter-spacing="1">M70D · 3x</text>
+  </g>
  </svg>
- <div id="gunner-sight-hud">OPTIC SIGHT · 按 Shift 退出炮镜</div>
+ <div id="gunner-sight-hud"><span id="gunner-sight-text">OPTIC SIGHT · 按 Shift 退出炮镜</span><div id="gunner-sight-reload-bar"><div id="gunner-sight-reload-fill"></div></div></div>
  </div>
  <button type="button" id="mobile-log-toggle" title="展开或折叠战报">战报 ▾</button>
  <div id="combat-log"></div>
@@ -2113,10 +2205,15 @@ body.touch-ui #btn-dc-fire { width: 84px !important; height: 84px !important; }
  <label>名称 <input type="text" id="me-name" value="自定义战区 1944" maxlength="24" style="width:142px;"></label>
  <label>规模
  <select id="me-size">
- <option value="standard">标准大战场 (4600×2600)</option>
- <option value="micro">微型战术图 (1800×1200)</option>
+ <option value="standard">标准大战场</option>
+ <option value="micro">微型战术图</option>
  </select>
  </label>
+ <label style="display:flex;align-items:center;gap:5px;">大小倍率
+ <input type="range" id="me-scale" min="0.75" max="5" step="0.25" value="1" style="width:94px;accent-color:#d4a748;">
+ <span id="me-scale-lbl" style="min-width:118px;color:#ffe299;font-size:11px;font-family:ui-monospace,'Courier New',monospace;">1.00x · 1022×578m</span>
+ </label>
+ <span id="me-scale-warn" style="display:none;font-size:10.5px;color:#f3c669;background:rgba(130,86,20,0.28);border:1px solid rgba(212,167,72,0.45);padding:2px 6px;border-radius:3px;">超大地图建议使用电脑端或 2D 模式</span>
  <label>地貌
  <select id="me-biome">
  <option value="kursk">东线草原 (库尔斯克)</option>
@@ -3869,8 +3966,10 @@ function getMapBiomeId(m) {
 }
 function buildCustomMapData(cfg) {
  const isMicro = !!cfg.isMicro;
- WORLD_W = isMicro ? 1800 : 4600;
- WORLD_H = isMicro ? 1200 : 2600;
+ const mapScale = clamp(Number(cfg && cfg.mapScale) || 1, 0.75, 5);
+ WORLD_W = Math.round((isMicro ? 1800 : 4600) * mapScale);
+ WORLD_H = Math.round((isMicro ? 1200 : 2600) * mapScale);
+ NAV_CELL = Math.max(50, Math.round(50 * Math.sqrt(Math.max(1, (WORLD_W * WORLD_H) / (4600 * 2600)))));
  NAV_COLS = Math.ceil(WORLD_W / NAV_CELL);
  NAV_ROWS = Math.ceil(WORLD_H / NAV_CELL);
  const bId = cfg.biome || 'kursk';
@@ -4031,6 +4130,7 @@ function buildMapData(mapId) {
  const isMicro = (mapId === 'micro_village' || mapId === 'micro_factory');
  WORLD_W = isMicro ? 1800 : 4600;
  WORLD_H = isMicro ? 1200 : 2600;
+ NAV_CELL = 50;
  NAV_COLS = Math.ceil(WORLD_W / NAV_CELL);
  NAV_ROWS = Math.ceil(WORLD_H / NAV_CELL);
  const m = {
@@ -4727,7 +4827,7 @@ function traceSmoothCurve(ctx, pts, ox = 0, oy = 0) {
  ctx.lineTo(end.x + ox, end.y + oy);
 }
 function buildTerrainCache() {
- const scale = 0.65;
+ const scale = Math.min(0.65, 4096 / Math.max(WORLD_W, WORLD_H));
  const tc = document.createElement('canvas');
  tc.width = Math.round(WORLD_W * scale);
  tc.height = Math.round(WORLD_H * scale);
@@ -5417,7 +5517,7 @@ function spawnUnit(typeId, side, x, y, angle, vetOverride = 0) {
 // ============================================================================
 // 7. TERRAIN, RIVERS/BRIDGES, COVER & LOS
 // ============================================================================
-const NAV_CELL = 50; let NAV_COLS = Math.ceil(WORLD_W / NAV_CELL), NAV_ROWS = Math.ceil(WORLD_H / NAV_CELL);
+let NAV_CELL = 50; let NAV_COLS = Math.ceil(WORLD_W / NAV_CELL), NAV_ROWS = Math.ceil(WORLD_H / NAV_CELL);
 function pointInForest(x, y) {
  if (G.map.trees && G.map.trees.length >0) {
  for (const t of G.map.trees) if (t.alive && dist(x, y, t.x, t.y) < t.r + 18) return true;
@@ -7891,6 +7991,10 @@ const ENGINE3D = (() =>{
  if (weatherPoints) { scene.remove(weatherPoints); weatherPoints = null; }
  weatherMode = 'none';
  if (!G.map) return;
+ if (camera) {
+  camera.far = Math.max(9000, Math.round(Math.hypot(WORLD_W, WORLD_H) * 1.15));
+  camera.updateProjectionMatrix();
+ }
  // 0. Per-Map Atmospheric Lighting, Fog & 3D Weather Particle System!
  const mid = getMapBiomeId(G.map);
  if (mid === 'ardennes') {
@@ -7917,6 +8021,9 @@ const ENGINE3D = (() =>{
  hemiLight.color.setHex(0x9cb3c7); hemiLight.groundColor.setHex(0x3a362c); hemiLight.intensity = 0.72;
  sunLight.color.setHex(0xf0e4ce); sunLight.intensity = 1.44;
  weatherMode = 'sand';
+ }
+ if (scene && scene.fog && WORLD_W > 4600) {
+  scene.fog.density = scene.fog.density / Math.max(1, Math.sqrt(WORLD_W / 4600));
  }
  if (weatherMode !== 'none') {
  const wCount = weatherMode === 'snow' ? 650 : (weatherMode === 'ember' ? 280 : 360);
@@ -9392,7 +9499,9 @@ const ENGINE3D = (() =>{
  return;
  }
  if (camera.fov !== 45) { camera.fov = 45; camera.updateProjectionMatrix(); }
- const distCam = clamp(720 / Math.max(0.32, G.cam.zoom), 190, 2400);
+ const _minZ3d = Math.max(0.08, 0.32 * (4600 / Math.max(4600, WORLD_W)));
+ const _maxDist3d = Math.max(2400, Math.round(WORLD_W * 0.55));
+ const distCam = clamp(720 / Math.max(_minZ3d, G.cam.zoom), 190, _maxDist3d);
  const pitch = clamp(G.cam.pitch || 0.90, 0.42, 1.42);
  const yaw = G.cam.yaw || 0;
  const targetY = getTerrainY(G.cam.x, G.cam.y);
@@ -10283,11 +10392,28 @@ function render3DOverlay(cw, ch) {
  const dcU = G.dcUnitId ? G.units.find(x =>x.id === G.dcUnitId && x.alive) : null;
  if (dcU && G.dcSight) {
  sightEl.classList.add('show');
+ const fTag = dcU.faction === 'ger' ? 'de' : (dcU.faction === 'ussr' ? 'ussr' : 'allied');
+ if (sightEl.dataset.reticle !== fTag) {
+  sightEl.dataset.reticle = fTag;
+  const rDe = document.getElementById('sight-reticle-de');
+  const rSu = document.getElementById('sight-reticle-ussr');
+  const rAl = document.getElementById('sight-reticle-allied');
+  if (rDe) rDe.style.display = fTag === 'de' ? 'block' : 'none';
+  if (rSu) rSu.style.display = fTag === 'ussr' ? 'block' : 'none';
+  if (rAl) rAl.style.display = fTag === 'allied' ? 'block' : 'none';
+ }
  const dM = Math.round(dist(dcU.x, dcU.y, G.mouse.wx, G.mouse.wy) / PIXELS_PER_METER);
  const sh = dcU.weapon.shells[dcU.activeShell];
- const relStr = dcU.reloadTimer >0 ? `装填 ${dcU.reloadTimer.toFixed(1)}s` : '已装填 READY';
- const hudEl = document.getElementById('gunner-sight-hud');
- if (hudEl) hudEl.textContent = `${dcU.spec.short} | ${sh ? sh.name : ''} (${dcU.ammo[dcU.activeShell] || 0}) | 测距 ${dM}m | ${relStr} | [Shift 退出炮镜]`;
+ const relMax = Math.max(0.1, (dcU.weapon && dcU.weapon.reload) || 4.0);
+ const relPct = dcU.reloadTimer > 0 ? clamp((1 - dcU.reloadTimer / relMax) * 100, 0, 100) : 100;
+ const relStr = dcU.reloadTimer > 0 ? `装填 ${dcU.reloadTimer.toFixed(1)}s` : 'READY 就绪';
+ const txtEl = document.getElementById('gunner-sight-text');
+ if (txtEl) txtEl.textContent = `${dcU.spec.short} | ${sh ? sh.name : ''} (${dcU.ammo[dcU.activeShell] || 0}) | 测距 ${dM}m | ${relStr}`;
+ const fillEl = document.getElementById('gunner-sight-reload-fill');
+ if (fillEl) {
+  fillEl.style.width = `${relPct.toFixed(1)}%`;
+  fillEl.style.background = dcU.reloadTimer > 0 ? '#d4a748' : '#78c864';
+ }
  } else {
  sightEl.classList.remove('show');
  }
@@ -11742,7 +11868,8 @@ window.addEventListener('pointercancel', _handleCanvasPointerUp);
 canvas.addEventListener('wheel', e =>{
  e.preventDefault();
  // Allow zooming way out to 0.25x so artillery & commanders can survey the huge map!
- G.cam.zoom = clamp(G.cam.zoom * (e.deltaY < 0 ? 1.13 : 0.88), 0.25, 1.85);
+ const _minZoomW = Math.max(0.08, 0.25 * (4600 / Math.max(4600, WORLD_W)));
+ G.cam.zoom = clamp(G.cam.zoom * (e.deltaY < 0 ? 1.13 : 0.88), _minZoomW, 1.85);
 }, { passive: false });
 function spawnClickRipple(wx, wy, color = '#6eeb7d') {
  if (!G.clickRipples) G.clickRipples = [];
@@ -12212,15 +12339,50 @@ const ME = {
 };
 function meWorldDims() {
  const isMicro = ME.cfg && ME.cfg.isMicro;
- return { w: isMicro ? 1800 : 4600, h: isMicro ? 1200 : 2600 };
+ const sc = clamp(Number((ME.cfg && ME.cfg.mapScale) || 1), 0.75, 5);
+ return { w: Math.round((isMicro ? 1800 : 4600) * sc), h: Math.round((isMicro ? 1200 : 2600) * sc) };
 }
-function meMakeStarterTemplate(isMicro, biome, name) {
- const W = isMicro ? 1800 : 4600, H = isMicro ? 1200 : 2600;
- const s = isMicro ? 0.42 : 1.0;
+function meRescaleCfg(cfg, newScale) {
+ if (!cfg) return;
+ const oldSc = clamp(Number(cfg.mapScale) || 1, 0.75, 5);
+ const nextSc = clamp(Number(newScale) || 1, 0.75, 5);
+ cfg.mapScale = nextSc;
+ const k = nextSc / oldSc;
+ if (Math.abs(k - 1) < 1e-4) return;
+ const scPt = p => { p.x = Math.round(p.x * k); p.y = Math.round(p.y * k); };
+ (cfg.flags || []).forEach(scPt);
+ (cfg.hills || []).forEach(h => { scPt(h); h.rx = Math.round(h.rx * k); h.ry = Math.round(h.ry * k); });
+ (cfg.buildings || []).forEach(b => { scPt(b); });
+ (cfg.forests || []).forEach(f => { scPt(f); f.r = Math.round(f.r * k); });
+ (cfg.mud || []).forEach(m => { scPt(m); m.rx = Math.round(m.rx * k); m.ry = Math.round(m.ry * k); });
+ (cfg.tankTraps || []).forEach(scPt);
+ (cfg.trenches || []).forEach(t => { t.x1 = Math.round(t.x1 * k); t.y1 = Math.round(t.y1 * k); t.x2 = Math.round(t.x2 * k); t.y2 = Math.round(t.y2 * k); });
+ (cfg.walls || []).forEach(w => { w.x1 = Math.round(w.x1 * k); w.y1 = Math.round(w.y1 * k); w.x2 = Math.round(w.x2 * k); w.y2 = Math.round(w.y2 * k); });
+ (cfg.roads || []).forEach(poly => poly.forEach(scPt));
+ (cfg.railroads || []).forEach(poly => poly.forEach(scPt));
+ (cfg.rivers || []).forEach(poly => poly.forEach(scPt));
+}
+function meSyncScaleUI() {
+ const scaleEl = document.getElementById('me-scale');
+ const scaleLbl = document.getElementById('me-scale-lbl');
+ const warnEl = document.getElementById('me-scale-warn');
+ const sc = clamp(Number((ME.cfg && ME.cfg.mapScale) || 1), 0.75, 5);
+ const isMicro = ME.cfg && ME.cfg.isMicro;
+ const w = Math.round((isMicro ? 1800 : 4600) * sc);
+ const h = Math.round((isMicro ? 1200 : 2600) * sc);
+ if (scaleEl) scaleEl.value = String(sc);
+ if (scaleLbl) scaleLbl.textContent = `${sc.toFixed(2)}x · ${Math.round(w / PIXELS_PER_METER)}×${Math.round(h / PIXELS_PER_METER)}m`;
+ if (warnEl) warnEl.style.display = (window.__WF_EDITION__ === 'mobile' && sc > 2.5) ? 'inline-block' : 'none';
+}
+function meMakeStarterTemplate(isMicro, biome, name, mapScale) {
+ const scMap = clamp(Number(mapScale) || 1, 0.75, 5);
+ const W = Math.round((isMicro ? 1800 : 4600) * scMap), H = Math.round((isMicro ? 1200 : 2600) * scMap);
+ const s = (isMicro ? 0.42 : 1.0) * scMap;
  const rSeed = Math.floor(1000 + Math.random() * 8999);
  const cfg = {
  name: name || '自定义战区 1944',
  isMicro: !!isMicro,
+ mapScale: scMap,
  biome: biome || 'kursk',
  seed: rSeed,
  flags: [
@@ -12296,7 +12458,7 @@ function meRefreshSavedDropdown() {
  sel.innerHTML = '<option value="">— 暂无已保存地图 —</option>';
  return;
  }
- sel.innerHTML = list.map((item, idx) =>`<option value="${idx}">${item.name} (${item.isMicro ? '微型' : '标准'})</option>`).join('');
+ sel.innerHTML = list.map((item, idx) =>`<option value="${idx}">${item.name} (${item.isMicro ? '微型' : '标准'} ${(Number(item.mapScale) || 1).toFixed(2)}x)</option>`).join('');
 }
 function meCanvasToWorld(e) {
  const cv = document.getElementById('me-canvas');
@@ -12513,6 +12675,7 @@ function initMapEditorIfNeeded() {
  if (!ME.cfg) {
  ME.cfg = meMakeStarterTemplate(false, 'kursk', '自定义战区 1944');
  }
+ meSyncScaleUI();
  if (ME.inited) return;
  ME.inited = true;
  meRefreshSavedDropdown();
@@ -12529,12 +12692,24 @@ function initMapEditorIfNeeded() {
  const nameEl = document.getElementById('me-name');
  if (nameEl) nameEl.addEventListener('input', () =>{ if (ME.cfg) ME.cfg.name = nameEl.value.trim() || '自定义战区'; });
  const sizeEl = document.getElementById('me-size');
+ const scaleEl = document.getElementById('me-scale');
  if (sizeEl) sizeEl.addEventListener('change', () =>{
  mePushUndo();
- ME.cfg = meMakeStarterTemplate(sizeEl.value === 'micro', document.getElementById('me-biome').value, nameEl.value);
+ const curSc = scaleEl ? Number(scaleEl.value) : 1;
+ ME.cfg = meMakeStarterTemplate(sizeEl.value === 'micro', document.getElementById('me-biome').value, nameEl.value, curSc);
+ meSyncScaleUI();
  renderMapEditorCanvas();
  meShowToast('已切换战场规模并生成基础布局');
  });
+ if (scaleEl) {
+  scaleEl.addEventListener('pointerdown', () =>{ if (ME.cfg) mePushUndo(); });
+  scaleEl.addEventListener('input', () =>{
+   if (!ME.cfg) return;
+   meRescaleCfg(ME.cfg, Number(scaleEl.value));
+   meSyncScaleUI();
+   renderMapEditorCanvas();
+  });
+ }
  const biomeEl = document.getElementById('me-biome');
  if (biomeEl) biomeEl.addEventListener('change', () =>{
  if (ME.cfg) ME.cfg.biome = biomeEl.value;
@@ -12553,6 +12728,7 @@ function initMapEditorIfNeeded() {
  if (nameEl) nameEl.value = ME.cfg.name || '自定义战区';
  if (sizeEl) sizeEl.value = ME.cfg.isMicro ? 'micro' : 'standard';
  if (biomeEl) biomeEl.value = ME.cfg.biome || 'kursk';
+ meSyncScaleUI();
  renderMapEditorCanvas();
  meShowToast('已撤销上一步');
  });
@@ -12560,9 +12736,10 @@ function initMapEditorIfNeeded() {
  mePushUndo();
  const isMicro = sizeEl.value === 'micro';
  const biome = biomeEl.value;
- const cfg = meMakeStarterTemplate(isMicro, biome, nameEl.value);
- const { w: W, h: H } = { w: isMicro ? 1800 : 4600, h: isMicro ? 1200 : 2600 };
- const sc = isMicro ? 0.45 : 1.0;
+ const curSc = scaleEl ? Number(scaleEl.value) : 1;
+ const cfg = meMakeStarterTemplate(isMicro, biome, nameEl.value, curSc);
+ const W = Math.round((isMicro ? 1800 : 4600) * curSc), H = Math.round((isMicro ? 1200 : 2600) * curSc);
+ const sc = (isMicro ? 0.45 : 1.0) * curSc;
  // Add extra randomized river or hills & villages for variety
  if (Math.random() < 0.55) {
  const rx = Math.round(W * (0.44 + Math.random() * 0.12));
@@ -12580,6 +12757,7 @@ function initMapEditorIfNeeded() {
  ME.cfg = {
  name: nameEl.value.trim() || '自定义战区 1944',
  isMicro: sizeEl.value === 'micro',
+ mapScale: scaleEl ? clamp(Number(scaleEl.value) || 1, 0.75, 5) : 1,
  biome: biomeEl.value,
  seed: Math.floor(1000 + Math.random() * 8999),
  flags: [], hills: [], buildings: [], roads: [], railroads: [], rivers: [], trenches: [], walls: [], forests: [], mud: [], tankTraps: []
@@ -12612,6 +12790,7 @@ function initMapEditorIfNeeded() {
  if (nameEl) nameEl.value = ME.cfg.name;
  if (sizeEl) sizeEl.value = ME.cfg.isMicro ? 'micro' : 'standard';
  if (biomeEl) biomeEl.value = ME.cfg.biome || 'kursk';
+ meSyncScaleUI();
  renderMapEditorCanvas();
  meShowToast(`已载入「${ME.cfg.name}」`);
  });
@@ -13886,7 +14065,7 @@ function initMobileAndTouchControls() {
  bindMcmd('btn-dc-touch-exit', () =>{ exitDirectControl(); SFX.playClick(); });
  // Wire mobile right-side thumb utility buttons (Zoom, Ammo/Weapon cycle, Pause)
  bindMcmd('mtool-zoom-in', () =>{ G.cam.zoom = clamp(G.cam.zoom * 1.18, 0.32, 1.85); SFX.playClick(); });
- bindMcmd('mtool-zoom-out', () =>{ G.cam.zoom = clamp(G.cam.zoom / 1.18, 0.32, 1.85); SFX.playClick(); });
+ bindMcmd('mtool-zoom-out', () =>{ const _mz = Math.max(0.10, 0.32 * (4600 / Math.max(4600, WORLD_W))); G.cam.zoom = clamp(G.cam.zoom / 1.18, _mz, 1.85); SFX.playClick(); });
  bindMcmd('mtool-pause', () =>{ togglePause(); updateMobileHUD(); });
  bindMcmd('mobile-callin-toggle', () => {
  const ciBar = document.getElementById('callin-bar');
