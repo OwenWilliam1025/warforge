@@ -2362,6 +2362,64 @@ body.wf-portrait-locked #portrait-tip {
 }
 /* === END PHASE 2 ARCHIVAL DOSSIER UI === */
 
+
+/* === HOTFIX: MODAL Z-INDEX OVER MOBILE CMD BAR + END-MODAL STATS READABILITY + MOBILE LEFT-RAIL ALIGN === */
+.modal-backdrop,
+#menu-modal,
+#end-modal,
+#help-modal {
+  z-index: 90 !important;
+}
+#donate-modal,
+#unit-detail-modal {
+  z-index: 120 !important;
+}
+body.touch-ui #mobile-cmd-bar,
+#mobile-cmd-bar {
+  z-index: 42 !important;
+}
+body:has(#menu-modal.show) #mobile-cmd-bar,
+body:has(#end-modal.show) #mobile-cmd-bar {
+  display: none !important;
+}
+
+/* Fix #end-modal battle stats box & victory/defeat title contrast on manila paper */
+#end-modal #end-title {
+  font-family: 'WFSerifZH', 'Songti SC', serif !important;
+  color: #821b17 !important;
+  text-shadow: none !important;
+  letter-spacing: 3px !important;
+  margin-bottom: 6px !important;
+  padding-bottom: 6px !important;
+  border-bottom: 2px double rgba(130, 27, 23, 0.55) !important;
+}
+#end-modal #end-desc {
+  color: #362a1d !important;
+  font-weight: 700 !important;
+  text-shadow: none !important;
+}
+#end-modal #end-stats {
+  background: rgba(247, 237, 212, 0.82) !important;
+  border: 1px dashed rgba(94, 70, 44, 0.65) !important;
+  color: #1c1610 !important;
+  font-family: 'WFTypewriter', 'WFSerifZH', monospace !important;
+  font-weight: 600 !important;
+  box-shadow: inset 0 1px 6px rgba(72, 46, 18, 0.14) !important;
+}
+#end-modal #end-stats * {
+  color: #1c1610 !important;
+  text-shadow: none !important;
+}
+
+/* Fix mobile.html body.touch-ui #page-home centering so dossier rail anchors cleanly on left binder */
+body.touch-ui #page-home {
+  padding: 0 !important;
+  flex-direction: row !important;
+  justify-content: flex-start !important;
+  align-items: stretch !important;
+}
+/* === END HOTFIX === */
+
 </style>
 
 <!-- Three.js 改由底部本地优先异步加载，避免外链阻塞首屏 -->
