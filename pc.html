@@ -14171,6 +14171,20 @@ window.onload = () =>{
     tryNext();
   }
   if ('requestIdleCallback' in window) requestIdleCallback(loadThreeAsync, { timeout: 600 }); else setTimeout(loadThreeAsync, 120);
+  // 51.LA V6 Analytics (non-blocking async load, zero impact on first paint)
+  function load51LA() {
+    if (document.getElementById('LA_COLLECT')) return;
+    const s = document.createElement('script');
+    s.id = 'LA_COLLECT';
+    s.charset = 'UTF-8';
+    s.async = true;
+    s.src = 'https://sdk.51.la/js-sdk-pro.min.js';
+    s.onload = () => {
+      try { if (window.LA && typeof window.LA.init === 'function') window.LA.init({ id: '3SBRyMUV8HNAWomW', ck: '3SBRyMUV8HNAWomW' }); } catch (_) {}
+    };
+    document.head.appendChild(s);
+  }
+  if ('requestIdleCallback' in window) requestIdleCallback(load51LA, { timeout: 1500 }); else setTimeout(load51LA, 400);
 })();
 })();
 </script>
