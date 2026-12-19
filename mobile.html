@@ -1384,6 +1384,7 @@ body.touch-ui #top-bar .speed-group,
 body.touch-ui #top-bar #btn-3d,
 body.touch-ui #top-bar #btn-cam-reset,
 body.touch-ui #top-bar #btn-los,
+body.touch-ui #top-bar #btn-auto-p1,
 body.touch-ui #top-bar #btn-bgm,
 body.touch-ui #top-bar #btn-mute,
 body.touch-ui #top-bar #btn-radio,
@@ -1410,7 +1411,7 @@ width: auto !important; min-width: 26px !important; height: 24px !important; min
 padding: 0 5px !important; border-radius: 4px !important;
 flex-direction: row !important; gap: 2px !important; font-size: 10.5px !important; line-height: 1 !important;
 }
-body.touch-ui #mobile-side-tools #mtool-los.active { background: #3e5c2e !important; border-color: #7ee387 !important; color: #eaffec !important; }
+body.touch-ui #mobile-side-tools #mtool-los.active, body.touch-ui #mobile-side-tools #mtool-auto-p1.active { background: #3e5c2e !important; border-color: #7ee387 !important; color: #eaffec !important; }
 body.touch-ui #mobile-side-tools #mtool-zoom-in span:last-child,
 body.touch-ui #mobile-side-tools #mtool-zoom-out span:last-child { display: none !important; }
 body.touch-ui #mobile-side-tools #mtool-zoom-in,
@@ -1645,6 +1646,7 @@ body.touch-ui #btn-dc-fire { width: 84px !important; height: 84px !important; }
  <button class="btn active" id="btn-3d" title="切换真实 3D WebGL 视角与 2D 战术俯视">3D 视角</button>
  <button class="btn" id="btn-cam-reset" title="重置 3D 镜头旋转与俯仰角（Q/E 旋转视角，中键或 Alt+左键拖拽）">正视角</button>
  <button class="btn" id="btn-los" title="显示视野与射程范围 [V]"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>视野</button>
+ <button class="btn" id="btn-auto-p1" title="开启/关闭我方 AI 托管代打（人机互打，手操单位不受影响）">托管</button>
  <button class="btn active" id="btn-bgm" title="开关背景音乐"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button>
  <button class="btn active" id="btn-mute" title="开关音效 [M]"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></button>
  <button class="btn active" id="btn-radio" title="开关战地无线电语音播报"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5M19.1 4.9c3.9 3.9 3.9 10.2 0 14.1M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><circle cx="12" cy="12" r="2"/></svg></button>
@@ -1681,6 +1683,7 @@ body.touch-ui #btn-dc-fire { width: 84px !important; height: 84px !important; }
  <button type="button" id="mobile-reinf-toggle">增援</button>
  <div id="mobile-side-tools" aria-label="手机快捷战术按钮">
  <button type="button" class="mtool-btn" id="mtool-los" title="显示/隐藏视野与射界"><span>视野</span></button>
+ <button type="button" class="mtool-btn" id="mtool-auto-p1" title="开启/关闭我方AI托管代打"><span>托管</span></button>
  <button type="button" id="mobile-callin-toggle" title="展开/收起3项战场支援"><span>支援▾</span></button>
  <button type="button" class="mtool-btn" id="mtool-zoom-in" title="放大视野"><span style="font-size:18px;line-height:1;">+</span><span style="font-size:10px;">放大</span></button>
  <button type="button" class="mtool-btn" id="mtool-zoom-out" title="缩小视野"><span style="font-size:18px;line-height:1;">-</span><span style="font-size:10px;">缩小</span></button>
@@ -2348,6 +2351,12 @@ body.touch-ui #btn-dc-fire { width: 84px !important; height: 84px !important; }
  </label>
  <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
  <input type="checkbox" id="me-sandbox">全解沙盒
+ </label>
+ <label style="display:flex;align-items:center;gap:4px;cursor:pointer;" title="开启后取消战争迷雾，全图视野可见，适合观战人机互打">
+ <input type="checkbox" id="me-full-vision">视野全开
+ </label>
+ <label style="display:flex;align-items:center;gap:4px;cursor:pointer;" title="开局即由AI接管我方部队，实现人机互打（对局中也可随时开关）">
+ <input type="checkbox" id="me-auto-p1">我方AI托管
  </label>
  <span id="cb-launch-summary" style="font-size:11.5px;color:#b8c7ae;">己方 4 支 vs 敌方 4 支</span>
  </div>
@@ -7099,29 +7108,35 @@ function analyzeMapProfile() {
   artRatio: (isUrban || hasRiver) ? 0.14 : 0.08
  };
 }
-function updateAI(dt) {
- if (G.isTutorial) return;
- if (!G._aiState) G._aiState = { saveId: null, saveWait: 0, smokeCD: 18, artyCD: 35, waveSeq: 1, laneIdx: 0 };
- const st = G._aiState;
+function runSideAI(side, dt) {
+ const isP1 = side === 'p1';
+ const enemySide = isP1 ? 'p2' : 'p1';
+ const dir = isP1 ? 1 : -1;
+ const faceA = isP1 ? 0 : Math.PI;
+ const stKey = isP1 ? '_aiStateP1' : '_aiState';
+ if (!G[stKey]) G[stKey] = { timer: isP1 ? 0.65 : 1.2, saveId: null, saveWait: 0, smokeCD: 18, artyCD: 35, waveSeq: 1, laneIdx: 0 };
+ const st = G[stKey];
  st.smokeCD = Math.max(0, st.smokeCD - dt);
  st.artyCD = Math.max(0, st.artyCD - dt);
- G.aiTimer -= dt;
- if (G.aiTimer > 0) return;
- const cfgAI = AI_TUNING[G.aiDiff] || AI_TUNING.standard;
- G.aiTimer = cfgAI.interval;
- const fId = G.p2Faction;
- const aiUnits = G.units.filter(u => u.alive && !u.abandoned && !u.downed && u.side === 'p2');
- const p1Units = G.units.filter(u => u.alive && !u.abandoned && !u.downed && u.side === 'p1');
- const p1Spotted = p1Units.filter(u => u.spottedByP2 || (G.aiDiff === 'super' && u.spotTimer > 0));
+ st.timer -= dt;
+ if (st.timer > 0) return;
+ const effDiff = isP1 ? (G.aiDiff === 'standard' ? 'veteran' : G.aiDiff) : G.aiDiff;
+ const cfgAI = AI_TUNING[effDiff] || AI_TUNING.veteran;
+ st.timer = cfgAI.interval;
+
+ const fId = isP1 ? G.p1Faction : G.p2Faction;
+ const aiUnits = G.units.filter(u => u.alive && !u.abandoned && !u.downed && u.side === side && u.id !== G.dcUnitId);
+ const enemyUnits = G.units.filter(u => u.alive && !u.abandoned && !u.downed && u.side === enemySide);
+ const enemySpotted = enemyUnits.filter(u => (isP1 ? u.spottedByP1 : u.spottedByP2) || (effDiff === 'super' && u.spotTimer > 0));
  const abandonedUnits = G.units.filter(u => u.alive && u.abandoned);
- const aiPhase = getUnlockedPhase(true);
+ const aiPhase = getUnlockedPhase(!isP1);
  const prof = analyzeMapProfile();
  const capLimit = cfgAI.cap;
 
  // 1. Map-Aware Counter-Composition & Goal-Saving Economy
- if (!G.map.isMicro && !G.noReinforcements && aiUnits.length < capLimit && G.mp.p2 >= 75) {
+ if (!G.map.isMicro && !G.noReinforcements && aiUnits.length < capLimit && G.mp[side] >= 75) {
   const allIds = Object.values(ROSTER_MAP[fId]).flat().filter(id => UNIT_TYPES[id].phase <= aiPhase);
-  const affordable = allIds.filter(id => UNIT_TYPES[id].cost <= G.mp.p2);
+  const affordable = allIds.filter(id => UNIT_TYPES[id].cost <= G.mp[side]);
   const totalCnt = Math.max(1, aiUnits.length);
   const infCnt = aiUnits.filter(u => u.spec.kind === 'infantry').length;
   const armorCnt = aiUnits.filter(u => u.spec.kind === 'tank' || u.spec.kind === 'td').length;
@@ -7130,16 +7145,16 @@ function updateAI(dt) {
   const lightCnt = aiUnits.filter(u => u.spec.cat === 'light').length;
   const supCnt = aiUnits.filter(u => u.spec.isSupply).length;
   const lowFuelOrAmmo = aiUnits.some(u => (u.maxFuel > 0 && u.fuel < 42) || (u.spec.kind !== 'infantry' && Object.values(u.ammo).reduce((a, b) => a + b, 0) < 6));
-  const p1HeavyArmor = p1Spotted.filter(u => (u.spec.kind === 'tank' || u.spec.kind === 'td') && (u.spec.armor?.front || 0) >= 75).length;
-  const p1InfHeavy = p1Spotted.filter(u => u.spec.kind === 'infantry').length >= 8;
-  const p1StaticGuns = p1Spotted.filter(u => u.spec.kind === 'atgun' || u.weapon.indirect).length >= 2;
-  const p2FlagsOwned = G.map.flags.filter(f => f.owner === 'p2').length;
-  const emergency = (p2FlagsOwned === 0 && aiUnits.length < 6) || infCnt < 2;
+  const enHeavyArmor = enemySpotted.filter(u => (u.spec.kind === 'tank' || u.spec.kind === 'td') && (u.spec.armor?.front || 0) >= 75).length;
+  const enInfHeavy = enemySpotted.filter(u => u.spec.kind === 'infantry').length >= 8;
+  const enStaticGuns = enemySpotted.filter(u => u.spec.kind === 'atgun' || u.weapon.indirect).length >= 2;
+  const ownedFlagsCnt = G.map.flags.filter(f => f.owner === side).length;
+  const emergency = (ownedFlagsCnt === 0 && aiUnits.length < 6) || infCnt < 2;
 
   let chosenId = null;
   if (st.saveId && UNIT_TYPES[st.saveId] && UNIT_TYPES[st.saveId].phase <= aiPhase) {
    st.saveWait += cfgAI.interval;
-   if (G.mp.p2 >= UNIT_TYPES[st.saveId].cost) {
+   if (G.mp[side] >= UNIT_TYPES[st.saveId].cost) {
     chosenId = st.saveId;
     st.saveId = null; st.saveWait = 0;
    } else if (emergency || st.saveWait > 28) {
@@ -7154,10 +7169,10 @@ function updateAI(dt) {
    } else if (infCnt / totalCnt < prof.infRatio || infCnt < (prof.isUrban ? 6 : 3)) {
     const infPool = desiredPool.filter(id => UNIT_TYPES[id].cat === 'infantry');
     if (infPool.length) desiredPool = infPool;
-   } else if (p1HeavyArmor >= 2 && tdCnt < 4 && Math.random() < 0.62) {
+   } else if (enHeavyArmor >= 2 && tdCnt < 4 && Math.random() < 0.62) {
     const counterPool = desiredPool.filter(id => UNIT_TYPES[id].cat === 'td' || UNIT_TYPES[id].kind === 'atgun' || (UNIT_TYPES[id].cat === 'tank' && UNIT_TYPES[id].cost >= 220));
     if (counterPool.length) desiredPool = counterPool;
-   } else if ((p1InfHeavy || p1StaticGuns || artCnt / totalCnt < prof.artRatio) && aiPhase >= 2 && artCnt < 3 && Math.random() < 0.45) {
+   } else if ((enInfHeavy || enStaticGuns || artCnt / totalCnt < prof.artRatio) && aiPhase >= 2 && artCnt < 3 && Math.random() < 0.45) {
     const artPool = desiredPool.filter(id => WEAPONS[UNIT_TYPES[id].weapon].indirect || (prof.isUrban && UNIT_TYPES[id].id.includes('smg')));
     if (artPool.length) desiredPool = artPool;
    } else if ((prof.isOpen || prof.isAmbush) && lightCnt < 2 && Math.random() < 0.35) {
@@ -7169,19 +7184,19 @@ function updateAI(dt) {
     if (armPool.length) desiredPool = armPool;
    }
 
-   const highTier = desiredPool.filter(id => UNIT_TYPES[id].cost > G.mp.p2 && UNIT_TYPES[id].cost <= G.mp.p2 + 240);
+   const highTier = desiredPool.filter(id => UNIT_TYPES[id].cost > G.mp[side] && UNIT_TYPES[id].cost <= G.mp[side] + 240);
    if (!emergency && highTier.length > 0 && Math.random() < cfgAI.saveChance) {
     st.saveId = highTier[Math.floor(Math.random() * highTier.length)];
     st.saveWait = 0;
    } else {
-    let buyPool = desiredPool.filter(id => UNIT_TYPES[id].cost <= G.mp.p2);
+    let buyPool = desiredPool.filter(id => UNIT_TYPES[id].cost <= G.mp[side]);
     if (!buyPool.length) buyPool = affordable;
     if (buyPool.length) chosenId = buyPool[Math.floor(Math.random() * buyPool.length)];
    }
   }
 
-  if (chosenId && UNIT_TYPES[chosenId].cost <= G.mp.p2) {
-   G.mp.p2 -= UNIT_TYPES[chosenId].cost;
+  if (chosenId && UNIT_TYPES[chosenId].cost <= G.mp[side]) {
+   G.mp[side] -= UNIT_TYPES[chosenId].cost;
    const spec = UNIT_TYPES[chosenId];
    let lane = 0;
    if (spec.cat === 'light' || (spec.cat === 'tank' && (spec.armor?.front || 0) < 85)) {
@@ -7194,8 +7209,8 @@ function updateAI(dt) {
    const syBand = lane === -1
     ? WORLD_H * (0.14 + Math.random() * 0.20)
     : (lane === 1 ? WORLD_H * (0.66 + Math.random() * 0.20) : WORLD_H * (0.36 + Math.random() * 0.28));
-   const sx = WORLD_W - 150 - Math.random() * 140;
-   const spawned = spawnUnit(chosenId, 'p2', clamp(sx, 180, WORLD_W - 120), clamp(syBand, 180, WORLD_H - 180), Math.PI);
+   const sx = isP1 ? (150 + Math.random() * 140) : (WORLD_W - 150 - Math.random() * 140);
+   const spawned = spawnUnit(chosenId, side, clamp(sx, 120, WORLD_W - 120), clamp(syBand, 180, WORLD_H - 180), faceA);
    if (spawned) {
     spawned._aiLane = lane;
     spawned._aiWave = st.waveSeq;
@@ -7204,7 +7219,7 @@ function updateAI(dt) {
   }
  }
 
- // 2. Release Staged Attack Waves (Combined-Arms Push Instead of Single-File Trickle)
+ // 2. Release Staged Attack Waves
  if (cfgAI.waveSize > 1) {
   const staged = aiUnits.filter(u => u._aiStaging);
   if (staged.length >= cfgAI.waveSize || (staged.length > 0 && (G.time % 18) < cfgAI.interval)) {
@@ -7213,37 +7228,41 @@ function updateAI(dt) {
   }
  }
 
- // 3. AI Off-Map Tactical Call-Ins (Smoke Screening & Counter-Battery / Anti-Blob Artillery)
- if (cfgAI.useSmoke && st.smokeCD <= 0 && G.mp.p2 >= 110) {
-  const exposedTank = aiUnits.find(u => u.spec.kind === 'tank' && (u.mods.tracks < 70 || u.mods.engine < 70 || u.crew <= 2) && p1Spotted.some(e => dist(u.x, u.y, e.x, e.y) < 620));
+ // 3. Off-Map Tactical Call-Ins
+ if (cfgAI.useSmoke && st.smokeCD <= 0 && G.mp[side] >= 110) {
+  const exposedTank = aiUnits.find(u => u.spec.kind === 'tank' && (u.mods.tracks < 70 || u.mods.engine < 70 || u.crew <= 2) && enemySpotted.some(e => dist(u.x, u.y, e.x, e.y) < 620));
   if (exposedTank) {
-   const threat = p1Spotted.find(e => dist(exposedTank.x, exposedTank.y, e.x, e.y) < 620);
+   const threat = enemySpotted.find(e => dist(exposedTank.x, exposedTank.y, e.x, e.y) < 620);
    if (threat) {
     st.smokeCD = cfgAI.smokeCD;
-    G.mp.p2 -= 80;
+    G.mp[side] -= 80;
     const mx = clamp(exposedTank.x + (threat.x - exposedTank.x) * 0.35, 160, WORLD_W - 160);
     const my = clamp(exposedTank.y + (threat.y - exposedTank.y) * 0.35, 160, WORLD_H - 160);
-    G.pendingBarrages.push({ kind: 'smoke', side: 'p2', x: mx, y: my, delay: 3.0, shellsLeft: 5, nextShell: 0 });
-    Radio.call('侦测到敌军呼叫烟幕弹幕掩护其装甲部队！', 'warn', false);
+    G.pendingBarrages.push({ kind: 'smoke', side, x: mx, y: my, delay: 3.0, shellsLeft: 5, nextShell: 0 });
+    Radio.call(isP1 ? '我方托管AI已呼叫烟幕弹幕掩护受损装甲！' : '侦测到敌军呼叫烟幕弹幕掩护其装甲部队！', isP1 ? 'good' : 'warn', false);
    }
   }
  }
- if (cfgAI.useArty && st.artyCD <= 0 && G.mp.p2 >= 240 && p1Spotted.length >= 3) {
+ if (cfgAI.useArty && st.artyCD <= 0 && G.mp[side] >= 240 && enemySpotted.length >= 3) {
   let bestTarget = null, bestCluster = 0;
-  for (const p of p1Spotted) {
-   const cl = p1Spotted.filter(o => dist(p.x, p.y, o.x, o.y) < 190).length + (p.spec.kind === 'atgun' || p.weapon.indirect ? 1 : 0);
+  for (const p of enemySpotted) {
+   const cl = enemySpotted.filter(o => dist(p.x, p.y, o.x, o.y) < 190).length + (p.spec.kind === 'atgun' || p.weapon.indirect ? 1 : 0);
    if (cl > bestCluster) { bestCluster = cl; bestTarget = p; }
   }
   if (bestTarget && bestCluster >= 3) {
    st.artyCD = cfgAI.artyCD;
-   G.mp.p2 -= 180;
-   G.pendingBarrages.push({ kind: 'arty', side: 'p2', x: bestTarget.x, y: bestTarget.y, delay: 4.8, shellsLeft: 7, nextShell: 0 });
-   addLog(' 警告：敌军炮兵群已锁定我方阵地，4.8秒后炮击落地，请立即机动规避！', 'kill');
-   Radio.call('警报！敌军重炮覆盖将在4.8秒后落在我方集群位置，各部立刻转移！', 'warn', true);
+   G.mp[side] -= 180;
+   G.pendingBarrages.push({ kind: 'arty', side, x: bestTarget.x, y: bestTarget.y, delay: 4.8, shellsLeft: 7, nextShell: 0 });
+   if (isP1) {
+    addLog(' 我方托管AI已呼叫重炮覆盖敌军集群，4.8秒后落地！', 'good');
+   } else {
+    addLog(' 警告：敌军炮兵群已锁定我方阵地，4.8秒后炮击落地，请立即机动规避！', 'kill');
+    Radio.call('警报！敌军重炮覆盖将在4.8秒后落在我方集群位置，各部立刻转移！', 'warn', true);
+   }
   }
  }
 
- // 4. Collect Occupied Friendly Spots to Prevent Clumping / Pileups
+ // 4. Anti-Clump Spread Spots
  const occupiedSpots = [];
  for (const a of aiUnits) {
   if (a.spec.kind !== 'infantry') {
@@ -7265,79 +7284,73 @@ function updateAI(dt) {
   return { x: Math.round(rx), y: Math.round(ry) };
  };
 
- // 5. Tactical Orders: Anti-Jam Reroute, Wing Flank Envelopment, Standoff & Combined Arms
- const unownedFlags = G.map.flags.filter(f => f.owner !== 'p2');
+ // 5. Tactical Orders
+ const unownedFlags = G.map.flags.filter(f => f.owner !== side);
  const aiTanks = aiUnits.filter(u => u.spec.kind === 'tank' && !u.spec.isSupply);
 
  for (const u of aiUnits) {
+  if (u.id === G.dcUnitId) continue;
   if (u._aiLane == null) u._aiLane = [-1, 0, 1][u.id % 3];
   if (u.alive && !u.abandoned && u.crew > 0 && u.spec.kind !== 'infantry' && !u.repairing && (u.mods.tracks < 60 || u.mods.engine < 50 || u.mods.gun < 50 || u.mods.turret < 50 || u.fireTimer > 0)) { u.repairing = true; continue; }
 
-  // Supply truck logistics
   if (u.spec.isSupply) {
    const needy = aiUnits.find(a => a.id !== u.id && !a.spec.isSupply && ((a.maxFuel > 0 && a.fuel < 60) || a.mods.tracks < 70 || a.mods.engine < 70));
    if (needy && dist(u.x, u.y, needy.x, needy.y) > 95) {
-    u.moveTarget = { x: clamp(needy.x + 65, 160, WORLD_W - 160), y: clamp(needy.y, 160, WORLD_H - 160), faceAngle: Math.PI };
+    u.moveTarget = { x: clamp(needy.x - dir * 65, 160, WORLD_W - 160), y: clamp(needy.y, 160, WORLD_H - 160), faceAngle: faceA };
     u.path = findPath(u.x, u.y, u.moveTarget.x, u.moveTarget.y, true);
    }
    continue;
   }
 
-  // AI Infantry smoke when suppressed
   if (u.spec.kind === 'infantry' && u.suppression >= 55 && u.smokeGrenades > 0 && Math.random() < 0.5) {
-   const threat = p1Units.find(e => dist(u.x, u.y, e.x, e.y) < 380);
+   const threat = enemyUnits.find(e => dist(u.x, u.y, e.x, e.y) < 380);
    if (threat) {
     const ang = Math.atan2(threat.y - u.y, threat.x - u.x);
     throwGrenade(u, u.x + Math.cos(ang) * 75, u.y + Math.sin(ang) * 75, 'smoke');
    }
   }
 
-  // AI Infantry recrews abandoned hardware
   if (u.spec.kind === 'infantry' && !u.recrewTargetId && u.garrisonBldId == null && abandonedUnits.length > 0) {
    const ab = abandonedUnits.find(a => dist(u.x, u.y, a.x, a.y) < 230);
    if (ab) {
     u.recrewTargetId = ab.id;
-    u.moveTarget = { x: ab.x, y: ab.y, faceAngle: Math.PI };
+    u.moveTarget = { x: ab.x, y: ab.y, faceAngle: faceA };
     u.path = findPath(u.x, u.y, ab.x, ab.y, false);
     continue;
    }
   }
 
-  // AI Engineer mines near owned flags
   if (u.spec.isEngineer && u.atMines > 0 && !u.engTask && Math.random() < 0.28) {
-   const f = G.map.flags.find(fl => fl.owner === 'p2') || G.map.flags[2];
+   const f = G.map.flags.find(fl => fl.owner === side) || G.map.flags[isP1 ? 0 : Math.max(0, G.map.flags.length - 1)];
    if (f && dist(u.x, u.y, f.x, f.y) < 400) {
-    u.engTask = { type: 'atmine', x: f.x - 95 + (Math.random() - 0.5) * 160, y: f.y + (Math.random() - 0.5) * 200, angle: Math.PI, progress: 0, duration: 2.2 };
+    u.engTask = { type: 'atmine', x: clamp(f.x + dir * 95 + (Math.random() - 0.5) * 160, 160, WORLD_W - 160), y: clamp(f.y + (Math.random() - 0.5) * 200, 160, WORLD_H - 160), angle: faceA, progress: 0, duration: 2.2 };
     continue;
    }
   }
 
-  // AI Tank Hatch Discipline & Tactical Reverse when heavily damaged
-  if (G.aiDiff === 'super' && u.spec.kind === 'tank') {
-   const nearInf = p1Units.some(p => p.spec.kind === 'infantry' && dist(u.x, u.y, p.x, p.y) < 160 * PIXELS_PER_METER);
+  if (effDiff === 'super' && u.spec.kind === 'tank') {
+   const nearInf = enemyUnits.some(p => p.spec.kind === 'infantry' && dist(u.x, u.y, p.x, p.y) < 160 * PIXELS_PER_METER);
    u.hatchOpen = !nearInf && u.crew >= 3 && (!u.crewRoles || u.crewRoles.commander);
   }
-  if (G.aiDiff !== 'standard' && u.spec.kind === 'tank' && (u.crew <= 1 || u.mods.gun < 30 || u.mods.ammoRack < 45 || u.fireTimer > 0) && !u.repairing && (!u.moveTarget || !u.moveTarget.reverse)) {
+  if (effDiff !== 'standard' && u.spec.kind === 'tank' && (u.crew <= 1 || u.mods.gun < 30 || u.mods.ammoRack < 45 || u.fireTimer > 0) && !u.repairing && (!u.moveTarget || !u.moveTarget.reverse)) {
    u.waypointQueue = [];
-   u.moveTarget = { x: Math.min(WORLD_W - 220, u.x + 340), y: clamp(u.y + u._aiLane * 140, 180, WORLD_H - 180), reverse: true, faceAngle: Math.PI };
+   u.moveTarget = { x: clamp(u.x - dir * 340, 220, WORLD_W - 220), y: clamp(u.y + u._aiLane * 140, 180, WORLD_H - 180), reverse: true, faceAngle: faceA };
    u.attackMove = false;
    continue;
   }
 
-  // Hold briefly in rear staging zone until attack wave forms
   if (u._aiStaging) {
    if (!u.moveTarget) {
-    const stagX = clamp(WORLD_W - 320, 260, WORLD_W - 200);
+    const stagX = isP1 ? clamp(320, 200, WORLD_W - 260) : clamp(WORLD_W - 320, 260, WORLD_W - 200);
     const stagY = clamp(u.y, 180, WORLD_H - 180);
     const sp = spreadDest(stagX, stagY, 95);
-    u.moveTarget = { x: sp.x, y: sp.y, faceAngle: Math.PI };
+    u.moveTarget = { x: sp.x, y: sp.y, faceAngle: faceA };
     u.path = findPath(u.x, u.y, sp.x, sp.y, u.spec.kind !== 'infantry');
     u.attackMove = true;
    }
    continue;
   }
 
-  // Anti-Jam Detection: if moving AI vehicle is stuck behind friendlies for >2 ticks, break out laterally!
   if (u.moveTarget && u.spec.kind !== 'infantry' && !u.moveTarget.reverse) {
    const moved = u._aiLastPos ? dist(u.x, u.y, u._aiLastPos.x, u._aiLastPos.y) : 999;
    const shooting = !!(u.targetId && G.units.some(e => e.id === u.targetId && e.alive));
@@ -7346,9 +7359,9 @@ function updateAI(dt) {
     if (u._aiJamTicks >= 2) {
      u._aiJamTicks = 0;
      const sid = (u._aiLane !== 0 ? u._aiLane : ((u.id % 2 === 0) ? 1 : -1));
-     const detourX = clamp(u.x - 130, 180, WORLD_W - 180);
+     const detourX = clamp(u.x + dir * 130, 180, WORLD_W - 180);
      const detourY = clamp(u.y + sid * 185, 180, WORLD_H - 180);
-     const oldGoal = { x: u.moveTarget.x, y: u.moveTarget.y, faceAngle: Math.PI };
+     const oldGoal = { x: u.moveTarget.x, y: u.moveTarget.y, faceAngle: faceA };
      u.waypointQueue = [oldGoal];
      u.moveTarget = { x: detourX, y: detourY };
      u.path = findPath(u.x, u.y, detourX, detourY, true);
@@ -7362,7 +7375,6 @@ function updateAI(dt) {
   }
   if (u.moveTarget) continue;
 
-  // Pick target flag (distribute across unowned flags by lane so army doesn't blob on 1 flag)
   const poolFlags = unownedFlags.length > 0 ? unownedFlags : G.map.flags;
   const sortedFlags = poolFlags.slice().sort((a, b) => a.y - b.y);
   let tf = sortedFlags[0];
@@ -7372,36 +7384,36 @@ function updateAI(dt) {
    tf = sortedFlags[u.id % sortedFlags.length];
   }
 
-  // Infantry garrison & combined-arms tank escort
   if (u.spec.kind === 'infantry' && u.garrisonBldId == null) {
    const nearBld = G.map.buildings.find(b => b.hp > 60 && (b.garrisonIds?.length || 0) < 3 && dist(b.x + b.w / 2, b.y + b.h / 2, tf.x, tf.y) < (prof.isUrban ? 380 : 260));
    if (nearBld && Math.random() < (prof.isUrban ? 0.65 : 0.38)) {
     u.pendingGarrisonId = nearBld.id;
-    u.moveTarget = { x: nearBld.x + nearBld.w / 2, y: nearBld.y + nearBld.h / 2, faceAngle: Math.PI };
+    u.moveTarget = { x: nearBld.x + nearBld.w / 2, y: nearBld.y + nearBld.h / 2, faceAngle: faceA };
     u.path = findPath(u.x, u.y, u.moveTarget.x, u.moveTarget.y, false);
     u.attackMove = true;
     continue;
    }
-   const escortTank = aiTanks.find(t => dist(u.x, u.y, t.x, t.y) < 360 && t.x > tf.x + 80);
+   const escortTank = aiTanks.find(t => dist(u.x, u.y, t.x, t.y) < 360 && (isP1 ? t.x < tf.x - 80 : t.x > tf.x + 80));
    if (escortTank && Math.random() < 0.45) {
-    const ex = clamp(escortTank.x - (prof.isUrban ? 110 : 72), 160, WORLD_W - 160);
+    const ex = clamp(escortTank.x + dir * (prof.isUrban ? 110 : 72), 160, WORLD_W - 160);
     const ey = clamp(escortTank.y + ((u.id % 2 === 0 ? 1 : -1) * 75), 160, WORLD_H - 160);
-    u.moveTarget = { x: ex, y: ey, faceAngle: Math.PI };
+    u.moveTarget = { x: ex, y: ey, faceAngle: faceA };
     u.path = findPath(u.x, u.y, ex, ey, false);
     u.attackMove = true;
     continue;
    }
   }
 
-  // Role-Based Destination + Spread + Two-Waypoint Wing Flank
   let destX = tf.x, destY = tf.y;
   let useFlankWp = false;
   if (u.weapon.indirect) {
-   destX = clamp(tf.x + Math.min(1150, WORLD_W * 0.25) + Math.random() * 240, WORLD_W * 0.58, WORLD_W - 220);
+   destX = isP1
+    ? clamp(tf.x - Math.min(1150, WORLD_W * 0.25) - Math.random() * 240, 220, WORLD_W * 0.42)
+    : clamp(tf.x + Math.min(1150, WORLD_W * 0.25) + Math.random() * 240, WORLD_W * 0.58, WORLD_W - 220);
    destY = clamp(tf.y + u._aiLane * 240 + (Math.random() - 0.5) * 200, 220, WORLD_H - 220);
   } else if (u.spec.kind === 'td' || u.spec.kind === 'atgun') {
    const standOff = clamp((u.weapon.rangeM || 140) * PIXELS_PER_METER * 0.62, 260, 520);
-   destX = clamp(tf.x + standOff, 240, WORLD_W - 240);
+   destX = clamp(tf.x - dir * standOff, 240, WORLD_W - 240);
    destY = clamp(tf.y + u._aiLane * (prof.flankOffset * 0.65) + (Math.random() - 0.5) * 160, 200, WORLD_H - 200);
   } else if (u.spec.kind === 'infantry') {
    const coverCrater = G.craters.find(c => c.r >= 14 && dist(c.x, c.y, tf.x, tf.y) < 260);
@@ -7413,25 +7425,27 @@ function updateAI(dt) {
   } else {
    const isFlanker = (u._aiLane !== 0) && (u.spec.cat === 'light' || (u.spec.armor?.front || 0) < 95 || Math.random() < cfgAI.flankChance);
    if (prof.isUrban && u.spec.kind === 'tank') {
-    destX = clamp(tf.x + 150 + Math.random() * 140, 200, WORLD_W - 200);
+    destX = clamp(tf.x - dir * (150 + Math.random() * 140), 200, WORLD_W - 200);
     destY = clamp(tf.y + u._aiLane * 220 + (Math.random() - 0.5) * 160, 180, WORLD_H - 180);
    } else if (isFlanker && dist(u.x, u.y, tf.x, tf.y) > 480) {
     useFlankWp = true;
-    destX = clamp(tf.x - 70 + (Math.random() - 0.5) * 160, 180, WORLD_W - 180);
+    destX = clamp(tf.x + dir * 70 + (Math.random() - 0.5) * 160, 180, WORLD_W - 180);
     destY = clamp(tf.y + u._aiLane * (prof.flankOffset * 0.55) + (Math.random() - 0.5) * 140, 180, WORLD_H - 180);
    } else {
-    destX = clamp(tf.x + 60 + (Math.random() - 0.5) * 240, 180, WORLD_W - 180);
+    destX = clamp(tf.x - dir * 60 + (Math.random() - 0.5) * 240, 180, WORLD_W - 180);
     destY = clamp(tf.y + u._aiLane * 180 + (Math.random() - 0.5) * 180, 180, WORLD_H - 180);
    }
   }
 
-  // River/Bridge Multi-Bridge Distribution
-  if (prof.hasRiver && u.x > WORLD_W * 0.51 && destX < WORLD_W * 0.49) {
+  const needsCross = isP1
+   ? (prof.hasRiver && u.x < WORLD_W * 0.49 && destX > WORLD_W * 0.51)
+   : (prof.hasRiver && u.x > WORLD_W * 0.51 && destX < WORLD_W * 0.49);
+  if (needsCross) {
    const bridges = G.map.bridges;
    const br = bridges[u.id % bridges.length];
    if (br) {
-    const crossPt = spreadDest(br.x - 190, br.y + u._aiLane * 120, 100);
-    u.waypointQueue = [{ x: destX, y: destY, faceAngle: Math.PI }];
+    const crossPt = spreadDest(br.x + dir * 190, br.y + u._aiLane * 120, 100);
+    u.waypointQueue = [{ x: destX, y: destY, faceAngle: faceA }];
     u.moveTarget = { x: crossPt.x, y: crossPt.y };
     u.path = findPath(u.x, u.y, crossPt.x, crossPt.y, u.spec.kind !== 'infantry');
     u.attackMove = true;
@@ -7439,7 +7453,6 @@ function updateAI(dt) {
    }
   }
 
-  // Spread final destination so tanks form a wide firing line instead of clumping
   if (u.spec.kind !== 'infantry') {
    const sp = spreadDest(destX, destY, 120);
    destX = sp.x; destY = sp.y;
@@ -7449,17 +7462,22 @@ function updateAI(dt) {
    const midX = clamp((u.x + destX) * 0.52, 220, WORLD_W - 220);
    const flankY = clamp(tf.y + u._aiLane * prof.flankOffset, 180, WORLD_H - 180);
    const wp1 = spreadDest(midX, flankY, 115);
-   u.waypointQueue = [{ x: destX, y: destY, faceAngle: Math.PI }];
+   u.waypointQueue = [{ x: destX, y: destY, faceAngle: faceA }];
    u.moveTarget = { x: wp1.x, y: wp1.y };
    u.path = findPath(u.x, u.y, wp1.x, wp1.y, true);
    u.attackMove = true;
   } else {
    u.waypointQueue = [];
-   u.moveTarget = { x: destX, y: destY, faceAngle: Math.PI };
+   u.moveTarget = { x: destX, y: destY, faceAngle: faceA };
    u.path = findPath(u.x, u.y, destX, destY, u.spec.kind !== 'infantry');
    u.attackMove = true;
   }
  }
+}
+function updateAI(dt) {
+ if (G.isTutorial) return;
+ runSideAI('p2', dt);
+ if (G.p1AutoAI) runSideAI('p1', dt);
 }
 function executeCallin(kind, wx, wy) {
  const cfg = { recon: { cost: 60, cd: 38 }, smoke: { cost: 80, cd: 32 }, arty: { cost: 180, cd: 55 } }[kind];
@@ -7567,7 +7585,7 @@ function updateVisibility() {
  for (const u of G.units) { u.spottedByP1 = false; u.spottedByP2 = false; }
  const p1s = G.units.filter(u =>u.alive && u.side === 'p1');
  const p2s = G.units.filter(u =>u.alive && u.side === 'p2');
- for (const e of p2s) for (const f of p1s) if (canSpot(f, e)) { e.spottedByP1 = true; break; }
+ if (G.fullVision) { for (const e of p2s) e.spottedByP1 = true; } else { for (const e of p2s) for (const f of p1s) if (canSpot(f, e)) { e.spottedByP1 = true; break; } }
  for (const rp of G.reconPlanes) {
  for (const e of p2s) if (dist(rp.x, rp.y, e.x, e.y) <= 420) e.spottedByP1 = true;
  }
@@ -13245,6 +13263,8 @@ function initMapEditorIfNeeded() {
  const sb = document.getElementById('me-sandbox').checked;
  const noReinf = document.getElementById('me-no-reinf').checked;
  G.noReinforcements = noReinf;
+ G._pendingFullVision = !!(document.getElementById('me-full-vision') && document.getElementById('me-full-vision').checked);
+ G._pendingP1AutoAI = !!(document.getElementById('me-auto-p1') && document.getElementById('me-auto-p1').checked);
  const p1List = CB_ROSTERS.p1.length ? [...CB_ROSTERS.p1] : [...(MICRO_PRESETS.balanced[p1F] || MICRO_PRESETS.balanced.ussr)];
  const p2List = CB_ROSTERS.p2.length ? [...CB_ROSTERS.p2] : [...(MICRO_PRESETS.balanced[p2F] || MICRO_PRESETS.balanced.ger)];
  startBattle(p1F, p2F, 'custom', diff, sb, { p1: p1List, p2: p2List });
@@ -14031,7 +14051,7 @@ function startBattle(p1F, p2F, mapId, aiDiff, sandbox, customRosters = null) {
  G.tickets = { p1: 600, p2: 600 };
  const startMP = sandbox ? 1000 : 260;
  G.mp = { p1: startMP, p2: aiDiff === 'super' ? Math.round(startMP * 1.45) : startMP };
- G.units = []; G.projectiles = []; G.particles = []; G.craters = []; G.smokes = []; G.tracks = []; G.floatTexts = []; G.mines = []; G.soundBlips = []; G.groundLoot = []; G.reconPlanes = []; G.pendingBarrages = []; G.callinCD = { recon: 0, smoke: 0, arty: 0 }; G._aiState = null; G.aiTimer = 1.2;
+ G.units = []; G.projectiles = []; G.particles = []; G.craters = []; G.smokes = []; G.tracks = []; G.floatTexts = []; G.mines = []; G.soundBlips = []; G.groundLoot = []; G.reconPlanes = []; G.pendingBarrages = []; G.callinCD = { recon: 0, smoke: 0, arty: 0 }; G._aiState = null; G._aiStateP1 = null; G.aiTimer = 1.2; G.fullVision = !!(G._pendingFullVision); G.p1AutoAI = !!(G._pendingP1AutoAI); G._pendingFullVision = false; G._pendingP1AutoAI = false; if (typeof syncAutoP1Buttons === 'function') syncAutoP1Buttons();
  G.selectedIds.clear(); exitDirectControl();
  G.stats = { kills: 0, losses: 0, shotsFired: 0, pens: 0, ricos: 0 };
  document.getElementById('combat-log').innerHTML = '';
@@ -14378,6 +14398,29 @@ function initMobileAndTouchControls() {
  bindMcmd('btn-dc-touch-sight', () =>{ toggleDCSight(); renderDCShellStrip(); SFX.playClick(); });
  bindMcmd('btn-dc-touch-exit', () =>{ exitDirectControl(); SFX.playClick(); });
  // Wire mobile right-side thumb utility buttons (Zoom, Ammo/Weapon cycle, Pause)
+ window.syncAutoP1Buttons = function() {
+  const bPc = document.getElementById('btn-auto-p1');
+  const bMob = document.getElementById('mtool-auto-p1');
+  const on = !!(G && G.p1AutoAI);
+  if (bPc) { bPc.classList.toggle('active', on); bPc.textContent = on ? '托管中' : '托管'; }
+  if (bMob) { bMob.classList.toggle('active', on); const sp = bMob.querySelector('span'); if (sp) sp.textContent = on ? '托管中' : '托管'; }
+ };
+ function toggleP1AutoAI() {
+  if (!G || !G.running) return;
+  G.p1AutoAI = !G.p1AutoAI;
+  window.syncAutoP1Buttons();
+  SFX.playClick();
+  if (G.p1AutoAI) {
+   addLog(' 我方部队已切换为 AI 托管代打（双击任意单位仍可亲自手操）', 'good');
+   Radio.call('指挥部已接管我方部队，进入 AI 托管作战模式！', 'good', true);
+  } else {
+   addLog(' 已关闭 AI 托管，指挥权交还玩家', 'info');
+   Radio.call('已解除托管，指挥权已交还前线指挥官！', '', true);
+  }
+ }
+ const _btnAutoPc = document.getElementById('btn-auto-p1');
+ if (_btnAutoPc) _btnAutoPc.addEventListener('click', toggleP1AutoAI);
+ bindMcmd('mtool-auto-p1', toggleP1AutoAI);
  bindMcmd('mtool-zoom-in', () =>{ G.cam.zoom = clamp(G.cam.zoom * 1.18, 0.32, 1.85); SFX.playClick(); });
  bindMcmd('mtool-zoom-out', () =>{ const _mz = Math.max(0.10, 0.32 * (4600 / Math.max(4600, WORLD_W))); G.cam.zoom = clamp(G.cam.zoom / 1.18, _mz, 1.85); SFX.playClick(); });
  bindMcmd('mtool-pause', () =>{ togglePause(); updateMobileHUD(); });
