@@ -2420,6 +2420,83 @@ body.touch-ui #page-home {
 }
 /* === END HOTFIX === */
 
+
+/* === HOTFIX 2: DOUBLE-SIZE TITLE STAMP + UNIVERSAL HIGH-CONTRAST INK ON ALL PAPER CARDS === */
+/* 1. Make main game title stamp "战争工坊" ~2x bigger & commanding across PC & Mobile landscape */
+#page-home .tw-title-block.wf-dossier-head {
+  width: clamp(305px, 38vw, 500px) !important;
+  padding: clamp(7px, 1.6dvh, 18px) clamp(16px, 2.2vw, 32px) clamp(10px, 2.2dvh, 24px) clamp(24px, 2.8vw, 42px) !important;
+}
+#page-home .wf-dossier-meta-row {
+  margin-bottom: clamp(1px, 0.4dvh, 6px) !important;
+}
+#page-home .wf-stamp-frame {
+  display: block !important;
+  width: fit-content !important;
+  margin: clamp(1px, 0.35dvh, 5px) 0 clamp(2px, 0.5dvh, 7px) 0 !important;
+}
+#page-home .tw-title-main.wf-stamp-seal {
+  font-size: clamp(38px, 9.6dvh, 76px) !important;
+  font-weight: 900 !important;
+  letter-spacing: clamp(6px, 1.1vw, 14px) !important;
+  line-height: 1.02 !important;
+  border: clamp(3px, 0.55dvh, 5px) double #821b17 !important;
+  outline: 1.5px solid rgba(130, 27, 23, 0.55) !important;
+  outline-offset: -6px !important;
+  padding: clamp(2px, 0.5dvh, 7px) clamp(10px, 1.4vw, 22px) clamp(3px, 0.6dvh, 8px) clamp(14px, 1.8vw, 28px) !important;
+  white-space: nowrap !important;
+}
+#page-home .tw-menu-btn,
+body.touch-ui #page-home .tw-menu-btn {
+  min-height: clamp(27px, 6.5dvh, 50px) !important;
+  height: clamp(27px, 6.5dvh, 50px) !important;
+}
+
+/* 2. Universal High-Contrast Dark Ink inside ALL Manila Kraft Paper Cards (fixes pale grey/white/yellow text in Armory, Campaign, Settings, Modals) */
+#menu-modal .armory-card *:not(.btn):not(.kbd):not(.armory-inspect-hint):not(.armory-portrait-wrap):not(.armory-portrait-wrap *),
+#menu-modal .hub-card *:not(.btn):not(.kbd),
+#menu-modal .tut-step-card *:not(.btn):not(.kbd),
+#menu-modal .set-card *:not(.btn):not(.kbd):not(select):not(input),
+#menu-modal .opt-card *:not(.btn):not(.kbd),
+#menu-modal .conq-card *:not(.btn):not(.kbd),
+#menu-modal .conq-panel *:not(.btn):not(.kbd),
+#menu-modal .conq-stat-strip *:not(.btn):not(.kbd),
+#menu-modal .help-grid > div *:not(.btn):not(.kbd),
+#unit-detail-modal .udm-card *:not(.btn):not(.kbd):not(.udm-close):not(.udm-art-box):not(.udm-art-box *),
+#donate-modal .donate-card *:not(.btn):not(#btn-close-donate) {
+  color: #1f1811 !important;
+  text-shadow: none !important;
+}
+
+/* Distinct crisp archival ink hierarchy inside Armory & Unit Detail */
+#menu-modal .armory-card .armory-top,
+#menu-modal .armory-card .armory-name,
+#menu-modal .armory-card strong,
+#menu-modal .armory-card b,
+#menu-modal .opt-card strong,
+#menu-modal .hub-card h4,
+#menu-modal .tut-step-card strong {
+  color: #140f0a !important;
+  font-weight: 800 !important;
+}
+#menu-modal .armory-card .armory-cost,
+#menu-modal .armory-card .armory-tag,
+#menu-modal .armory-card .armory-badge,
+#unit-detail-modal .udm-title,
+#menu-modal .hub-card h4,
+#menu-modal .help-grid h2 {
+  color: #821b17 !important;
+  font-weight: 800 !important;
+}
+#unit-detail-modal .udm-badges span,
+#unit-detail-modal .udm-traits span,
+#menu-modal .armory-card .tag {
+  background: rgba(130, 27, 23, 0.12) !important;
+  border: 1px solid rgba(130, 27, 23, 0.45) !important;
+  color: #701612 !important;
+}
+/* === END HOTFIX 2 === */
+
 </style>
 
 <!-- Three.js 改由底部本地优先异步加载，避免外链阻塞首屏 -->
