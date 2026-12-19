@@ -1895,28 +1895,7 @@ body.touch-ui #page-home .tw-menu-btn {
   user-select: none;
 }
 
-/* Harmonize Donate Button in Archival Style (positioned cleanly left of bottom-right scrap) */
-#page-home #btn-home-donate {
-  position: absolute !important;
-  right: max(clamp(196px, 22vw, 278px), env(safe-area-inset-right)) !important;
-  bottom: max(clamp(10px, 2dvh, 22px), env(safe-area-inset-bottom)) !important;
-  z-index: 6 !important;
-  min-height: clamp(28px, 4.8dvh, 38px) !important;
-  padding: 4px 12px !important;
-  border-radius: 2px !important;
-  background: rgba(24, 20, 16, 0.76) !important;
-  color: #e4d3ab !important;
-  border: 1px solid rgba(212, 184, 130, 0.42) !important;
-  font-family: 'WFSerifZH', serif !important;
-  font-size: clamp(10.5px, 1.7dvh, 13px) !important;
-  letter-spacing: 1px !important;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65) !important;
-}
-#page-home #btn-home-donate:hover {
-  background: rgba(130, 27, 23, 0.85) !important;
-  border-color: rgba(235, 205, 150, 0.7) !important;
-  color: #fff3d4 !important;
-}
+
 
 #page-home #pwa-install-tip {
   display: none !important;
@@ -2491,6 +2470,91 @@ body.touch-ui #page-home .tw-menu-btn {
   color: #701612 !important;
 }
 /* === END HOTFIX 2 === */
+
+
+/* === HOTFIX 3: BULLETPROOF DONATE SCRAP RENDERING (NO SAFARI BUTTON FLEX-COLUMN BUG) === */
+#page-home #btn-home-donate,
+body.touch-ui #page-home #btn-home-donate {
+  position: absolute !important;
+  right: max(clamp(14px, 2.2vw, 30px), env(safe-area-inset-right)) !important;
+  bottom: max(clamp(10px, 2dvh, 22px), env(safe-area-inset-bottom)) !important;
+  z-index: 8 !important;
+  display: block !important;
+  width: auto !important;
+  height: auto !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  padding: clamp(7px, 1.3dvh, 12px) clamp(14px, 1.8vw, 22px) clamp(7px, 1.3dvh, 12px) clamp(24px, 2.5vw, 32px) !important;
+  background: transparent url('./wf_strip_2.webp') center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  text-align: left !important;
+  overflow: visible !important;
+  opacity: 1 !important;
+  color: #1c1610 !important;
+  transform: rotate(-2.6deg) !important;
+  filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.8)) !important;
+  box-shadow: none !important;
+  cursor: pointer !important;
+}
+#page-home #btn-home-donate .wf-donate-cn {
+  display: block !important;
+  position: relative !important;
+  z-index: 2 !important;
+  font-family: 'WFSerifZH', 'Source Han Serif CN', 'Songti SC', serif !important;
+  font-size: clamp(12px, 2dvh, 16px) !important;
+  font-weight: 900 !important;
+  letter-spacing: 1.5px !important;
+  color: #821b17 !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  text-shadow: none !important;
+}
+#page-home #btn-home-donate .wf-donate-en {
+  display: block !important;
+  position: relative !important;
+  z-index: 2 !important;
+  margin-top: 2px !important;
+  font-family: 'WFTypewriter', 'Courier New', monospace !important;
+  font-size: clamp(8px, 1.25dvh, 10.5px) !important;
+  font-weight: 700 !important;
+  color: #261d14 !important;
+  letter-spacing: 0.3px !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  text-shadow: none !important;
+}
+/* === END HOTFIX 3 === */
+
+
+/* === HOTFIX 4: ELIMINATE ALL HUD OVERLAPS (PC FULLSCREEN, MOBILE DC FULLSCREEN & MINIMAP) === */
+/* 1. PC fullscreen button sits cleanly below #top-bar, never over the top-right Menu button */
+body:not(.touch-ui).has-fullscreen-btn #btn-fullscreen {
+  top: calc(var(--wf-top-end, 48px) + 8px) !important;
+  right: max(12px, env(safe-area-inset-right)) !important;
+  width: 34px !important;
+  height: 34px !important;
+  font-size: 16px !important;
+  z-index: 44 !important;
+  opacity: 0.86;
+}
+/* 2. Hide fullscreen button during Direct Control (prevents overlapping red Exit button) and on Menu/End Modals */
+body.dc-active #btn-fullscreen,
+body:has(#menu-modal.show) #btn-fullscreen,
+body:has(#end-modal.show) #btn-fullscreen {
+  display: none !important;
+}
+/* 3. Hide minimap during Mobile Direct Control so bottom-left virtual joystick never overlaps minimap */
+body.touch-ui.dc-active #minimap-panel {
+  display: none !important;
+}
+/* === END HOTFIX 4 === */
 
 </style>
 
@@ -3338,11 +3402,11 @@ body.touch-ui #page-home .tw-menu-btn {
  <button type="button" class="btn wf-back-top" data-nav-page="page-home">← 返回</button>
  </div>
  <div class="tut-step-list">
- <div class="tut-step-card"><strong>1. 单指拖图与顶栏缩放</strong>单指在战场滑动即可平移镜头，点击右上顶栏 <span class="kbd">+</span>/<span class="kbd">-</span> 缩放视野，随时看清地形高低差。</div>
- <div class="tut-step-card"><strong>2. 点选、双指框选与行军</strong>单指轻点选中单位，<strong>两根手指同时按屏</strong>可拉出绿框多选部队；选中后轻点地面行军，底部「停止」可随时急停。</div>
- <div class="tut-step-card"><strong>3. 步兵进驻建筑与掩体</strong>选中步兵后轻点完整建筑即可进驻，获得 70% 减伤与全向视野；移至战壕后方同样提供方向性掩护。</div>
- <div class="tut-step-card"><strong>4. 切弹、技能与详情抽屉</strong>点右上顶栏弹种切换 <span class="kbd">AP</span>/<span class="kbd">HE</span>，点底部「▲ 详情」上滑查看装甲模块，有投掷物或专属技能时会显示「技能 ▾」。</div>
- <div class="tut-step-card"><strong>5. 体验手机直接手操</strong>选中单位点底部「手操」（或双击单位）：左手摇杆移动/驾驶，右侧滑屏转向瞄准，右下红色按钮开火，右上可开「炮镜」。</div>
+ <div class="tut-step-card"><strong>1. 镜头平移、旋转与缩放</strong>使用 <span class="kbd">WASD</span> / 方向键或按住鼠标中键平移视角，按 <span class="kbd">Q</span>/<span class="kbd">E</span> 旋转 3D 镜头，滚动鼠标滚轮自由缩放战场视野。</div>
+ <div class="tut-step-card"><strong>2. 框选编组与战术行军</strong>鼠标左键点选或拉框多选部队，右键点击地面行军；<strong>右键按住拖拽</strong>可指定车体正面朝向，按 <span class="kbd">R</span>+右键倒车撤退，按 <span class="kbd">S</span> 急停。</div>
+ <div class="tut-step-card"><strong>3. 步兵进驻建筑与掩体</strong>选中步兵右键完整建筑即可进驻，获得 70% 减伤与全向射界（按 <span class="kbd">O</span> 撤离）；贴近沙袋或战壕后方同样提供方向性掩护。</div>
+ <div class="tut-step-card"><strong>4. 切弹、维修与单位技能</strong>按数字键 <span class="kbd">1</span>–<span class="kbd">5</span> 切换 <span class="kbd">AP</span>/<span class="kbd">APCR</span>/<span class="kbd">HEAT</span>/<span class="kbd">HE</span>/烟雾弹；按 <span class="kbd">F</span> 战地抢修，<span class="kbd">T</span> 切换静默伏击，左下角可点击装甲缩略图查看详细参数。</div>
+ <div class="tut-step-card"><strong>5. 体验键鼠直接手操</strong>双击任意单位或按 <span class="kbd">Enter</span> 进入第三人称手操：<span class="kbd">WASD</span> 驾驶、鼠标精密瞄准并左键开火、<span class="kbd">Shift</span> 切换历史光学炮镜、<span class="kbd">Tab</span> 切换单位、<span class="kbd">Esc</span> 退出。</div>
  <div class="tut-step-card"><strong>6. 夺取战略据点结业</strong>指挥部队推进至中央 A 号训练据点占领圈内，等待占领进度填满或全歼靶标部队，完成新兵结业！</div>
  </div>
  <div class="subpage-footer" style="margin-top:auto;">
@@ -15108,7 +15172,7 @@ function isDeviceTouchCapable() {
 }
 function applyTouchMode() {
  const pref = (G.settings && G.settings.touchMode) || 'auto';
- G.touchUI = pref === 'on' ? true : (pref === 'off' ? false : isDeviceTouchCapable());
+ G.touchUI = pref === 'on' ? true : (pref === 'off' ? false : false);
  document.body.classList.toggle('touch-ui', G.touchUI);
  const btn = document.getElementById('btn-touch-mode');
  if (btn) btn.classList.toggle('active', G.touchUI);
