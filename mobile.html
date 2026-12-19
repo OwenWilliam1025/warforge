@@ -1543,7 +1543,6 @@ body.touch-ui #btn-dc-fire { width: 78px !important; height: 78px !important; }
   });
   const origStartBattle = startBattle;
   startBattle = function(...args) {
-    // ALWAYS default to 3D when Three.js is available
     if (window.THREE && ENGINE3D) {
       if (!ENGINE3D.isReady() && ENGINE3D.init) ENGINE3D.init();
       if (ENGINE3D.isReady() && (!G.settings || G.settings.renderMode !== '2d')) {
@@ -1685,7 +1684,6 @@ body.touch-ui #btn-dc-fire { width: 78px !important; height: 78px !important; }
     try {
       if (ENGINE3D && ENGINE3D.init && !ENGINE3D.isReady()) ENGINE3D.init();
       if (ENGINE3D && ENGINE3D.isReady()) {
-        // Reset stale '2d' fallback if user didn't explicitly choose 2D, or always if in DC
         if (!G.settings || G.settings.renderMode !== '2d' || G.dcUnitId) {
           G.is3D = true;
           const wcv = document.getElementById('webgl-canvas');
@@ -1700,7 +1698,6 @@ body.touch-ui #btn-dc-fire { width: 78px !important; height: 78px !important; }
   }
   function ensureThreeLoaded() {
     if (window.THREE) { activate3DEngine(); _threeReady = true; _checkBootDone(); return; }
-    // Fallback CDNs if deferred cdnjs hasn't loaded yet
     const urls = [
       'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js',
       'https://unpkg.com/three@0.128.0/build/three.min.js',
