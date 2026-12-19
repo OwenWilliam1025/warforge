@@ -1353,7 +1353,7 @@ align-items: center !important; justify-content: space-between !important; gap: 
 top: max(3px, env(safe-area-inset-top)) !important;
 left: max(4px, env(safe-area-inset-left)) !important;
 right: max(4px, env(safe-area-inset-right)) !important;
-padding: 0 !important; height: 32px !important;
+padding: 0 !important; height: 32px !important; z-index: 42 !important;
 }
 body.touch-ui #top-bar .hud-pill {
 display: flex !important; align-items: center !important; gap: 4px !important;
@@ -1391,21 +1391,30 @@ body.touch-ui #top-bar #btn-menu { padding: 2px 7px !important; font-size: 10.5p
 body.touch-ui #mobile-side-tools {
 position: static !important; top: auto !important; right: auto !important; transform: none !important;
 display: flex !important; flex-direction: row !important; align-items: center !important;
-gap: 3px !important; margin-left: auto !important; flex-shrink: 0 !important;
+gap: 3px !important; flex-shrink: 0 !important;
 }
 body.touch-ui #mobile-side-tools .mtool-btn,
 body.touch-ui #mobile-side-tools #mobile-callin-toggle {
-width: auto !important; min-width: 28px !important; height: 26px !important; min-height: 26px !important;
-padding: 0 6px !important; border-radius: 5px !important;
+display: inline-flex !important; align-items: center !important; justify-content: center !important;
+width: auto !important; min-width: 26px !important; height: 24px !important; min-height: 24px !important;
+padding: 0 5px !important; border-radius: 4px !important;
 flex-direction: row !important; gap: 2px !important; font-size: 10.5px !important; line-height: 1 !important;
 }
+body.touch-ui #mobile-side-tools #mtool-los.active { background: #3e5c2e !important; border-color: #7ee387 !important; color: #eaffec !important; }
 body.touch-ui #mobile-side-tools #mtool-zoom-in span:last-child,
-body.touch-ui #mobile-side-tools #mtool-zoom-out span:last-child,
-body.touch-ui #mobile-side-tools #mobile-callin-toggle .ico { display: none !important; }
+body.touch-ui #mobile-side-tools #mtool-zoom-out span:last-child { display: none !important; }
 body.touch-ui #mobile-side-tools #mtool-zoom-in,
-body.touch-ui #mobile-side-tools #mtool-zoom-out { padding: 0 7px !important; font-weight: 900; }
+body.touch-ui #mobile-side-tools #mtool-zoom-out { padding: 0 6px !important; font-weight: 900; }
 body.touch-ui #mobile-side-tools #mtool-ammo span:first-child { display: none !important; }
-body.touch-ui #callin-bar { top: calc(var(--wf-top-end, 36px) + 4px) !important; right: max(6px, env(safe-area-inset-right)) !important; }
+body.touch-ui #callin-bar {
+display: none !important;
+position: fixed !important;
+top: calc(var(--wf-top-end, 36px) + 4px) !important;
+right: max(8px, env(safe-area-inset-right)) !important;
+z-index: 60 !important;
+flex-direction: column !important; gap: 5px !important;
+}
+body.touch-ui #callin-bar.mobile-open { display: flex !important; }
 body.touch-ui #mobile-log-toggle { top: calc(var(--wf-top-end, 36px) + 5px) !important; }
 body.touch-ui #combat-log { top: calc(var(--wf-top-end, 36px) + 30px) !important; }
 body.touch-ui #dc-touch-top-actions { top: calc(var(--wf-top-end, 36px) + 5px) !important; right: max(4px, env(safe-area-inset-right)) !important; }
@@ -1417,24 +1426,27 @@ body.dc-active #mobile-reinf-toggle, body.dc-active #mobile-log-toggle, body.dc-
 body.dc-active #callin-bar, body.dc-active #radio-ticker, body.dc-active #mobile-speed-pop,
 body.dc-active #mobile-skill-pop, body.dc-active #inspector-panel { display: none !important; }
 .wf-mobile-pop {
-display: none; position: fixed; z-index: 52;
+display: none; position: fixed; z-index: 60;
 background: rgba(18, 22, 17, 0.96); border: 1px solid #8a7f64; border-radius: 6px;
 padding: 6px; box-shadow: 0 8px 24px rgba(0,0,0,0.7);
 flex-direction: column; gap: 4px; min-width: 108px;
 }
 .wf-mobile-pop.open { display: flex; }
-#mobile-speed-pop { right: max(50px, calc(env(safe-area-inset-right) + 50px)); top: calc(var(--wf-top-end, 36px) + 4px); }
+#mobile-speed-pop { right: max(44px, calc(env(safe-area-inset-right) + 44px)); top: calc(var(--wf-top-end, 36px) + 4px); }
 #mobile-skill-pop { left: 50%; transform: translateX(-50%); bottom: 54px; flex-direction: row; flex-wrap: wrap; justify-content: center; max-width: 88vw; }
 .wf-pop-btn { background: #242b22; color: #e8e2d0; border: 1px solid #485643; border-radius: 4px; padding: 7px 10px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
 .wf-pop-btn.active { background: #465838; border-color: #d4a748; color: #fff4d2; }
 body.touch-ui #inspector-panel {
-display: none !important; position: fixed !important; left: 8px !important; right: 8px !important; bottom: 52px !important;
-max-height: 54dvh !important; overflow-y: auto !important; z-index: 48 !important;
-background: rgba(16, 20, 15, 0.96) !important; border: 1px solid #6b7d5c !important;
-border-radius: 8px !important; box-shadow: 0 -8px 28px rgba(0,0,0,0.72) !important;
+display: none !important;
+position: fixed !important; left: 8px !important; right: 8px !important; bottom: 52px !important;
+max-height: 56dvh !important; overflow-y: auto !important; z-index: 58 !important;
+background: rgba(16, 20, 15, 0.97) !important; border: 1.5px solid #8a9e78 !important;
+border-radius: 8px !important; padding: 10px 12px !important;
+box-shadow: 0 -8px 28px rgba(0,0,0,0.78) !important;
+pointer-events: auto !important;
 }
-body.touch-ui #inspector-panel.mobile-drawer-open { display: flex !important; }
-body.touch-ui #mobile-cmd-bar { gap: 5px !important; padding: 4px 6px !important; bottom: max(6px, env(safe-area-inset-bottom)) !important; }
+body.touch-ui #inspector-panel.mobile-drawer-open { display: flex !important; flex-direction: column !important; }
+body.touch-ui #mobile-cmd-bar { gap: 5px !important; padding: 4px 6px !important; bottom: max(6px, env(safe-area-inset-bottom)) !important; z-index: 56 !important; }
 body.touch-ui .mcmd-btn { padding: 6px 9px !important; font-size: 11.5px !important; min-height: 36px !important; }
 body.touch-ui #mcmd-drawer-toggle { background: #2c3627 !important; border-color: #8ea878 !important; color: #e2f0d8 !important; }
 #tutorial-hud { z-index: 45 !important; }
@@ -1568,12 +1580,20 @@ body.touch-ui #btn-dc-fire { width: 78px !important; height: 78px !important; }
     document.body.classList.add('touch-ui');
     G.touchUI = true; if (G.settings) G.settings.touchMode = 'on';
     if (/iPhone|iPod/i.test(navigator.userAgent)) { const fsb = document.getElementById('btn-fullscreen'); if (fsb) fsb.style.display = 'none'; document.body.classList.remove('has-fullscreen-btn'); }
+    // 1. Move #mobile-side-tools inline into #top-bar right before #btn-menu
     const topBar = document.getElementById('top-bar');
     const sideTools = document.getElementById('mobile-side-tools');
     const menuBtn = document.getElementById('btn-menu');
     if (topBar && sideTools) {
       if (menuBtn && menuBtn.parentElement) menuBtn.parentElement.insertBefore(sideTools, menuBtn);
       else topBar.appendChild(sideTools);
+      sideTools.classList.add('show');
+    }
+    // 2. Reparent #inspector-panel directly under #game-wrap so #bottom-dock NEVER hides it!
+    const gWrap = document.getElementById('game-wrap');
+    const inspPanel = document.getElementById('inspector-panel');
+    if (gWrap && inspPanel && inspPanel.parentElement !== gWrap) {
+      gWrap.appendChild(inspPanel);
     }
   }
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => {
@@ -1604,11 +1624,23 @@ body.touch-ui #btn-dc-fire { width: 78px !important; height: 78px !important; }
     }
   }, true);
   if (IS_MOBILE) {
+    // Wire Mobile 视野 (LOS) toggle button
+    const mLosBtn = document.getElementById('mtool-los');
+    if (mLosBtn) {
+      mLosBtn.classList.toggle('active', !!G.showLOS);
+      mLosBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        G.showLOS = !G.showLOS;
+        mLosBtn.classList.toggle('active', G.showLOS);
+        const dLos = document.getElementById('btn-los');
+        if (dLos) dLos.classList.toggle('active', G.showLOS);
+      });
+    }
     const spBtn = document.getElementById('mtool-speed');
     const spPop = document.getElementById('mobile-speed-pop');
     const spVal = document.getElementById('mtool-speed-val');
     if (spBtn && spPop) {
-      spBtn.addEventListener('click', (e) => { e.stopPropagation(); spPop.classList.toggle('open'); const skp = document.getElementById('mobile-skill-pop'); if (skp) skp.classList.remove('open'); });
+      spBtn.addEventListener('click', (e) => { e.stopPropagation(); spPop.classList.toggle('open'); const skp = document.getElementById('mobile-skill-pop'); if (skp) skp.classList.remove('open'); const ci = document.getElementById('callin-bar'); if (ci) ci.classList.remove('mobile-open'); });
       spPop.querySelectorAll('[data-msp]').forEach(b => {
         b.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -1623,9 +1655,15 @@ body.touch-ui #btn-dc-fire { width: 78px !important; height: 78px !important; }
     const drwBtn = document.getElementById('mcmd-drawer-toggle');
     const inspPanel = document.getElementById('inspector-panel');
     if (drwBtn && inspPanel) {
-      drwBtn.addEventListener('click', () => {
+      drwBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
         const open = inspPanel.classList.toggle('mobile-drawer-open');
         drwBtn.textContent = open ? '▼ 收起' : '▲ 详情';
+        if (open) {
+          updateHUD();
+          if (spPop) spPop.classList.remove('open');
+          const skp = document.getElementById('mobile-skill-pop'); if (skp) skp.classList.remove('open');
+        }
       });
     }
     const skBtn = document.getElementById('mcmd-skills');
@@ -1819,12 +1857,13 @@ body.touch-ui #btn-dc-fire { width: 78px !important; height: 78px !important; }
  </div>
  <button type="button" id="mobile-reinf-toggle">增援</button>
  <div id="mobile-side-tools" aria-label="手机快捷战术按钮">
- <button type="button" id="mobile-callin-toggle" title="展开/收起战场支援"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><span>支援</span></button>
+ <button type="button" class="mtool-btn" id="mtool-los" title="显示/隐藏视野与射界"><span>视野</span></button>
+ <button type="button" id="mobile-callin-toggle" title="展开/收起3项战场支援"><span>支援▾</span></button>
  <button type="button" class="mtool-btn" id="mtool-zoom-in" title="放大视野"><span style="font-size:18px;line-height:1;">+</span><span style="font-size:10px;">放大</span></button>
  <button type="button" class="mtool-btn" id="mtool-zoom-out" title="缩小视野"><span style="font-size:18px;line-height:1;">-</span><span style="font-size:10px;">缩小</span></button>
  <button type="button" class="mtool-btn" id="mtool-ammo" title="切换弹种/武器"><span style="font-size:11px;">切弹</span><span id="mtool-ammo-sub" style="font-size:10px;color:#ffd166;">AP</span></button>
- <button type="button" class="mtool-btn" id="mtool-speed" title="调整战斗倍速"><span id="mtool-speed-val" style="font-size:11px;color:#e6dcc6;">1.0x</span><span style="font-size:9px;">▾</span></button>
- <button type="button" class="mtool-btn" id="mtool-pause" title="暂停/继续"><span style="font-size:11px;">暂停</span></button>
+ <button type="button" class="mtool-btn" id="mtool-speed" title="调整战斗倍速"><span id="mtool-speed-val" style="font-size:10.5px;color:#e6dcc6;">1.0x</span><span style="font-size:9px;">▾</span></button>
+ <button type="button" class="mtool-btn" id="mtool-pause" title="暂停/继续"><span style="font-size:10.5px;">暂停</span></button>
  </div>
  <div id="dc-touch-overlay">
  <div id="dc-aim-pad"></div>
