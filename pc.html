@@ -1248,19 +1248,32 @@ padding: 3px 11px; font-size: 11px; pointer-events: none;
 }
 .ico { display: inline-block; width: 14px; height: 14px; vertical-align: -2px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .ico-lg { width: 17px; height: 17px; vertical-align: -3px; margin-right: 6px; }
+#wf-loading-mask {
+display: none; position: fixed; inset: 0; z-index: 9999;
+background: rgba(12, 14, 11, 0.72);
+flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+pointer-events: all;
+}
+#wf-loading-mask.show { display: flex; }
+.wf-spinner {
+width: 42px; height: 42px; border-radius: 50%;
+border: 3.5px solid rgba(219, 207, 180, 0.25);
+border-top-color: #d6cbb2;
+animation: wfSpin 0.75s linear infinite;
+}
+#wf-loading-text { font-family: var(--font-body); font-size: 13px; font-weight: 700; color: #e8e0cc; letter-spacing: 1.5px; }
+@keyframes wfSpin { to { transform: rotate(360deg); } }
+#pause-toast {
+opacity: 0; pointer-events: none; transition: opacity 0.6s ease;
+}
+#pause-toast.show { display: block; opacity: 1; }
+#pause-toast.fade-out { opacity: 0; }
 html, body {
-touch-action: manipulation;
--webkit-text-size-adjust: 100%;
-overscroll-behavior: none;
--webkit-user-select: none;
-user-select: none;
--webkit-touch-callout: none;
+touch-action: manipulation; -webkit-text-size-adjust: 100%; overscroll-behavior: none;
+-webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 }
 button, .btn, .mcmd-btn, .mtool-btn, .tw-menu-btn, .wf-pop-btn, .dc-shell-pill, .dc-sub-btn, #btn-dc-fire {
-touch-action: manipulation;
--webkit-user-select: none;
-user-select: none;
--webkit-touch-callout: none;
+touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 }
 input, textarea, select { -webkit-user-select: auto; user-select: auto; }
 .menu-page:not(.active) { display: none !important; }
@@ -1280,8 +1293,7 @@ padding: clamp(14px, 3dvh, 32px) 34px clamp(20px, 4dvh, 36px) clamp(20px, 3.5vw,
 display: flex; justify-content: space-between; align-items: center; gap: 12px;
 font-family: ui-monospace, 'Courier New', monospace;
 font-size: 10.5px; letter-spacing: 1.4px; color: #aba08a;
-border-top: 1px solid rgba(171, 160, 138, 0.35);
-border-bottom: 1px solid rgba(171, 160, 138, 0.22);
+border-top: 1px solid rgba(171, 160, 138, 0.35); border-bottom: 1px solid rgba(171, 160, 138, 0.22);
 padding: 4px 0; margin-bottom: 14px;
 }
 .wf-stamp-frame { display: inline-block; margin: 2px 0 8px 0; }
@@ -1311,18 +1323,24 @@ width: 100% !important; text-align: left !important; display: flex !important; a
 #btn-home-donate:hover { background: #332c22 !important; color: #f2e8d2 !important; }
 body.touch-ui #page-home { align-items: center !important; justify-content: center !important; padding: 10px !important; }
 body.touch-ui .tw-left-rail {
-width: min(540px, 92vw) !important; height: auto !important; max-height: 92dvh !important;
+width: min(560px, 92vw) !important; height: auto !important; max-height: 92dvh !important;
 align-items: center !important; text-align: center !important;
 background: rgba(20, 18, 14, 0.86) !important; border: 1px solid rgba(171, 160, 138, 0.42) !important;
 border-radius: 4px !important; padding: 14px 20px !important; box-shadow: 0 12px 36px rgba(0,0,0,0.65) !important;
 }
 body.touch-ui .wf-dossier-head { width: 100%; text-align: center; margin-bottom: 10px !important; }
+body.touch-ui .wf-stamp-seal {
+font-size: clamp(34px, 9.2dvh, 52px) !important;
+padding: 6px 20px 8px 26px !important;
+letter-spacing: 8px !important;
+border-width: 4px !important;
+}
 body.touch-ui .tw-menu-list { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 7px !important; width: 100% !important; }
 body.touch-ui .tw-menu-btn { justify-content: center !important; padding: 8px 10px !important; font-size: 13.5px !important; }
 body.touch-ui .tw-menu-btn.primary-resume { grid-column: 1 / -1; }
 @media (max-height: 440px) {
 body.touch-ui .tw-left-rail { padding: 10px 16px !important; }
-body.touch-ui .wf-stamp-seal { font-size: 24px !important; padding: 3px 12px 4px 14px !important; }
+body.touch-ui .wf-stamp-seal { font-size: clamp(32px, 9.8dvh, 44px) !important; padding: 4px 18px 6px 24px !important; letter-spacing: 7px !important; }
 body.touch-ui .tw-menu-btn { padding: 6px 8px !important; font-size: 12.5px !important; }
 }
 .page-head, .subpage-header { display: flex !important; justify-content: space-between !important; align-items: center !important; gap: 12px !important; flex-wrap: nowrap !important; width: 100%; padding-bottom: 10px !important; margin-bottom: 10px !important; border-bottom: 1px solid #3c4936 !important; }
@@ -1360,11 +1378,19 @@ body.touch-ui #top-bar .speed-group,
 body.touch-ui #top-bar #btn-3d,
 body.touch-ui #top-bar .ticket-bar { display: none !important; }
 body.touch-ui #top-bar #btn-menu { padding: 3px 8px !important; font-size: 11px !important; min-height: 24px !important; }
-body.touch-ui #mobile-side-tools { top: calc(var(--wf-top-end, 38px) + 4px) !important; }
+body.touch-ui #mobile-side-tools {
+top: calc(var(--wf-top-end, 38px) + 4px) !important;
+right: max(2px, env(safe-area-inset-right)) !important;
+gap: 4px !important;
+}
+body.touch-ui #mobile-side-tools .mtool-btn,
+body.touch-ui #mobile-callin-toggle {
+width: 42px !important; min-width: 42px !important;
+padding: 4px 2px !important; border-radius: 7px !important;
+}
 body.touch-ui #mobile-log-toggle { top: calc(var(--wf-top-end, 38px) + 6px) !important; }
 body.touch-ui #combat-log { top: calc(var(--wf-top-end, 38px) + 32px) !important; }
-body.touch-ui #dc-touch-top-actions { top: calc(var(--wf-top-end, 38px) + 6px) !important; }
-body.touch-ui #mtool-boxsel.active { background: #3e5c2e !important; border-color: #75e67f !important; color: #eaffec !important; box-shadow: 0 0 10px rgba(117,230,127,0.55); }
+body.touch-ui #dc-touch-top-actions { top: calc(var(--wf-top-end, 38px) + 6px) !important; right: max(4px, env(safe-area-inset-right)) !important; }
 #gunner-sight-overlay { z-index: 16 !important; pointer-events: none !important; }
 #gunner-sight-hud { bottom: calc(var(--wf-dock-h, 76px) + 12px) !important; z-index: 34 !important; }
 #dc-banner { top: calc(var(--wf-top-end, 38px) + 4px) !important; padding: 3px 12px !important; font-size: 11.5px !important; z-index: 35 !important; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; }
@@ -1379,7 +1405,7 @@ padding: 6px; box-shadow: 0 8px 24px rgba(0,0,0,0.7);
 flex-direction: column; gap: 4px; min-width: 108px;
 }
 .wf-mobile-pop.open { display: flex; }
-#mobile-speed-pop { right: 64px; top: calc(var(--wf-top-end, 38px) + 110px); }
+#mobile-speed-pop { right: max(48px, calc(env(safe-area-inset-right) + 48px)); top: calc(var(--wf-top-end, 38px) + 110px); }
 #mobile-skill-pop { left: 50%; transform: translateX(-50%); bottom: 54px; flex-direction: row; flex-wrap: wrap; justify-content: center; max-width: 88vw; }
 .wf-pop-btn { background: #242b22; color: #e8e2d0; border: 1px solid #485643; border-radius: 4px; padding: 7px 10px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
 .wf-pop-btn.active { background: #465838; border-color: #d4a748; color: #fff4d2; }
@@ -1409,6 +1435,7 @@ body.touch-ui #btn-dc-fire { width: 78px !important; height: 78px !important; }
 </style>
 </head>
 <body>
+<div id="wf-loading-mask" aria-live="polite"><div class="wf-spinner"></div><div id="wf-loading-text">正在加载…</div></div>
 <div id="game-wrap">
  <button type="button" id="btn-fullscreen" aria-label="切换全屏" title="切换全屏">⛶</button>
  <canvas id="webgl-canvas"></canvas>
@@ -1492,7 +1519,6 @@ body.touch-ui #btn-dc-fire { width: 78px !important; height: 78px !important; }
  </div>
  <button type="button" id="mobile-reinf-toggle">增援</button>
  <div id="mobile-side-tools" aria-label="手机快捷战术按钮">
- <button type="button" class="mtool-btn" id="mtool-boxsel" title="开启/关闭手指拖拽框选单位"><span style="font-size:12px;font-weight:800;">框选</span></button>
  <button type="button" id="mobile-callin-toggle" title="展开/收起战场支援"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><span>支援</span></button>
  <button type="button" class="mtool-btn" id="mtool-zoom-in" title="放大视野"><span style="font-size:18px;line-height:1;">+</span><span style="font-size:10px;">放大</span></button>
  <button type="button" class="mtool-btn" id="mtool-zoom-out" title="缩小视野"><span style="font-size:18px;line-height:1;">-</span><span style="font-size:10px;">缩小</span></button>
@@ -1669,11 +1695,10 @@ body.touch-ui #btn-dc-fire { width: 78px !important; height: 78px !important; }
  <div class="tw-menu-divider"></div>
  <button type="button" class="tw-menu-btn" data-nav-page="page-settings"><svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>游戏设置</button>
  <button type="button" class="tw-menu-btn" data-nav-page="page-encyclopedia"><svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>游戏百科</button>
-  <button type="button" class="tw-menu-btn" id="btn-edition-switch">切换至触屏版</button>
-</nav>
+ </nav>
  </div>
  <div id="pwa-install-tip" role="button" tabindex="0" title="点击关闭提示"><span>提示：点浏览器『分享 → 添加到主屏幕』可无网页栏全屏游玩；微信内建议点右上角在浏览器打开</span><span class="pwa-tip-close" aria-hidden="true">×</span></div>
- <button type="button" id="btn-home-donate" title="支持开发者">可怜下开发者</button>
+ <button type="button" id="btn-home-donate" title="支持开发者">支持开发者</button>
  </div>
  <div class="menu-page" id="page-conquest">
  <div class="page-head">
@@ -2300,7 +2325,7 @@ body.touch-ui #btn-dc-fire { width: 78px !important; height: 78px !important; }
  <div class="donate-card" id="donate-card">
  <button type="button" id="btn-close-donate" aria-label="关闭打赏弹窗">×</button>
  <h2 class="donate-title" id="donate-modal-title">纯免费无广告，感谢游玩！</h2>
- <p class="donate-desc">如果这局让你玩得开心，欢迎请开发者喝杯奶茶，支持后续更新～</p>
+ <p class="donate-desc">如果《战争工坊》让你玩得开心，欢迎请开发者喝杯奶茶，支持后续更新～</p>
  <img src="alipay.jpg" alt="支付宝打赏码" style="width:200px; max-width:60vw; border-radius:8px; display:block; margin:12px auto;" loading="lazy" decoding="async">
  <p class="donate-tip">打开手机支付宝「扫一扫」上方二维码，即可支持作者</p>
  </div>
@@ -11057,7 +11082,19 @@ function togglePause() {
  const btn = document.getElementById('btn-pause');
  btn.innerHTML = G.paused ? '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg> 继续' : '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg> 暂停';
  btn.classList.toggle('paused-btn', G.paused);
- document.getElementById('pause-toast').classList.toggle('show', G.paused && G.running);
+ const _pt = document.getElementById('pause-toast');
+ if (window._wfPauseT1) clearTimeout(window._wfPauseT1);
+ if (window._wfPauseT2) clearTimeout(window._wfPauseT2);
+ if (_pt) {
+  if (G.paused && G.running) {
+   _pt.classList.remove('fade-out');
+   _pt.classList.add('show');
+   window._wfPauseT1 = setTimeout(() => { _pt.classList.add('fade-out'); }, 4000);
+   window._wfPauseT2 = setTimeout(() => { _pt.classList.remove('show', 'fade-out'); }, 4650);
+  } else {
+   _pt.classList.remove('show', 'fade-out');
+  }
+ }
 }
 // Mouse & Double-click Direct Control + Middle-Mouse Panning
 canvas.addEventListener('contextmenu', e =>e.preventDefault());
@@ -11080,18 +11117,13 @@ canvas.addEventListener('pointerdown', e =>{
  _canvasPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
  const pts = Array.from(_canvasPointers.values());
  if (pts.length === 1) {
- if (G.mobileBoxSelect) {
- const rectB = canvas.getBoundingClientRect();
- const bx0 = pts[0].x - rectB.left, by0 = pts[0].y - rectB.top;
- _tState.mode = 'box'; _tState.x0 = pts[0].x; _tState.y0 = pts[0].y; _tState.moved = false;
- G.mouse.leftDown = true; G.mouse.dragStartS = { x: bx0, y: by0 }; G.mouse.sx = bx0; G.mouse.sy = by0;
- } else {
  _tState.mode = 'one'; _tState.x0 = pts[0].x; _tState.y0 = pts[0].y; _tState.lx = pts[0].x; _tState.ly = pts[0].y; _tState.moved = false;
- }
  } else if (pts.length >= 2) {
- _tState.mode = 'two';
- _tState.pinchD = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
- _tState.pinchA = Math.atan2(pts[1].y - pts[0].y, pts[1].x - pts[0].x);
+ const rectB = canvas.getBoundingClientRect();
+ _tState.mode = 'two_box'; _tState.moved = true;
+ G.mouse.leftDown = true;
+ G.mouse.dragStartS = { x: pts[0].x - rectB.left, y: pts[0].y - rectB.top };
+ G.mouse.sx = pts[1].x - rectB.left; G.mouse.sy = pts[1].y - rectB.top;
  }
  return;
  }
@@ -11177,11 +11209,7 @@ canvas.addEventListener('pointermove', e =>{
  e.preventDefault();
  _canvasPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
  const pts = Array.from(_canvasPointers.values());
- if (_tState.mode === 'box' && pts.length === 1) {
- const rectB = canvas.getBoundingClientRect();
- G.mouse.sx = pts[0].x - rectB.left; G.mouse.sy = pts[0].y - rectB.top;
- if (Math.hypot(pts[0].x - _tState.x0, pts[0].y - _tState.y0) > 8) _tState.moved = true;
- } else if (_tState.mode === 'one' && pts.length === 1) {
+ if (_tState.mode === 'one' && pts.length === 1) {
  const dx = pts[0].x - _tState.lx, dy = pts[0].y - _tState.ly;
  if (Math.hypot(pts[0].x - _tState.x0, pts[0].y - _tState.y0) > 10) _tState.moved = true;
  if (_tState.moved) {
@@ -11192,15 +11220,11 @@ canvas.addEventListener('pointermove', e =>{
  G.cam.y = clamp(G.cam.y - (-dx * sY + dy * c) * scale, 0, WORLD_H);
  }
  _tState.lx = pts[0].x; _tState.ly = pts[0].y;
- } else if (_tState.mode === 'two' && pts.length >= 2) {
- const d = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
- const ang = Math.atan2(pts[1].y - pts[0].y, pts[1].x - pts[0].x);
- if (_tState.pinchD > 10) G.cam.zoom = clamp(G.cam.zoom * (d / _tState.pinchD), 0.32, 1.85);
- if (G.is3D) {
- const da = normAngle(ang - _tState.pinchA);
- if (Math.abs(da) < 0.45) G.cam.yaw = normAngle((G.cam.yaw || 0) + da * 0.85);
- }
- _tState.pinchD = d; _tState.pinchA = ang; _tState.moved = true;
+ } else if (_tState.mode === 'two_box' && pts.length >= 2) {
+ const rectB = canvas.getBoundingClientRect();
+ G.mouse.dragStartS = { x: pts[0].x - rectB.left, y: pts[0].y - rectB.top };
+ G.mouse.sx = pts[1].x - rectB.left; G.mouse.sy = pts[1].y - rectB.top;
+ _tState.moved = true;
  }
  return;
  }
@@ -11244,27 +11268,27 @@ const _handleCanvasPointerUp = e =>{
  _orbitDrag = false;
  if (e.pointerType === 'touch') {
  const wasTracked = _canvasPointers.delete(e.pointerId);
- if (wasTracked && !G.dcUnitId && _tState.mode === 'box') {
- const rectB = canvas.getBoundingClientRect();
- const sxE = e.clientX - rectB.left, syE = e.clientY - rectB.top;
+ if (wasTracked && !G.dcUnitId && _tState.mode === 'two_box') {
  const ds = G.mouse.dragStartS;
+ const sxE = G.mouse.sx, syE = G.mouse.sy;
  G.mouse.leftDown = false; G.mouse.dragStartS = null;
- if (ds && Math.hypot(sxE - ds.x, syE - ds.y) >= 10) {
+ if (ds) {
   const x1 = Math.min(ds.x, sxE), x2 = Math.max(ds.x, sxE), y1 = Math.min(ds.y, syE), y2 = Math.max(ds.y, syE);
-  G.selectedIds.clear();
-  for (const u of G.units) {
-   if (!u.alive || u.side !== 'p1' || u.inVehicleId != null || u.garrisonBldId != null) continue;
-   let ps = null;
-   if (G.is3D && ENGINE3D.isReady()) ps = ENGINE3D.worldToScreen3D(u.x, u.y, u.spec.kind === 'infantry' ? 10 : 14);
-   else ps = { x: (u.x - G.cam.x) * G.cam.zoom + canvas.clientWidth / 2, y: (u.y - G.cam.y) * G.cam.zoom + canvas.clientHeight / 2 };
-   if (ps && ps.x >= x1 && ps.x <= x2 && ps.y >= y1 && ps.y <= y2) G.selectedIds.add(u.id);
+  if (Math.hypot(x2 - x1, y2 - y1) >= 12) {
+   G.selectedIds.clear();
+   for (const u of G.units) {
+    if (!u.alive || u.side !== 'p1' || u.inVehicleId != null || u.garrisonBldId != null) continue;
+    let ps = null;
+    if (G.is3D && ENGINE3D.isReady()) ps = ENGINE3D.worldToScreen3D(u.x, u.y, u.spec.kind === 'infantry' ? 10 : 14);
+    else ps = { x: (u.x - G.cam.x) * G.cam.zoom + canvas.clientWidth / 2, y: (u.y - G.cam.y) * G.cam.zoom + canvas.clientHeight / 2 };
+    if (ps && ps.x >= x1 && ps.x <= x2 && ps.y >= y1 && ps.y <= y2) G.selectedIds.add(u.id);
+   }
+   if (G.selectedIds.size > 0) addLog('已框选 ' + G.selectedIds.size + ' 个单位', 'good');
+   SFX.playClick(); updateHUD(); updateMobileHUD();
   }
-  if (G.selectedIds.size > 0) addLog('已框选 ' + G.selectedIds.size + ' 个单位', 'good');
  }
- G.mobileBoxSelect = false;
- const bBtn = document.getElementById('mtool-boxsel'); if (bBtn) bBtn.classList.remove('active');
- _tState.mode = 'none';
- SFX.playClick(); updateHUD(); updateMobileHUD();
+ _tState.mode = 'cooldown';
+ if (_canvasPointers.size === 0) _tState.mode = 'none';
  return;
  }
  if (wasTracked && !G.dcUnitId && _tState.mode === 'one' && !_tState.moved) {
@@ -13322,7 +13346,7 @@ function loop(ts) {
  }
  }
  if (G.isTutorial && G.running) updateTutorialProgress();
- // Throttled into hudTimer below to prevent 60fps DOM thrashing!
+ // Throttled into hudTimer below
  if (G.running && !G.paused) {
  const dt = rawDt * G.speed; G.time += dt;
  updateVisibility();
@@ -13493,7 +13517,7 @@ function updateMobileHUD() {
  if (mpBtn) { mpBtn.classList.toggle('active', G.paused); mpBtn.querySelector('span').textContent = G.paused ? '继续' : '暂停'; }
  const strip = document.getElementById('mobile-squad-strip');
  if (strip) { strip.classList.remove('show'); strip.style.display = 'none'; }
- return; // Squad strip removed per user request
+ return;
  const mine = G.units.filter(u =>u.alive && u.side === 'p1');
  const typeTotals = {};
  for (const u of mine) {
@@ -13953,30 +13977,36 @@ window.onload = () =>{
  document.getElementById('pause-toast').classList.remove('show');
  requestAnimationFrame(loop);
 };
-})();
+// === EDITION WIRING (INSIDE MAIN IIFE SCOPE) ===
 (function() {
   window.__WF_EDITION__ = 'pc';
-  const OTHER_FILE = 'mobile.html', OTHER_MODE = 'mobile', IS_MOBILE = false;
-  function goOtherEdition() { try { localStorage.setItem('wf_ui_mode', OTHER_MODE); } catch (_) {} location.href = OTHER_FILE + '?ui=' + OTHER_MODE; }
-  const sw1 = document.getElementById('btn-edition-switch'); if (sw1) sw1.addEventListener('click', goOtherEdition);
-  const setPage = document.getElementById('page-settings');
-  if (setPage && !document.getElementById('btn-settings-switch-ed')) {
-    const foot = setPage.querySelector('.subpage-footer') || setPage;
-    const b = document.createElement('button'); b.type = 'button'; b.id = 'btn-settings-switch-ed'; b.className = 'btn'; b.textContent = '切换至触屏版';
-    b.addEventListener('click', goOtherEdition); foot.appendChild(b);
-  }
+  const IS_MOBILE = false;
+  const loadMask = document.getElementById('wf-loading-mask');
+  const loadText = document.getElementById('wf-loading-text');
+  ['btn-start-game','btn-start-micro','btn-start-custom-map','btn-start-tutorial','btn-start-conquest','btn-quick-start'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('pointerdown', () => {
+      if (loadText) loadText.textContent = '正在部署战场…';
+      if (loadMask) loadMask.classList.add('show');
+      setTimeout(() => { if (loadMask) loadMask.classList.remove('show'); }, 1800);
+    }, true);
+  });
+  const origStartBattle = startBattle;
+  startBattle = function(...args) {
+    try { return origStartBattle.apply(this, args); }
+    finally { if (loadMask) loadMask.classList.remove('show'); }
+  };
   if (!IS_MOBILE) {
     document.body.classList.remove('touch-ui', 'has-fullscreen-btn');
     const pwa = document.getElementById('pwa-install-tip'); if (pwa) pwa.remove();
     const fsb = document.getElementById('btn-fullscreen'); if (fsb) fsb.style.display = 'none';
     const dco = document.getElementById('dc-touch-overlay'); if (dco) dco.style.display = 'none';
-    if (typeof G !== 'undefined') { G.touchUI = false; if (G.settings) G.settings.touchMode = 'off'; }
+    G.touchUI = false; if (G.settings) G.settings.touchMode = 'off';
   } else {
     document.body.classList.add('touch-ui');
-    if (typeof G !== 'undefined') { G.touchUI = true; if (G.settings) G.settings.touchMode = 'on'; }
+    G.touchUI = true; if (G.settings) G.settings.touchMode = 'on';
     if (/iPhone|iPod/i.test(navigator.userAgent)) { const fsb = document.getElementById('btn-fullscreen'); if (fsb) fsb.style.display = 'none'; document.body.classList.remove('has-fullscreen-btn'); }
   }
-  // Safe iOS anti-pinch/dblclick zoom (NEVER preventDefault on touchend so button clicks stay 100% instant!)
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => {
     document.addEventListener(ev, (e) => { e.preventDefault(); }, { passive: false });
   });
@@ -13987,45 +14017,34 @@ window.onload = () =>{
     document.documentElement.style.setProperty('--wf-dock-h', (botDock ? Math.ceil(botDock.getBoundingClientRect().height) : 72) + 'px');
   }
   syncTopBarOffsets(); window.addEventListener('resize', syncTopBarOffsets); window.addEventListener('orientationchange', () => setTimeout(syncTopBarOffsets, 150));
-  // Auto-start BGM + global click audio feedback
   window.__WF_UNLOCK_AUDIO__ = function() {
     try {
-      if (typeof SFX !== 'undefined' && SFX) {
-        SFX.init();
-        if (SFX.ctx && SFX.ctx.state === 'suspended') SFX.ctx.resume().catch(() => {});
-        if (typeof G !== 'undefined' && G.settings && SFX.setVolumes) SFX.setVolumes(G.settings.bgmVol ?? 0.8, G.settings.sfxVol ?? 0.85);
-        if (!SFX.bgmTimer && typeof SFX.startBGM === 'function') SFX.startBGM();
-      }
+      SFX.init();
+      if (SFX.ctx && SFX.ctx.state === 'suspended') SFX.ctx.resume().catch(() => {});
+      if (G.settings && SFX.setVolumes) SFX.setVolumes(G.settings.bgmVol ?? 0.8, G.settings.sfxVol ?? 0.85);
+      if (!SFX.bgmTimer && typeof SFX.startBGM === 'function') SFX.startBGM();
     } catch (_) {}
   };
   window.__WF_UNLOCK_AUDIO__();
   ['pointerdown','touchstart','mousedown','keydown','click'].forEach(ev => document.addEventListener(ev, window.__WF_UNLOCK_AUDIO__, { once: true, passive: true }));
   document.addEventListener('click', (e) => {
     const t = e.target && e.target.closest ? e.target.closest('button, .opt-card, .hub-card, select') : null;
-    if (t && !t.disabled && typeof SFX !== 'undefined' && SFX.playClick) {
+    if (t && !t.disabled && SFX && SFX.playClick) {
       window.__WF_UNLOCK_AUDIO__();
       SFX.playClick();
     }
   }, true);
   if (IS_MOBILE) {
-    // Mobile Box-Select toggle
-    const boxBtn = document.getElementById('mtool-boxsel');
-    if (boxBtn) {
-      boxBtn.addEventListener('click', () => {
-        G.mobileBoxSelect = !G.mobileBoxSelect;
-        boxBtn.classList.toggle('active', G.mobileBoxSelect);
-        if (G.mobileBoxSelect && typeof addLog === 'function') addLog('框选模式：单指在战场拖拽框选多个单位', 'info');
-      });
-    }
     const spBtn = document.getElementById('mtool-speed');
     const spPop = document.getElementById('mobile-speed-pop');
     const spVal = document.getElementById('mtool-speed-val');
     if (spBtn && spPop) {
       spBtn.addEventListener('click', (e) => { e.stopPropagation(); spPop.classList.toggle('open'); const skp = document.getElementById('mobile-skill-pop'); if (skp) skp.classList.remove('open'); });
       spPop.querySelectorAll('[data-msp]').forEach(b => {
-        b.addEventListener('click', () => {
+        b.addEventListener('click', (e) => {
+          e.stopPropagation();
           const v = Number(b.dataset.msp);
-          if (typeof setSpeed === 'function') setSpeed(v);
+          setSpeed(v);
           if (spVal) spVal.textContent = v + 'x';
           spPop.querySelectorAll('[data-msp]').forEach(x => x.classList.toggle('active', x === b));
           spPop.classList.remove('open');
@@ -14044,7 +14063,7 @@ window.onload = () =>{
     const skPop = document.getElementById('mobile-skill-pop');
     let _lastSkillSig = '';
     function rebuildSkillPopover(force) {
-      if (!skPop || typeof G === 'undefined') return;
+      if (!skPop) return;
       const u = G.units.find(x => x.alive && G.selectedIds.has(x.id));
       const revBtn = document.getElementById('mcmd-rev');
       if (revBtn) revBtn.style.display = (u && u.spec.kind === 'infantry') ? 'none' : '';
@@ -14068,9 +14087,9 @@ window.onload = () =>{
         }
       } else {
         const damaged = u.mods && (u.mods.tracks < 95 || u.mods.engine < 95 || u.mods.turret < 95 || u.mods.gun < 95);
-        if (damaged) items.push(['抢修', () => { if (typeof repairSelected === 'function') repairSelected(); }]);
-        if (u.spec.kind === 'tank') items.push([u.hatchOpen ? '闭舱' : '开舱', () => { if (typeof toggleHatchSelected === 'function') toggleHatchSelected(); }]);
-        if (u.isTowable) items.push([u.deployState === 'deployed' ? '收起火炮' : '架设火炮', () => { if (typeof triggerDeployOrRecrewSelected === 'function') triggerDeployOrRecrewSelected(); }]);
+        if (damaged) items.push(['抢修', () => { repairSelected(); }]);
+        if (u.spec.kind === 'tank') items.push([u.hatchOpen ? '闭舱' : '开舱', () => { toggleHatchSelected(); }]);
+        if (u.isTowable) items.push([u.deployState === 'deployed' ? '收起火炮' : '架设火炮', () => { triggerDeployOrRecrewSelected(); }]);
         if (u.ammo && (u.ammo.SMOKE || 0) > 0) items.push(['释放烟幕', () => { u.ammo.SMOKE--; G.smokes.push({ x: u.x, y: u.y, r: 78, life: 16, maxLife: 16 }); }]);
       }
       if (skBtn) skBtn.style.display = items.length > 0 ? '' : 'none';
@@ -14097,7 +14116,7 @@ window.onload = () =>{
     }
   }
   const gc = document.getElementById('game-canvas');
-  if (gc && !IS_MOBILE) gc.addEventListener('mousedown', () => { try { if (typeof G !== 'undefined' && G.dcUnitId && document.pointerLockElement !== gc && gc.requestPointerLock) gc.requestPointerLock(); } catch (_) {} });
+  if (gc && !IS_MOBILE) gc.addEventListener('mousedown', () => { try { if (G.dcUnitId && document.pointerLockElement !== gc && gc.requestPointerLock) gc.requestPointerLock(); } catch (_) {} });
   function loadThreeAsync() {
     if (window.THREE) return;
     const urls = ['https://cdn.bootcdn.net/ajax/libs/three.js/r128/three.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'];
@@ -14106,13 +14125,14 @@ window.onload = () =>{
       if (done || window.THREE || idx >= urls.length) return;
       const s = document.createElement('script'); s.src = urls[idx++]; s.async = true;
       const timer = setTimeout(() => { if (!window.THREE && !done) { s.onload = s.onerror = null; tryNext(); } }, 4500);
-      s.onload = () => { clearTimeout(timer); done = true; try { if (typeof ENGINE3D !== 'undefined' && ENGINE3D.init && !ENGINE3D.isReady()) { ENGINE3D.init(); if (typeof G !== 'undefined' && G.map && G.is3D) ENGINE3D.rebuildMap(); } } catch (_) {} };
+      s.onload = () => { clearTimeout(timer); done = true; try { if (ENGINE3D && ENGINE3D.init && !ENGINE3D.isReady()) { ENGINE3D.init(); if (G.map && G.is3D) ENGINE3D.buildMap(); } } catch (_) {} };
       s.onerror = () => { clearTimeout(timer); tryNext(); };
       document.head.appendChild(s);
     }
     tryNext();
   }
   if ('requestIdleCallback' in window) requestIdleCallback(loadThreeAsync, { timeout: 600 }); else setTimeout(loadThreeAsync, 120);
+})();
 })();
 </script>
 </body>
