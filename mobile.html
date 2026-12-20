@@ -3670,11 +3670,11 @@ body.touch-ui #inspector-panel {
  </div>
  <div>
  <div class="ammo-row" id="insp-ammo">
- <button class="ammo-btn" disabled>1:AP</button>
- <button class="ammo-btn" disabled>2:APCR</button>
- <button class="ammo-btn" disabled>3:HEAT</button>
- <button class="ammo-btn" disabled>4:HE</button>
- <button class="ammo-btn" disabled>5:烟雾</button>
+ <button class="ammo-btn" disabled title="穿甲弹（反坦克）：专打坦克装甲">1:穿甲</button>
+ <button class="ammo-btn" disabled title="硬芯穿甲弹（破重甲）：专克重型坦克正面装甲">2:硬芯</button>
+ <button class="ammo-btn" disabled title="破甲弹（反装甲）：穿深不随距离衰减，反装甲">3:破甲</button>
+ <button class="ammo-btn" disabled title="高爆弹（反步兵/掩体）：专打步兵、阵地与建筑掩体">4:高爆</button>
+ <button class="ammo-btn" disabled title="烟雾弹（遮蔽视野）：生成浓烟遮蔽敌方视线">5:烟雾</button>
  </div>
  <div class="reload-track"><div class="reload-fill" id="insp-reload"></div></div>
  <div style="font-size:10px;color:var(--text-dim);margin-top:3px;" id="insp-gun-line">武器: —</div>
@@ -7186,6 +7186,14 @@ const G = {
  stats: { kills: 0, losses: 0, shotsFired: 0, pens: 0, ricos: 0 },
  gameOver: false, time: 0
 };
+const SHELL_CN = {
+ AP: { short: '穿甲', btn: '1:穿甲', mob: '穿甲', tip: '穿甲弹（反坦克）：专打轻中重型坦克装甲，穿深随距离衰减' },
+ APCR: { short: '硬芯', btn: '2:硬芯', mob: '硬芯', tip: '硬芯穿甲弹（破重甲）：高初速高穿深，专克近中距离重型坦克正面装甲' },
+ HEAT: { short: '破甲', btn: '3:破甲', mob: '破甲', tip: '破甲弹（反装甲）：聚能破甲，穿深不随距离衰减，兼顾反坦克与掩体' },
+ HE: { short: '高爆', btn: '4:高爆', mob: '高爆', tip: '高爆弹（反步兵/掩体）：大范围破片杀伤，专打步兵、火炮阵地与建筑' },
+ SMOKE: { short: '烟雾', btn: '5:烟雾', mob: '烟雾', tip: '烟雾弹（遮蔽视野）：释放浓烟阻断敌军视野，掩护步兵冲锋或坦克撤退' }
+};
+function getShellCn(k, field = 'mob') { return (SHELL_CN[k] && SHELL_CN[k][field]) || k || '主武'; }
 class Unit {
  constructor(typeId, side, x, y, angle) {
  const spec = UNIT_TYPES[typeId];
@@ -8919,17 +8927,30 @@ function updateUnit(u, dt) {
   const agMax = u.weapon.rangeM * PIXELS_PER_METER;
   const agMin = (u.weapon.minRangeM || 0) * PIXELS_PER_METER;
   const agA = Math.atan2(ag.y - u.y, ag.x - u.x);
-  if (u.isTowable && u.deployState === 'limbered') {
-   u.deployState = 'deploying'; u.deployTimer = u.deployDuration;
-  } else if (agDist > agMax && !u.immobile) {
-   if (!u.moveTarget) u.moveTarget = { x: ag.x - Math.cos(agA) * agMax * 0.88, y: ag.y - Math.sin(agA) * agMax * 0.88 };
-  } else if (agDist >= agMin && agDist <= agMax * 1.04) {
-   u.moveTarget = null;
-   if (u.ammo && (u.ammo.HE || 0) > 0 && u.activeShell !== 'HE') u.selectShell('HE');
-   u.turretAngle = lerpAngle(u.turretAngle, agA, ((u.spec.turretRate * Math.PI) / 180) * dt);
-   if (u.spec.turretRate < 50 || u.isTowable) u.angle = lerpAngle(u.angle, agA, ((u.spec.turnRate * Math.PI) / 180) * dt);
-   if (Math.abs(normAngle(agA - u.turretAngle)) < 0.14 && (!u.isTowable || u.deployState === 'deployed')) {
-    fireMainWeapon(u, ag.x, ag.y);
+  if (agDist > agMax * 0.98) {
+   // Target out of range: walk closer first (DO NOT deploy while moving into range — fixes deploy/pack infinite loop!)
+   if (!u.immobile && !u.isImmobilized()) {
+    if (!u.moveTarget) {
+     u.moveTarget = { x: clamp(ag.x - Math.cos(agA) * agMax * 0.85, 50, WORLD_W - 50), y: clamp(ag.y - Math.sin(agA) * agMax * 0.85, 50, WORLD_H - 50) };
+    }
+   }
+  } else if (agDist < agMin) {
+   // Inside indirect minimum deadzone: back up slightly if mobile, never deploy/pack loop
+   if (!u.immobile && !u.isImmobilized() && !u.moveTarget) {
+    u.moveTarget = { x: clamp(ag.x - Math.cos(agA) * (agMin + 60), 50, WORLD_W - 50), y: clamp(ag.y - Math.sin(agA) * (agMin + 60), 50, WORLD_H - 50) };
+   }
+  } else {
+   // Cleanly inside effective range: stop moving, deploy once if limbered, then aim & fire!
+   if (u.moveTarget) { u.moveTarget = null; u.path = []; }
+   if (u.isTowable && u.deployState === 'limbered') {
+    u.deployState = 'deploying'; u.deployTimer = u.deployDuration;
+   } else if (!u.isTowable || u.deployState === 'deployed') {
+    if (u.ammo && (u.ammo.HE || 0) > 0 && u.activeShell !== 'HE') u.selectShell('HE');
+    u.turretAngle = lerpAngle(u.turretAngle, agA, ((u.spec.turretRate * Math.PI) / 180) * dt);
+    if (u.spec.turretRate < 50 || u.isTowable) u.angle = lerpAngle(u.angle, agA, ((u.spec.turnRate * Math.PI) / 180) * dt);
+    if (Math.abs(normAngle(agA - u.turretAngle)) < 0.14) {
+     fireMainWeapon(u, ag.x, ag.y);
+    }
    }
   }
  } else if (u.spec.kind === 'tank' && u._lastHitFrom != null && (G.time - u._lastHitTime) < 4.0) {
@@ -12236,7 +12257,7 @@ const ENGINE3D = (() =>{
  }
  function shake(amt = 3) { camShake = Math.min(12, Math.max(camShake, amt)); }
  return {
- init, resize, buildMap, renderFrame, screenToWorld3D, worldToScreen3D, pickBuilding3D,
+ init, resize, buildMap, renderFrame, screenToWorld3D, worldToScreen3D, pickBuilding3D, getTerrainY,
  flash, shake,
  setPixelRatio: (r) => { if (renderer) renderer.setPixelRatio(r); },
  setFastQuality: (fast) => { if (!renderer) return; renderer.setPixelRatio(fast ? 1 : Math.min(window.devicePixelRatio || 1, 1.5)); renderer.shadowMap.enabled = !fast; renderer.shadowMap.needsUpdate = true; renderer.toneMapping = fast ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping; },
@@ -12596,14 +12617,15 @@ function render3DOverlay(cw, ch) {
  // 9. Enhanced 3D Direct Control Precision Ballistic Reticle & Weakspot Indicator!
  if (G.dcUnitId) {
  const dc = G.units.find(u =>u.id === G.dcUnitId && u.alive);
- if (dc) {
+ if (dc && !(G.dcSight && dc.weapon && dc.weapon.indirect)) {
  const b = computeDCBallistics(dc, G.mouse.wx, G.mouse.wy);
- const p0 = ENGINE3D.worldToScreen3D(dc.x, dc.y, 16);
+ const _use3DProj = !!(G.is3D && typeof ENGINE3D !== 'undefined' && ENGINE3D.isReady && ENGINE3D.isReady());
+ const p0 = _use3DProj ? ENGINE3D.worldToScreen3D(dc.x, dc.y, 16) : worldToScreen(dc.x, dc.y);
  const pM = (G.dcSight || G.touchUI) ? { x: cw / 2, y: ch / 2 } : { x: clamp(G.mouse.sx || cw / 2, 10, cw - 10), y: clamp(G.mouse.sy || ch / 2, 10, ch - 10) };
  const aimEnd = Math.min(b.dPx, b.maxR);
  const turrWx = dc.x + Math.cos(dc.turretAngle) * aimEnd;
  const turrWy = dc.y + Math.sin(dc.turretAngle) * aimEnd;
- const pT = G.dcSight ? pM : (ENGINE3D.worldToScreen3D(turrWx, turrWy, 10) || pM);
+ const pT = ((_use3DProj ? ENGINE3D.worldToScreen3D(turrWx, turrWy, dc.spec.kind === 'infantry' ? 9 : 12) : worldToScreen(turrWx, turrWy)) || pM);
  ctx.save();
  if (!G.dcSight && p0) {
  ctx.strokeStyle = b.color + '66'; ctx.lineWidth = 1.4; ctx.setLineDash([5, 5]);
@@ -12613,7 +12635,7 @@ function render3DOverlay(cw, ch) {
  const dispScreenR = clamp(b.dispDeg * (G.dcSight ? 18 : 7.5) + 12, 14, 72);
  ctx.strokeStyle = b.color; ctx.lineWidth = 2.1;
  ctx.beginPath(); ctx.arc(pT.x, pT.y, dispScreenR, 0, Math.PI * 2); ctx.stroke();
- if (!G.dcSight && Math.hypot(pT.x - pM.x, pT.y - pM.y) >8) {
+ if (Math.hypot(pT.x - pM.x, pT.y - pM.y) > 8) {
  ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 1.2; ctx.setLineDash([3, 3]);
  ctx.beginPath(); ctx.moveTo(pT.x, pT.y); ctx.lineTo(pM.x, pM.y); ctx.stroke();
  ctx.setLineDash([]);
@@ -12650,10 +12672,7 @@ function render3DOverlay(cw, ch) {
  ctx.font = 'bold 11px monospace';
  ctx.fillText(relStr, bx + 9, by + 31);
  ctx.restore();
- if (G.dcSight) {
- const gHud = document.getElementById('gunner-sight-hud');
- if (gHud) gHud.textContent = `${dc.spec.name} | ${label} | ${relStr}`;
- }
+
  }
  }
  // 9a. Building Garrison Badges (shows friendly/spotted enemy garrison count right on the roof!)
@@ -12747,7 +12766,7 @@ function render3DOverlay(cw, ch) {
  const sightEl = document.getElementById('gunner-sight-overlay');
  if (sightEl) {
  const dcU = G.dcUnitId ? G.units.find(x =>x.id === G.dcUnitId && x.alive) : null;
- if (dcU && G.dcSight) {
+ if (dcU && G.dcSight && !(dcU.weapon && dcU.weapon.indirect)) {
  sightEl.classList.add('show');
  const fTag = dcU.faction === 'ger' ? 'de' : (dcU.faction === 'ussr' ? 'ussr' : 'allied');
  if (sightEl.dataset.reticle !== fTag) {
@@ -12765,7 +12784,7 @@ function render3DOverlay(cw, ch) {
  const relPct = dcU.reloadTimer > 0 ? clamp((1 - dcU.reloadTimer / relMax) * 100, 0, 100) : 100;
  const relStr = dcU.reloadTimer > 0 ? `装填 ${dcU.reloadTimer.toFixed(1)}s` : 'READY 就绪';
  const txtEl = document.getElementById('gunner-sight-text');
- if (txtEl) txtEl.textContent = `${dcU.spec.short} | ${sh ? sh.name : ''} (${dcU.ammo[dcU.activeShell] || 0}) | 测距 ${dM}m | ${relStr}`;
+ if (txtEl) txtEl.textContent = `${dcU.spec.short} | ${getShellCn(dcU.activeShell, 'mob')} (${dcU.ammo[dcU.activeShell] || 0}) | 测距 ${dM}m | ${relStr}`;
  const fillEl = document.getElementById('gunner-sight-reload-fill');
  if (fillEl) {
   fillEl.style.width = `${relPct.toFixed(1)}%`;
@@ -13568,7 +13587,6 @@ function updateHUD() {
  }
  const ammoBox = document.getElementById('insp-ammo');
  const keys = ['AP', 'APCR', 'HEAT', 'HE', 'SMOKE'];
- const lbl = { AP: '1:AP', APCR: '2:APCR', HEAT: '3:HEAT', HE: '4:HE', SMOKE: '5:烟雾' };
  ammoBox.innerHTML = '';
  keys.forEach(k =>{
  const s = primary.weapon.shells[k], cnt = primary.ammo[k] || 0;
@@ -13576,7 +13594,8 @@ function updateHUD() {
  const btn = document.createElement('button');
  btn.className = 'ammo-btn' + (primary.activeShell === k ? ' active' : '');
  btn.disabled = cnt <= 0;
- btn.textContent = `${lbl[k]}(${cnt})`;
+ btn.textContent = `${getShellCn(k, 'btn')}(${cnt})`;
+ btn.title = `${getShellCn(k, 'tip')}${s.pen10 ? `｜穿深 ${s.pen10}/${s.pen100 || s.pen10}/${s.pen200 || s.pen100 || s.pen10}mm` : ''}`;
  btn.addEventListener('click', () =>{ SFX.playClick(); selUnits.forEach(u =>u.selectShell(k)); primary.selectShell(k); });
  ammoBox.appendChild(btn);
  });
@@ -13584,7 +13603,7 @@ function updateHUD() {
  const relPct = primary.reloadTimer <= 0 ? 100 : clamp(100 * (1 - primary.reloadTimer / Math.max(0.1, relDen)), 0, 100);
  document.getElementById('insp-reload').style.width = relPct + '%';
  const curS = primary.weapon.shells[primary.activeShell];
- document.getElementById('insp-gun-line').textContent = `${primary.weapon.name} · 射程 ${primary.weapon.rangeM}m` + (curS && curS.pen10 ? ` · 10/100/200m穿深 ${curS.pen10}/${curS.pen100}/${curS.pen200}mm` : '');
+ document.getElementById('insp-gun-line').textContent = `${primary.weapon.name} · 当前:${getShellCn(primary.activeShell, 'mob')} · 射程 ${primary.weapon.rangeM}m` + (curS && curS.pen10 ? ` · 穿深 ${curS.pen10}/${curS.pen100}/${curS.pen200}mm` : '');
  document.getElementById('ord-attack').disabled = false;
  document.getElementById('ord-reverse').disabled = primary.spec.kind === 'infantry';
  document.getElementById('ord-stop').disabled = false;
@@ -13722,7 +13741,7 @@ function enterDirectControl(u) {
  G.dcAimDist = aimDist;
  G.dcAimPitch = -0.04;
  G.dcLastPtr = null;
- u.moveTarget = null; u.path = []; u.waypointQueue = []; u.attackMove = false; u.engTask = null; u.pendingBoardId = null; u.pendingTowGunId = null; u.priorityTargetId = null; u.fireArc = null;
+ u.moveTarget = null; u.path = []; u.waypointQueue = []; u.attackMove = false; u.attackGround = null; u.engTask = null; u.pendingBoardId = null; u.pendingTowGunId = null; u.priorityTargetId = null; u.fireArc = null;
  if (document.pointerLockElement && document.exitPointerLock) { try { document.exitPointerLock(); } catch (_) {} }
  G.mouse.wx = clamp(u.x + Math.cos(G.dcAimYaw) * G.dcAimDist, 24, WORLD_W - 24);
  G.mouse.wy = clamp(u.y + Math.sin(G.dcAimYaw) * G.dcAimDist, 24, WORLD_H - 24);
@@ -13736,7 +13755,9 @@ function exitDirectControl() {
  if (document.pointerLockElement && document.exitPointerLock) { try { document.exitPointerLock(); } catch (_) {} }
  const s = document.getElementById('gunner-sight-overlay'); if (s) s.classList.remove('show');
  document.body.classList.remove('dc-active');
- document.getElementById('dc-banner').classList.remove('show');
+ const _db = document.getElementById('dc-banner'); if (_db) _db.classList.remove('show');
+ ['btn-dc-sight', 'btn-dc-touch-sight'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.remove('active'); });
+ ['btn-dc-deploy', 'btn-dc-touch-deploy', 'btn-dc-coax'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
  updateDCTouchOverlay();
 }
 function cycleDCCamMode() {
@@ -16554,7 +16575,7 @@ function computeDCBallistics(dc, wx, wy) {
  for (const k of ['APCR', 'HEAT', 'AP']) {
  if (k !== dc.activeShell && dc.weapon.shells[k] && (dc.ammo[k] || 0) >0) {
  const altPen = Math.round(getPenetrationAtDist(dc.weapon.shells[k], dM));
- if (altPen >= effArmor * 0.95 && altPen >pen + 12) { recShell = k; recHint = `建议切 ${k}!`; break; }
+ if (altPen >= effArmor * 0.95 && altPen >pen + 12) { recShell = k; recHint = `建议切 ${getShellCn(k, 'mob')}!`; break; }
  }
  }
  }
@@ -16562,7 +16583,7 @@ function computeDCBallistics(dc, wx, wy) {
  color = '#58e366'; verdict = 'inf';
  infoLine = `${dM}m · ${hoverEnemy.spec.name} (软目标)`;
  if (dc.activeShell !== 'HE' && dc.weapon.shells && dc.weapon.shells.HE && (dc.ammo.HE || 0) >0) {
- recShell = 'HE'; recHint = '建议切 HE!';
+ recShell = 'HE'; recHint = '建议切 高爆!';
  }
  }
  const relDen = dc.weapon && dc.weapon.magSize && dc.magLeft === dc.weapon.magSize ? dc.weapon.magReload : dc.effectiveReload();
@@ -16615,12 +16636,12 @@ function renderDCShellStrip() {
  const dc = G.units.find(u =>u.id === G.dcUnitId && u.alive);
  if (!dc || !dc.weapon || !dc.weapon.shells) { strip.innerHTML = ''; return; }
  const b = computeDCBallistics(dc, G.mouse.wx, G.mouse.wy);
- const keys = ['AP', 'APCR', 'HEAT', 'HE'].filter(k =>dc.weapon.shells[k]);
+ const keys = ['AP', 'APCR', 'HEAT', 'HE', 'SMOKE'].filter(k =>dc.weapon.shells[k]);
  strip.innerHTML = keys.map(k =>{
  const cnt = dc.ammo[k] || 0;
  const act = dc.activeShell === k ? 'active' : '';
  const rec = b.recShell === k ? 'rec' : '';
- return `<button type="button" class="dc-shell-pill ${act} ${rec}" data-dc-shell="${k}">${k} (${cnt})</button>`;
+ return `<button type="button" class="dc-shell-pill ${act} ${rec}" data-dc-shell="${k}" title="${getShellCn(k, 'tip')}">${getShellCn(k, 'mob')} (${cnt})</button>`;
  }).join('');
  strip.querySelectorAll('[data-dc-shell]').forEach(btn =>{
  btn.addEventListener('click', e =>{
@@ -16658,7 +16679,7 @@ function updateMobileHUD() {
  if (sideTools) sideTools.classList.toggle('show', G.running && !G.dcUnitId);
  const ammoSub = document.getElementById('mtool-ammo-sub');
  const selFirst = G.units.find(u =>u.alive && G.selectedIds.has(u.id));
- if (ammoSub) ammoSub.textContent = (selFirst && selFirst.activeShell) ? selFirst.activeShell : '主武';
+ if (ammoSub) ammoSub.textContent = (selFirst && selFirst.activeShell) ? getShellCn(selFirst.activeShell, 'short') : '主武';
  const mpBtn = document.getElementById('mtool-pause');
  if (mpBtn) { mpBtn.classList.toggle('active', G.paused); mpBtn.querySelector('span').textContent = G.paused ? '继续' : '暂停'; }
  const strip = document.getElementById('mobile-squad-strip');
@@ -16821,7 +16842,7 @@ function initMobileAndTouchControls() {
  });
  if (switched) {
  const sub = document.getElementById('mtool-ammo-sub');
- if (sub) sub.textContent = switched;
+ if (sub) sub.textContent = getShellCn(switched, 'short');
  SFX.playClick(); updateHUD();
  }
  });
@@ -17806,14 +17827,10 @@ if (document.readyState === 'loading') {
     const coaxBtn = document.getElementById('btn-dc-coax');
     const pcSight = document.getElementById('btn-dc-sight');
     const mbSight = document.getElementById('btn-dc-touch-sight');
-    const sightSvg = document.getElementById('gunner-sight-svg');
-
     if (dcU) {
       const isIndirect = !!(dcU.weapon && dcU.weapon.indirect);
       if (pcSight) pcSight.innerHTML = isIndirect ? (G.dcSight ? '退出曲射 [Shift]' : '曲射视角 [Shift]') : '炮镜 [Shift]';
       if (mbSight) mbSight.innerHTML = isIndirect ? (G.dcSight ? '退出曲射' : '曲射') : '炮镜';
-      if (sightSvg && isIndirect && G.dcSight) sightSvg.style.opacity = '0';
-      else if (sightSvg && G.dcSight) sightSvg.style.opacity = '';
 
       const showDep = !!dcU.isTowable;
       const needDep = dcU.deployState === 'limbered';
@@ -17842,7 +17859,9 @@ if (document.readyState === 'loading') {
 
   // === GATES-OF-HELL STYLE 3D RAYCAST AIM + DUAL RETICLE HUD ===
   window.__wfComputeDCAimRay = function(dc, maxR) {
+    try {
     if (!dc || !G) return;
+    const _terrY = (x, y) => (typeof ENGINE3D !== 'undefined' && ENGINE3D.getTerrainY) ? ENGINE3D.getTerrainY(x, y) : 0;
     G.dcAimTarget = null;
     const r = G._dcCamRay;
     const effMax = Math.max(160, maxR || 800);
@@ -17861,7 +17880,7 @@ if (document.readyState === 'loading') {
       if (!e.alive || e.side === dc.side) continue;
       if (dc.side === 'p1' && !e.spottedByP1 && !G.fullVision) continue;
       const eRad = e.spec.kind === 'infantry' ? 14 : (e.spec.kind === 'tank' ? 24 : 20);
-      const eY = getTerrainY(e.x, e.y) + (e.spec.kind === 'infantry' ? 9 : 13);
+      const eY = _terrY(e.x, e.y) + (e.spec.kind === 'infantry' ? 9 : 13);
       const vx = e.x - r.ox, vy = eY - r.oy, vz = e.y - r.oz;
       const proj = vx * r.dx + vy * r.dy + vz * r.dz;
       if (proj < 35 || proj > bestEnemyT) continue;
@@ -17894,13 +17913,13 @@ if (document.readyState === 'loading') {
           hitZ = clamp(pz, 20, WORLD_H - 20);
           break;
         }
-        const terrY = getTerrainY(px, pz);
+        const terrY = _terrY(px, pz);
         if (py <= terrY) {
           let lo = prevT, hi = t;
           for (let k = 0; k < 5; k++) {
             const mid = (lo + hi) * 0.5;
             const mx = r.ox + r.dx * mid, my = r.oy + r.dy * mid, mz = r.oz + r.dz * mid;
-            if (my <= getTerrainY(mx, mz)) hi = mid; else lo = mid;
+            if (my <= _terrY(mx, mz)) hi = mid; else lo = mid;
           }
           const ft = (lo + hi) * 0.5;
           hitX = clamp(r.ox + r.dx * ft, 20, WORLD_W - 20);
@@ -17920,11 +17939,13 @@ if (document.readyState === 'loading') {
       G.mouse.wx = clamp(dc.x + Math.cos(G.dcAimYaw) * effMax, 20, WORLD_W - 20);
       G.mouse.wy = clamp(dc.y + Math.sin(G.dcAimYaw) * effMax, 20, WORLD_H - 20);
     }
+    } catch (_) {}
   };
 
   // Gates-of-Hell Free-Cursor 3D Target & Ground Picker for 3rd-Person Direct Control
   window.__wfPickDCCursorWorld = function(sx, sy, dc, maxR) {
-    if (!dc || !G) return;
+    try {
+    if (!dc || !G || !Number.isFinite(sx) || !Number.isFinite(sy)) return;
     const effMax = Math.max(160, maxR || 800);
     // 1. Check screen-space magnetic lock onto spotted alive enemy units under cursor (radius 28px)
     let bestE = null, bestD = 28;
@@ -17959,6 +17980,7 @@ if (document.readyState === 'loading') {
       G.mouse.wx = clamp(dc.x + Math.cos(G.dcAimYaw) * G.dcAimDist, 20, WORLD_W - 20);
       G.mouse.wy = clamp(dc.y + Math.sin(G.dcAimYaw) * G.dcAimDist, 20, WORLD_H - 20);
     }
+    } catch (_) {}
   };
   document.addEventListener('pointerlockchange', () => {
     G._dcLockIgnoreUntil = performance.now() + 180;
@@ -18002,7 +18024,11 @@ if (document.readyState === 'loading') {
   }
   function drawBallisticOverlay() {
     requestAnimationFrame(drawBallisticOverlay);
-    if (typeof G === 'undefined' || !G.running) return;
+    try {
+    if (typeof G === 'undefined' || !G.running) {
+      if (overlayCvs.width && overlayCvs.height) octx.clearRect(0, 0, overlayCvs.width, overlayCvs.height);
+      return;
+    }
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const cw = window.innerWidth, ch = window.innerHeight;
     if (overlayCvs.width !== Math.round(cw * dpr) || overlayCvs.height !== Math.round(ch * dpr)) {
@@ -18102,6 +18128,7 @@ if (document.readyState === 'loading') {
         octx.restore();
       }
     }
+    } catch (_) {}
   }
   requestAnimationFrame(drawBallisticOverlay);
 })();
