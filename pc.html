@@ -8724,10 +8724,14 @@ function updateUnit(u, dt) {
   G.dcAimDist = clamp(dist(u.x, u.y, G.mouse.wx, G.mouse.wy), (u.weapon.minRangeM || 20) * PIXELS_PER_METER, _maxR);
   G.dcAimYaw = Math.atan2(G.mouse.wy - u.y, G.mouse.wx - u.x);
  } else {
-  const _pitchSpan = (u.weapon && u.weapon.indirect) ? _maxR * 0.85 : 900;
-  G.dcAimDist = clamp((u.weapon && u.weapon.indirect ? _maxR * 0.45 : 240) + (G.dcAimPitch || 0.03) * _pitchSpan, 65, _maxR);
-  G.mouse.wx = clamp(u.x + Math.cos(G.dcAimYaw) * G.dcAimDist, 20, WORLD_W - 20);
-  G.mouse.wy = clamp(u.y + Math.sin(G.dcAimYaw) * G.dcAimDist, 20, WORLD_H - 20);
+  if (typeof window.__wfComputeDCAimRay === 'function') {
+   window.__wfComputeDCAimRay(u, _maxR);
+  } else {
+   const _pitchSpan = (u.weapon && u.weapon.indirect) ? _maxR * 0.85 : _maxR;
+   G.dcAimDist = clamp(280 + (G.dcAimPitch || -0.05) * _pitchSpan, 55, _maxR);
+   G.mouse.wx = clamp(u.x + Math.cos(G.dcAimYaw) * G.dcAimDist, 20, WORLD_W - 20);
+   G.mouse.wy = clamp(u.y + Math.sin(G.dcAimYaw) * G.dcAimDist, 20, WORLD_H - 20);
+  }
   G.mouse.sx = (canvas.clientWidth || window.innerWidth) * 0.5; G.mouse.sy = (canvas.clientHeight || window.innerHeight) * 0.5;
  }
  if (G.mouse.leftDown || G.touchFire) fireMainWeapon(u, G.mouse.wx, G.mouse.wy);
@@ -11698,8 +11702,8 @@ const ENGINE3D = (() =>{
  shY = (Math.random() - 0.5) * camShake * 0.9;
  camShake *= 0.84;
  } else camShake = 0;
- const aimP = clamp((typeof G.dcAimPitch === 'number' && !isNaN(G.dcAimPitch)) ? G.dcAimPitch : 0.03, -0.24, 0.36);
- const fwdLen = Math.max(220, aimD);
+ const aimP = clamp((typeof G.dcAimPitch === 'number' && !isNaN(G.dcAimPitch)) ? G.dcAimPitch : -0.05, -0.42, 0.52);
+ const fwdLen = 360;
  const fx = Math.cos(aimP) * Math.cos(aimA), fy = Math.sin(aimP), fz = Math.cos(aimP) * Math.sin(aimA);
  if (G.dcSight && dcUnit.weapon && dcUnit.weapon.indirect) {
  // Stable elevated artillery observer camera: avoids mouse-to-ground feedback jitter so player can click/drag exact impact points!
@@ -11723,10 +11727,11 @@ const ENGINE3D = (() =>{
  camera.fov = 24; camera.updateProjectionMatrix();
  camera.position.set(camX, camY, camZ);
  camera.lookAt(camX + fx * fwdLen, camY + fy * fwdLen, camZ + fz * fwdLen);
+ G._dcCamRay = { ox: camX, oy: camY, oz: camZ, dx: fx, dy: fy, dz: fz };
  } else {
  const isInf = dcUnit.spec.kind === 'infantry';
- const backDist = isInf ? 76 : 144;
- const camH = isInf ? 38 : 68;
+ const backDist = isInf ? 72 : 136;
+ const camH = isInf ? 34 : 56;
  const shoulder = isInf ? 10 : 0;
  const sideX = -Math.sin(aimA) * shoulder, sideZ = Math.cos(aimA) * shoulder;
  camera.fov = isInf ? 52 : 50; camera.updateProjectionMatrix();
@@ -11734,7 +11739,8 @@ const ENGINE3D = (() =>{
  const camZ = clamp(dcUnit.y - Math.sin(aimA) * backDist + sideZ, 10, WORLD_H - 10);
  const camY = Math.max(ty + camH, getTerrainY(camX, camZ) + 18) + shY;
  camera.position.set(camX, camY, camZ);
- camera.lookAt(dcUnit.x + fx * fwdLen, camY + fy * (fwdLen * 0.9) - (isInf ? 22 : 34), dcUnit.y + fz * fwdLen);
+ camera.lookAt(camX + fx * fwdLen, camY + fy * fwdLen, camZ + fz * fwdLen);
+ G._dcCamRay = { ox: camX, oy: camY, oz: camZ, dx: fx, dy: fy, dz: fz };
  }
  camera.updateMatrixWorld();
  return;
@@ -13640,7 +13646,7 @@ function enterDirectControl(u) {
  const aimDist = clamp((u.weapon && u.weapon.rangeM ? u.weapon.rangeM * PIXELS_PER_METER * 0.45 : 220), 65, 320);
  G.dcAimYaw = Number.isFinite(u.turretAngle) ? u.turretAngle : (Number.isFinite(u.angle) ? u.angle : 0);
  G.dcAimDist = aimDist;
- G.dcAimPitch = 0.03;
+ G.dcAimPitch = -0.05;
  G.dcLastPtr = null;
  u.moveTarget = null; u.path = []; u.waypointQueue = []; u.attackMove = false; u.engTask = null; u.pendingBoardId = null; u.pendingTowGunId = null; u.priorityTargetId = null; u.fireArc = null;
  if (!G.touchUI && canvas && canvas.requestPointerLock) { try { canvas.requestPointerLock(); } catch (_) {} }
@@ -13883,12 +13889,10 @@ canvas.addEventListener('pointermove', e =>{
  G.dcLastPtr = { x: e.clientX, y: e.clientY };
  const maxR = Math.max(120, ((dc.weapon && dc.weapon.rangeM) || 180) * PIXELS_PER_METER);
  const sMult = (G.settings && G.settings.dcSens) || 1.0;
- const yawSens = (G.dcSight ? 0.0018 : 0.0040) * sMult, pitchSens = (G.dcSight ? 0.0014 : 0.0028) * sMult;
+ const yawSens = (G.dcSight ? 0.0017 : 0.0038) * sMult, pitchSens = (G.dcSight ? 0.0015 : 0.0034) * sMult;
  G.dcAimYaw = normAngle((typeof G.dcAimYaw === 'number' ? G.dcAimYaw : dc.turretAngle) + dx * yawSens);
- G.dcAimPitch = clamp((typeof G.dcAimPitch === 'number' ? G.dcAimPitch : 0.03) - dy * pitchSens, -0.24, 0.36);
- G.dcAimDist = clamp(240 + G.dcAimPitch * 900, 65, maxR);
- G.mouse.wx = clamp(dc.x + Math.cos(G.dcAimYaw) * G.dcAimDist, 20, WORLD_W - 20);
- G.mouse.wy = clamp(dc.y + Math.sin(G.dcAimYaw) * G.dcAimDist, 20, WORLD_H - 20);
+ G.dcAimPitch = clamp((typeof G.dcAimPitch === 'number' ? G.dcAimPitch : -0.05) - dy * pitchSens, -0.42, 0.52);
+ if (typeof window.__wfComputeDCAimRay === 'function') window.__wfComputeDCAimRay(dc, maxR);
  G.mouse.sx = (canvas.clientWidth || window.innerWidth) * 0.5; G.mouse.sy = (canvas.clientHeight || window.innerHeight) * 0.5;
  return;
  }
@@ -16265,12 +16269,13 @@ function startBattle(p1F, p2F, mapId, aiDiff, sandbox, customRosters = null) {
   if (placed.length) {
    for (const pu of placed) {
     if (!UNIT_TYPES[pu.unitId]) continue;
-    const uNew = createUnit(pu.unitId, pu.side, clamp(pu.x, 40, WORLD_W - 40), clamp(pu.y, 40, WORLD_H - 40), pu.angle != null ? pu.angle : (pu.side === 'p1' ? 0 : Math.PI));
-    if (pu.immobile) {
-     uNew.immobile = true;
-     if (uNew.isTowable) { uNew.deployState = 'deployed'; uNew.deployTimer = 0; }
+    const spawnedList = spawnUnit(pu.unitId, pu.side, clamp(pu.x, 40, WORLD_W - 40), clamp(pu.y, 40, WORLD_H - 40), pu.angle != null ? pu.angle : (pu.side === 'p1' ? 0 : Math.PI));
+    if (pu.immobile && Array.isArray(spawnedList)) {
+     for (const uNew of spawnedList) {
+      uNew.immobile = true;
+      if (uNew.isTowable) { uNew.deployState = 'deployed'; uNew.deployTimer = 0; }
+     }
     }
-    G.units.push(uNew);
    }
    addLog(`自设战场已部署 ${placed.length} 支地图预设部队`, 'info');
   }
@@ -16751,13 +16756,11 @@ function initMobileAndTouchControls() {
  if (!dc) return;
  const maxR = Math.max(120, ((dc.weapon && dc.weapon.rangeM) || 180) * PIXELS_PER_METER);
  const sMult = (G.settings && G.settings.dcSens) || 1.0;
- const yawSens = (G.dcSight ? 0.0022 : 0.0048) * sMult;
- const pitchSens = (G.dcSight ? 0.0016 : 0.0032) * sMult;
+ const yawSens = (G.dcSight ? 0.0020 : 0.0046) * sMult;
+ const pitchSens = (G.dcSight ? 0.0018 : 0.0038) * sMult;
  G.dcAimYaw = normAngle((typeof G.dcAimYaw === 'number' ? G.dcAimYaw : dc.turretAngle) + dx * yawSens);
- G.dcAimPitch = clamp((typeof G.dcAimPitch === 'number' ? G.dcAimPitch : 0.03) - dy * pitchSens, -0.24, 0.36);
- G.dcAimDist = clamp(240 + G.dcAimPitch * 900, 65, maxR);
- G.mouse.wx = clamp(dc.x + Math.cos(G.dcAimYaw) * G.dcAimDist, 20, WORLD_W - 20);
- G.mouse.wy = clamp(dc.y + Math.sin(G.dcAimYaw) * G.dcAimDist, 20, WORLD_H - 20);
+ G.dcAimPitch = clamp((typeof G.dcAimPitch === 'number' ? G.dcAimPitch : -0.05) - dy * pitchSens, -0.42, 0.52);
+ if (typeof window.__wfComputeDCAimRay === 'function') window.__wfComputeDCAimRay(dc, maxR);
  const pr = dcProjectAim(G.mouse.wx, G.mouse.wy);
  G.mouse.sx = pr.x; G.mouse.sy = pr.y;
  };
@@ -17693,6 +17696,102 @@ if (document.readyState === 'loading') {
     }
   }, 120);
 
+
+  // === GATES-OF-HELL STYLE 3D RAYCAST AIM + DUAL RETICLE HUD ===
+  window.__wfComputeDCAimRay = function(dc, maxR) {
+    if (!dc || !G) return;
+    G.dcAimTarget = null;
+    const r = G._dcCamRay;
+    const effMax = Math.max(160, maxR || 800);
+    if (!r || !Number.isFinite(r.dx)) {
+      const fallbackD = clamp(280 + (G.dcAimPitch || -0.05) * effMax, 55, effMax);
+      G.dcAimDist = fallbackD;
+      G.mouse.wx = clamp(dc.x + Math.cos(G.dcAimYaw) * fallbackD, 20, WORLD_W - 20);
+      G.mouse.wy = clamp(dc.y + Math.sin(G.dcAimYaw) * fallbackD, 20, WORLD_H - 20);
+      return;
+    }
+    const maxRayT = effMax * 1.25 + 180;
+    // Pass 1: Fast pure-math ray-sphere hit test against alive enemy units (exact lock on enemy tank/gun/infantry!)
+    let bestEnemy = null, bestEnemyT = maxRayT, bestHitX = 0, bestHitZ = 0;
+    for (let i = 0; i < G.units.length; i++) {
+      const e = G.units[i];
+      if (!e.alive || e.side === dc.side) continue;
+      if (dc.side === 'p1' && !e.spottedByP1 && !G.fullVision) continue;
+      const eRad = e.spec.kind === 'infantry' ? 14 : (e.spec.kind === 'tank' ? 24 : 20);
+      const eY = getTerrainY(e.x, e.y) + (e.spec.kind === 'infantry' ? 9 : 13);
+      const vx = e.x - r.ox, vy = eY - r.oy, vz = e.y - r.oz;
+      const proj = vx * r.dx + vy * r.dy + vz * r.dz;
+      if (proj < 35 || proj > bestEnemyT) continue;
+      const d2 = (vx * vx + vy * vy + vz * vz) - proj * proj;
+      if (d2 <= eRad * eRad) {
+        bestEnemyT = proj;
+        bestEnemy = e;
+        bestHitX = e.x;
+        bestHitZ = e.y;
+      }
+    }
+    if (bestEnemy) {
+      G.dcAimTarget = bestEnemy;
+      G.mouse.wx = clamp(bestHitX, 20, WORLD_W - 20);
+      G.mouse.wy = clamp(bestHitZ, 20, WORLD_H - 20);
+      G.dcAimDist = clamp(dist(dc.x, dc.y, G.mouse.wx, G.mouse.wy), 40, effMax);
+      return;
+    }
+    // Pass 2: Fast ray-terrain intersection (24-step coarse march + 4-step binary refinement, zero Three.js Raycaster overhead)
+    let hitX = null, hitZ = null;
+    if (r.dy < -0.015) {
+      let prevT = 30;
+      const step = Math.max(24, maxRayT / 28);
+      for (let t = 50; t <= maxRayT; t += step) {
+        const px = r.ox + r.dx * t;
+        const py = r.oy + r.dy * t;
+        const pz = r.oz + r.dz * t;
+        if (px < 15 || px > WORLD_W - 15 || pz < 15 || pz > WORLD_H - 15) {
+          hitX = clamp(px, 20, WORLD_W - 20);
+          hitZ = clamp(pz, 20, WORLD_H - 20);
+          break;
+        }
+        const terrY = getTerrainY(px, pz);
+        if (py <= terrY) {
+          let lo = prevT, hi = t;
+          for (let k = 0; k < 5; k++) {
+            const mid = (lo + hi) * 0.5;
+            const mx = r.ox + r.dx * mid, my = r.oy + r.dy * mid, mz = r.oz + r.dz * mid;
+            if (my <= getTerrainY(mx, mz)) hi = mid; else lo = mid;
+          }
+          const ft = (lo + hi) * 0.5;
+          hitX = clamp(r.ox + r.dx * ft, 20, WORLD_W - 20);
+          hitZ = clamp(r.oz + r.dz * ft, 20, WORLD_H - 20);
+          break;
+        }
+        prevT = t;
+      }
+    }
+    if (hitX !== null && hitZ !== null) {
+      G.mouse.wx = hitX;
+      G.mouse.wy = hitZ;
+      G.dcAimDist = clamp(dist(dc.x, dc.y, hitX, hitZ), 40, effMax);
+    } else {
+      // Aiming near or above horizon: project cleanly to max effective weapon range along yaw
+      G.dcAimDist = effMax;
+      G.mouse.wx = clamp(dc.x + Math.cos(G.dcAimYaw) * effMax, 20, WORLD_W - 20);
+      G.mouse.wy = clamp(dc.y + Math.sin(G.dcAimYaw) * effMax, 20, WORLD_H - 20);
+    }
+  };
+
+  // Auto re-acquire pointer lock on canvas left-click during PC Direct Control (except overhead mortar sight)
+  const mainCvsEl = document.getElementById('game-canvas');
+  if (mainCvsEl) {
+    mainCvsEl.addEventListener('pointerdown', ev => {
+      if (ev.button !== 0 || G.touchUI || !G.dcUnitId) return;
+      const dc = G.units.find(u => u.id === G.dcUnitId && u.alive);
+      if (dc && G.dcSight && dc.weapon && dc.weapon.indirect) return;
+      if (document.pointerLockElement !== mainCvsEl && mainCvsEl.requestPointerLock) {
+        try { mainCvsEl.requestPointerLock(); } catch (_) {}
+      }
+    });
+  }
+
   // 1 & 3. Lightweight Canvas Overlay for Mortar Overhead Curved-Trajectory Preview + Range Rings + Active Barrage Ground Markers
   let overlayCvs = document.getElementById('wf-ballistic-overlay');
   if (!overlayCvs) {
@@ -17758,6 +17857,97 @@ if (document.readyState === 'loading') {
       octx.font = 'bold 11px monospace'; octx.fillStyle = '#ffb578'; octx.textAlign = 'center';
       octx.fillText('轰击点', p.x, p.y - 24);
       octx.restore();
+    }
+
+    // Draw Gates-of-Hell style Dual-Reticle HUD for Direct Control (direct-fire 3rd-person & gunner sight)
+    if (G.dcUnitId) {
+      const dc = G.units.find(u => u.id === G.dcUnitId && u.alive);
+      const isOverheadMortar = !!(dc && G.dcSight && dc.weapon && dc.weapon.indirect);
+      if (dc && !isOverheadMortar) {
+        const cx = cw * 0.5, cy = ch * 0.5;
+        const aimD = Math.max(40, G.dcAimDist || 220);
+        const aimM = Math.round(aimD / PIXELS_PER_METER);
+        const maxM = (dc.weapon && dc.weapon.rangeM) || 180;
+        const inRange = aimM <= maxM + 2;
+        const angErr = Math.abs(normAngle((dc.turretAngle || 0) - (G.dcAimYaw || 0)));
+        const converged = angErr < 0.032;
+        const needDeploy = !!(dc.isTowable && dc.deployState !== 'deployed');
+        const reloading = dc.reloadTimer > 0.05;
+
+        // 1. Center Player Intent Crosshair (skip duplicate lines in optical gunner sight which already has SVG reticle)
+        octx.save();
+        if (!G.dcSight) {
+          octx.strokeStyle = 'rgba(246, 232, 196, 0.88)';
+          octx.lineWidth = 1.5;
+          octx.beginPath();
+          octx.moveTo(cx - 14, cy); octx.lineTo(cx - 5, cy);
+          octx.moveTo(cx + 5, cy);  octx.lineTo(cx + 14, cy);
+          octx.moveTo(cx, cy - 14); octx.lineTo(cx, cy - 5);
+          octx.moveTo(cx, cy + 5);  octx.lineTo(cx, cy + 14);
+          octx.stroke();
+          octx.fillStyle = '#ffe599';
+          octx.beginPath(); octx.arc(cx, cy, 1.8, 0, Math.PI * 2); octx.fill();
+        }
+
+        // 2. Real Gun Barrel Projected Circle (slews toward center crosshair as turret turns)
+        const bx = clamp(dc.x + Math.cos(dc.turretAngle) * aimD, 20, WORLD_W - 20);
+        const by = clamp(dc.y + Math.sin(dc.turretAngle) * aimD, 20, WORLD_H - 20);
+        const bz = dc.spec.kind === 'infantry' ? 9 : 13;
+        const bPt = worldToScreenAny(bx, by, bz);
+        const gx = (bPt && Number.isFinite(bPt.x)) ? clamp(bPt.x, 24, cw - 24) : cx;
+        const gy = (bPt && Number.isFinite(bPt.y)) ? clamp(bPt.y, 24, ch - 24) : cy;
+
+        // Determine penetration / readiness color
+        let ringCol = converged ? '#8be297' : '#f3c969';
+        let penTag = '';
+        if (needDeploy) { ringCol = '#ff9b54'; penTag = '未架设 [U]'; }
+        else if (!inRange) { ringCol = '#ff6b6b'; penTag = '超射程'; }
+        else if (G.dcAimTarget && G.dcAimTarget.alive && dc.weapon) {
+          const tgt = G.dcAimTarget;
+          const shell = dc.weapon.shells && dc.weapon.shells[dc.activeShell];
+          if (tgt.spec.armor && shell && typeof shell.pen10 === 'number') {
+            const pen10 = shell.pen10 || 0, pen100 = shell.pen100 || pen10;
+            const estPen = Math.max(0, pen10 + (pen100 - pen10) * Math.min(2.2, aimM / 100));
+            const effArm = tgt.spec.armor.front || 10;
+            if (estPen >= effArm * 1.15) { ringCol = '#7ef28d'; penTag = `可击穿 · ${tgt.spec.short || tgt.spec.name}`; }
+            else if (estPen >= effArm * 0.78) { ringCol = '#f7cf6a'; penTag = `可能跳弹 · ${tgt.spec.short || tgt.spec.name}`; }
+            else { ringCol = '#ff6b6b'; penTag = `难以击穿 · ${tgt.spec.short || tgt.spec.name}`; }
+          } else {
+            ringCol = '#7ef28d';
+            penTag = tgt.spec.short || tgt.spec.name;
+          }
+        }
+
+        const ringR = G.dcSight ? 16 : 13;
+        octx.strokeStyle = ringCol;
+        octx.lineWidth = converged ? 2.0 : 1.7;
+        octx.setLineDash(converged ? [] : [4, 3]);
+        octx.beginPath(); octx.arc(gx, gy, ringR, 0, Math.PI * 2); octx.stroke();
+        octx.setLineDash([]);
+
+        // Reload progress arc on the barrel ring
+        if (reloading) {
+          const fullR = Math.max(0.1, dc.effectiveReload ? dc.effectiveReload() : (dc.weapon ? dc.weapon.reload : 4));
+          const frac = clamp(1 - dc.reloadTimer / fullR, 0, 1);
+          octx.strokeStyle = '#ff7b5c';
+          octx.lineWidth = 2.6;
+          octx.beginPath();
+          octx.arc(gx, gy, ringR + 4, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac);
+          octx.stroke();
+        }
+
+        // Crisp tactical range + target readout below center crosshair
+        const statusStr = penTag ? `${aimM}m · ${penTag}` : (reloading ? `${aimM}m · 装填 ${dc.reloadTimer.toFixed(1)}s` : `${aimM}m / ${maxM}m`);
+        octx.font = 'bold 11.5px monospace';
+        const tw = octx.measureText(statusStr).width;
+        const ly = cy + (G.dcSight ? 34 : 28);
+        octx.fillStyle = 'rgba(16, 14, 11, 0.76)';
+        octx.fillRect(cx - tw * 0.5 - 7, ly - 12, tw + 14, 17);
+        octx.fillStyle = ringCol;
+        octx.textAlign = 'center';
+        octx.fillText(statusStr, cx, ly);
+        octx.restore();
+      }
     }
 
     // Draw Mortar / Indirect-Fire Overhead Curved Trajectory Preview + Range Rings when dcSight is active!
