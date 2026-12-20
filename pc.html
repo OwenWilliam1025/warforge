@@ -2574,6 +2574,366 @@ body.touch-ui.dc-active #minimap-panel {
 
 /* === UI AUDIT HOTFIX 5: PC & MOBILE OVERLAP / CLIPPING / CONTRAST POLISH === */
 /* 1. Hide PC deploy button inside #dc-banner on touch-ui (mobile uses #btn-dc-touch-deploy) */
+/* === WARFORGE CUSTOM BATTLEFIELD & FORCE BUILDER DOSSIER REDESIGN === */
+#page-map-editor {
+  overflow-x: hidden !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+#page-map-editor *, #page-map-editor *::before, #page-map-editor *::after {
+  box-sizing: border-box;
+}
+#page-map-editor .me-topbar {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center;
+  gap: 8px 12px !important;
+  padding: 9px 11px !important;
+  max-width: 100% !important;
+  overflow-x: hidden !important;
+}
+#page-map-editor .me-topbar label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  white-space: nowrap;
+  max-width: 100%;
+}
+#page-map-editor .me-deploy-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  padding: 7px 10px;
+  background: linear-gradient(180deg, rgba(32,27,22,0.96), rgba(22,19,15,0.96));
+  border: 1px solid #8a6d43;
+  border-left: 4px solid #b53428;
+  border-radius: 3px;
+  color: #efe2c6;
+  font-size: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.35);
+}
+#page-map-editor .me-deploy-banner .me-dep-status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+#page-map-editor .me-deploy-banner .me-dep-pill {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 2px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  border: 1px solid #9b7c4d;
+  background: #2b2319;
+  color: #f3d796;
+}
+#page-map-editor .me-deploy-banner .me-dep-pill.p1 {
+  background: #1f3b24; border-color: #6bc478; color: #bdf5c3;
+}
+#page-map-editor .me-deploy-banner .me-dep-pill.p2 {
+  background: #471d1a; border-color: #d96b62; color: #ffd1cc;
+}
+#page-map-editor .me-deploy-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#page-map-editor .me-deploy-actions .btn {
+  padding: 4px 9px !important;
+  font-size: 11px !important;
+  min-height: 28px;
+}
+/* Force Builder Section: Archival Dossier Folder Styling */
+#cb-panel-forces {
+  max-width: 100% !important;
+  overflow-x: hidden !important;
+  margin-top: 14px !important;
+}
+.cb-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 6px 10px;
+  background: rgba(24, 20, 16, 0.88);
+  border: 1px solid rgba(138, 109, 67, 0.55);
+  border-left: 4px solid #9e241b;
+  border-radius: 3px;
+}
+.cb-section-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #efe2c6;
+  letter-spacing: 1px;
+}
+.cb-section-sub {
+  font-size: 11px;
+  color: #c8b896;
+}
+.cb-mobile-side-tabs {
+  display: none;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.cb-side-tab-btn {
+  padding: 8px 10px;
+  border-radius: 3px;
+  border: 1px solid #6b583e;
+  background: #231e18;
+  color: #c7b89c;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  transition: all 0.14s;
+}
+.cb-side-tab-btn.active[data-side-tab="p1"] {
+  background: #1f3923;
+  border-color: #77c97f;
+  color: #dff8e2;
+  box-shadow: inset 0 -2px 0 #77c97f;
+}
+.cb-side-tab-btn.active[data-side-tab="p2"] {
+  background: #461d1a;
+  border-color: #df6c62;
+  color: #ffe0dc;
+  box-shadow: inset 0 -2px 0 #df6c62;
+}
+#page-map-editor .cb-force-grid {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+  gap: 12px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+#page-map-editor .cb-side-box {
+  background: rgba(24, 21, 17, 0.92) !important;
+  border: 1px solid rgba(138, 109, 67, 0.52) !important;
+  border-radius: 4px !important;
+  padding: 10px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  overflow: hidden !important;
+}
+#page-map-editor .cb-side-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  padding-bottom: 6px;
+  border-bottom: 1px dashed rgba(154, 126, 82, 0.35);
+}
+#page-map-editor .cb-roster-chips {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 5px !important;
+  min-height: 36px;
+  max-height: 82px;
+  overflow-y: auto;
+  overflow-x: hidden !important;
+  background: rgba(14, 12, 10, 0.78) !important;
+  border: 1px solid rgba(110, 88, 56, 0.45) !important;
+  border-radius: 3px !important;
+  padding: 5px !important;
+}
+#page-map-editor .cb-chip {
+  background: #2b251c !important;
+  border: 1px solid #6f5b3f !important;
+  color: #efe2c6 !important;
+  border-radius: 3px !important;
+  padding: 3px 7px !important;
+  font-size: 11px !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+#page-map-editor .cb-chip.wf-chip-selected {
+  border-color: #f0c056 !important;
+  background: #3d311c !important;
+  color: #fff3cf !important;
+}
+#page-map-editor .cb-chip .cb-chip-x {
+  color: #ff9b90;
+  font-weight: 800;
+  padding: 0 2px;
+}
+#page-map-editor .cb-cat-row {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 5px !important;
+  overflow-x: hidden !important;
+}
+#page-map-editor .cb-cat-btn {
+  padding: 4px 9px !important;
+  font-size: 11.5px !important;
+  border-radius: 3px !important;
+  background: #1d1a15 !important;
+  border: 1px solid #534532 !important;
+  color: #c8b89b !important;
+}
+#page-map-editor .cb-cat-btn.active {
+  background: #3c2f1b !important;
+  border-color: #dfa94a !important;
+  color: #ffe8ad !important;
+  font-weight: 800;
+}
+#page-map-editor .cb-unit-list {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(146px, 1fr)) !important;
+  gap: 7px !important;
+  max-height: 256px !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  padding: 3px 2px !important;
+  width: 100% !important;
+}
+#page-map-editor .cb-unit-btn {
+  position: relative;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  gap: 4px;
+  padding: 8px 9px !important;
+  min-height: 62px;
+  text-align: left !important;
+  background: linear-gradient(180deg, #27221b, #1d1914) !important;
+  border: 1px solid #594934 !important;
+  border-radius: 3px !important;
+  color: #efe2c6 !important;
+  cursor: pointer;
+  transition: border-color 0.14s, background 0.14s, transform 0.1s;
+  min-width: 0 !important;
+  overflow: hidden;
+}
+#page-map-editor .cb-unit-btn:hover {
+  border-color: #c99a45 !important;
+  background: linear-gradient(180deg, #322a1e, #241e16) !important;
+}
+#page-map-editor .cb-unit-btn.wf-deploy-selected {
+  border: 1.5px solid #f0c056 !important;
+  background: linear-gradient(180deg, #3f3119, #2b2214) !important;
+  box-shadow: 0 0 0 1px rgba(240, 192, 86, 0.35), inset 0 0 12px rgba(240, 192, 86, 0.12);
+}
+#page-map-editor .cb-unit-btn .u-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px;
+  width: 100%;
+}
+#page-map-editor .cb-unit-btn strong {
+  font-size: 12px;
+  color: #f5ead2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#page-map-editor .cb-unit-btn .u-cost {
+  float: none !important;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #e8be63;
+  flex-shrink: 0;
+}
+#page-map-editor .cb-unit-btn .u-sub {
+  font-size: 10px;
+  color: #b5a68a;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: normal !important;
+}
+#page-map-editor .cb-unit-btn .u-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin-top: 2px;
+}
+#page-map-editor .cb-unit-btn .u-tag {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #9dc78d;
+  letter-spacing: 0.3px;
+}
+#page-map-editor .cb-unit-btn.wf-deploy-selected .u-tag {
+  color: #ffe08a;
+}
+#page-map-editor .cb-unit-btn .u-add-roster {
+  font-size: 9.5px;
+  padding: 1px 6px;
+  border-radius: 2px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(168,142,98,0.45);
+  color: #dfd0b2;
+  cursor: pointer;
+}
+#page-map-editor .cb-unit-btn .u-add-roster:hover {
+  background: #4c3b22;
+  border-color: #e6ba62;
+  color: #fff2cc;
+}
+/* Mobile & Narrow Viewport: Zero Crowding, Zero Horizontal Overflow */
+@media (max-width: 920px), (hover: none) and (pointer: coarse) {
+  #page-map-editor .me-layout {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+  #page-map-editor .me-tool-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 5px !important;
+  }
+  #page-map-editor .me-tool-btn {
+    padding: 7px 5px !important;
+    font-size: 11px !important;
+    text-align: center !important;
+  }
+  #page-map-editor #me-canvas {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+  }
+  .cb-mobile-side-tabs {
+    display: grid !important;
+  }
+  #page-map-editor .cb-force-grid {
+    grid-template-columns: 1fr !important;
+  }
+  #page-map-editor .cb-side-box[data-cb-side] {
+    display: none !important;
+  }
+  #page-map-editor .cb-side-box[data-cb-side].cb-mobile-active {
+    display: flex !important;
+  }
+  #page-map-editor .cb-unit-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    max-height: 280px !important;
+    gap: 7px !important;
+  }
+  #page-map-editor .me-footer-ctrl {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 6px 10px !important;
+  }
+}
 /* === WARFORGE 8-UPGRADE HUD STYLES === */
 @keyframes wfDeployPulse {
   0%, 100% { box-shadow: 0 0 0 0 rgba(235, 168, 52, 0.75); border-color: #f0b44c; }
@@ -3683,6 +4043,17 @@ body.touch-ui #inspector-panel {
  </div>
  </div>
  <div class="me-canvas-col">
+ <div class="me-deploy-banner" id="me-deploy-banner">
+  <div class="me-dep-status">
+   <span class="me-dep-pill" id="me-dep-pill">地形模式</span>
+   <span id="me-dep-text">点击下方部队卡片即可选定并点图放置，拖动已放兵种可直接移动</span>
+  </div>
+  <div class="me-deploy-actions">
+   <button type="button" class="btn" id="me-quick-rotate" title="将当前选中/待部署兵种旋转 45°">朝向 ↻</button>
+   <button type="button" class="btn" id="me-quick-immobile" title="切换当前选中/待部署兵种原地固守">固守: 关</button>
+   <button type="button" class="btn" id="me-quick-del-unit" style="display:none;color:#ff9b90;border-color:#a84840;">删此兵</button>
+  </div>
+ </div>
  <div class="me-canvas-wrap">
  <canvas id="me-canvas" width="920" height="520"></canvas>
  </div>
@@ -3694,9 +4065,16 @@ body.touch-ui #inspector-panel {
  </div>
  </div>
  <div class="cb-panel active" id="cb-panel-forces" style="margin-top:12px;">
- <div style="font-size:12px;font-weight:800;color:#d6cbb2;letter-spacing:1px;margin-bottom:6px;border-left:3px solid #9e241b;padding-left:8px;">双方参战部队编成</div>
+ <div class="cb-section-header">
+  <div class="cb-section-title">双方参战部队 · 点选兵种直接放上地图</div>
+  <div class="cb-section-sub">点击兵种卡片 → 点地图放置 / 拖动移位；点「+出生点」加入常规编队</div>
+ </div>
+ <div class="cb-mobile-side-tabs" id="cb-mobile-side-tabs">
+  <button type="button" class="cb-side-tab-btn active" data-side-tab="p1">己方部队 (P1)</button>
+  <button type="button" class="cb-side-tab-btn" data-side-tab="p2">敌方部队 (P2)</button>
+ </div>
  <div class="cb-force-grid">
- <div class="cb-side-box">
+ <div class="cb-side-box cb-mobile-active" data-cb-side="p1">
  <div class="cb-side-head" style="color:#8ce899;">
  <span>[苏] 己方部队 (P1)</span>
  <select id="me-p1" style="background:#141914;color:#e8efe2;border:1px solid #3f4e3b;border-radius:4px;padding:3px 6px;font-size:11.5px;">
@@ -3724,7 +4102,7 @@ body.touch-ui #inspector-panel {
  </div>
  <div class="cb-unit-list" id="cb-p1-list"></div>
  </div>
- <div class="cb-side-box">
+ <div class="cb-side-box" data-cb-side="p2">
  <div class="cb-side-head" style="color:#ff9a90;">
  <span>[德] 敌方部队 (P2)</span>
  <select id="me-p2" style="background:#141914;color:#e8efe2;border:1px solid #3f4e3b;border-radius:4px;padding:3px 6px;font-size:11.5px;">
@@ -14577,20 +14955,37 @@ function renderMapEditorCanvas() {
  ctx.setLineDash([]);
  }
  if (c.placedUnits && c.placedUnits.length) {
- for (const pu of c.placedUnits) {
+ c.placedUnits.forEach((pu, idx) => {
   const px = pu.x * sx, py = pu.y * sy;
   const spec = UNIT_TYPES[pu.unitId];
+  const isSel = (ME.selectedUnitIdx === idx);
   const col = pu.side === 'p1' ? '#63e27a' : '#ff6b5e';
   ctx.save();
-  ctx.fillStyle = pu.side === 'p1' ? 'rgba(30,90,42,0.88)' : 'rgba(118,28,24,0.88)';
-  ctx.strokeStyle = col; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.arc(px, py, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + Math.cos(pu.angle || 0) * 15, py + Math.sin(pu.angle || 0) * 15); ctx.stroke();
-  ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff5d6';
+  if (isSel) {
+   ctx.strokeStyle = '#ffd666'; ctx.lineWidth = 2; ctx.setLineDash([4, 3]);
+   ctx.beginPath(); ctx.arc(px, py, 16, 0, Math.PI * 2); ctx.stroke();
+   ctx.setLineDash([]);
+  }
+  ctx.fillStyle = pu.side === 'p1' ? 'rgba(26,86,38,0.92)' : 'rgba(122,28,24,0.92)';
+  ctx.strokeStyle = isSel ? '#ffe89c' : col; ctx.lineWidth = isSel ? 2.6 : 2;
+  ctx.beginPath(); ctx.arc(px, py, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  const a = pu.angle || 0;
+  const ax = px + Math.cos(a) * 18, ay = py + Math.sin(a) * 18;
+  ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(ax, ay); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(ax, ay);
+  ctx.lineTo(ax - Math.cos(a - 0.5) * 6, ay - Math.sin(a - 0.5) * 6);
+  ctx.lineTo(ax - Math.cos(a + 0.5) * 6, ay - Math.sin(a + 0.5) * 6);
+  ctx.closePath(); ctx.fillStyle = isSel ? '#ffe89c' : col; ctx.fill();
   const tag = (spec ? spec.short : pu.unitId) + (pu.immobile ? '[固]' : '');
-  ctx.fillText(tag, px, py - 12);
+  ctx.font = 'bold 10.5px sans-serif'; ctx.textAlign = 'center';
+  const tw = ctx.measureText(tag).width + 8;
+  ctx.fillStyle = 'rgba(16,14,11,0.82)';
+  ctx.fillRect(px - tw / 2, py - 24, tw, 13);
+  ctx.fillStyle = isSel ? '#ffe89c' : '#fff5d6';
+  ctx.fillText(tag, px, py - 14);
   ctx.restore();
- }
+ });
 }
  const statEl = document.getElementById('me-stats');
  if (statEl) {
@@ -14747,17 +15142,41 @@ function initMapEditorIfNeeded() {
  const c = ME.cfg;
  const sc = c.isMicro ? 0.48 : 1.0;
  const bMult = ME.brush === 1 ? 0.68 : (ME.brush === 3 ? 1.38 : 1.0);
- if (ME.tool === 'unit_p1' || ME.tool === 'unit_p2') {
- if (!c.placedUnits) c.placedUnits = [];
- const side = ME.tool === 'unit_p1' ? 'p1' : 'p2';
- const uidEl = document.getElementById('me-place-unit-id');
- const immEl = document.getElementById('me-place-immobile');
- const uid = (uidEl && uidEl.value) ? uidEl.value : (side === 'p1' ? 'ussr_t34_85' : 'ger_pz4h');
- const angEl = document.getElementById('me-place-angle');
- const angVal = (angEl && angEl.value !== 'auto') ? parseFloat(angEl.value) : (side === 'p1' ? 0 : Math.PI);
- c.placedUnits.push({ side, unitId: uid, x: Math.round(pt.x), y: Math.round(pt.y), angle: Number.isFinite(angVal) ? angVal : 0, immobile: !!(immEl && immEl.checked) });
- renderMapEditorCanvas(); return;
+ // Hit-test existing placed units FIRST so player can directly drag / long-press drag any unit on the map!
+ if (c.placedUnits && c.placedUnits.length) {
+  const { w: W } = meWorldDims();
+  const rect = cv.getBoundingClientRect();
+  const hitWorldR = Math.max(48, (24 / Math.max(1, rect.width)) * W);
+  let hitIdx = -1, bestD = hitWorldR;
+  for (let i = c.placedUnits.length - 1; i >= 0; i--) {
+   const d = Math.hypot(c.placedUnits[i].x - pt.x, c.placedUnits[i].y - pt.y);
+   if (d < bestD) { bestD = d; hitIdx = i; }
+  }
+  if (hitIdx >= 0) {
+   ME.selectedUnitIdx = hitIdx;
+   ME.draggingUnitIdx = hitIdx;
+   ME.dragging = true; ME.dragBtn = 0; ME.dragStart = pt;
+   if (typeof window.__wfSyncDeployBanner === 'function') window.__wfSyncDeployBanner();
+   renderMapEditorCanvas(); return;
+  }
  }
+ if (ME.tool === 'unit_p1' || ME.tool === 'unit_p2') {
+  if (!c.placedUnits) c.placedUnits = [];
+  const side = ME.tool === 'unit_p1' ? 'p1' : 'p2';
+  const uidEl = document.getElementById('me-place-unit-id');
+  const immEl = document.getElementById('me-place-immobile');
+  const uid = ME.activePlaceUnitId || (uidEl && uidEl.value) || (side === 'p1' ? 'ussr_t34_85' : 'ger_pz4h');
+  const angEl = document.getElementById('me-place-angle');
+  const angVal = (angEl && angEl.value !== 'auto') ? parseFloat(angEl.value) : (side === 'p1' ? 0 : Math.PI);
+  c.placedUnits.push({ side, unitId: uid, x: Math.round(pt.x), y: Math.round(pt.y), angle: Number.isFinite(angVal) ? angVal : 0, immobile: !!(immEl && immEl.checked) });
+  ME.selectedUnitIdx = c.placedUnits.length - 1;
+  ME.draggingUnitIdx = ME.selectedUnitIdx;
+  ME.dragging = true; ME.dragBtn = 0; ME.dragStart = pt;
+  if (typeof window.__wfSyncDeployBanner === 'function') window.__wfSyncDeployBanner();
+  renderMapEditorCanvas(); return;
+ }
+ ME.selectedUnitIdx = -1;
+ if (typeof window.__wfSyncDeployBanner === 'function') window.__wfSyncDeployBanner();
  if (ME.tool === 'flag') {
  const hitIdx = c.flags.findIndex(f =>Math.hypot(f.x - pt.x, f.y - pt.y) < 110 * sc);
  if (hitIdx >= 0) {
@@ -14791,6 +15210,13 @@ function initMapEditorIfNeeded() {
  const pt = meCanvasToWorld(e);
  ME.hoverPt = pt;
  if (ME.dragging) {
+ if (typeof ME.draggingUnitIdx === 'number' && ME.draggingUnitIdx >= 0 && ME.cfg.placedUnits && ME.cfg.placedUnits[ME.draggingUnitIdx]) {
+  const { w: W, h: H } = meWorldDims();
+  ME.cfg.placedUnits[ME.draggingUnitIdx].x = clamp(Math.round(pt.x), 30, W - 30);
+  ME.cfg.placedUnits[ME.draggingUnitIdx].y = clamp(Math.round(pt.y), 30, H - 30);
+  renderMapEditorCanvas();
+  return;
+ }
  if (ME.dragBtn === 2 || ME.tool === 'erase') {
  meEraseAt(pt.x, pt.y);
  } else if (['road', 'railroad', 'river'].includes(ME.tool)) {
@@ -14825,7 +15251,7 @@ function initMapEditorIfNeeded() {
  }
  }
  }
- ME.dragging = false; ME.dragStart = null; ME.dragPts = [];
+ ME.dragging = false; ME.draggingUnitIdx = -1; ME.dragStart = null; ME.dragPts = [];
  renderMapEditorCanvas();
  };
  window.addEventListener('pointerup', finishMeDrag);
@@ -14917,36 +15343,49 @@ function renderCBForceBuilder(side) {
  if (sumEl) sumEl.textContent = `${roster.length} 支 · ${totalCost} MP`;
  if (chipsEl) {
  chipsEl.innerHTML = roster.length ? '' : '<span style="font-size:11px;color:#7f8f78;padding:4px;">点击下方兵种添加到编队（留空则按均衡编队开战）</span>';
- roster.forEach((id, idx) =>{
- const sp = UNIT_TYPES[id];
- if (!sp) return;
- const chip = document.createElement('button');
- chip.type = 'button'; chip.className = 'cb-chip';
- chip.title = '点击移除该单位';
- chip.innerHTML = `${sp.short || sp.name} <span style="color:#ff9b90;">×</span>`;
- chip.addEventListener('click', () =>{ roster.splice(idx, 1); renderCBForceBuilder(side); });
- chipsEl.appendChild(chip);
- });
- }
- if (listEl) {
- listEl.innerHTML = '';
- const cat = CB_CATS[side];
- const cats = cat === 'all' ? ['infantry', 'support', 'light', 'tank', 'td'] : [cat];
- const ids = cats.flatMap(c =>(ROSTER_MAP[fac] && ROSTER_MAP[fac][c]) || []);
- ids.forEach(id =>{
- const sp = UNIT_TYPES[id];
- if (!sp) return;
- const btn = document.createElement('button');
- btn.type = 'button'; btn.className = 'cb-unit-btn';
- btn.innerHTML = `<span class="u-cost">${sp.cost}</span><strong>${sp.short || sp.name}</strong><div class="u-sub">${sp.role || sp.desc || ''}</div>`;
- btn.addEventListener('click', () =>{
- if (roster.length >= 24) { meShowToast('单方自设部队上限为 24 支单位', true); return; }
- roster.push(id);
- renderCBForceBuilder(side);
- });
- listEl.appendChild(btn);
- });
- }
+  roster.forEach((id, idx) =>{
+  const sp = UNIT_TYPES[id];
+  if (!sp) return;
+  const chip = document.createElement('span');
+  chip.className = 'cb-chip' + (ME.activePlaceSide === side && ME.activePlaceUnitId === id ? ' wf-chip-selected' : '');
+  chip.title = '点击选中此兵种直接放置到地图；点×从出生点编队移除';
+  chip.innerHTML = `<span>${sp.short || sp.name}</span><span class="cb-chip-x" title="移除">×</span>`;
+  chip.addEventListener('click', (ev) => {
+   if (ev.target && ev.target.classList.contains('cb-chip-x')) {
+    roster.splice(idx, 1); renderCBForceBuilder(side); return;
+   }
+   if (typeof window.__wfSelectUnitForMap === 'function') window.__wfSelectUnitForMap(side, id, true);
+  });
+  chipsEl.appendChild(chip);
+  });
+  }
+  if (listEl) {
+  listEl.innerHTML = '';
+  const cat = CB_CATS[side];
+  const cats = cat === 'all' ? ['infantry', 'support', 'light', 'tank', 'td'] : [cat];
+  const ids = cats.flatMap(c =>(ROSTER_MAP[fac] && ROSTER_MAP[fac][c]) || []);
+  ids.forEach(id =>{
+  const sp = UNIT_TYPES[id];
+  if (!sp) return;
+  const isPicked = (ME.activePlaceSide === side && ME.activePlaceUnitId === id && (ME.tool === 'unit_p1' || ME.tool === 'unit_p2'));
+  const btn = document.createElement('div');
+  btn.role = 'button'; btn.tabIndex = 0;
+  btn.className = 'cb-unit-btn' + (isPicked ? ' wf-deploy-selected' : '');
+  btn.innerHTML = `<div class="u-top"><strong>${sp.short || sp.name}</strong><span class="u-cost">${sp.cost} MP</span></div><div class="u-sub">${sp.role || sp.desc || ''}</div><div class="u-foot"><span class="u-tag">${isPicked ? '待部署 · 点图放置' : '点选放置到地图'}</span><button type="button" class="u-add-roster" title="加入出生点默认编队">+出生点</button></div>`;
+  btn.addEventListener('click', (ev) => {
+   if (ev.target && ev.target.classList.contains('u-add-roster')) {
+    ev.stopPropagation();
+    if (roster.length >= 24) { meShowToast('单方出生点编队上限为 24 支单位', true); return; }
+    roster.push(id);
+    renderCBForceBuilder(side);
+    meShowToast(`已加入${side === 'p1' ? '己方' : '敌方'}出生点编队：${sp.short || sp.name}`);
+    return;
+   }
+   if (typeof window.__wfSelectUnitForMap === 'function') window.__wfSelectUnitForMap(side, id, true);
+  });
+  listEl.appendChild(btn);
+  });
+  }
  const launchSum = document.getElementById('cb-launch-summary');
  if (launchSum) launchSum.textContent = `己方 ${CB_ROSTERS.p1.length} 支 vs 敌方 ${CB_ROSTERS.p2.length} 支`;
 }
@@ -16775,96 +17214,6 @@ if (document.readyState === 'loading') {
   }
   if ('requestIdleCallback' in window) requestIdleCallback(load51LA, { timeout: 1500 }); else setTimeout(load51LA, 400);
 })();
-})();
-
-
-// === WARFORGE FORCE-LANDSCAPE + PAPER RUSTLE SFX ===
-(function() {
-  function tryLockLandscape() {
-    try {
-      const el = document.documentElement;
-      const reqFs = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
-      const p = (reqFs && !document.fullscreenElement && !document.webkitFullscreenElement) ? reqFs.call(el) : Promise.resolve();
-      Promise.resolve(p).then(() => {
-        if (screen.orientation && screen.orientation.lock) {
-          return screen.orientation.lock('landscape').catch(() => {});
-        }
-      }).catch(() => {
-        if (screen.orientation && screen.orientation.lock) {
-          screen.orientation.lock('landscape').catch(() => {});
-        }
-      });
-    } catch (_) {}
-  }
-
-  function syncLandscapeLock() {
-    const isTouchEnv = document.body.classList.contains('touch-ui') || /mobile\.html/i.test(location.pathname) || (window.innerWidth <= 1024 && ('ontouchstart' in window || navigator.maxTouchPoints > 0));
-    const isPortrait = window.innerHeight > window.innerWidth;
-    document.body.classList.toggle('wf-portrait-locked', !!(isTouchEnv && isPortrait));
-  }
-
-  const btnLock = document.getElementById('btn-force-landscape');
-  if (btnLock) {
-    btnLock.addEventListener('click', () => {
-      tryLockLandscape();
-      setTimeout(syncLandscapeLock, 320);
-    });
-  }
-  window.addEventListener('resize', syncLandscapeLock);
-  window.addEventListener('orientationchange', () => setTimeout(syncLandscapeLock, 120));
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', syncLandscapeLock);
-  } else {
-    syncLandscapeLock();
-  }
-
-  // Auto-attempt orientation lock on first touch interaction in mobile mode
-  let lockedOnce = false;
-  window.addEventListener('pointerdown', () => {
-    if (lockedOnce) return;
-    const isMob = document.body.classList.contains('touch-ui') || /mobile\.html/i.test(location.pathname);
-    if (isMob && window.innerWidth > window.innerHeight) {
-      lockedOnce = true;
-      if (screen.orientation && screen.orientation.lock) {
-        screen.orientation.lock('landscape').catch(() => {});
-      }
-    }
-  }, { passive: true });
-
-  // Subtle archival paper-rustle sound on main menu paper strips
-  function playPaperRustle() {
-    try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      const ctx = (window.SFX && SFX.ctx) ? SFX.ctx : null;
-      if (!ctx || ctx.state !== 'running') return;
-      const dur = 0.065;
-      const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
-      const data = buf.getChannelData(0);
-      for (let i = 0; i < data.length; i++) {
-        const env = Math.sin((i / data.length) * Math.PI);
-        data[i] = (Math.random() * 2 - 1) * env * 0.12;
-      }
-      const src = ctx.createBufferSource();
-      src.buffer = buf;
-      const flt = ctx.createBiquadFilter();
-      flt.type = 'bandpass';
-      flt.frequency.value = 1850;
-      flt.Q.value = 1.4;
-      const g = ctx.createGain();
-      g.gain.value = 0.28;
-      src.connect(flt); flt.connect(g); g.connect(ctx.destination);
-      src.start();
-    } catch (_) {}
-  }
-
-  document.querySelectorAll('#page-home .tw-menu-btn, #btn-home-donate, .wf-back-top').forEach(btn => {
-    btn.addEventListener('mouseenter', playPaperRustle);
-    btn.addEventListener('pointerdown', playPaperRustle, { passive: true });
-  });
-})();
-
-
 
 // === WARFORGE 8-UPGRADE CLEAN RUNTIME ===
 (function() {
@@ -16962,6 +17311,137 @@ if (document.readyState === 'loading') {
     });
   }
   populatePlaceUnitDropdown();
+
+  // Wire Direct Click-to-Place from Force Builder + Quick Banner Controls + Mobile Side Tabs
+  window.__wfSyncDeployBanner = function() {
+    const pill = document.getElementById('me-dep-pill');
+    const txt = document.getElementById('me-dep-text');
+    const delBtn = document.getElementById('me-quick-del-unit');
+    const immBtn = document.getElementById('me-quick-immobile');
+    if (!pill || !txt) return;
+    const hasSel = (typeof ME.selectedUnitIdx === 'number' && ME.selectedUnitIdx >= 0 && ME.cfg && ME.cfg.placedUnits && ME.cfg.placedUnits[ME.selectedUnitIdx]);
+    if (delBtn) delBtn.style.display = hasSel ? 'inline-flex' : 'none';
+    if (hasSel) {
+      const pu = ME.cfg.placedUnits[ME.selectedUnitIdx];
+      const sp = UNIT_TYPES[pu.unitId];
+      pill.className = 'me-dep-pill ' + pu.side;
+      pill.textContent = pu.side === 'p1' ? '已选己方' : '已选敌方';
+      txt.textContent = `${sp ? (sp.short || sp.name) : pu.unitId}${pu.immobile ? ' [固守]' : ''} — 拖动可直接移动，点右侧调朝向/固守`;
+      if (immBtn) immBtn.textContent = pu.immobile ? '固守: 开' : '固守: 关';
+      return;
+    }
+    const immEl = document.getElementById('me-place-immobile');
+    if (immBtn) immBtn.textContent = (immEl && immEl.checked) ? '固守: 开' : '固守: 关';
+    if (ME.tool === 'unit_p1' || ME.tool === 'unit_p2') {
+      const side = ME.tool === 'unit_p1' ? 'p1' : 'p2';
+      const uidEl = document.getElementById('me-place-unit-id');
+      const uid = ME.activePlaceUnitId || (uidEl && uidEl.value) || (side === 'p1' ? 'ussr_t34_85' : 'ger_pz4h');
+      const sp = UNIT_TYPES[uid];
+      pill.className = 'me-dep-pill ' + side;
+      pill.textContent = side === 'p1' ? '待部署·己方' : '待部署·敌方';
+      txt.textContent = `${sp ? (sp.short || sp.name) : uid} — 点击地图放置，按住拖动已放部队可移位`;
+    } else {
+      pill.className = 'me-dep-pill';
+      pill.textContent = '地形画笔';
+      txt.textContent = '点选下方部队卡片即可直接往地图放置，拖动地图上已有兵种可移动位置';
+    }
+  };
+
+  window.__wfSelectUnitForMap = function(side, unitId, scrollToMap) {
+    ME.activePlaceSide = side;
+    ME.activePlaceUnitId = unitId;
+    ME.tool = side === 'p1' ? 'unit_p1' : 'unit_p2';
+    ME.selectedUnitIdx = -1;
+    const uidEl = document.getElementById('me-place-unit-id');
+    if (uidEl) uidEl.value = unitId;
+    document.querySelectorAll('#me-tool-grid .me-tool-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.meTool === ME.tool);
+    });
+    renderCBForceBuilder('p1');
+    renderCBForceBuilder('p2');
+    window.__wfSyncDeployBanner();
+    const sp = UNIT_TYPES[unitId];
+    meShowToast(`已选定${side === 'p1' ? '己方' : '敌方'}「${sp ? (sp.short || sp.name) : unitId}」，点击地图即可放置`);
+    if (scrollToMap) {
+      const cv = document.getElementById('me-canvas');
+      if (cv) {
+        const r = cv.getBoundingClientRect();
+        if (r.bottom < 80 || r.top > window.innerHeight - 120) {
+          cv.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+    }
+  };
+
+  // Sync sidebar dropdown changes back to activePlaceUnitId
+  const placeSel = document.getElementById('me-place-unit-id');
+  if (placeSel) {
+    placeSel.addEventListener('change', () => {
+      ME.activePlaceUnitId = placeSel.value;
+      if (ME.tool !== 'unit_p1' && ME.tool !== 'unit_p2') ME.tool = 'unit_p1';
+      window.__wfSyncDeployBanner();
+    });
+  }
+  document.querySelectorAll('#me-tool-grid .me-tool-btn').forEach(b => {
+    b.addEventListener('click', () => { setTimeout(() => { if (window.__wfSyncDeployBanner) window.__wfSyncDeployBanner(); }, 0); });
+  });
+
+  // Quick Rotate / Toggle Immobile / Delete Selected Placed Unit buttons
+  const qRot = document.getElementById('me-quick-rotate');
+  if (qRot) {
+    qRot.addEventListener('click', () => {
+      if (typeof ME.selectedUnitIdx === 'number' && ME.selectedUnitIdx >= 0 && ME.cfg && ME.cfg.placedUnits && ME.cfg.placedUnits[ME.selectedUnitIdx]) {
+        const pu = ME.cfg.placedUnits[ME.selectedUnitIdx];
+        pu.angle = normAngle((pu.angle || 0) + Math.PI / 4);
+        renderMapEditorCanvas();
+      } else {
+        const angEl = document.getElementById('me-place-angle');
+        if (angEl) {
+          angEl.selectedIndex = (angEl.selectedIndex + 1) % angEl.options.length;
+          meShowToast('部署朝向：' + angEl.options[angEl.selectedIndex].text);
+        }
+      }
+    });
+  }
+  const qImm = document.getElementById('me-quick-immobile');
+  if (qImm) {
+    qImm.addEventListener('click', () => {
+      if (typeof ME.selectedUnitIdx === 'number' && ME.selectedUnitIdx >= 0 && ME.cfg && ME.cfg.placedUnits && ME.cfg.placedUnits[ME.selectedUnitIdx]) {
+        const pu = ME.cfg.placedUnits[ME.selectedUnitIdx];
+        pu.immobile = !pu.immobile;
+        window.__wfSyncDeployBanner();
+        renderMapEditorCanvas();
+      } else {
+        const immEl = document.getElementById('me-place-immobile');
+        if (immEl) { immEl.checked = !immEl.checked; window.__wfSyncDeployBanner(); }
+      }
+    });
+  }
+  const qDel = document.getElementById('me-quick-del-unit');
+  if (qDel) {
+    qDel.addEventListener('click', () => {
+      if (typeof ME.selectedUnitIdx === 'number' && ME.selectedUnitIdx >= 0 && ME.cfg && ME.cfg.placedUnits && ME.cfg.placedUnits[ME.selectedUnitIdx]) {
+        mePushUndo();
+        ME.cfg.placedUnits.splice(ME.selectedUnitIdx, 1);
+        ME.selectedUnitIdx = -1;
+        window.__wfSyncDeployBanner();
+        renderMapEditorCanvas();
+      }
+    });
+  }
+
+  // Mobile P1/P2 Force Builder folder-tab switcher
+  document.querySelectorAll('#cb-mobile-side-tabs .cb-side-tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const targetSide = btn.dataset.sideTab;
+      document.querySelectorAll('#cb-mobile-side-tabs .cb-side-tab-btn').forEach(x => x.classList.toggle('active', x === btn));
+      document.querySelectorAll('#cb-panel-forces .cb-side-box[data-cb-side]').forEach(box => {
+        box.classList.toggle('cb-mobile-active', box.dataset.cbSide === targetSide);
+      });
+    });
+  });
+
+  window.__wfSyncDeployBanner();
 
   // Sync DC deploy button, Coax button, Barrage button & Mortar Sight label smoothly at ~8Hz
   setInterval(() => {
@@ -17155,6 +17635,96 @@ if (document.readyState === 'loading') {
   }
   requestAnimationFrame(drawBallisticOverlay);
 })();
+})();
+
+
+// === WARFORGE FORCE-LANDSCAPE + PAPER RUSTLE SFX ===
+(function() {
+  function tryLockLandscape() {
+    try {
+      const el = document.documentElement;
+      const reqFs = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+      const p = (reqFs && !document.fullscreenElement && !document.webkitFullscreenElement) ? reqFs.call(el) : Promise.resolve();
+      Promise.resolve(p).then(() => {
+        if (screen.orientation && screen.orientation.lock) {
+          return screen.orientation.lock('landscape').catch(() => {});
+        }
+      }).catch(() => {
+        if (screen.orientation && screen.orientation.lock) {
+          screen.orientation.lock('landscape').catch(() => {});
+        }
+      });
+    } catch (_) {}
+  }
+
+  function syncLandscapeLock() {
+    const isTouchEnv = document.body.classList.contains('touch-ui') || /mobile\.html/i.test(location.pathname) || (window.innerWidth <= 1024 && ('ontouchstart' in window || navigator.maxTouchPoints > 0));
+    const isPortrait = window.innerHeight > window.innerWidth;
+    document.body.classList.toggle('wf-portrait-locked', !!(isTouchEnv && isPortrait));
+  }
+
+  const btnLock = document.getElementById('btn-force-landscape');
+  if (btnLock) {
+    btnLock.addEventListener('click', () => {
+      tryLockLandscape();
+      setTimeout(syncLandscapeLock, 320);
+    });
+  }
+  window.addEventListener('resize', syncLandscapeLock);
+  window.addEventListener('orientationchange', () => setTimeout(syncLandscapeLock, 120));
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', syncLandscapeLock);
+  } else {
+    syncLandscapeLock();
+  }
+
+  // Auto-attempt orientation lock on first touch interaction in mobile mode
+  let lockedOnce = false;
+  window.addEventListener('pointerdown', () => {
+    if (lockedOnce) return;
+    const isMob = document.body.classList.contains('touch-ui') || /mobile\.html/i.test(location.pathname);
+    if (isMob && window.innerWidth > window.innerHeight) {
+      lockedOnce = true;
+      if (screen.orientation && screen.orientation.lock) {
+        screen.orientation.lock('landscape').catch(() => {});
+      }
+    }
+  }, { passive: true });
+
+  // Subtle archival paper-rustle sound on main menu paper strips
+  function playPaperRustle() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = (window.SFX && SFX.ctx) ? SFX.ctx : null;
+      if (!ctx || ctx.state !== 'running') return;
+      const dur = 0.065;
+      const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) {
+        const env = Math.sin((i / data.length) * Math.PI);
+        data[i] = (Math.random() * 2 - 1) * env * 0.12;
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const flt = ctx.createBiquadFilter();
+      flt.type = 'bandpass';
+      flt.frequency.value = 1850;
+      flt.Q.value = 1.4;
+      const g = ctx.createGain();
+      g.gain.value = 0.28;
+      src.connect(flt); flt.connect(g); g.connect(ctx.destination);
+      src.start();
+    } catch (_) {}
+  }
+
+  document.querySelectorAll('#page-home .tw-menu-btn, #btn-home-donate, .wf-back-top').forEach(btn => {
+    btn.addEventListener('mouseenter', playPaperRustle);
+    btn.addEventListener('pointerdown', playPaperRustle, { passive: true });
+  });
+})();
+
+
 
 </script>
 </body>
