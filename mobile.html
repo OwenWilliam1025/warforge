@@ -2579,6 +2579,50 @@ body.touch-ui.dc-active #minimap-panel {
 
 /* === UI AUDIT HOTFIX 5: PC & MOBILE OVERLAP / CLIPPING / CONTRAST POLISH === */
 /* 1. Hide PC deploy button inside #dc-banner on touch-ui (mobile uses #btn-dc-touch-deploy) */
+
+/* === WARFORGE 1-TO-1 ROSTER DEPLOYMENT BADGES === */
+#page-map-editor .cb-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: border-color 0.14s, background 0.14s, box-shadow 0.14s;
+}
+#page-map-editor .cb-chip .cb-chip-st {
+  font-size: 9.5px;
+  padding: 1px 4px;
+  border-radius: 2px;
+  letter-spacing: 0.3px;
+  background: rgba(212, 170, 92, 0.16);
+  color: #e6cf9c;
+  border: 1px solid rgba(212, 170, 92, 0.35);
+}
+#page-map-editor .cb-chip.wf-chip-deployed {
+  background: rgba(54, 92, 54, 0.36) !important;
+  border-color: #6ea86e !important;
+  color: #dff5df !important;
+}
+#page-map-editor .cb-chip.wf-chip-deployed .cb-chip-st {
+  background: rgba(88, 168, 96, 0.25);
+  color: #9ef0a4;
+  border-color: rgba(110, 184, 118, 0.5);
+}
+#page-map-editor .cb-chip.wf-chip-selected {
+  border-color: #f3c969 !important;
+  box-shadow: 0 0 0 1px rgba(243, 201, 105, 0.55), inset 0 0 8px rgba(243, 201, 105, 0.18) !important;
+}
+#me-roster-deploy-stat {
+  font-size: 11px;
+  color: #e6cf9c;
+  background: rgba(34, 28, 22, 0.85);
+  border: 1px solid rgba(130, 104, 70, 0.5);
+  border-radius: 2px;
+  padding: 4px 6px;
+  text-align: center;
+  letter-spacing: 0.2px;
+}
+/* === END WARFORGE 1-TO-1 ROSTER DEPLOYMENT BADGES === */
+
 /* === WARFORGE CUSTOM BATTLEFIELD & FORCE BUILDER DOSSIER REDESIGN === */
 #page-map-editor {
   overflow-x: hidden !important;
@@ -4021,7 +4065,8 @@ body.touch-ui #inspector-panel {
  </div>
  <div id="me-unit-place-bar" style="margin-top:8px;padding:7px 8px;background:rgba(20,17,14,0.88);border:1px solid rgba(130,104,70,0.55);border-radius:3px;display:flex;flex-direction:column;gap:6px;">
  <div style="font-size:11px;font-weight:700;color:#e6cf9c;">兵种放置与攻防设置</div>
- <label style="font-size:11px;color:#d6c6a5;display:flex;align-items:center;justify-content:space-between;gap:6px;">放置兵种 <select id="me-place-unit-id" style="flex:1;max-width:165px;font-size:11px;padding:2px 4px;"></select></label>
+ <div id="me-roster-deploy-stat">己方已布阵 0/4 · 敌方已布阵 0/4</div>
+ <label style="display:none;">放置兵种 <select id="me-place-unit-id"></select></label>
  <label style="font-size:11px;color:#d6c6a5;display:flex;align-items:center;justify-content:space-between;gap:6px;">部署朝向 <select id="me-place-angle" style="flex:1;max-width:165px;font-size:11px;padding:2px 4px;"><option value="auto">自动（敌我对向）</option><option value="0">向东 →</option><option value="3.1416">向西 ←</option><option value="-1.5708">向北 ↑</option><option value="1.5708">向南 ↓</option></select></label>
  <label style="font-size:11px;color:#f3d280;display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="me-place-immobile"> 禁止行动（原地固守）</label>
  <label style="font-size:11px;color:#d6c6a5;display:flex;align-items:center;justify-content:space-between;gap:6px;">攻防模式 <select id="me-battle-mode" style="flex:1;max-width:165px;font-size:11px;padding:2px 4px;"><option value="skirmish">遭遇战（对称夺点）</option><option value="p1_attack">我方进攻 · 敌方固守</option><option value="p1_defend">我方固守 · 敌方强攻</option></select></label>
@@ -4068,7 +4113,7 @@ body.touch-ui #inspector-panel {
  <div class="cb-panel active" id="cb-panel-forces" style="margin-top:12px;">
  <div class="cb-section-header">
   <div class="cb-section-title">双方参战部队 · 点选兵种直接放上地图</div>
-  <div class="cb-section-sub">点击兵种卡片 → 点地图放置 / 拖动移位；点「+出生点」加入常规编队</div>
+  <div class="cb-section-sub">1 对 1 编队布阵：点击兵种加入编队并点图放置，未放置单位开战时从出生点集结</div>
  </div>
  <div class="cb-mobile-side-tabs" id="cb-mobile-side-tabs">
   <button type="button" class="cb-side-tab-btn active" data-side-tab="p1">己方部队 (P1)</button>
@@ -14828,7 +14873,15 @@ function meEraseAt(wx, wy) {
  for (let i = 0; i < poly.length - 1; i++) if (segDist(wx, wy, poly[i].x, poly[i].y, poly[i+1].x, poly[i+1].y) < rad * 0.55) return true;
  return false;
  };
- if (c.placedUnits) c.placedUnits = c.placedUnits.filter(u => Math.hypot(u.x - wx, u.y - wy) > rad * 0.75);
+ if (c.placedUnits) {
+  const _beforePU = c.placedUnits.length;
+  c.placedUnits = c.placedUnits.filter(u => Math.hypot(u.x - wx, u.y - wy) > rad * 0.75);
+  if (c.placedUnits.length !== _beforePU) {
+   ME.selectedUnitIdx = -1;
+   if (typeof renderCBForceBuilder === 'function') { renderCBForceBuilder('p1'); renderCBForceBuilder('p2'); }
+   if (typeof window.__wfSyncDeployBanner === 'function') window.__wfSyncDeployBanner();
+  }
+ }
  c.flags = c.flags.filter(f =>Math.hypot(f.x - wx, f.y - wy) >rad * 0.65);
  c.hills = c.hills.filter(h =>Math.hypot(h.x - wx, h.y - wy) >Math.max(rad * 0.7, h.rx * 0.55));
  c.buildings = c.buildings.filter(b =>Math.hypot(b.x + b.w / 2 - wx, b.y + b.h / 2 - wy) >rad * 0.75);
@@ -15110,6 +15163,9 @@ function initMapEditorIfNeeded() {
  if (sizeEl) sizeEl.value = ME.cfg.isMicro ? 'micro' : 'standard';
  if (biomeEl) biomeEl.value = ME.cfg.biome || 'kursk';
  meSyncScaleUI();
+ ME.selectedUnitIdx = -1;
+ if (typeof renderCBForceBuilder === 'function') { renderCBForceBuilder('p1'); renderCBForceBuilder('p2'); }
+ if (typeof window.__wfSyncDeployBanner === 'function') window.__wfSyncDeployBanner();
  renderMapEditorCanvas();
  meShowToast('已撤销上一步');
  });
@@ -15130,6 +15186,9 @@ function initMapEditorIfNeeded() {
  cfg.buildings.push({ x: Math.round(W * (0.28 + Math.random() * 0.44)), y: Math.round(H * (0.2 + Math.random() * 0.6)), w: 84 + Math.round(Math.random() * 32), h: 52 + Math.round(Math.random() * 20) });
  }
  ME.cfg = cfg;
+ ME.selectedUnitIdx = -1;
+ if (typeof renderCBForceBuilder === 'function') { renderCBForceBuilder('p1'); renderCBForceBuilder('p2'); }
+ if (typeof window.__wfSyncDeployBanner === 'function') window.__wfSyncDeployBanner();
  renderMapEditorCanvas();
  meShowToast('已随机生成新战术地形模板');
  });
@@ -15141,8 +15200,11 @@ function initMapEditorIfNeeded() {
  mapScale: scaleEl ? clamp(Number(scaleEl.value) || 1, 0.75, 5) : 1,
  biome: biomeEl.value,
  seed: Math.floor(1000 + Math.random() * 8999),
- flags: [], hills: [], buildings: [], roads: [], railroads: [], rivers: [], trenches: [], walls: [], forests: [], mud: [], tankTraps: []
+ flags: [], hills: [], buildings: [], roads: [], railroads: [], rivers: [], trenches: [], walls: [], forests: [], mud: [], tankTraps: [], placedUnits: []
  };
+ ME.selectedUnitIdx = -1;
+ if (typeof renderCBForceBuilder === 'function') { renderCBForceBuilder('p1'); renderCBForceBuilder('p2'); }
+ if (typeof window.__wfSyncDeployBanner === 'function') window.__wfSyncDeployBanner();
  renderMapEditorCanvas();
  meShowToast('画布已清空（开战若无据点将自动补齐 3 个）');
  });
@@ -15172,6 +15234,10 @@ function initMapEditorIfNeeded() {
  if (sizeEl) sizeEl.value = ME.cfg.isMicro ? 'micro' : 'standard';
  if (biomeEl) biomeEl.value = ME.cfg.biome || 'kursk';
  meSyncScaleUI();
+ ME.selectedUnitIdx = -1;
+ if (typeof window.__wfRebindLoadedPlacedUnits === 'function') window.__wfRebindLoadedPlacedUnits();
+ if (typeof renderCBForceBuilder === 'function') { renderCBForceBuilder('p1'); renderCBForceBuilder('p2'); }
+ if (typeof window.__wfSyncDeployBanner === 'function') window.__wfSyncDeployBanner();
  renderMapEditorCanvas();
  meShowToast(`已载入「${ME.cfg.name}」`);
  });
@@ -15223,15 +15289,35 @@ function initMapEditorIfNeeded() {
  if (ME.tool === 'unit_p1' || ME.tool === 'unit_p2') {
   if (!c.placedUnits) c.placedUnits = [];
   const side = ME.tool === 'unit_p1' ? 'p1' : 'p2';
-  const uidEl = document.getElementById('me-place-unit-id');
+  const roster = CB_ROSTERS[side] || [];
+  const isPlaced = (idx) => c.placedUnits.some(pu => pu.side === side && pu.rosterIdx === idx);
+  let targetIdx = -1;
+  if (ME.activePlaceSide === side && typeof ME.activePlaceRosterIdx === 'number' && ME.activePlaceRosterIdx >= 0 && ME.activePlaceRosterIdx < roster.length && !isPlaced(ME.activePlaceRosterIdx)) {
+   targetIdx = ME.activePlaceRosterIdx;
+  } else {
+   for (let i = 0; i < roster.length; i++) { if (!isPlaced(i)) { targetIdx = i; break; } }
+  }
+  if (targetIdx < 0) {
+   if (ME.undoStack && ME.undoStack.length) ME.undoStack.pop();
+   const sideName = side === 'p1' ? '己方' : '敌方';
+   meShowToast(`${sideName}编队已全部部署（${roster.length}/${roster.length}），请在下方兵种库点击添加更多部队`, true);
+   if (typeof window.__wfSyncDeployBanner === 'function') window.__wfSyncDeployBanner();
+   return;
+  }
+  const uid = roster[targetIdx];
   const immEl = document.getElementById('me-place-immobile');
-  const uid = ME.activePlaceUnitId || (uidEl && uidEl.value) || (side === 'p1' ? 'ussr_t34_85' : 'ger_pz4h');
   const angEl = document.getElementById('me-place-angle');
   const angVal = (angEl && angEl.value !== 'auto') ? parseFloat(angEl.value) : (side === 'p1' ? 0 : Math.PI);
-  c.placedUnits.push({ side, unitId: uid, x: Math.round(pt.x), y: Math.round(pt.y), angle: Number.isFinite(angVal) ? angVal : 0, immobile: !!(immEl && immEl.checked) });
+  c.placedUnits.push({ side, unitId: uid, rosterIdx: targetIdx, x: Math.round(pt.x), y: Math.round(pt.y), angle: Number.isFinite(angVal) ? angVal : 0, immobile: !!(immEl && immEl.checked) });
   ME.selectedUnitIdx = c.placedUnits.length - 1;
   ME.draggingUnitIdx = ME.selectedUnitIdx;
   ME.dragging = true; ME.dragBtn = 0; ME.dragStart = pt;
+  let nextIdx = -1;
+  for (let i = 0; i < roster.length; i++) { if (!isPlaced(i)) { nextIdx = i; break; } }
+  ME.activePlaceSide = side;
+  ME.activePlaceRosterIdx = nextIdx;
+  ME.activePlaceUnitId = nextIdx >= 0 ? roster[nextIdx] : '';
+  if (typeof renderCBForceBuilder === 'function') renderCBForceBuilder(side);
   if (typeof window.__wfSyncDeployBanner === 'function') window.__wfSyncDeployBanner();
   renderMapEditorCanvas(); return;
  }
@@ -15332,12 +15418,26 @@ function initMapEditorIfNeeded() {
  // Dual-army Force Builder inside 自设战场
  const cbP1Sel = document.getElementById('me-p1');
  const cbP2Sel = document.getElementById('me-p2');
+ function clearSidePlacedUnits(side) {
+  if (ME.cfg && Array.isArray(ME.cfg.placedUnits)) {
+   ME.cfg.placedUnits = ME.cfg.placedUnits.filter(pu => pu.side !== side);
+  }
+  ME.selectedUnitIdx = -1;
+  if (ME.activePlaceSide === side) {
+   ME.activePlaceRosterIdx = CB_ROSTERS[side].length ? 0 : -1;
+   ME.activePlaceUnitId = CB_ROSTERS[side][0] || '';
+  }
+  if (typeof renderMapEditorCanvas === 'function') renderMapEditorCanvas();
+  if (typeof window.__wfSyncDeployBanner === 'function') window.__wfSyncDeployBanner();
+ }
  if (cbP1Sel) cbP1Sel.addEventListener('change', () =>{
  CB_ROSTERS.p1 = [...(MICRO_PRESETS.balanced[cbP1Sel.value] || MICRO_PRESETS.balanced.ussr)];
+ clearSidePlacedUnits('p1');
  renderCBForceBuilder('p1');
  });
  if (cbP2Sel) cbP2Sel.addEventListener('change', () =>{
  CB_ROSTERS.p2 = [...(MICRO_PRESETS.balanced[cbP2Sel.value] || MICRO_PRESETS.balanced.ger)];
+ clearSidePlacedUnits('p2');
  renderCBForceBuilder('p2');
  });
  document.querySelectorAll('[data-cb-preset]').forEach(btn =>{
@@ -15346,6 +15446,7 @@ function initMapEditorIfNeeded() {
  const fac = document.getElementById(side === 'p1' ? 'me-p1' : 'me-p2').value;
  if (kind === 'clear') CB_ROSTERS[side] = [];
  else CB_ROSTERS[side] = [...((MICRO_PRESETS[kind] && MICRO_PRESETS[kind][fac]) || MICRO_PRESETS.balanced[fac])];
+ clearSidePlacedUnits(side);
  renderCBForceBuilder(side);
  });
  });
@@ -15379,8 +15480,13 @@ function initMapEditorIfNeeded() {
  G.noReinforcements = noReinf;
  G._pendingFullVision = !!(document.getElementById('me-full-vision') && document.getElementById('me-full-vision').checked);
  G._pendingP1AutoAI = !!(document.getElementById('me-auto-p1') && document.getElementById('me-auto-p1').checked);
- const p1List = CB_ROSTERS.p1.length ? [...CB_ROSTERS.p1] : [...(MICRO_PRESETS.balanced[p1F] || MICRO_PRESETS.balanced.ussr)];
- const p2List = CB_ROSTERS.p2.length ? [...CB_ROSTERS.p2] : [...(MICRO_PRESETS.balanced[p2F] || MICRO_PRESETS.balanced.ger)];
+ const _puAll = (ME.cfg && ME.cfg.placedUnits) || [];
+ const _p1PlacedIdx = new Set(_puAll.filter(u => u.side === 'p1' && typeof u.rosterIdx === 'number').map(u => u.rosterIdx));
+ const _p2PlacedIdx = new Set(_puAll.filter(u => u.side === 'p2' && typeof u.rosterIdx === 'number').map(u => u.rosterIdx));
+ const _p1HasPlaced = _puAll.some(u => u.side === 'p1');
+ const _p2HasPlaced = _puAll.some(u => u.side === 'p2');
+ const p1List = CB_ROSTERS.p1.length ? CB_ROSTERS.p1.filter((_, i) => !_p1PlacedIdx.has(i)) : (_p1HasPlaced ? [] : [...(MICRO_PRESETS.balanced[p1F] || MICRO_PRESETS.balanced.ussr)]);
+ const p2List = CB_ROSTERS.p2.length ? CB_ROSTERS.p2.filter((_, i) => !_p2PlacedIdx.has(i)) : (_p2HasPlaced ? [] : [...(MICRO_PRESETS.balanced[p2F] || MICRO_PRESETS.balanced.ger)]);
  startBattle(p1F, p2F, 'custom', diff, sb, { p1: p1List, p2: p2List });
  document.getElementById('menu-modal').classList.remove('show');
  });
@@ -15398,56 +15504,82 @@ function renderCBForceBuilder(side) {
  const listEl = document.getElementById(`cb-${side}-list`);
  const sumEl = document.getElementById(`cb-${side}-sum`);
  const roster = CB_ROSTERS[side];
- let totalCost = 0;
- roster.forEach(id =>{ if (UNIT_TYPES[id]) totalCost += UNIT_TYPES[id].cost || 0; });
- if (sumEl) sumEl.textContent = `${roster.length} 支 · ${totalCost} MP`;
+ const placedArr = (ME.cfg && ME.cfg.placedUnits) || [];
+ const findPlacedIdx = (rIdx) => placedArr.findIndex(pu => pu.side === side && pu.rosterIdx === rIdx);
+ let totalCost = 0, deployedCount = 0;
+ roster.forEach((id, idx) =>{
+  if (UNIT_TYPES[id]) totalCost += UNIT_TYPES[id].cost || 0;
+  if (findPlacedIdx(idx) >= 0) deployedCount++;
+ });
+ if (sumEl) sumEl.textContent = `${roster.length} 支 · 已布阵 ${deployedCount} · ${totalCost} MP`;
  if (chipsEl) {
- chipsEl.innerHTML = roster.length ? '' : '<span style="font-size:11px;color:#7f8f78;padding:4px;">点击下方兵种添加到编队（留空则按均衡编队开战）</span>';
+  chipsEl.innerHTML = roster.length ? '' : '<span style="font-size:11px;color:#7f8f78;padding:4px;">点击下方兵种卡片添加到编队并点图部署</span>';
   roster.forEach((id, idx) =>{
-  const sp = UNIT_TYPES[id];
-  if (!sp) return;
-  const chip = document.createElement('span');
-  chip.className = 'cb-chip' + (ME.activePlaceSide === side && ME.activePlaceUnitId === id ? ' wf-chip-selected' : '');
-  chip.title = '点击选中此兵种直接放置到地图；点×从出生点编队移除';
-  chip.innerHTML = `<span>${sp.short || sp.name}</span><span class="cb-chip-x" title="移除">×</span>`;
-  chip.addEventListener('click', (ev) => {
-   if (ev.target && ev.target.classList.contains('cb-chip-x')) {
-    roster.splice(idx, 1); renderCBForceBuilder(side); return;
-   }
-   if (typeof window.__wfSelectUnitForMap === 'function') window.__wfSelectUnitForMap(side, id, true);
+   const sp = UNIT_TYPES[id];
+   if (!sp) return;
+   const pIdx = findPlacedIdx(idx);
+   const isDep = pIdx >= 0;
+   const isSelectedOnMap = isDep && ME.selectedUnitIdx === pIdx;
+   const isArmed = !isDep && ME.activePlaceSide === side && ME.activePlaceRosterIdx === idx && (ME.tool === 'unit_p1' || ME.tool === 'unit_p2');
+   const chip = document.createElement('span');
+   chip.className = 'cb-chip' + (isDep ? ' wf-chip-deployed' : '') + ((isArmed || isSelectedOnMap) ? ' wf-chip-selected' : '');
+   chip.title = isDep ? '已在地图上部署：点击定位选中，点×从编队和地图移除' : '尚未部署到地图：点击后点地图即可放置，点×移除';
+   chip.innerHTML = `<span>${sp.short || sp.name}</span><span class="cb-chip-st">${isDep ? '已布阵' : '待布阵'}</span><span class="cb-chip-x" title="移除">×</span>`;
+   chip.addEventListener('click', (ev) => {
+    if (ev.target && ev.target.classList.contains('cb-chip-x')) {
+     roster.splice(idx, 1);
+     if (ME.cfg && Array.isArray(ME.cfg.placedUnits)) {
+      ME.cfg.placedUnits = ME.cfg.placedUnits.filter(pu => !(pu.side === side && pu.rosterIdx === idx));
+      ME.cfg.placedUnits.forEach(pu => { if (pu.side === side && typeof pu.rosterIdx === 'number' && pu.rosterIdx > idx) pu.rosterIdx--; });
+     }
+     ME.selectedUnitIdx = -1;
+     if (ME.activePlaceSide === side) {
+      ME.activePlaceRosterIdx = -1;
+      ME.activePlaceUnitId = '';
+     }
+     renderCBForceBuilder(side);
+     if (typeof renderMapEditorCanvas === 'function') renderMapEditorCanvas();
+     if (typeof window.__wfSyncDeployBanner === 'function') window.__wfSyncDeployBanner();
+     return;
+    }
+    if (typeof window.__wfSelectRosterSlot === 'function') window.__wfSelectRosterSlot(side, idx, true);
+   });
+   chipsEl.appendChild(chip);
   });
-  chipsEl.appendChild(chip);
-  });
-  }
-  if (listEl) {
+ }
+ if (listEl) {
   listEl.innerHTML = '';
   const cat = CB_CATS[side];
   const cats = cat === 'all' ? ['infantry', 'support', 'light', 'tank', 'td'] : [cat];
   const ids = cats.flatMap(c =>(ROSTER_MAP[fac] && ROSTER_MAP[fac][c]) || []);
   ids.forEach(id =>{
-  const sp = UNIT_TYPES[id];
-  if (!sp) return;
-  const isPicked = (ME.activePlaceSide === side && ME.activePlaceUnitId === id && (ME.tool === 'unit_p1' || ME.tool === 'unit_p2'));
-  const btn = document.createElement('div');
-  btn.role = 'button'; btn.tabIndex = 0;
-  btn.className = 'cb-unit-btn' + (isPicked ? ' wf-deploy-selected' : '');
-  btn.innerHTML = `<div class="u-top"><strong>${sp.short || sp.name}</strong><span class="u-cost">${sp.cost} MP</span></div><div class="u-sub">${sp.role || sp.desc || ''}</div><div class="u-foot"><span class="u-tag">${isPicked ? '待部署 · 点图放置' : '点选放置到地图'}</span><button type="button" class="u-add-roster" title="加入出生点默认编队">+出生点</button></div>`;
-  btn.addEventListener('click', (ev) => {
-   if (ev.target && ev.target.classList.contains('u-add-roster')) {
-    ev.stopPropagation();
-    if (roster.length >= 24) { meShowToast('单方出生点编队上限为 24 支单位', true); return; }
+   const sp = UNIT_TYPES[id];
+   if (!sp) return;
+   const ownedCnt = roster.filter(x => x === id).length;
+   const isPicked = (ME.activePlaceSide === side && ME.activePlaceUnitId === id && ME.activePlaceRosterIdx >= 0 && (ME.tool === 'unit_p1' || ME.tool === 'unit_p2'));
+   const btn = document.createElement('div');
+   btn.role = 'button'; btn.tabIndex = 0;
+   btn.className = 'cb-unit-btn' + (isPicked ? ' wf-deploy-selected' : '');
+   btn.innerHTML = `<div class="u-top"><strong>${sp.short || sp.name}</strong><span class="u-cost">${sp.cost} MP</span></div><div class="u-sub">${sp.role || sp.desc || ''}</div><div class="u-foot"><span class="u-tag">${ownedCnt > 0 ? `编队已有 ${ownedCnt} 支 · 点击再添 1 支` : '+ 加入编队并点图部署'}</span></div>`;
+   btn.addEventListener('click', () => {
+    if (roster.length >= 24) { meShowToast('单方编队上限为 24 支单位', true); return; }
     roster.push(id);
-    renderCBForceBuilder(side);
-    meShowToast(`已加入${side === 'p1' ? '己方' : '敌方'}出生点编队：${sp.short || sp.name}`);
-    return;
-   }
-   if (typeof window.__wfSelectUnitForMap === 'function') window.__wfSelectUnitForMap(side, id, true);
+    const newIdx = roster.length - 1;
+    if (typeof window.__wfSelectRosterSlot === 'function') {
+     window.__wfSelectRosterSlot(side, newIdx, true);
+    } else {
+     renderCBForceBuilder(side);
+    }
+   });
+   listEl.appendChild(btn);
   });
-  listEl.appendChild(btn);
-  });
-  }
+ }
+ const p1Dep = placedArr.filter(u => u.side === 'p1').length;
+ const p2Dep = placedArr.filter(u => u.side === 'p2').length;
  const launchSum = document.getElementById('cb-launch-summary');
- if (launchSum) launchSum.textContent = `己方 ${CB_ROSTERS.p1.length} 支 vs 敌方 ${CB_ROSTERS.p2.length} 支`;
+ if (launchSum) launchSum.textContent = `己方 ${CB_ROSTERS.p1.length} 支 (图上 ${p1Dep}) vs 敌方 ${CB_ROSTERS.p2.length} 支 (图上 ${p2Dep})`;
+ const statBar = document.getElementById('me-roster-deploy-stat');
+ if (statBar) statBar.textContent = `己方已布阵 ${p1Dep}/${CB_ROSTERS.p1.length} · 敌方已布阵 ${p2Dep}/${CB_ROSTERS.p2.length}`;
 }
 // ============================================================================
 // GAME SETTINGS (游戏设置) — Live Sync + localStorage Persistence
@@ -16124,6 +16256,7 @@ function showEndModal(win, customDesc) {
 // 12. BATTLE INITIALIZATION & MAIN LOOP
 // ============================================================================
 function spawnStarterForce(faction, side) {
+ if (G.customRosters && Array.isArray(G.customRosters[side]) && G.customRosters[side].length === 0 && G.customMapConfig && (G.customMapConfig.placedUnits || []).some(u => u.side === side)) return;
  const hasCustom = (G.customRosters && G.customRosters[side] && G.customRosters[side].length >0);
  if ((G.map && G.map.isMicro) || hasCustom) {
  const dir = side === 'p1' ? 0 : Math.PI;
@@ -17378,21 +17511,53 @@ if (document.readyState === 'loading') {
   }
   populatePlaceUnitDropdown();
 
-  // Wire Direct Click-to-Place from Force Builder + Quick Banner Controls + Mobile Side Tabs
+  // Wire 1-to-1 Roster-to-Map Deployment + Quick Banner Controls + Mobile Side Tabs
+  function wfFindPlacedForRoster(side, rIdx) {
+    const arr = (ME.cfg && ME.cfg.placedUnits) || [];
+    return arr.findIndex(pu => pu.side === side && pu.rosterIdx === rIdx);
+  }
+  function wfFirstUndeployed(side) {
+    const roster = CB_ROSTERS[side] || [];
+    for (let i = 0; i < roster.length; i++) {
+      if (wfFindPlacedForRoster(side, i) < 0) return i;
+    }
+    return -1;
+  }
+  window.__wfRebindLoadedPlacedUnits = function() {
+    if (!ME.cfg || !Array.isArray(ME.cfg.placedUnits)) return;
+    ['p1', 'p2'].forEach(side => {
+      const roster = CB_ROSTERS[side] || [];
+      const used = new Set();
+      ME.cfg.placedUnits.forEach(pu => {
+        if (pu.side !== side) return;
+        if (typeof pu.rosterIdx === 'number' && pu.rosterIdx >= 0 && pu.rosterIdx < roster.length && !used.has(pu.rosterIdx)) {
+          used.add(pu.rosterIdx);
+          return;
+        }
+        const m = roster.findIndex((id, i) => id === pu.unitId && !used.has(i));
+        if (m >= 0) { pu.rosterIdx = m; used.add(m); }
+      });
+    });
+  };
   window.__wfSyncDeployBanner = function() {
     const pill = document.getElementById('me-dep-pill');
     const txt = document.getElementById('me-dep-text');
     const delBtn = document.getElementById('me-quick-del-unit');
     const immBtn = document.getElementById('me-quick-immobile');
+    const placedArr = (ME.cfg && ME.cfg.placedUnits) || [];
+    const p1Dep = placedArr.filter(u => u.side === 'p1').length;
+    const p2Dep = placedArr.filter(u => u.side === 'p2').length;
+    const statBar = document.getElementById('me-roster-deploy-stat');
+    if (statBar) statBar.textContent = `己方已布阵 ${p1Dep}/${CB_ROSTERS.p1.length} · 敌方已布阵 ${p2Dep}/${CB_ROSTERS.p2.length}`;
     if (!pill || !txt) return;
-    const hasSel = (typeof ME.selectedUnitIdx === 'number' && ME.selectedUnitIdx >= 0 && ME.cfg && ME.cfg.placedUnits && ME.cfg.placedUnits[ME.selectedUnitIdx]);
+    const hasSel = (typeof ME.selectedUnitIdx === 'number' && ME.selectedUnitIdx >= 0 && placedArr[ME.selectedUnitIdx]);
     if (delBtn) delBtn.style.display = hasSel ? 'inline-flex' : 'none';
     if (hasSel) {
-      const pu = ME.cfg.placedUnits[ME.selectedUnitIdx];
+      const pu = placedArr[ME.selectedUnitIdx];
       const sp = UNIT_TYPES[pu.unitId];
       pill.className = 'me-dep-pill ' + pu.side;
       pill.textContent = pu.side === 'p1' ? '已选己方' : '已选敌方';
-      txt.textContent = `${sp ? (sp.short || sp.name) : pu.unitId}${pu.immobile ? ' [固守]' : ''} — 拖动可直接移动，点右侧调朝向/固守`;
+      txt.textContent = `${sp ? (sp.short || sp.name) : pu.unitId}${pu.immobile ? ' [固守]' : ''} — 拖动移位，右侧调朝向/固守/撤回编队`;
       if (immBtn) immBtn.textContent = pu.immobile ? '固守: 开' : '固守: 关';
       return;
     }
@@ -17400,43 +17565,78 @@ if (document.readyState === 'loading') {
     if (immBtn) immBtn.textContent = (immEl && immEl.checked) ? '固守: 开' : '固守: 关';
     if (ME.tool === 'unit_p1' || ME.tool === 'unit_p2') {
       const side = ME.tool === 'unit_p1' ? 'p1' : 'p2';
-      const uidEl = document.getElementById('me-place-unit-id');
-      const uid = ME.activePlaceUnitId || (uidEl && uidEl.value) || (side === 'p1' ? 'ussr_t34_85' : 'ger_pz4h');
-      const sp = UNIT_TYPES[uid];
+      const roster = CB_ROSTERS[side] || [];
+      let rIdx = (ME.activePlaceSide === side && typeof ME.activePlaceRosterIdx === 'number' && ME.activePlaceRosterIdx >= 0 && ME.activePlaceRosterIdx < roster.length && wfFindPlacedForRoster(side, ME.activePlaceRosterIdx) < 0)
+        ? ME.activePlaceRosterIdx
+        : wfFirstUndeployed(side);
+      const depCnt = side === 'p1' ? p1Dep : p2Dep;
       pill.className = 'me-dep-pill ' + side;
-      pill.textContent = side === 'p1' ? '待部署·己方' : '待部署·敌方';
-      txt.textContent = `${sp ? (sp.short || sp.name) : uid} — 点击地图放置，按住拖动已放部队可移位`;
+      if (rIdx >= 0) {
+        const uid = roster[rIdx];
+        const sp = UNIT_TYPES[uid];
+        pill.textContent = side === 'p1' ? '待布阵·己方' : '待布阵·敌方';
+        txt.textContent = `${sp ? (sp.short || sp.name) : uid}（${depCnt}/${roster.length}）— 点击地图放置，拖动已有单位可移位`;
+      } else {
+        pill.textContent = side === 'p1' ? '己方已满' : '敌方已满';
+        txt.textContent = `${side === 'p1' ? '己方' : '敌方'}编队已全部布阵（${roster.length}/${roster.length}）— 拖动可微调，或在下方添加新兵种`;
+      }
     } else {
       pill.className = 'me-dep-pill';
       pill.textContent = '地形画笔';
-      txt.textContent = '点选下方部队卡片即可直接往地图放置，拖动地图上已有兵种可移动位置';
+      txt.textContent = '点击下方编队筹码或兵种卡片即可 1 对 1 部署到地图，拖动已放单位可移位';
     }
   };
 
-  window.__wfSelectUnitForMap = function(side, unitId, scrollToMap) {
+  function scrollEditorCanvasIntoView() {
+    const cv = document.getElementById('me-canvas');
+    if (!cv) return;
+    const r = cv.getBoundingClientRect();
+    if (r.bottom < 80 || r.top > window.innerHeight - 120) {
+      cv.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+
+  window.__wfSelectRosterSlot = function(side, rosterIdx, scrollToMap) {
+    const roster = CB_ROSTERS[side] || [];
+    const uid = roster[rosterIdx];
+    if (!uid) return;
+    const placedIdx = wfFindPlacedForRoster(side, rosterIdx);
+    const sp = UNIT_TYPES[uid];
+    const sideLabel = side === 'p1' ? '己方' : '敌方';
+    if (placedIdx >= 0) {
+      ME.selectedUnitIdx = placedIdx;
+      ME.activePlaceSide = side;
+      ME.activePlaceRosterIdx = -1;
+      ME.activePlaceUnitId = uid;
+      renderCBForceBuilder('p1');
+      renderCBForceBuilder('p2');
+      window.__wfSyncDeployBanner();
+      if (typeof renderMapEditorCanvas === 'function') renderMapEditorCanvas();
+      meShowToast(`已定位${sideLabel}「${sp ? (sp.short || sp.name) : uid}」— 可拖动移位或撤回`);
+      if (scrollToMap) scrollEditorCanvasIntoView();
+      return;
+    }
     ME.activePlaceSide = side;
-    ME.activePlaceUnitId = unitId;
+    ME.activePlaceRosterIdx = rosterIdx;
+    ME.activePlaceUnitId = uid;
     ME.tool = side === 'p1' ? 'unit_p1' : 'unit_p2';
     ME.selectedUnitIdx = -1;
-    const uidEl = document.getElementById('me-place-unit-id');
-    if (uidEl) uidEl.value = unitId;
     document.querySelectorAll('#me-tool-grid .me-tool-btn').forEach(b => {
       b.classList.toggle('active', b.dataset.meTool === ME.tool);
     });
     renderCBForceBuilder('p1');
     renderCBForceBuilder('p2');
     window.__wfSyncDeployBanner();
-    const sp = UNIT_TYPES[unitId];
-    meShowToast(`已选定${side === 'p1' ? '己方' : '敌方'}「${sp ? (sp.short || sp.name) : unitId}」，点击地图即可放置`);
-    if (scrollToMap) {
-      const cv = document.getElementById('me-canvas');
-      if (cv) {
-        const r = cv.getBoundingClientRect();
-        if (r.bottom < 80 || r.top > window.innerHeight - 120) {
-          cv.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-      }
-    }
+    meShowToast(`已选定${sideLabel}「${sp ? (sp.short || sp.name) : uid}」，点击地图部署（1 对 1 编队）`);
+    if (scrollToMap) scrollEditorCanvasIntoView();
+  };
+
+  window.__wfSelectUnitForMap = function(side, unitId, scrollToMap) {
+    const roster = CB_ROSTERS[side] || [];
+    let idx = roster.findIndex((id, i) => id === unitId && wfFindPlacedForRoster(side, i) < 0);
+    if (idx < 0) idx = wfFirstUndeployed(side);
+    if (idx >= 0) window.__wfSelectRosterSlot(side, idx, scrollToMap);
+    else meShowToast(`${side === 'p1' ? '己方' : '敌方'}编队已全部布阵，请先在下方添加兵种`, true);
   };
 
   // Sync sidebar dropdown changes back to activePlaceUnitId
@@ -17488,8 +17688,15 @@ if (document.readyState === 'loading') {
     qDel.addEventListener('click', () => {
       if (typeof ME.selectedUnitIdx === 'number' && ME.selectedUnitIdx >= 0 && ME.cfg && ME.cfg.placedUnits && ME.cfg.placedUnits[ME.selectedUnitIdx]) {
         mePushUndo();
-        ME.cfg.placedUnits.splice(ME.selectedUnitIdx, 1);
+        const rm = ME.cfg.placedUnits.splice(ME.selectedUnitIdx, 1)[0];
         ME.selectedUnitIdx = -1;
+        if (rm && typeof rm.rosterIdx === 'number') {
+          ME.activePlaceSide = rm.side;
+          ME.activePlaceRosterIdx = rm.rosterIdx;
+          ME.activePlaceUnitId = rm.unitId;
+        }
+        renderCBForceBuilder('p1');
+        renderCBForceBuilder('p2');
         window.__wfSyncDeployBanner();
         renderMapEditorCanvas();
       }
