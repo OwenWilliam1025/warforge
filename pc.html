@@ -12562,12 +12562,12 @@ function render3DOverlay(cw, ch) {
  if (dc && !(G.dcSight && dc.weapon && dc.weapon.indirect)) {
  const b = computeDCBallistics(dc, G.mouse.wx, G.mouse.wy);
  const _use3DProj = !!(G.is3D && typeof ENGINE3D !== 'undefined' && ENGINE3D.isReady && ENGINE3D.isReady());
- const p0 = _use3DProj ? ENGINE3D.worldToScreen3D(dc.x, dc.y, 16) : worldToScreen(dc.x, dc.y);
+ const p0 = _use3DProj ? ENGINE3D.worldToScreen3D(dc.x, dc.y, 16) : dcProjectAim(dc.x, dc.y);
  const pM = (G.dcSight || G.touchUI) ? { x: cw / 2, y: ch / 2 } : { x: clamp(G.mouse.sx || cw / 2, 10, cw - 10), y: clamp(G.mouse.sy || ch / 2, 10, ch - 10) };
  const aimEnd = Math.min(b.dPx, b.maxR);
  const turrWx = dc.x + Math.cos(dc.turretAngle) * aimEnd;
  const turrWy = dc.y + Math.sin(dc.turretAngle) * aimEnd;
- const pT = ((_use3DProj ? ENGINE3D.worldToScreen3D(turrWx, turrWy, dc.spec.kind === 'infantry' ? 9 : 12) : worldToScreen(turrWx, turrWy)) || pM);
+ const pT = ((_use3DProj ? ENGINE3D.worldToScreen3D(turrWx, turrWy, dc.spec.kind === 'infantry' ? 9 : 12) : dcProjectAim(turrWx, turrWy)) || pM);
  ctx.save();
  if (!G.dcSight && p0) {
  ctx.strokeStyle = b.color + '66'; ctx.lineWidth = 1.4; ctx.setLineDash([5, 5]);
@@ -14286,6 +14286,10 @@ function issueMoveOrder(wx, wy, faceAngle, reverse, attackMove, queue = false) {
  if (units.length >0) {
  const rCol = queue ? '#ffd166' : (reverse ? '#f7c768' : (attackMove ? '#ff6b57' : '#6eeb7d'));
  spawnClickRipple(wx, wy, rCol);
+ if (G.paused) {
+  spawnFloatText(wx, wy - 20, '当前已暂停 · 点「继续」或按空格/P恢复', '#ffd166', 11);
+  const pt = document.getElementById('pause-toast'); if (pt) pt.classList.add('show');
+ }
  }
  const cols = Math.ceil(Math.sqrt(units.length));
  units.forEach((u, i) =>{
@@ -14310,7 +14314,7 @@ function issueMoveOrder(wx, wy, faceAngle, reverse, attackMove, queue = false) {
  }
  // Clear ALL previous pending tasks so the unit strictly obeys the player's new destination!
  u.pendingGarrisonId = null; u.pendingBoardId = null; u.recrewTargetId = null;
- u.engTask = null; u.pendingTowGunId = null; u.priorityTargetId = null;
+ u.engTask = null; u.pendingTowGunId = null; u.priorityTargetId = null; u.attackGround = null;
  const ox = (i % cols - (cols - 1) / 2) * (u.spec.kind === 'infantry' ? 24 : 58);
  const oy = (Math.floor(i / cols) - (Math.ceil(units.length / cols) - 1) / 2) * (u.spec.kind === 'infantry' ? 24 : 58);
  const tx = clamp(wx + ox, 35, WORLD_W - 35), ty = clamp(wy + oy, 35, WORLD_H - 35);
@@ -16438,7 +16442,7 @@ function loop(ts) {
  if (G.running && !G.paused) {
  const dt = rawDt * G.speed; G.time += dt;
  updateVisibility();
- for (const u of G.units) updateUnit(u, dt);
+ for (const u of G.units) { try { updateUnit(u, dt); } catch (_) {} }
  updateProjectiles(dt);
  updateAI(dt);
  updateCallins(dt);
@@ -17400,13 +17404,34 @@ if (document.readyState === 'loading') {
     tryNext();
   }
   ensureThreeLoaded();
-  // Auto-pause when switching back to QQ/WeChat so phone doesn't overheat in background
+  // Auto-pause in background and auto-resume when returning so game never gets stuck silently paused!
+  let _wfBgAutoPaused = false;
   document.addEventListener('visibilitychange', () => {
     try {
-      if (document.hidden && G && G.running && !G.paused) {
-        G.paused = true;
-        const pBtn = document.getElementById('btn-pause');
-        if (pBtn) pBtn.classList.add('paused-btn');
+      if (document.hidden) {
+        if (G && G.running && !G.paused) {
+          G.paused = true;
+          _wfBgAutoPaused = true;
+          const pBtn = document.getElementById('btn-pause');
+          if (pBtn) {
+            pBtn.classList.add('paused-btn');
+            pBtn.innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg> 继续';
+          }
+          const pt = document.getElementById('pause-toast');
+          if (pt) pt.classList.add('show');
+        }
+      } else if (_wfBgAutoPaused) {
+        _wfBgAutoPaused = false;
+        if (G && G.running && G.paused) {
+          G.paused = false;
+          const pBtn = document.getElementById('btn-pause');
+          if (pBtn) {
+            pBtn.classList.remove('paused-btn');
+            pBtn.innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg> 暂停';
+          }
+          const pt = document.getElementById('pause-toast');
+          if (pt) pt.classList.remove('show');
+        }
       }
     } catch (_) {}
   });
