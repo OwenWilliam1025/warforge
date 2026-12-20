@@ -7793,13 +7793,27 @@ function spawnParticles(x, y, count, color, spMin, spMax, szMin, szMax, life) {
 function fireMainWeapon(u, targetX, targetY) {
  if (!u.alive || u.abandoned || u.reloadTimer >0 || u.spec.isSupply) return;
  if (u.isTowable && u.deployState !== 'deployed') {
- if (u.id === G.dcUnitId && Math.random() < 0.15) spawnFloatText(u.x, u.y - 24, '火炮未架设! 按[U]架设', '#f7c768', 11);
+ if (u.id === G.dcUnitId && performance.now() > (u._dcWarnUntil || 0)) {
+  u._dcWarnUntil = performance.now() + 1200;
+  spawnFloatText(u.x, u.y - 24, G.touchUI ? '火炮未架设! 点「架设火炮」' : '火炮未架设! 按[U]架设', '#f7c768', 11);
+ }
  return;
  }
- if (u.mods.gun <= 15) { if (u.id === G.dcUnitId) spawnFloatText(u.x, u.y - 24, '炮管受损! 按[F]抢修', '#ff7670', 12); return; }
+ if (u.mods.gun <= 15) {
+ if (u.id === G.dcUnitId && performance.now() > (u._dcWarnUntil || 0)) {
+  u._dcWarnUntil = performance.now() + 1200;
+  spawnFloatText(u.x, u.y - 24, '炮管受损! 按[F]抢修', '#ff7670', 12);
+ }
+ return;
+ }
  const shell = u.weapon.shells[u.activeShell];
  if (!shell || (u.ammo[u.activeShell] || 0) <= 0) {
- for (const k of ['AP', 'HEAT', 'HE', 'APCR']) if (u.weapon.shells[k] && (u.ammo[k] || 0) >0) { u.activeShell = k; break; }
+ let switched = false;
+ for (const k of ['AP', 'HEAT', 'HE', 'APCR']) if (u.weapon.shells[k] && (u.ammo[k] || 0) >0) { u.activeShell = k; switched = true; break; }
+ if (!switched && u.id === G.dcUnitId && performance.now() > (u._dcWarnUntil || 0)) {
+  u._dcWarnUntil = performance.now() + 1400;
+  spawnFloatText(u.x, u.y - 24, '主炮弹药耗尽! 需补给车补弹', '#ff7670', 11);
+ }
  return;
  }
  const effRangeM = (shell && shell.maxRangeM) ? Math.min(u.weapon.rangeM, shell.maxRangeM) : u.weapon.rangeM;
@@ -12762,38 +12776,7 @@ function render3DOverlay(cw, ch) {
  ctx.fillText(`${b.kind === 'arty' ? '炮击' : '烟幕'} ${b.delay.toFixed(1)}s`, p.x, p.y - 42);
  ctx.restore();
  }
- // Update Gunner Sight HUD readout if active
- const sightEl = document.getElementById('gunner-sight-overlay');
- if (sightEl) {
- const dcU = G.dcUnitId ? G.units.find(x =>x.id === G.dcUnitId && x.alive) : null;
- if (dcU && G.dcSight && !(dcU.weapon && dcU.weapon.indirect)) {
- sightEl.classList.add('show');
- const fTag = dcU.faction === 'ger' ? 'de' : (dcU.faction === 'ussr' ? 'ussr' : 'allied');
- if (sightEl.dataset.reticle !== fTag) {
-  sightEl.dataset.reticle = fTag;
-  const rDe = document.getElementById('sight-reticle-de');
-  const rSu = document.getElementById('sight-reticle-ussr');
-  const rAl = document.getElementById('sight-reticle-allied');
-  if (rDe) rDe.style.display = fTag === 'de' ? 'block' : 'none';
-  if (rSu) rSu.style.display = fTag === 'ussr' ? 'block' : 'none';
-  if (rAl) rAl.style.display = fTag === 'allied' ? 'block' : 'none';
- }
- const dM = Math.round(dist(dcU.x, dcU.y, G.mouse.wx, G.mouse.wy) / PIXELS_PER_METER);
- const sh = dcU.weapon.shells[dcU.activeShell];
- const relMax = Math.max(0.1, (dcU.weapon && dcU.weapon.reload) || 4.0);
- const relPct = dcU.reloadTimer > 0 ? clamp((1 - dcU.reloadTimer / relMax) * 100, 0, 100) : 100;
- const relStr = dcU.reloadTimer > 0 ? `装填 ${dcU.reloadTimer.toFixed(1)}s` : 'READY 就绪';
- const txtEl = document.getElementById('gunner-sight-text');
- if (txtEl) txtEl.textContent = `${dcU.spec.short} | ${getShellCn(dcU.activeShell, 'mob')} (${dcU.ammo[dcU.activeShell] || 0}) | 测距 ${dM}m | ${relStr}`;
- const fillEl = document.getElementById('gunner-sight-reload-fill');
- if (fillEl) {
-  fillEl.style.width = `${relPct.toFixed(1)}%`;
-  fillEl.style.background = dcU.reloadTimer > 0 ? '#d4a748' : '#78c864';
- }
- } else {
- sightEl.classList.remove('show');
- }
- }
+ syncGunnerSightOverlay();
  // 10. Left-Drag Selection Box (Fixed to use actual G.mouse.leftDown & G.mouse.dragStartS!)
  if (G.mouse.leftDown && G.mouse.dragStartS && dist(G.mouse.dragStartS.x, G.mouse.dragStartS.y, G.mouse.sx, G.mouse.sy) >8) {
  ctx.strokeStyle = '#75e67f'; ctx.lineWidth = 1.5;
@@ -12801,6 +12784,37 @@ function render3DOverlay(cw, ch) {
  const bx = Math.min(G.mouse.dragStartS.x, G.mouse.sx), by = Math.min(G.mouse.dragStartS.y, G.mouse.sy);
  const bw = Math.abs(G.mouse.sx - G.mouse.dragStartS.x), bh = Math.abs(G.mouse.sy - G.mouse.dragStartS.y);
  ctx.fillRect(bx, by, bw, bh); ctx.strokeRect(bx, by, bw, bh);
+ }
+}
+function syncGunnerSightOverlay() {
+ const sightEl = document.getElementById('gunner-sight-overlay');
+ if (!sightEl) return;
+ const dcU = G.dcUnitId ? G.units.find(x =>x.id === G.dcUnitId && x.alive) : null;
+ if (dcU && G.dcSight && !(dcU.weapon && dcU.weapon.indirect)) {
+  sightEl.classList.add('show');
+  const fTag = dcU.faction === 'ger' ? 'de' : (dcU.faction === 'ussr' ? 'ussr' : 'allied');
+  if (sightEl.dataset.reticle !== fTag) {
+   sightEl.dataset.reticle = fTag;
+   const rDe = document.getElementById('sight-reticle-de');
+   const rSu = document.getElementById('sight-reticle-ussr');
+   const rAl = document.getElementById('sight-reticle-allied');
+   if (rDe) rDe.style.display = fTag === 'de' ? 'block' : 'none';
+   if (rSu) rSu.style.display = fTag === 'ussr' ? 'block' : 'none';
+   if (rAl) rAl.style.display = fTag === 'allied' ? 'block' : 'none';
+  }
+  const dM = Math.round(dist(dcU.x, dcU.y, G.mouse.wx, G.mouse.wy) / PIXELS_PER_METER);
+  const relMax = Math.max(0.1, (dcU.weapon && dcU.weapon.reload) || 4.0);
+  const relPct = dcU.reloadTimer > 0 ? clamp((1 - dcU.reloadTimer / relMax) * 100, 0, 100) : 100;
+  const relStr = dcU.reloadTimer > 0 ? `装填 ${dcU.reloadTimer.toFixed(1)}s` : 'READY 就绪';
+  const txtEl = document.getElementById('gunner-sight-text');
+  if (txtEl) txtEl.textContent = `${dcU.spec.short} | ${getShellCn(dcU.activeShell, 'mob')} (${dcU.ammo[dcU.activeShell] || 0}) | 测距 ${dM}m | ${relStr}`;
+  const fillEl = document.getElementById('gunner-sight-reload-fill');
+  if (fillEl) {
+   fillEl.style.width = `${relPct.toFixed(1)}%`;
+   fillEl.style.background = dcU.reloadTimer > 0 ? '#d4a748' : '#78c864';
+  }
+ } else {
+  sightEl.classList.remove('show');
  }
 }
 function render() {
@@ -13196,6 +13210,7 @@ function render() {
  ctx.strokeRect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1));
  }
  }
+ syncGunnerSightOverlay();
  renderMinimap();
 }
 function drawUnit(u) {
@@ -13741,6 +13756,7 @@ function enterDirectControl(u) {
  G.dcAimDist = aimDist;
  G.dcAimPitch = -0.04;
  G.dcLastPtr = null;
+ G.mouse.leftDown = false; G.mouse.rightDown = false; G.touchFire = false; G.touchCoax = false;
  u.moveTarget = null; u.path = []; u.waypointQueue = []; u.attackMove = false; u.attackGround = null; u.engTask = null; u.pendingBoardId = null; u.pendingTowGunId = null; u.priorityTargetId = null; u.fireArc = null;
  if (document.pointerLockElement && document.exitPointerLock) { try { document.exitPointerLock(); } catch (_) {} }
  G.mouse.wx = clamp(u.x + Math.cos(G.dcAimYaw) * G.dcAimDist, 24, WORLD_W - 24);
@@ -13784,7 +13800,7 @@ function toggleDCSight() {
    G.dcAimPitch = -0.03;
    G.dcLastPtr = null;
    G._dcLockIgnoreUntil = performance.now() + 180;
-   if (!G.touchUI && canvas && canvas.requestPointerLock) { try { canvas.requestPointerLock(); } catch (_) {} }
+   if (!G.touchUI && canvas && canvas.requestPointerLock) { try { const _pl = canvas.requestPointerLock(); if (_pl && typeof _pl.catch === 'function') _pl.catch(() => {}); } catch (_) {} }
   }
  } else {
   if (document.pointerLockElement && document.exitPointerLock) { try { document.exitPointerLock(); } catch (_) {} }
@@ -14427,6 +14443,10 @@ window.addEventListener('pointermove', e =>{
 window.addEventListener('pointerup', () =>{ G.mouse.miniDrag = false; });
 window.addEventListener('pointercancel', () =>{ G.mouse.miniDrag = false; });
 window.addEventListener('keydown', e =>{
+ const _ae = document.activeElement;
+ if (_ae && (_ae.tagName === 'INPUT' || _ae.tagName === 'TEXTAREA' || _ae.tagName === 'SELECT' || _ae.isContentEditable)) return;
+ const _mm = document.getElementById('menu-modal');
+ if (_mm && _mm.classList.contains('show') && e.code !== 'Escape') return;
  G.keys[e.code] = true;
  if (e.code === 'Space' && G.dcUnitId) { e.preventDefault(); }
  else if (e.code === 'Space' || e.code === 'KeyP') { e.preventDefault(); togglePause(); }
@@ -14506,6 +14526,8 @@ function clearAllHeldInputs() {
  for (const k in G.keys) G.keys[k] = false;
  G.mouse.leftDown = false; G.mouse.rightDown = false; G.mouse.midDown = false;
  G.mouse.miniDrag = false; G.mouse.dragStartS = null; G.mouse.rightDragW = null;
+ G.touchFire = false; G.touchCoax = false; _orbitDrag = false;
+ if (G.touchJoy) { G.touchJoy.active = false; G.touchJoy.x = 0; G.touchJoy.y = 0; }
 }
 window.addEventListener('blur', clearAllHeldInputs);
 document.addEventListener('visibilitychange', () =>{ if (document.hidden) clearAllHeldInputs(); });
@@ -14586,7 +14608,7 @@ function stopSelected() {
  u.attackMove = false; u.stuckTimer = 0;
  u.pendingGarrisonId = null; u.pendingBoardId = null;
  u.recrewTargetId = null; u.engTask = null;
- u.pendingTowGunId = null; u.priorityTargetId = null;
+ u.pendingTowGunId = null; u.priorityTargetId = null; u.attackGround = null;
  if (!firstU) firstU = u;
  }
  });
@@ -16507,7 +16529,7 @@ function loop(ts) {
  }
  G.cam.x = clamp(G.cam.x, 120, WORLD_W - 120);
  G.cam.y = clamp(G.cam.y, 120, WORLD_H - 120);
- const mw = screenToWorld(G.mouse.sx, G.mouse.sy); G.mouse.wx = mw.x; G.mouse.wy = mw.y;
+ if (!G.dcUnitId) { const mw = screenToWorld(G.mouse.sx, G.mouse.sy); G.mouse.wx = mw.x; G.mouse.wy = mw.y; }
  if (G.clickRipples && G.clickRipples.length >0) {
  for (let i = G.clickRipples.length - 1; i >= 0; i--) {
  G.clickRipples[i].life -= rawDt;
@@ -17401,7 +17423,7 @@ if (document.readyState === 'loading') {
     setInterval(() => rebuildSkillBar(false), 350);
   }
   const gc = document.getElementById('game-canvas');
-  if (gc && !IS_MOBILE) gc.addEventListener('mousedown', () => { try { const dc = G.dcUnitId ? G.units.find(u => u.id === G.dcUnitId && u.alive) : null; if (dc && G.dcSight && !(dc.weapon && dc.weapon.indirect) && document.pointerLockElement !== gc && gc.requestPointerLock) { G._dcLockIgnoreUntil = performance.now() + 180; gc.requestPointerLock(); } } catch (_) {} });
+  if (gc && !IS_MOBILE) gc.addEventListener('mousedown', () => { try { const dc = G.dcUnitId ? G.units.find(u => u.id === G.dcUnitId && u.alive) : null; if (dc && G.dcSight && !(dc.weapon && dc.weapon.indirect) && document.pointerLockElement !== gc && gc.requestPointerLock) { G._dcLockIgnoreUntil = performance.now() + 180; const _pl = gc.requestPointerLock(); if (_pl && typeof _pl.catch === 'function') _pl.catch(() => {}); } } catch (_) {} });
   function activate3DEngine() {
     try {
       if (ENGINE3D && ENGINE3D.init && !ENGINE3D.isReady()) ENGINE3D.init();
