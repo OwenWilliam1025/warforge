@@ -2574,6 +2574,43 @@ body.touch-ui.dc-active #minimap-panel {
 
 /* === UI AUDIT HOTFIX 5: PC & MOBILE OVERLAP / CLIPPING / CONTRAST POLISH === */
 /* 1. Hide PC deploy button inside #dc-banner on touch-ui (mobile uses #btn-dc-touch-deploy) */
+/* === WARFORGE 8-UPGRADE HUD STYLES === */
+@keyframes wfDeployPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(235, 168, 52, 0.75); border-color: #f0b44c; }
+  50% { box-shadow: 0 0 12px 2px rgba(235, 168, 52, 0.95); border-color: #ffe39b; }
+}
+#btn-dc-deploy.wf-need-deploy,
+#btn-dc-touch-deploy.wf-need-deploy {
+  background: #6b3b14 !important;
+  color: #fff2cc !important;
+  animation: wfDeployPulse 1.3s ease-in-out infinite;
+}
+#btn-dc-deploy.wf-deployed,
+#btn-dc-touch-deploy.wf-deployed {
+  background: #274428 !important;
+  border-color: #82c878 !important;
+  color: #e6f7df !important;
+}
+#dc-gun-cluster #btn-dc-touch-deploy {
+  min-width: 58px;
+  height: 52px;
+  padding: 4px 8px;
+  border-radius: 9px;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.15;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border: 1.5px solid #7fb574;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.45);
+}
+#ord-barrage.wf-barrage-active {
+  background: #6e2a1d !important;
+  border-color: #ff9c6e !important;
+  color: #ffe8d6 !important;
+}
 body.touch-ui #dc-banner #btn-dc-deploy {
   display: none !important;
 }
@@ -3054,7 +3091,6 @@ body.touch-ui #inspector-panel {
  <div id="dc-aim-pad"></div>
  <div id="dc-aim-hint">全屏滑屏精密瞄准弱点 · 炮镜模式自动降敏精瞄</div>
  <div id="dc-touch-top-actions">
- <button type="button" class="btn" id="btn-dc-touch-deploy" style="display:none;background:#2b3a28;border-color:#7fb574;color:#e8f6df;">架设</button>
  <button type="button" class="btn gold" id="btn-dc-touch-sight"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 4v3M12 17v3M4 12h3M17 12h3"/></svg>炮镜</button>
  <button type="button" class="btn" id="btn-dc-touch-exit" style="background:#5a2626;border-color:#d96666;">× 退出</button>
  </div>
@@ -3067,6 +3103,7 @@ body.touch-ui #inspector-panel {
  <div id="dc-gun-cluster">
  <div id="dc-shell-strip"></div>
  <div class="dc-gun-row">
+  <button type="button" class="btn" id="btn-dc-touch-deploy" style="display:none;"><span>架设</span><span style="font-size:9px;opacity:0.85;">DEPLOY</span></button>
   <button type="button" id="btn-dc-coax" style="display:none;"><span>机枪</span><span style="font-size:9px;opacity:0.85;">COAX</span></button>
   <button type="button" id="btn-dc-fire"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>开火</span><span id="dc-fire-sub" style="font-size:10px;font-weight:700;">就绪</span></button>
  </div>
@@ -3624,8 +3661,10 @@ body.touch-ui #inspector-panel {
  <div id="me-unit-place-bar" style="margin-top:8px;padding:7px 8px;background:rgba(20,17,14,0.88);border:1px solid rgba(130,104,70,0.55);border-radius:3px;display:flex;flex-direction:column;gap:6px;">
  <div style="font-size:11px;font-weight:700;color:#e6cf9c;">兵种放置与攻防设置</div>
  <label style="font-size:11px;color:#d6c6a5;display:flex;align-items:center;justify-content:space-between;gap:6px;">放置兵种 <select id="me-place-unit-id" style="flex:1;max-width:165px;font-size:11px;padding:2px 4px;"></select></label>
+ <label style="font-size:11px;color:#d6c6a5;display:flex;align-items:center;justify-content:space-between;gap:6px;">部署朝向 <select id="me-place-angle" style="flex:1;max-width:165px;font-size:11px;padding:2px 4px;"><option value="auto">自动（敌我对向）</option><option value="0">向东 →</option><option value="3.1416">向西 ←</option><option value="-1.5708">向北 ↑</option><option value="1.5708">向南 ↓</option></select></label>
  <label style="font-size:11px;color:#f3d280;display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="me-place-immobile"> 禁止行动（原地固守）</label>
  <label style="font-size:11px;color:#d6c6a5;display:flex;align-items:center;justify-content:space-between;gap:6px;">攻防模式 <select id="me-battle-mode" style="flex:1;max-width:165px;font-size:11px;padding:2px 4px;"><option value="skirmish">遭遇战（对称夺点）</option><option value="p1_attack">我方进攻 · 敌方固守</option><option value="p1_defend">我方固守 · 敌方强攻</option></select></label>
+ <label style="font-size:11px;color:#b8d4a8;display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="me-no-starter"> 仅用自摆部队（不刷默认兵）</label>
  </div>
  <div class="me-action-row">
  <button type="button" class="btn" id="me-undo">撤销</button>
@@ -4502,11 +4541,11 @@ const WEAPONS = {
  ppsh41: { name: 'PPSh-41 波波沙', caliber: 7.62, reload: 0.11, rangeM: 70, dispDeg: 4.2, shells: { AP: { name: '7.62×25mm', pen10: 4, pen100: 2, pen200: 1, vel: 488, dmg: 16, suppress: 9 } } },
  sniper_std: { name: '高精度狙击步枪', caliber: 7.62, reload: 2.0, rangeM: 170, dispDeg: 0.22, shells: { AP: { name: '狙击穿甲弹', pen10: 12, pen100: 8, pen200: 5, vel: 865, dmg: 120, suppress: 18 } } },
  ptrs41: { name: 'PTRS-41 14.5mm反坦枪', caliber: 14.5, reload: 1.4, rangeM: 130, dispDeg: 1.1, shells: { AP: { name: '14.5mm BS-41', pen10: 45, pen100: 34, pen200: 22, vel: 1012, dmg: 48, suppress: 8 } } },
- maxim_mg: { name: '马克沁 M1910 重机枪', caliber: 7.62, reload: 0.10, rangeM: 140, dispDeg: 2.1, shells: { AP: { name: '7.62mm 弹链', pen10: 11, pen100: 7, pen200: 4, vel: 820, dmg: 18, suppress: 20 } } },
- kar98_mg34: { name: 'Kar98k & MG-34', caliber: 7.92, reload: 0.28, rangeM: 120, dispDeg: 1.8, shells: { AP: { name: '7.92mm Mauser', pen10: 11, pen100: 7, pen200: 3, vel: 820, dmg: 24, suppress: 15 } } },
- kar98_mg42: { name: 'Kar98k & MG-42', caliber: 7.92, reload: 0.24, rangeM: 120, dispDeg: 2.15, shells: { AP: { name: '7.92mm SmK', pen10: 12, pen100: 7, pen200: 3, vel: 820, dmg: 20, suppress: 15 } } },
- stg44: { name: 'StG-44 突击步枪', caliber: 7.92, reload: 0.19, rangeM: 88, dispDeg: 2.9, shells: { AP: { name: '7.92 Kurz', pen10: 7, pen100: 4, pen200: 2, vel: 685, dmg: 19, suppress: 10 } } },
- lafette_mg42: { name: 'Lafette MG-42 重机枪', caliber: 7.92, reload: 0.065, rangeM: 145, dispDeg: 2.0, shells: { AP: { name: '7.92mm 重机弹链', pen10: 12, pen100: 8, pen200: 4, vel: 820, dmg: 16, suppress: 24 } } },
+ maxim_mg: { name: '马克沁 M1910 重机枪', caliber: 7.62, reload: 0.10, rangeM: 275, dispDeg: 2.1, shells: { AP: { name: '7.62mm 弹链', pen10: 11, pen100: 7, pen200: 4, vel: 820, dmg: 18, suppress: 20 } } },
+ kar98_mg34: { name: 'Kar98k & MG-34', caliber: 7.92, reload: 0.33, rangeM: 118, dispDeg: 1.95, shells: { AP: { name: '7.92mm Mauser', pen10: 11, pen100: 7, pen200: 3, vel: 820, dmg: 22, suppress: 12 } } },
+ kar98_mg42: { name: 'Kar98k & MG-42', caliber: 7.92, reload: 0.28, rangeM: 118, dispDeg: 2.25, shells: { AP: { name: '7.92mm SmK', pen10: 12, pen100: 7, pen200: 3, vel: 820, dmg: 17, suppress: 13 } } },
+ stg44: { name: 'StG-44 突击步枪', caliber: 7.92, reload: 0.23, rangeM: 80, dispDeg: 3.3, shells: { AP: { name: '7.92 Kurz', pen10: 7, pen100: 4, pen200: 2, vel: 685, dmg: 16, suppress: 9 } } },
+ lafette_mg42: { name: 'Lafette MG-42 重机枪', caliber: 7.92, reload: 0.065, rangeM: 285, dispDeg: 2.0, shells: { AP: { name: '7.92mm 重机弹链', pen10: 12, pen100: 8, pen200: 4, vel: 820, dmg: 16, suppress: 24 } } },
  garand_bar: { name: 'M1 加兰德 & BAR', caliber: 7.62, reload: 0.24, rangeM: 120, dispDeg: 1.7, shells: { AP: { name: '.30-06 M2', pen10: 12, pen100: 8, pen200: 4, vel: 850, dmg: 25, suppress: 14 } } },
  thompson: { name: 'M1A1 汤姆逊冲锋枪', caliber: 11.4, reload: 0.13, rangeM: 72, dispDeg: 3.9, shells: { AP: { name: '.45 ACP', pen10: 5, pen100: 2, pen200: 1, vel: 285, dmg: 19, suppress: 10 } } },
  enfield_bren: { name: '李-恩菲尔德 & 布伦', caliber: 7.7, reload: 0.27, rangeM: 122, dispDeg: 1.65, shells: { AP: { name: '.303 British', pen10: 11, pen100: 7, pen200: 4, vel: 744, dmg: 26, suppress: 15 } } },
@@ -4518,29 +4557,29 @@ const WEAPONS = {
  piat_uk: { name: 'PIAT 反坦克抛射器', caliber: 83, reload: 5.0, rangeM: 78, dispDeg: 1.7, shells: { HEAT: { name: 'PIAT HEAT', pen10: 115, pen100: 115, pen200: 115, vel: 155, dmg: 215, heat: true, explosive: true, splash: 16 } } },
  // Autocannons & AA Guns
  flak_20: { name: '2cm KwK 38 / FlaK 38', caliber: 20, reload: 0.22, magSize: 10, magReload: 3.4, rangeM: 155, dispDeg: 1.2, shells: { AP: { name: '20mm AP', pen10: 38, pen100: 24, pen200: 14, vel: 830, dmg: 34 }, HE: { name: '20mm HE', pen10: 6, pen100: 6, pen200: 6, vel: 900, dmg: 32, splash: 22, suppress: 20 } } },
- aa_37_ussr: { name: '37mm 61-K 高炮', caliber: 37, reload: 0.42, magSize: 5, magReload: 2.8, rangeM: 170, dispDeg: 0.9, shells: { AP: { name: '37mm BR-167', pen10: 64, pen100: 46, pen200: 32, vel: 880, dmg: 65 }, HE: { name: '37mm OR-167', pen10: 10, pen100: 10, pen200: 10, vel: 880, dmg: 55, splash: 32, suppress: 28 } } },
- flak_37_ger: { name: '3.7cm FlaK 37 高炮', caliber: 37, reload: 0.38, magSize: 6, magReload: 2.8, rangeM: 170, dispDeg: 0.85, shells: { AP: { name: '37mm PzGr.18', pen10: 62, pen100: 44, pen200: 30, vel: 820, dmg: 65 }, HE: { name: '37mm Sprgr.18', pen10: 10, pen100: 10, pen200: 10, vel: 820, dmg: 56, splash: 34, suppress: 30 } } },
- bofors_40: { name: '40mm M1 波佛斯高炮', caliber: 40, reload: 0.48, magSize: 4, magReload: 2.4, rangeM: 175, dispDeg: 0.85, shells: { AP: { name: '40mm AP-T', pen10: 68, pen100: 52, pen200: 38, vel: 850, dmg: 72 }, HE: { name: '40mm HE-T', pen10: 11, pen100: 11, pen200: 11, vel: 850, dmg: 62, splash: 36, suppress: 32 } } },
+ aa_37_ussr: { name: '37mm 61-K 高炮', caliber: 37, reload: 0.42, magSize: 5, magReload: 2.8, rangeM: 335, dispDeg: 0.9, shells: { AP: { name: '37mm BR-167', pen10: 64, pen100: 46, pen200: 32, vel: 880, dmg: 65 }, HE: { name: '37mm OR-167', pen10: 10, pen100: 10, pen200: 10, vel: 880, dmg: 55, splash: 32, suppress: 28 } } },
+ flak_37_ger: { name: '3.7cm FlaK 37 高炮', caliber: 37, reload: 0.38, magSize: 6, magReload: 2.8, rangeM: 340, dispDeg: 0.85, shells: { AP: { name: '37mm PzGr.18', pen10: 62, pen100: 44, pen200: 30, vel: 820, dmg: 65 }, HE: { name: '37mm Sprgr.18', pen10: 10, pen100: 10, pen200: 10, vel: 820, dmg: 56, splash: 34, suppress: 30 } } },
+ bofors_40: { name: '40mm M1 波佛斯高炮', caliber: 40, reload: 0.48, magSize: 4, magReload: 2.4, rangeM: 350, dispDeg: 0.85, shells: { AP: { name: '40mm AP-T', pen10: 68, pen100: 52, pen200: 38, vel: 850, dmg: 72 }, HE: { name: '40mm HE-T', pen10: 11, pen100: 11, pen200: 11, vel: 850, dmg: 62, splash: 36, suppress: 32 } } },
  // Light / Medium Tank & AT Guns (Strict Gates of Hell shellType, rangeM & 10/50/100/150/200m curves)
  gun_37_m6: { name: '37mm M6 (斯图亚特/灰狗)', caliber: 37, reload: 3.4, rangeM: 165, dispDeg: 0.8, shells: { AP: { name: 'M51B1 APC', shellType: 'APCBC', pen10: 68, pen100: 52, pen200: 38, vel: 884, dmg: 78, explosive: false }, HE: { name: 'M63 HE', shellType: 'HE', pen10: 7, pen100: 7, pen200: 7, vel: 790, dmg: 55, splash: 28 } } },
  qf_2pdr: { name: '40mm QF 2磅炮', caliber: 40, reload: 3.4, rangeM: 165, dispDeg: 0.78, shells: { AP: { name: '2pdr APCBC', shellType: 'APCBC', pen10: 74, pen100: 56, pen200: 40, vel: 792, dmg: 80, explosive: false }, HE: { name: '2pdr HE', shellType: 'HE', pen10: 7, pen100: 7, pen200: 7, vel: 792, dmg: 52, splash: 26 } } },
  gun_45_20k: { name: '45mm 20-K / M-42', caliber: 45, reload: 3.5, rangeM: 160, dispDeg: 0.85, shells: { AP: { name: 'BR-240 APHE', shellType: 'APHE', pen10: 63, pen100: 45, pen200: 32, vel: 760, dmg: 85, explosive: true }, APCR: { name: 'BR-240P APCR', shellType: 'APCR', pen10: 96, pen100: 62, pen200: 34, vel: 985, dmg: 62 }, HE: { name: 'O-240 HE', shellType: 'HE', pen10: 8, pen100: 8, pen200: 8, vel: 343, dmg: 62, splash: 32 } } },
  gun_50_l60: { name: '5cm KwK 39 / PaK 38', caliber: 50, reload: 4.0, rangeM: 185, dispDeg: 0.72, shells: { AP: { name: 'PzGr.39 APC', shellType: 'APCBC', pen10: 96, pen100: 78, pen200: 56, vel: 835, dmg: 95, explosive: true }, APCR: { name: 'PzGr.40 APCR', shellType: 'APCR', pen10: 138, pen100: 94, pen200: 54, vel: 1180, dmg: 68 }, HE: { name: 'Sprgr.38 HE', shellType: 'HE', pen10: 9, pen100: 9, pen200: 9, vel: 550, dmg: 68, splash: 34 } } },
  qf_6pdr: { name: '57mm QF 6磅炮 Mk.IV / M1', caliber: 57, reload: 5.0, rangeM: 190, dispDeg: 0.65, shells: { AP: { name: '6pdr APCBC', shellType: 'APCBC', pen10: 122, pen100: 102, pen200: 82, vel: 853, dmg: 110, explosive: false }, APCR: { name: '6pdr APDS', shellType: 'APDS', pen10: 165, pen100: 134, pen200: 102, vel: 1150, dmg: 85, explosive: false }, HE: { name: '6pdr HE', shellType: 'HE', pen10: 10, pen100: 10, pen200: 10, vel: 820, dmg: 75, splash: 36 } } },
- zis2_57: { name: '57mm ZiS-2 M1941 L/73', caliber: 57, reload: 4.2, rangeM: 200, dispDeg: 0.56, shells: { AP: { name: 'BR-271K APHE', shellType: 'APHE', pen10: 145, pen100: 120, pen200: 96, vel: 990, dmg: 115, explosive: true }, APCR: { name: 'BR-271P APCR', shellType: 'APCR', pen10: 192, pen100: 144, pen200: 96, vel: 1270, dmg: 85 }, HE: { name: 'O-271 HE', shellType: 'HE', pen10: 11, pen100: 11, pen200: 11, vel: 700, dmg: 76, splash: 36 } } },
+ zis2_57: { name: '57mm ZiS-2 M1941 L/73', caliber: 57, reload: 4.2, rangeM: 395, dispDeg: 0.56, shells: { AP: { name: 'BR-271K APHE', shellType: 'APHE', pen10: 145, pen100: 120, pen200: 96, vel: 990, dmg: 115, explosive: true }, APCR: { name: 'BR-271P APCR', shellType: 'APCR', pen10: 192, pen100: 144, pen200: 96, vel: 1270, dmg: 85 }, HE: { name: 'O-271 HE', shellType: 'HE', pen10: 11, pen100: 11, pen200: 11, vel: 700, dmg: 76, splash: 36 } } },
  f34_76: { name: '76.2mm F-34 / ZiS-5', caliber: 76, reload: 6.5, rangeM: 190, dispDeg: 0.88, shells: { AP: { name: 'BR-350A APHE', shellType: 'APHE', pen10: 84, pen100: 68, pen200: 54, vel: 662, dmg: 125, explosive: true }, APCR: { name: 'BR-350P APCR', shellType: 'APCR', pen10: 115, pen100: 80, pen200: 50, vel: 950, dmg: 88 }, HE: { name: 'OF-350M HE', shellType: 'HE', pen10: 14, pen100: 14, pen200: 14, vel: 680, dmg: 100, splash: 46 }, SMOKE: { name: 'D-350 烟雾', shellType: 'SMOKE', pen10: 0, pen100: 0, pen200: 0, vel: 600, dmg: 0, smoke: true, splash: 105 } } },
- zis3_76: { name: '76.2mm ZiS-3 M1942 L/51.6', caliber: 76, reload: 5.0, rangeM: 195, dispDeg: 0.70, shells: { AP: { name: 'BR-350B APHEBC', shellType: 'APCBC', pen10: 94, pen100: 78, pen200: 62, vel: 680, dmg: 130, explosive: true }, APCR: { name: 'BR-350P APCR', shellType: 'APCR', pen10: 122, pen100: 86, pen200: 54, vel: 950, dmg: 90 }, HEAT: { name: 'BP-350A HEAT', shellType: 'HEAT', maxRangeM: 165, pen10: 80, pen100: 80, pen200: 80, vel: 355, dmg: 115, heat: true, explosive: true, splash: 16 }, HE: { name: 'OF-350M HE', shellType: 'HE', pen10: 14, pen100: 14, pen200: 14, vel: 680, dmg: 102, splash: 48 }, SMOKE: { name: '烟雾弹', shellType: 'SMOKE', pen10: 0, pen100: 0, pen200: 0, vel: 600, dmg: 0, smoke: true, splash: 100 } } },
+ zis3_76: { name: '76.2mm ZiS-3 M1942 L/51.6', caliber: 76, reload: 5.0, rangeM: 385, dispDeg: 0.70, shells: { AP: { name: 'BR-350B APHEBC', shellType: 'APCBC', pen10: 94, pen100: 78, pen200: 62, vel: 680, dmg: 130, explosive: true }, APCR: { name: 'BR-350P APCR', shellType: 'APCR', pen10: 122, pen100: 86, pen200: 54, vel: 950, dmg: 90 }, HEAT: { name: 'BP-350A HEAT', shellType: 'HEAT', maxRangeM: 165, pen10: 80, pen100: 80, pen200: 80, vel: 355, dmg: 115, heat: true, explosive: true, splash: 16 }, HE: { name: 'OF-350M HE', shellType: 'HE', pen10: 14, pen100: 14, pen200: 14, vel: 680, dmg: 102, splash: 48 }, SMOKE: { name: '烟雾弹', shellType: 'SMOKE', pen10: 0, pen100: 0, pen200: 0, vel: 600, dmg: 0, smoke: true, splash: 100 } } },
  us_75_m3: { name: '75mm Gun M3 L/40 (谢尔曼/克伦威尔)', caliber: 75, reload: 7.0, rangeM: 190, dispDeg: 0.78, shells: { AP: { name: 'M61 APCBC', shellType: 'APCBC', pen10: 102, pen100: 86, pen200: 70, vel: 619, dmg: 135, explosive: true }, HE: { name: 'M48 HE', shellType: 'HE', pen10: 15, pen100: 15, pen200: 15, vel: 463, dmg: 108, splash: 50 }, SMOKE: { name: 'M89 烟雾弹', shellType: 'SMOKE', pen10: 0, pen100: 0, pen200: 0, vel: 460, dmg: 0, smoke: true, splash: 110 } } },
  us_76_m1: { name: '76mm M1A1C / M5 L/52', caliber: 76, reload: 7.0, rangeM: 205, dispDeg: 0.62, shells: { AP: { name: 'M62 APCBC', shellType: 'APCBC', pen10: 148, pen100: 128, pen200: 108, vel: 792, dmg: 145, explosive: true }, APCR: { name: 'M93 HVAP', shellType: 'APCR', pen10: 195, pen100: 152, pen200: 108, vel: 1036, dmg: 100 }, HE: { name: 'M42A1 HE', shellType: 'HE', pen10: 14, pen100: 14, pen200: 14, vel: 823, dmg: 98, splash: 46 }, SMOKE: { name: 'M88 烟雾弹', shellType: 'SMOKE', pen10: 0, pen100: 0, pen200: 0, vel: 600, dmg: 0, smoke: true, splash: 105 } } },
  uk_77_hv: { name: '77mm HV (彗星坦克)', caliber: 76.2, reload: 7.2, rangeM: 215, dispDeg: 0.56, shells: { AP: { name: '77mm APCBC', shellType: 'APCBC', pen10: 162, pen100: 142, pen200: 120, vel: 785, dmg: 145, explosive: false }, APCR: { name: '77mm APDS', shellType: 'APDS', pen10: 215, pen100: 182, pen200: 148, vel: 1120, dmg: 105, explosive: false }, HE: { name: '77mm HE', shellType: 'HE', pen10: 14, pen100: 14, pen200: 14, vel: 785, dmg: 98, splash: 46 }, SMOKE: { name: '烟雾弹', shellType: 'SMOKE', pen10: 0, pen100: 0, pen200: 0, vel: 600, dmg: 0, smoke: true, splash: 105 } } },
  qf_17pdr: { name: '76.2mm QF 17磅炮 (萤火虫/阿喀琉斯)', caliber: 76.2, reload: 7.5, rangeM: 215, dispDeg: 0.52, shells: { AP: { name: '17pdr APCBC', shellType: 'APCBC', pen10: 192, pen100: 168, pen200: 142, vel: 884, dmg: 155, explosive: false }, APCR: { name: '17pdr APDS', shellType: 'APDS', pen10: 255, pen100: 218, pen200: 180, vel: 1204, dmg: 115, explosive: false }, HE: { name: '17pdr HE', shellType: 'HE', pen10: 14, pen100: 14, pen200: 14, vel: 880, dmg: 98, splash: 46 } } },
  kwk40_75: { name: '7.5cm KwK 40 L/48', caliber: 75, reload: 6.0, rangeM: 200, dispDeg: 0.62, shells: { AP: { name: 'PzGr.39 APCBC', shellType: 'APCBC', pen10: 144, pen100: 124, pen200: 104, vel: 750, dmg: 140, explosive: true }, APCR: { name: 'PzGr.40 APCR', shellType: 'APCR', pen10: 182, pen100: 136, pen200: 92, vel: 930, dmg: 95 }, HEAT: { name: 'Gr.38 HEAT', shellType: 'HEAT', maxRangeM: 170, pen10: 100, pen100: 100, pen200: 100, vel: 450, dmg: 125, heat: true, explosive: true, splash: 16 }, HE: { name: 'Sprgr.34 HE', shellType: 'HE', pen10: 13, pen100: 13, pen200: 13, vel: 550, dmg: 98, splash: 44 }, SMOKE: { name: 'Nbgr. 烟雾', shellType: 'SMOKE', pen10: 0, pen100: 0, pen200: 0, vel: 540, dmg: 0, smoke: true, splash: 105 } } },
- pak40_75: { name: '7.5cm PaK 40 L/46', caliber: 75, reload: 5.0, rangeM: 200, dispDeg: 0.54, shells: { AP: { name: 'PzGr.39 APCBC', shellType: 'APCBC', pen10: 150, pen100: 133, pen200: 106, vel: 792, dmg: 145, explosive: true }, APCR: { name: 'PzGr.40 APCR', shellType: 'APCR', pen10: 190, pen100: 146, pen200: 96, vel: 990, dmg: 98 }, HEAT: { name: 'Gr.38 HEAT', shellType: 'HEAT', maxRangeM: 170, pen10: 100, pen100: 100, pen200: 100, vel: 450, dmg: 125, heat: true, explosive: true, splash: 16 }, HE: { name: 'Sprgr.34 HE', shellType: 'HE', maxRangeM: 180, pen10: 13, pen100: 13, pen200: 13, vel: 550, dmg: 98, splash: 44 }, SMOKE: { name: 'Nbgr. 烟雾', shellType: 'SMOKE', pen10: 0, pen100: 0, pen200: 0, vel: 540, dmg: 0, smoke: true, splash: 100 } } },
+ pak40_75: { name: '7.5cm PaK 40 L/46', caliber: 75, reload: 5.0, rangeM: 400, dispDeg: 0.54, shells: { AP: { name: 'PzGr.39 APCBC', shellType: 'APCBC', pen10: 150, pen100: 133, pen200: 106, vel: 792, dmg: 145, explosive: true }, APCR: { name: 'PzGr.40 APCR', shellType: 'APCR', pen10: 190, pen100: 146, pen200: 96, vel: 990, dmg: 98 }, HEAT: { name: 'Gr.38 HEAT', shellType: 'HEAT', maxRangeM: 170, pen10: 100, pen100: 100, pen200: 100, vel: 450, dmg: 125, heat: true, explosive: true, splash: 16 }, HE: { name: 'Sprgr.34 HE', shellType: 'HE', maxRangeM: 180, pen10: 13, pen100: 13, pen200: 13, vel: 550, dmg: 98, splash: 44 }, SMOKE: { name: 'Nbgr. 烟雾', shellType: 'SMOKE', pen10: 0, pen100: 0, pen200: 0, vel: 540, dmg: 0, smoke: true, splash: 100 } } },
  // Heavy Tank / TD Guns
  ziss53_85: { name: '85mm ZiS-S-53 / D-5S', caliber: 85, reload: 8.0, rangeM: 200, dispDeg: 0.72, shells: { AP: { name: 'BR-365A APHEBC', shellType: 'APCBC', pen10: 138, pen100: 118, pen200: 98, vel: 792, dmg: 175, explosive: true }, APCR: { name: 'BR-365P APCR', shellType: 'APCR', pen10: 176, pen100: 134, pen200: 88, vel: 1050, dmg: 115 }, HE: { name: 'OF-365 HE', shellType: 'HE', pen10: 18, pen100: 18, pen200: 18, vel: 785, dmg: 125, splash: 54 }, SMOKE: { name: '烟雾弹', shellType: 'SMOKE', pen10: 0, pen100: 0, pen200: 0, vel: 650, dmg: 0, smoke: true, splash: 110 } } },
  kwk42_75: { name: '7.5cm KwK 42 L/70 (豹式)', caliber: 75, reload: 7.2, rangeM: 215, dispDeg: 0.48, shells: { AP: { name: 'PzGr.39/42 APCBC', shellType: 'APCBC', pen10: 186, pen100: 158, pen200: 134, vel: 935, dmg: 155, explosive: true }, APCR: { name: 'PzGr.40/42 APCR', shellType: 'APCR', pen10: 230, pen100: 182, pen200: 134, vel: 1120, dmg: 105 }, HE: { name: 'Sprgr.42 HE', shellType: 'HE', pen10: 15, pen100: 15, pen200: 15, vel: 700, dmg: 105, splash: 48 }, SMOKE: { name: '烟雾弹', shellType: 'SMOKE', pen10: 0, pen100: 0, pen200: 0, vel: 600, dmg: 0, smoke: true, splash: 110 } } },
  kwk36_88: { name: '8.8cm KwK 36 L/56 (虎式)', caliber: 88, reload: 7.5, rangeM: 220, dispDeg: 0.50, shells: { AP: { name: 'PzGr.39 APCBC', shellType: 'APCBC', pen10: 168, pen100: 146, pen200: 126, vel: 773, dmg: 205, explosive: true }, APCR: { name: 'PzGr.40 APCR', shellType: 'APCR', pen10: 218, pen100: 174, pen200: 128, vel: 930, dmg: 130 }, HE: { name: 'Sprgr. HE', shellType: 'HE', pen10: 20, pen100: 20, pen200: 20, vel: 600, dmg: 145, splash: 60 }, SMOKE: { name: '烟雾弹', shellType: 'SMOKE', pen10: 0, pen100: 0, pen200: 0, vel: 600, dmg: 0, smoke: true, splash: 115 } } },
- flak36_88: { name: '8.8cm FlaK 36 L/56', caliber: 88, reload: 5.8, rangeM: 225, dispDeg: 0.50, shells: { AP: { name: 'PzGr.39 APCBC', shellType: 'APCBC', pen10: 172, pen100: 150, pen200: 128, vel: 800, dmg: 205, explosive: true }, HE: { name: 'Sprgr. HE', shellType: 'HE', pen10: 20, pen100: 20, pen200: 20, vel: 820, dmg: 145, splash: 60 } } },
+ flak36_88: { name: '8.8cm FlaK 36 L/56', caliber: 88, reload: 5.8, rangeM: 440, dispDeg: 0.50, shells: { AP: { name: 'PzGr.39 APCBC', shellType: 'APCBC', pen10: 172, pen100: 150, pen200: 128, vel: 800, dmg: 205, explosive: true }, HE: { name: 'Sprgr. HE', shellType: 'HE', pen10: 20, pen100: 20, pen200: 20, vel: 820, dmg: 145, splash: 60 } } },
  us_90_m3: { name: '90mm Gun M3 L/53 (潘兴/M36)', caliber: 90, reload: 10.0, rangeM: 225, dispDeg: 0.50, shells: { AP: { name: 'M82 APCBC', shellType: 'APCBC', pen10: 176, pen100: 154, pen200: 132, vel: 808, dmg: 215, explosive: true }, APCR: { name: 'T30E16 HVAP', shellType: 'APCR', pen10: 242, pen100: 198, pen200: 152, vel: 1021, dmg: 140 }, HE: { name: 'M71 HE', shellType: 'HE', pen10: 22, pen100: 22, pen200: 22, vel: 823, dmg: 155, splash: 62 } } },
  kwk43_88: { name: '8.8cm KwK 43 / PaK 43 L/71', caliber: 88, reload: 8.5, rangeM: 240, dispDeg: 0.44, shells: { AP: { name: 'PzGr.39/43 APCBC', shellType: 'APCBC', pen10: 235, pen100: 205, pen200: 178, vel: 1000, dmg: 225, explosive: true }, APCR: { name: 'PzGr.40/43 APCR', shellType: 'APCR', pen10: 280, pen100: 234, pen200: 188, vel: 1130, dmg: 150 }, HE: { name: 'Sprgr.43 HE', shellType: 'HE', pen10: 22, pen100: 22, pen200: 22, vel: 750, dmg: 150, splash: 62 } } },
  d10s_100: { name: '100mm D-10S / BS-3 L/59', caliber: 100, reload: 9.5, rangeM: 225, dispDeg: 0.54, shells: { AP: { name: 'BR-412B APHEBC', shellType: 'APCBC', pen10: 212, pen100: 187, pen200: 158, vel: 895, dmg: 235, explosive: true }, HE: { name: 'OF-412 HE', shellType: 'HE', pen10: 26, pen100: 26, pen200: 26, vel: 900, dmg: 170, splash: 68 } } },
@@ -4550,11 +4589,16 @@ const WEAPONS = {
  stuh_150: { name: '15cm StuH 43 (灰熊)', caliber: 150, reload: 19.5, rangeM: 185, dispDeg: 1.25, shells: { HE: { name: 'I.Gr.38 150mm', pen10: 52, pen100: 52, pen200: 52, vel: 240, dmg: 390, splash: 122 }, HEAT: { name: 'I.Gr.39 HEAT', pen10: 165, pen100: 165, pen200: 165, vel: 280, dmg: 290, heat: true, explosive: true, splash: 42 } } },
  avre_290: { name: '290mm Petard 拆楼臼炮 (AVRE)', caliber: 290, reload: 20.0, rangeM: 110, dispDeg: 2.0, indirect: true, minRangeM: 25, shells: { HE: { name: '290mm 飞桶重爆', pen10: 75, pen100: 75, pen200: 75, vel: 185, dmg: 480, splash: 138 } } },
  // Indirect Artillery, Mortars & Rockets (Deep strategic ranges: 300m–440m!)
- mortar_120: { name: '107–120mm 重型迫击炮', caliber: 120, reload: 10.0, rangeM: 310, minRangeM: 45, dispDeg: 2.6, indirect: true, shells: { HE: { name: '重型高爆迫击弹', pen10: 32, pen100: 32, pen200: 32, vel: 260, dmg: 215, splash: 84 }, SMOKE: { name: '重型烟雾迫击弹', pen10: 0, pen100: 0, pen200: 0, vel: 250, dmg: 0, smoke: true, splash: 135 } } },
- howitzer_105: { name: '88–105mm 榴弹炮 (牧师/25磅)', caliber: 105, reload: 11.5, rangeM: 375, minRangeM: 60, dispDeg: 2.2, indirect: true, shells: { HE: { name: '105mm/25pdr HE', pen10: 34, pen100: 34, pen200: 34, vel: 320, dmg: 240, splash: 92 }, SMOKE: { name: '远程烟雾弹', pen10: 0, pen100: 0, pen200: 0, vel: 300, dmg: 0, smoke: true, splash: 140 } } },
+ mortar_120: { name: '107–120mm 重型迫击炮', caliber: 120, reload: 10.0, rangeM: 480, minRangeM: 45, dispDeg: 2.6, indirect: true, shells: { HE: { name: '重型高爆迫击弹', pen10: 32, pen100: 32, pen200: 32, vel: 260, dmg: 215, splash: 84 }, SMOKE: { name: '重型烟雾迫击弹', pen10: 0, pen100: 0, pen200: 0, vel: 250, dmg: 0, smoke: true, splash: 135 } } },
+ howitzer_105: { name: '88–105mm 榴弹炮 (牧师/25磅)', caliber: 105, reload: 11.5, rangeM: 520, minRangeM: 60, dispDeg: 2.2, indirect: true, shells: { HE: { name: '105mm/25pdr HE', pen10: 34, pen100: 34, pen200: 34, vel: 320, dmg: 240, splash: 92 }, SMOKE: { name: '远程烟雾弹', pen10: 0, pen100: 0, pen200: 0, vel: 300, dmg: 0, smoke: true, splash: 140 } } },
  katyusha_132: { name: 'BM-13 卡秋莎 132mm', caliber: 132, reload: 0.30, magSize: 16, magReload: 46.0, rangeM: 420, minRangeM: 90, dispDeg: 5.0, indirect: true, rocket: true, shells: { HE: { name: 'M-13 火箭弹', pen10: 38, pen100: 38, pen200: 38, vel: 340, dmg: 230, splash: 86 } } },
- nebel_150: { name: '15cm Nebelwerfer 六管', caliber: 150, reload: 0.52, magSize: 6, magReload: 34.0, rangeM: 410, minRangeM: 85, dispDeg: 4.4, indirect: true, rocket: true, shells: { HE: { name: '15cm Wgr.41', pen10: 44, pen100: 44, pen200: 44, vel: 330, dmg: 270, splash: 98 } } },
+ nebel_150: { name: '15cm Nebelwerfer 六管', caliber: 150, reload: 0.52, magSize: 6, magReload: 34.0, rangeM: 540, minRangeM: 85, dispDeg: 4.4, indirect: true, rocket: true, shells: { HE: { name: '15cm Wgr.41', pen10: 44, pen100: 44, pen200: 44, vel: 330, dmg: 270, splash: 98 } } },
  calliope_114: { name: 'T34 管风琴 114mm 火箭炮', caliber: 114, reload: 0.22, magSize: 20, magReload: 48.0, rangeM: 400, minRangeM: 85, dispDeg: 5.4, indirect: true, rocket: true, shells: { HE: { name: 'M8 114mm火箭', pen10: 32, pen100: 32, pen200: 32, vel: 330, dmg: 195, splash: 78 } } },
+ m2hb_50_tow: { name: '12.7mm M2HB 重机枪阵地', caliber: 12.7, reload: 0.12, rangeM: 285, dispDeg: 1.9, shells: { AP: { name: '12.7mm 穿甲弹', pen10: 28, pen100: 20, pen200: 12, vel: 850, dmg: 30, suppress: 19 } } },
+ vickers_mg_tow: { name: '维克斯 Mk.I 重机枪阵地', caliber: 7.7, reload: 0.095, rangeM: 280, dispDeg: 1.85, shells: { AP: { name: '.303 弹链', pen10: 11, pen100: 7, pen200: 4, vel: 744, dmg: 18, suppress: 21 } } },
+ qf_6pdr_tow: { name: '57mm QF 6磅/M1 战防炮', caliber: 57, reload: 4.8, rangeM: 375, dispDeg: 0.62, shells: { AP: { name: '6pdr APCBC', shellType: 'APCBC', pen10: 122, pen100: 102, pen200: 82, vel: 853, dmg: 110, explosive: false }, APCR: { name: '6pdr APDS', shellType: 'APDS', pen10: 165, pen100: 134, pen200: 102, vel: 1150, dmg: 85, explosive: false }, HE: { name: '6pdr HE', shellType: 'HE', pen10: 10, pen100: 10, pen200: 10, vel: 820, dmg: 75, splash: 36 } } },
+ us_76_m1_tow: { name: '76mm M5 牵引反坦克炮', caliber: 76, reload: 5.8, rangeM: 400, dispDeg: 0.58, shells: { AP: { name: 'M62 APCBC', shellType: 'APCBC', pen10: 148, pen100: 128, pen200: 108, vel: 792, dmg: 145, explosive: true }, APCR: { name: 'M93 HVAP', shellType: 'APCR', pen10: 195, pen100: 152, pen200: 108, vel: 1036, dmg: 100 }, HE: { name: 'M42A1 HE', shellType: 'HE', pen10: 14, pen100: 14, pen200: 14, vel: 823, dmg: 98, splash: 46 }, SMOKE: { name: 'M88 烟雾弹', shellType: 'SMOKE', pen10: 0, pen100: 0, pen200: 0, vel: 600, dmg: 0, smoke: true, splash: 105 } } },
+ qf_17pdr_tow: { name: '76.2mm QF 17磅战防炮', caliber: 76.2, reload: 6.4, rangeM: 425, dispDeg: 0.50, shells: { AP: { name: '17pdr APCBC', shellType: 'APCBC', pen10: 192, pen100: 168, pen200: 142, vel: 884, dmg: 155, explosive: false }, APCR: { name: '17pdr APDS', shellType: 'APDS', pen10: 255, pen100: 218, pen200: 180, vel: 1204, dmg: 115, explosive: false }, HE: { name: '17pdr HE', shellType: 'HE', pen10: 14, pen100: 14, pen200: 14, vel: 880, dmg: 98, splash: 46 } } },
  none_supply: { name: '无武装 (野战弹药补给)', caliber: 0, reload: 99, rangeM: 0, dispDeg: 0, shells: {} }
 };
 // ============================================================================
@@ -4587,9 +4631,9 @@ const UNIT_TYPES = {
  ussr_su100: { id:'ussr_su100', faction:'ussr', cat:'td', phase:3, kind:'td', name:'SU-100 重型坦歼', short:'SU-100', cost:330, hp:430, crew:4, len:45, wid:25, speed:52, revSpeed:20, turnRate:50, turretRate:15, casemate:true, armor:{front:75,frontSlope:50,side:45,sideSlope:20,rear:45,turretFront:75,turretSide:45}, weapon:'d10s_100', ammo:{AP:20,HE:13}, visionM:190, stealth:1.15, desc:'100mm D-10S 230m射程210穿深' },
  ussr_isu152: { id:'ussr_isu152', faction:'ussr', cat:'td', phase:4, kind:'td', shape:'heavy_td', name:'ISU-152 "猛兽杀手"', short:'ISU-152', cost:405, hp:580, crew:5, len:48, wid:28, speed:38, revSpeed:16, turnRate:38, turretRate:12, casemate:true, armor:{front:90,frontSlope:30,side:75,sideSlope:15,rear:60,turretFront:90,turretSide:75}, weapon:'ml20s_152', ammo:{HE:14,AP:6}, hasMG:true, visionM:175, stealth:0.9, desc:'152mm ML-20S 震瘫一切重坦' },
  // ---------------- GERMANY (22) ----------------
- ger_grenadier:{ id:'ger_grenadier', faction:'ger', cat:'infantry', phase:1, kind:'infantry', name:'国防军掷弹兵班 (4人)', short:'掷弹兵', cost:75, hp:100, crew:1, squadSize:4, len:10, wid:10, speed:34, revSpeed:22, turnRate:240, turretRate:240, weapon:'kar98_mg34', ammo:{AP:260}, grenades:2, visionM:158, stealth:1.7, desc:'Kar98k + MG-34 稳健战线步兵' },
+ ger_grenadier:{ id:'ger_grenadier', faction:'ger', cat:'infantry', phase:1, kind:'infantry', name:'国防军掷弹兵班 (4人)', short:'掷弹兵', cost:80, hp:98, crew:1, squadSize:4, len:10, wid:10, speed:34, revSpeed:22, turnRate:240, turretRate:240, weapon:'kar98_mg34', ammo:{AP:260}, grenades:2, visionM:158, stealth:1.7, desc:'Kar98k + MG-34 稳健战线步兵' },
  ger_pgren: { id:'ger_pgren', faction:'ger', cat:'infantry', phase:2, kind:'infantry', name:'装甲掷弹兵班 (4人)', short:'装掷兵', cost:95, hp:108, crew:1, squadSize:4, len:10, wid:10, speed:35, revSpeed:22, turnRate:245, turretRate:245, weapon:'kar98_mg42', ammo:{AP:320}, grenades:3, visionM:162, stealth:1.7, desc:'MG-42 高速压制+反坦克手雷' },
- ger_sturm: { id:'ger_sturm', faction:'ger', cat:'infantry', phase:2, kind:'infantry', name:'突击步枪班 (4人)', short:'StG44班', cost:115, hp:112, crew:1, squadSize:4, len:10, wid:10, speed:37, revSpeed:24, turnRate:255, turretRate:255, weapon:'stg44', ammo:{AP:360}, grenades:3, visionM:152, stealth:1.75, desc:'全员 StG-44 中近距离收割' },
+ ger_sturm: { id:'ger_sturm', faction:'ger', cat:'infantry', phase:2, kind:'infantry', name:'突击步枪班 (4人)', short:'StG44班', cost:125, hp:106, crew:1, squadSize:4, len:10, wid:10, speed:37, revSpeed:24, turnRate:255, turretRate:255, weapon:'stg44', ammo:{AP:360}, grenades:3, visionM:152, stealth:1.75, desc:'全员 StG-44 中近距离收割' },
  ger_sniper: { id:'ger_sniper', faction:'ger', cat:'infantry', phase:2, kind:'infantry', name:'德军狙击手 (1人)', short:'狙击手', cost:95, hp:90, crew:1, squadSize:1, len:10, wid:10, speed:36, revSpeed:24, turnRate:260, turretRate:260, weapon:'sniper_std', ammo:{AP:40}, grenades:1, visionM:205, stealth:2.55, desc:'170m隐蔽点杀炮班与重机枪' },
  ger_at: { id:'ger_at', faction:'ger', cat:'infantry', phase:2, kind:'infantry', name:'坦克杀手反坦组 (2人)', short:'坦克杀手', cost:95, hp:95, crew:1, squadSize:2, len:10, wid:10, speed:32, revSpeed:20, turnRate:230, turretRate:230, weapon:'panzerschreck', ammo:{HEAT:6}, grenades:2, visionM:152, stealth:1.85, desc:'88mm 200mm穿深破甲火箭' },
  ger_mg42: { id:'ger_mg42', faction:'ger', cat:'support', phase:1, kind:'atgun', shape:'mg', name:'Lafette MG-42 重机枪', short:'MG42重机', cost:85, hp:110, crew:2, len:18, wid:14, speed:15, revSpeed:12, turnRate:50, turretRate:48, armor:{front:4,frontSlope:0,side:2,sideSlope:0,rear:2,turretFront:4,turretSide:2}, weapon:'lafette_mg42', ammo:{AP:1200}, visionM:172, stealth:1.7, desc:'1200发/分恐怖步兵压制力' },
@@ -4615,10 +4659,10 @@ const UNIT_TYPES = {
  usa_sniper: { id:'usa_sniper', faction:'usa', cat:'infantry', phase:2, kind:'infantry', name:'美军狙击手 (M1903A4)', short:'美军狙击', cost:95, hp:90, crew:1, squadSize:1, len:10, wid:10, speed:36, revSpeed:24, turnRate:260, turretRate:260, weapon:'sniper_std', ammo:{AP:40}, grenades:1, visionM:205, stealth:2.55, desc:'170m高隐蔽狙击敌方炮班' },
  usa_bazooka: { id:'usa_bazooka', faction:'usa', cat:'infantry', phase:1, kind:'infantry', name:'M9 巴祖卡反坦组 (2人)', short:'巴祖卡组', cost:80, hp:95, crew:1, squadSize:2, len:10, wid:10, speed:34, revSpeed:22, turnRate:235, turretRate:235, weapon:'bazooka_m9', ammo:{HEAT:7}, grenades:2, visionM:152, stealth:1.85, desc:'125mm HEAT破甲火箭，早期即可反坦' },
  usa_eng: { id:'usa_eng', faction:'usa', cat:'infantry', phase:1, kind:'infantry', name:'美军战斗工兵 (3人)', short:'战斗工兵', cost:80, hp:115, crew:1, squadSize:3, len:10, wid:10, speed:36, revSpeed:24, turnRate:250, turretRate:250, weapon:'thompson', ammo:{AP:260}, grenades:5, visionM:145, stealth:1.7, isEngineer:true, desc:'携带爆破筒 + 快速维修友军载具' },
- usa_m2hb: { id:'usa_m2hb', faction:'usa', cat:'support', phase:1, kind:'atgun', shape:'mg', name:'M2HB .50 勃朗宁重机枪', short:'.50重机枪', cost:95, hp:120, crew:2, len:19, wid:15, speed:14, revSpeed:11, turnRate:48, turretRate:46, armor:{front:5,frontSlope:0,side:2,sideSlope:0,rear:2,turretFront:5,turretSide:2}, weapon:'m2hb_50', ammo:{AP:900}, visionM:175, stealth:1.6, desc:'12.7mm穿甲重机枪，步兵与轻甲杀手' },
+ usa_m2hb: { id:'usa_m2hb', faction:'usa', cat:'support', phase:1, kind:'atgun', shape:'mg', name:'M2HB .50 勃朗宁重机枪', short:'.50重机枪', cost:95, hp:120, crew:2, len:19, wid:15, speed:14, revSpeed:11, turnRate:48, turretRate:46, armor:{front:5,frontSlope:0,side:2,sideSlope:0,rear:2,turretFront:5,turretSide:2}, weapon:'m2hb_50_tow', ammo:{AP:900}, visionM:175, stealth:1.6, desc:'12.7mm穿甲重机枪，步兵与轻甲杀手' },
  usa_bofors: { id:'usa_bofors', faction:'usa', cat:'support', phase:1, kind:'atgun', shape:'aa', name:'40mm M1 波佛斯高炮', short:'波佛斯40', cost:145, hp:145, crew:3, len:25, wid:20, speed:14, revSpeed:11, turnRate:45, turretRate:52, armor:{front:8,frontSlope:15,side:2,sideSlope:0,rear:2,turretFront:8,turretSide:2}, weapon:'bofors_40', ammo:{AP:72,HE:96}, visionM:190, stealth:1.35, desc:'40mm 4连发高炮，压制力极强' },
- usa_m1_57: { id:'usa_m1_57', faction:'usa', cat:'support', phase:2, kind:'atgun', name:'57mm M1 战防炮', short:'57mm M1', cost:125, hp:140, crew:3, len:24, wid:17, speed:16, revSpeed:12, turnRate:44, turretRate:38, armor:{front:10,frontSlope:20,side:3,sideSlope:0,rear:2,turretFront:10,turretSide:3}, weapon:'qf_6pdr', ammo:{AP:36,APCR:8,HE:24}, visionM:195, stealth:1.7, desc:'高隐蔽快射速，165mm APDS伏击四号' },
- usa_m5_76: { id:'usa_m5_76', faction:'usa', cat:'support', phase:2, kind:'atgun', name:'76mm M5 反坦克炮', short:'76mm M5', cost:155, hp:150, crew:3, len:27, wid:18, speed:13, revSpeed:10, turnRate:38, turretRate:34, armor:{front:12,frontSlope:20,side:3,sideSlope:0,rear:2,turretFront:12,turretSide:3}, weapon:'us_76_m1', ammo:{AP:32,APCR:8,HE:22,SMOKE:4}, visionM:205, stealth:1.55, desc:'205m射程+195mm HVAP正面击穿虎豹' },
+ usa_m1_57: { id:'usa_m1_57', faction:'usa', cat:'support', phase:2, kind:'atgun', name:'57mm M1 战防炮', short:'57mm M1', cost:125, hp:140, crew:3, len:24, wid:17, speed:16, revSpeed:12, turnRate:44, turretRate:38, armor:{front:10,frontSlope:20,side:3,sideSlope:0,rear:2,turretFront:10,turretSide:3}, weapon:'qf_6pdr_tow', ammo:{AP:36,APCR:8,HE:24}, visionM:195, stealth:1.7, desc:'高隐蔽快射速，165mm APDS伏击四号' },
+ usa_m5_76: { id:'usa_m5_76', faction:'usa', cat:'support', phase:2, kind:'atgun', name:'76mm M5 反坦克炮', short:'76mm M5', cost:155, hp:150, crew:3, len:27, wid:18, speed:13, revSpeed:10, turnRate:38, turretRate:34, armor:{front:12,frontSlope:20,side:3,sideSlope:0,rear:2,turretFront:12,turretSide:3}, weapon:'us_76_m1_tow', ammo:{AP:32,APCR:8,HE:22,SMOKE:4}, visionM:205, stealth:1.55, desc:'205m射程+195mm HVAP正面击穿虎豹' },
  usa_m2_107: { id:'usa_m2_107', faction:'usa', cat:'support', phase:2, kind:'atgun', shape:'mortar', name:'107mm M2 重迫击炮', short:'107迫击炮', cost:185, hp:110, crew:2, len:16, wid:16, speed:14, revSpeed:11, turnRate:60, turretRate:40, armor:{front:2,frontSlope:0,side:2,sideSlope:0,rear:2,turretFront:2,turretSide:2}, weapon:'mortar_120', ammo:{HE:24,SMOKE:10}, visionM:140, stealth:1.7, desc:'310m曲射重迫击炮+烟雾覆盖' },
  usa_calliope: { id:'usa_calliope', faction:'usa', cat:'support', phase:4, kind:'tank', shape:'katyusha', name:'M4A3 Calliope 管风琴', short:'管风琴火箭', cost:380, hp:380, crew:5, len:44, wid:25, speed:46, revSpeed:18, turnRate:52, turretRate:24, armor:{front:63,frontSlope:47,side:38,sideSlope:0,rear:38,turretFront:76,turretSide:51}, weapon:'calliope_114', ammo:{HE:40}, hasMG:true, visionM:175, stealth:0.75, desc:'装甲底盘+400m 20发114mm火箭齐射！' },
  usa_supply: { id:'usa_supply', faction:'usa', cat:'light', phase:1, kind:'tank', shape:'truck', name:'CCKW 2.5吨补给卡车', short:'美军补给车', cost:85, hp:145, crew:2, len:38, wid:18, speed:62, revSpeed:22, turnRate:65, turretRate:0, isSupply:true, armor:{front:3,frontSlope:0,side:2,sideSlope:0,rear:2,turretFront:3,turretSide:2}, weapon:'none_supply', ammo:{}, visionM:145, stealth:0.85, desc:'45m自动补弹与维修光环' },
@@ -4638,10 +4682,10 @@ const UNIT_TYPES = {
  uk_sniper: { id:'uk_sniper', faction:'uk', cat:'infantry', phase:2, kind:'infantry', name:'英军狙击手 (No.4 Mk.I T)', short:'英军狙击', cost:95, hp:90, crew:1, squadSize:1, len:10, wid:10, speed:36, revSpeed:24, turnRate:260, turretRate:260, weapon:'sniper_std', ammo:{AP:40}, grenades:1, visionM:205, stealth:2.55, desc:'170m隐蔽精准狙击' },
  uk_piat: { id:'uk_piat', faction:'uk', cat:'infantry', phase:1, kind:'infantry', name:'PIAT 反坦克小组 (2人)', short:'PIAT反坦', cost:78, hp:95, crew:1, squadSize:2, len:10, wid:10, speed:33, revSpeed:22, turnRate:235, turretRate:235, weapon:'piat_uk', ammo:{HEAT:7}, grenades:2, visionM:152, stealth:1.95, desc:'无尾焰高隐蔽115mm破甲伏击' },
  uk_sapper: { id:'uk_sapper', faction:'uk', cat:'infantry', phase:1, kind:'infantry', name:'皇家工兵班 (3人)', short:'皇家工兵', cost:80, hp:115, crew:1, squadSize:3, len:10, wid:10, speed:36, revSpeed:24, turnRate:250, turretRate:250, weapon:'thompson', ammo:{AP:260}, grenades:5, visionM:145, stealth:1.7, isEngineer:true, desc:'5枚炸药包 + 维修友军重坦' },
- uk_vickers: { id:'uk_vickers', faction:'uk', cat:'support', phase:1, kind:'atgun', shape:'mg', name:'维克斯 Mk.I 重机枪', short:'维克斯重机', cost:80, hp:115, crew:2, len:18, wid:14, speed:15, revSpeed:12, turnRate:48, turretRate:46, armor:{front:5,frontSlope:0,side:2,sideSlope:0,rear:2,turretFront:5,turretSide:2}, weapon:'vickers_mg', ammo:{AP:1200}, visionM:175, stealth:1.65, desc:'水冷持续稳定压制火力' },
+ uk_vickers: { id:'uk_vickers', faction:'uk', cat:'support', phase:1, kind:'atgun', shape:'mg', name:'维克斯 Mk.I 重机枪', short:'维克斯重机', cost:80, hp:115, crew:2, len:18, wid:14, speed:15, revSpeed:12, turnRate:48, turretRate:46, armor:{front:5,frontSlope:0,side:2,sideSlope:0,rear:2,turretFront:5,turretSide:2}, weapon:'vickers_mg_tow', ammo:{AP:1200}, visionM:175, stealth:1.65, desc:'水冷持续稳定压制火力' },
  uk_bofors: { id:'uk_bofors', faction:'uk', cat:'support', phase:1, kind:'atgun', shape:'aa', name:'QF 40mm 波佛斯高炮', short:'英军波佛斯', cost:145, hp:145, crew:3, len:25, wid:20, speed:14, revSpeed:11, turnRate:45, turretRate:52, armor:{front:8,frontSlope:15,side:2,sideSlope:0,rear:2,turretFront:8,turretSide:2}, weapon:'bofors_40', ammo:{AP:72,HE:96}, visionM:190, stealth:1.35, desc:'40mm 4连发高射防空反步兵' },
- uk_6pdr: { id:'uk_6pdr', faction:'uk', cat:'support', phase:2, kind:'atgun', name:'QF 6磅炮 (57mm)', short:'6磅炮', cost:125, hp:140, crew:3, len:24, wid:17, speed:16, revSpeed:12, turnRate:44, turretRate:38, armor:{front:10,frontSlope:20,side:3,sideSlope:0,rear:2,turretFront:10,turretSide:3}, weapon:'qf_6pdr', ammo:{AP:36,APCR:10,HE:24}, visionM:195, stealth:1.75, desc:'高隐蔽+165mm APDS脱壳穿甲' },
- uk_17pdr: { id:'uk_17pdr', faction:'uk', cat:'support', phase:3, kind:'atgun', name:'QF 17磅重型战防炮', short:'17磅炮', cost:195, hp:160, crew:4, len:29, wid:19, speed:12, revSpeed:9, turnRate:34, turretRate:32, armor:{front:12,frontSlope:20,side:3,sideSlope:0,rear:2,turretFront:12,turretSide:3}, weapon:'qf_17pdr', ammo:{AP:32,APCR:10,HE:20}, visionM:215, stealth:1.45, desc:'225m射程+255mm APDS正面击穿虎王！' },
+ uk_6pdr: { id:'uk_6pdr', faction:'uk', cat:'support', phase:2, kind:'atgun', name:'QF 6磅炮 (57mm)', short:'6磅炮', cost:125, hp:140, crew:3, len:24, wid:17, speed:16, revSpeed:12, turnRate:44, turretRate:38, armor:{front:10,frontSlope:20,side:3,sideSlope:0,rear:2,turretFront:10,turretSide:3}, weapon:'qf_6pdr_tow', ammo:{AP:36,APCR:10,HE:24}, visionM:195, stealth:1.75, desc:'高隐蔽+165mm APDS脱壳穿甲' },
+ uk_17pdr: { id:'uk_17pdr', faction:'uk', cat:'support', phase:3, kind:'atgun', name:'QF 17磅重型战防炮', short:'17磅炮', cost:195, hp:160, crew:4, len:29, wid:19, speed:12, revSpeed:9, turnRate:34, turretRate:32, armor:{front:12,frontSlope:20,side:3,sideSlope:0,rear:2,turretFront:12,turretSide:3}, weapon:'qf_17pdr_tow', ammo:{AP:32,APCR:10,HE:20}, visionM:215, stealth:1.45, desc:'225m射程+255mm APDS正面击穿虎王！' },
  uk_mortar: { id:'uk_mortar', faction:'uk', cat:'support', phase:2, kind:'atgun', shape:'mortar', name:'ML 4.2英寸重迫击炮', short:'4.2寸迫炮', cost:185, hp:110, crew:2, len:16, wid:16, speed:14, revSpeed:11, turnRate:60, turretRate:40, armor:{front:2,frontSlope:0,side:2,sideSlope:0,rear:2,turretFront:2,turretSide:2}, weapon:'mortar_120', ammo:{HE:24,SMOKE:10}, visionM:140, stealth:1.7, desc:'310m曲射重迫击炮支援' },
  uk_25pdr: { id:'uk_25pdr', faction:'uk', cat:'support', phase:3, kind:'atgun', name:'QF 25磅榴弹炮', short:'25磅榴弹炮', cost:235, hp:150, crew:4, len:26, wid:19, speed:14, revSpeed:10, turnRate:42, turretRate:40, armor:{front:10,frontSlope:15,side:3,sideSlope:0,rear:2,turretFront:10,turretSide:3}, weapon:'howitzer_105', ammo:{HE:36,SMOKE:10}, visionM:175, stealth:1.35, desc:'375m远程精准曲射，英军炮兵灵魂' },
  uk_supply: { id:'uk_supply', faction:'uk', cat:'light', phase:1, kind:'tank', shape:'truck', name:'Bedford 补给卡车', short:'英军补给车', cost:85, hp:145, crew:2, len:38, wid:18, speed:62, revSpeed:22, turnRate:65, turretRate:0, isSupply:true, armor:{front:3,frontSlope:0,side:2,sideSlope:0,rear:2,turretFront:3,turretSide:2}, weapon:'none_supply', ammo:{}, visionM:145, stealth:0.85, desc:'45m自动补弹与维修光环' },
@@ -6756,7 +6800,7 @@ class Unit {
  this.ammo = { ...spec.ammo }; this.maxAmmo = { ...spec.ammo };
  this.activeShell = Object.keys(this.weapon.shells)[0] || 'AP';
  this.reloadTimer = 0; this.magLeft = this.weapon.magSize || 1;
- this.mgTimer = 0; this.grenades = spec.grenades || 0; this.bloom = 0;
+ this.mgTimer = 0; this.hullMgTimer = 0; this._lastHitFrom = null; this._lastHitTime = -99; this.grenades = spec.grenades || 0; this.bloom = 0;
  this.stance = 'stand'; this.suppression = 0; this.inCover = false; this.coverInfo = null;
  this.moveTarget = null; this.path = []; this.stuckTimer = 0; this.lastPos = { x, y }; this.attackMove = false; this.priorityTargetId = null;
  this.holdFire = false; this.repairing = false;
@@ -7306,6 +7350,7 @@ function canSpot(obs, tgt) {
  const d = dist(obs.x, obs.y, tgt.x, tgt.y);
  const ang = Math.atan2(tgt.y - obs.y, tgt.x - obs.x);
  let maxSpotPx = getUnitVisionRangePx(obs, ang);
+ if (obs.isTowable && obs.deployState === 'deployed') maxSpotPx *= 1.50;
  // High ground vision bonus (+16% per elevation tier)
  const elevDiff = getElevation(obs.x, obs.y) - getElevation(tgt.x, tgt.y);
  if (elevDiff >0) maxSpotPx *= (1 + 0.16 * elevDiff);
@@ -7406,19 +7451,35 @@ function fireMainWeapon(u, targetX, targetY) {
  SFX.playMG(u.weapon.reload < 0.2, 0.1);
  }
 }
-function fireCoaxMG(u) {
+function fireCoaxMG(u, aimAngleOverride = null) {
  if (!u.alive || !u.spec.hasMG || u.mgTimer >0) return;
- u.mgTimer = u.spec.mgFast ? 0.075 : 0.13; u.spotTimer = Math.max(u.spotTimer, 2.5);
- const a = u.turretAngle + ((Math.random() - 0.5) * 4.2 * Math.PI) / 180;
- const mx = u.x + Math.cos(u.turretAngle) * (u.spec.len * 0.4), my = u.y + Math.sin(u.turretAngle) * (u.spec.len * 0.4);
+ u.mgTimer = u.spec.mgFast ? 0.075 : 0.125; u.spotTimer = Math.max(u.spotTimer, 2.5);
+ const baseA = (typeof aimAngleOverride === 'number' && !isNaN(aimAngleOverride)) ? aimAngleOverride : u.turretAngle;
+ const a = baseA + ((Math.random() - 0.5) * 3.4 * Math.PI) / 180;
+ const mx = u.x + Math.cos(u.turretAngle) * (u.spec.len * 0.44), my = u.y + Math.sin(u.turretAngle) * (u.spec.len * 0.44);
  G.projectiles.push({
- x: mx, y: my, startX: mx, startY: my, vx: Math.cos(a) * 760, vy: Math.sin(a) * 760,
- angle: a, maxDist: 125 * PIXELS_PER_METER, side: u.side, shooterId: u.id, caliber: 7.92,
- shell: { name: '同轴机枪', pen10: 10, pen100: 5, pen200: 2, dmg: 14, splash: 0, suppress: 15 },
- isAPCR: false, isMG: true, alive: true
+ x: mx, y: my, startX: mx, startY: my, vx: Math.cos(a) * 790, vy: Math.sin(a) * 790,
+ angle: a, maxDist: 145 * PIXELS_PER_METER, side: u.side, shooterId: u.id, caliber: 7.92,
+ shell: { name: '同轴机枪', pen10: 10, pen100: 5, pen200: 2, dmg: 15, splash: 0, suppress: 16 },
+ isAPCR: false, isMG: true, isCoax: true, alive: true
  });
- spawnParticles(mx, my, 2, '#ffe07d', 30, 70, 1.5, 2.5, 0.1);
- SFX.playMG(u.spec.mgFast, 0.08);
+ spawnParticles(mx, my, 2, '#ffe07d', 35, 78, 1.5, 2.6, 0.1);
+ SFX.playMG(u.spec.mgFast, 0.075);
+}
+function fireHullMG(u, targetAngle) {
+ if (!u.alive || !u.spec.hasHullMG || u.hullMgTimer > 0) return;
+ u.hullMgTimer = u.spec.mgFast ? 0.085 : 0.14; u.spotTimer = Math.max(u.spotTimer, 2.5);
+ const a = targetAngle + ((Math.random() - 0.5) * 4.4 * Math.PI) / 180;
+ const bowX = u.x + Math.cos(u.angle) * (u.spec.len * 0.46) - Math.sin(u.angle) * (u.spec.wid * 0.22);
+ const bowY = u.y + Math.sin(u.angle) * (u.spec.len * 0.46) + Math.cos(u.angle) * (u.spec.wid * 0.22);
+ G.projectiles.push({
+ x: bowX, y: bowY, startX: bowX, startY: bowY, vx: Math.cos(a) * 760, vy: Math.sin(a) * 760,
+ angle: a, maxDist: 120 * PIXELS_PER_METER, side: u.side, shooterId: u.id, caliber: 7.92,
+ shell: { name: '车体航向机枪', pen10: 9, pen100: 5, pen200: 2, dmg: 13, splash: 0, suppress: 14 },
+ isAPCR: false, isMG: true, isHullMG: true, alive: true
+ });
+ spawnParticles(bowX, bowY, 2, '#ffd06b', 30, 65, 1.3, 2.2, 0.09);
+ SFX.playMG(u.spec.mgFast, 0.065);
 }
 function throwGrenade(u, tx, ty, kind = 'frag') {
  if (!u.alive || u.inVehicleId != null) return;
@@ -7567,6 +7628,7 @@ function abandonUnit(u, killerSide, reason) {
  }
 }
 function handleProjectileImpact(p, hitUnit) {
+ if (hitUnit && hitUnit.alive && p.startX != null) { hitUnit._lastHitFrom = Math.atan2(p.startY - hitUnit.y, p.startX - hitUnit.x); hitUnit._lastHitTime = G.time; }
  const s = p.shell;
  const incomingFrom = normAngle(p.angle + Math.PI);
  if (s.smoke) { G.smokes.push({ x: p.x, y: p.y, r: s.splash, life: 18, maxLife: 18 }); spawnParticles(p.x, p.y, 16, 'rgba(220,225,215,0.65)', 10, 45, 10, 22, 1.5); return; }
@@ -7867,6 +7929,7 @@ function updateUnit(u, dt) {
  }
  if (u.reloadTimer >0) u.reloadTimer = Math.max(0, u.reloadTimer - dt);
  if (u.mgTimer >0) u.mgTimer = Math.max(0, u.mgTimer - dt);
+ if (u.hullMgTimer >0) u.hullMgTimer = Math.max(0, u.hullMgTimer - dt);
  if (u.spotTimer >0) u.spotTimer = Math.max(0, u.spotTimer - dt);
  u.bloom = Math.max(0, u.bloom - dt * 1.4);
  u.loaderBoost = false;
@@ -8236,10 +8299,23 @@ function updateUnit(u, dt) {
  } else u.turretAngle = lerpAngle(u.turretAngle, aimA, turrRad);
  }
  const _maxR = Math.max(120, ((u.weapon && u.weapon.rangeM) || 180) * PIXELS_PER_METER);
- G.dcAimDist = clamp(240 + (G.dcAimPitch || 0.03) * 900, 65, _maxR);
- G.mouse.wx = clamp(u.x + Math.cos(G.dcAimYaw) * G.dcAimDist, 20, WORLD_W - 20);
- G.mouse.wy = clamp(u.y + Math.sin(G.dcAimYaw) * G.dcAimDist, 20, WORLD_H - 20);
- G.mouse.sx = (canvas.clientWidth || window.innerWidth) * 0.5; G.mouse.sy = (canvas.clientHeight || window.innerHeight) * 0.5;
+ const _isIndSight = !!(G.dcSight && u.weapon && u.weapon.indirect);
+ if (_isIndSight) {
+  // Overhead mortar/artillery mode: allow full-range cursor/touch targeting & WASD observer panning
+  const panSpd = 680 * dt;
+  const pX = ((G.keys['KeyD'] || G.keys['ArrowRight'] ? 1 : 0) - (G.keys['KeyA'] || G.keys['ArrowLeft'] ? 1 : 0)) * panSpd;
+  const pY = ((G.keys['KeyS'] || G.keys['ArrowDown'] ? 1 : 0) - (G.keys['KeyW'] || G.keys['ArrowUp'] ? 1 : 0)) * panSpd;
+  G.dcIndirectPanX = clamp((G.dcIndirectPanX || 0) + pX, -_maxR * 0.85, _maxR * 0.85);
+  G.dcIndirectPanY = clamp((G.dcIndirectPanY || 0) + pY, -_maxR * 0.85, _maxR * 0.85);
+  G.dcAimDist = clamp(dist(u.x, u.y, G.mouse.wx, G.mouse.wy), (u.weapon.minRangeM || 20) * PIXELS_PER_METER, _maxR);
+  G.dcAimYaw = Math.atan2(G.mouse.wy - u.y, G.mouse.wx - u.x);
+ } else {
+  const _pitchSpan = (u.weapon && u.weapon.indirect) ? _maxR * 0.85 : 900;
+  G.dcAimDist = clamp((u.weapon && u.weapon.indirect ? _maxR * 0.45 : 240) + (G.dcAimPitch || 0.03) * _pitchSpan, 65, _maxR);
+  G.mouse.wx = clamp(u.x + Math.cos(G.dcAimYaw) * G.dcAimDist, 20, WORLD_W - 20);
+  G.mouse.wy = clamp(u.y + Math.sin(G.dcAimYaw) * G.dcAimDist, 20, WORLD_H - 20);
+  G.mouse.sx = (canvas.clientWidth || window.innerWidth) * 0.5; G.mouse.sy = (canvas.clientHeight || window.innerHeight) * 0.5;
+ }
  if (G.mouse.leftDown || G.touchFire) fireMainWeapon(u, G.mouse.wx, G.mouse.wy);
  if (u.spec.hasMG && (G.touchCoax || G.keys.Space)) fireCoaxMG(u);
  leaveTrackMarks(u, dt);
@@ -8247,19 +8323,37 @@ function updateUnit(u, dt) {
  }
  // Autonomous RTS
  if (u.immobile) { u.moveTarget = null; u.waypointQueue = []; u.reverse = false; }
- // Independent Tank Coaxial MG scan vs nearby infantry/AT crews (fires even while main gun reloads or duels armor!)
+ // Independent Tank Coaxial MG scan (aims directly at nearby infantry/AT crews within turret arc!)
  if (u.spec.hasMG && u.mgTimer <= 0 && !u.holdFire && !u.spec.isSupply) {
-  let mgBest = null, mgBestD = 132 * PIXELS_PER_METER;
+  let mgBest = null, mgBestD = 145 * PIXELS_PER_METER, mgBestA = u.turretAngle;
   for (const e of G.units) {
    if (!e.alive || e.side === u.side) continue;
    if (u.side === 'p1' && !e.spottedByP1 && !G.fullVision) continue;
+   if (u.side === 'p2' && !e.spottedByP2) continue;
    if (e.spec.kind !== 'infantry' && e.spec.kind !== 'atgun') continue;
    const d = dist(u.x, u.y, e.x, e.y);
-   if (d < mgBestD && Math.abs(normAngle(Math.atan2(e.y - u.y, e.x - u.x) - u.turretAngle)) < 0.65 && hasLineOfSight(u.x, u.y, e.x, e.y, u.garrisonBldId, e.garrisonBldId)) {
-    mgBestD = d; mgBest = e;
+   const aTo = Math.atan2(e.y - u.y, e.x - u.x);
+   if (d < mgBestD && Math.abs(normAngle(aTo - u.turretAngle)) < 0.48 && hasLineOfSight(u.x, u.y, e.x, e.y, u.garrisonBldId, e.garrisonBldId)) {
+    mgBestD = d; mgBest = e; mgBestA = aTo;
    }
   }
-  if (mgBest) fireCoaxMG(u);
+  if (mgBest) fireCoaxMG(u, mgBestA);
+ }
+ // Independent Tank Bow / Hull MG scan (front ±28 deg arc vs close infantry even while turret fights armor!)
+ if (u.spec.hasHullMG && u.hullMgTimer <= 0 && !u.holdFire && !u.spec.isSupply && (!u.crewRoles || u.crewRoles.driver)) {
+  let hmBest = null, hmBestD = 120 * PIXELS_PER_METER, hmBestA = u.angle;
+  for (const e of G.units) {
+   if (!e.alive || e.side === u.side) continue;
+   if (u.side === 'p1' && !e.spottedByP1 && !G.fullVision) continue;
+   if (u.side === 'p2' && !e.spottedByP2) continue;
+   if (e.spec.kind !== 'infantry' && e.spec.kind !== 'atgun') continue;
+   const d = dist(u.x, u.y, e.x, e.y);
+   const aTo = Math.atan2(e.y - u.y, e.x - u.x);
+   if (d < hmBestD && Math.abs(normAngle(aTo - u.angle)) < 0.50 && hasLineOfSight(u.x, u.y, e.x, e.y, u.garrisonBldId, e.garrisonBldId)) {
+    hmBestD = d; hmBest = e; hmBestA = aTo;
+   }
+  }
+  if (hmBest) fireHullMG(u, hmBestA);
  }
  let target = null;
  if (!u.spec.isSupply) {
@@ -8268,7 +8362,8 @@ function updateUnit(u, dt) {
  if (pt && pt.side !== u.side && (u.side === 'p2' || pt.spottedByP1)) target = pt;
  else u.priorityTargetId = null;
  }
- if (!target && !u.holdFire) target = findBestTarget(u);
+ // Manual Barrage (attackGround) takes priority over automatic target acquisition!
+ if (!target && !u.attackGround && !u.holdFire) target = findBestTarget(u);
  if (target && u.side === 'p1' && G.settings && G.settings.autoAmmo && u.weapon && u.weapon.shells && !u.weapon.indirect) {
  const wantInf = (target.spec.kind === 'infantry' || target.garrisonBldId != null);
  if (wantInf) {
@@ -8421,6 +8516,14 @@ function updateUnit(u, dt) {
     fireMainWeapon(u, ag.x, ag.y);
    }
   }
+ } else if (u.spec.kind === 'tank' && u._lastHitFrom != null && (G.time - u._lastHitTime) < 4.0) {
+ // Tank AI reaction to unseen flank/rear ambush: swing turret & front armor toward incoming fire!
+ const turrRad = ((u.spec.turretRate * Math.PI) / 180) * dt * (u.mods.turret <= 15 ? 0 : 1);
+ const turnRad = ((u.spec.turnRate * Math.PI) / 180) * dt;
+ u.turretAngle = lerpAngle(u.turretAngle, u._lastHitFrom, turrRad);
+ if (!u.moveTarget && !u.immobile && !u.isImmobilized()) {
+  u.angle = lerpAngle(u.angle, normAngle(u._lastHitFrom + 0.30), turnRad * 0.85);
+ }
  } else {
  u.turretAngle = lerpAngle(u.turretAngle, u.angle, ((u.spec.turretRate * Math.PI) / 180) * dt * 0.6);
  }
@@ -8510,8 +8613,16 @@ function findBestTarget(u) {
  if (u.fireArc && Math.abs(normAngle(Math.atan2(e.y - u.y, e.x - u.x) - u.fireArc.angle)) >u.fireArc.halfWidth) continue;
  if (!u.weapon.indirect && !hasLineOfSight(u.x, u.y, e.x, e.y, u.garrisonBldId, e.garrisonBldId)) continue;
  let score = 2200 - d;
- if (u.weapon.indirect && (e.spec.kind === 'atgun' || e.spec.kind === 'infantry')) score += 600; // Artillery prioritizes static guns & infantry!
- if (u.spec.kind !== 'infantry' && e.spec.kind !== 'infantry') score += 380;
+ if (u.weapon.indirect && (e.spec.kind === 'atgun' || e.spec.kind === 'infantry')) score += 620; // Artillery prioritizes static guns & infantry!
+ if (u.spec.kind === 'tank') {
+  // Smarter Tank AI Threat Prioritization: close AT launchers > AT guns > threatening armor > infantry
+  const isATInf = e.spec.kind === 'infantry' && e.weapon && (e.weapon.caliber >= 55 || e.spec.id.includes('_at') || e.spec.id.includes('bazooka') || e.spec.id.includes('piat'));
+  if (isATInf && d < 115 * PIXELS_PER_METER) score += 640;
+  else if (e.spec.kind === 'atgun' && e.weapon && e.weapon.caliber >= 37) score += 520;
+  else if (e.spec.kind === 'tank' || e.spec.kind === 'td') score += 420 + (e.spec.cost || 0) * 0.45;
+ } else if (u.spec.kind !== 'infantry' && e.spec.kind !== 'infantry') {
+  score += 380;
+ }
  if (u.spec.kind === 'infantry' && e.spec.kind === 'infantry') score += 320;
  if (u.weapon.caliber < 14 && e.spec.kind !== 'infantry' && e.spec.armor.side >= 15) score -= 1400;
  if (score >bestScore) { bestScore = score; best = e; }
@@ -8729,8 +8840,11 @@ function runSideAI(side, dt) {
  const unownedFlags = G.map.flags.filter(f => f.owner !== side);
  const aiTanks = aiUnits.filter(u => u.spec.kind === 'tank' && !u.spec.isSupply);
 
+ const isCustomDefending = (G.customBattleMode === 'p1_attack' && side === 'p2') || (G.customBattleMode === 'p1_defend' && side === 'p1');
+ const isCustomAttacking = (G.customBattleMode === 'p1_defend' && side === 'p2') || (G.customBattleMode === 'p1_attack' && side === 'p1');
+ const ownedFlags = G.map.flags.filter(f => f.owner === side);
  for (const u of aiUnits) {
-  if (u.id === G.dcUnitId) continue;
+  if (u.id === G.dcUnitId || u.immobile) continue;
   if (u._aiLane == null) u._aiLane = [-1, 0, 1][u.id % 3];
   if (u.alive && !u.abandoned && u.crew > 0 && u.spec.kind !== 'infantry' && !u.repairing && (u.mods.tracks < 60 || u.mods.engine < 50 || u.mods.gun < 50 || u.mods.turret < 50 || u.fireTimer > 0)) { u.repairing = true; continue; }
 
@@ -8816,7 +8930,10 @@ function runSideAI(side, dt) {
   }
   if (u.moveTarget) continue;
 
-  const poolFlags = unownedFlags.length > 0 ? unownedFlags : G.map.flags;
+  // In Custom Battlefield Attack/Defense mode: Defenders hold owned flags/fortifications; Attackers focus on enemy flags!
+  const poolFlags = isCustomDefending
+   ? (ownedFlags.length > 0 ? ownedFlags : G.map.flags)
+   : (unownedFlags.length > 0 ? unownedFlags : G.map.flags);
   const sortedFlags = poolFlags.slice().sort((a, b) => a.y - b.y);
   let tf = sortedFlags[0];
   if (sortedFlags.length >= 3) {
@@ -8872,8 +8989,13 @@ function runSideAI(side, dt) {
     useFlankWp = true;
     destX = clamp(tf.x + dir * 70 + (Math.random() - 0.5) * 160, 180, WORLD_W - 180);
     destY = clamp(tf.y + u._aiLane * (prof.flankOffset * 0.55) + (Math.random() - 0.5) * 140, 180, WORLD_H - 180);
+   } else if (isCustomDefending && u.spec.kind === 'tank') {
+    const defOff = clamp((u.weapon.rangeM || 180) * PIXELS_PER_METER * 0.42, 160, 360);
+    destX = clamp(tf.x - dir * defOff + (Math.random() - 0.5) * 110, 180, WORLD_W - 180);
+    destY = clamp(tf.y + u._aiLane * 175 + (Math.random() - 0.5) * 120, 180, WORLD_H - 180);
    } else {
-    destX = clamp(tf.x - dir * 60 + (Math.random() - 0.5) * 240, 180, WORLD_W - 180);
+    const tankStandOff = (u.spec.kind === 'tank' && !isCustomAttacking) ? clamp((u.weapon.rangeM || 180) * PIXELS_PER_METER * 0.34, 110, 260) : 65;
+    destX = clamp(tf.x - dir * tankStandOff + (Math.random() - 0.5) * 220, 180, WORLD_W - 180);
     destY = clamp(tf.y + u._aiLane * 180 + (Math.random() - 0.5) * 180, 180, WORLD_H - 180);
    }
   }
@@ -9036,12 +9158,15 @@ function updateProjectiles(dt) {
  for (const p of G.projectiles) {
  if (!p.alive) continue;
  p.x += p.vx * dt; p.y += p.vy * dt;
- if (p.rocket && Math.random() < 0.85) {
- G.particles.push({ x: p.x, y: p.y, vx: (Math.random()-0.5)*14, vy: (Math.random()-0.5)*14, color: 'rgba(235,228,212,0.62)', size: 5.2, life: 0.58, maxLife: 0.58 });
- G.particles.push({ x: p.x, y: p.y, vx: 0, vy: 0, color: 'rgba(255,148,48,0.85)', size: 2.8, life: 0.14, maxLife: 0.14 });
-} else if (p.indirect && !p.isGrenade && Math.random() < 0.52) {
- G.particles.push({ x: p.x, y: p.y, vx: (Math.random()-0.5)*8, vy: (Math.random()-0.5)*8, color: 'rgba(225,220,208,0.42)', size: 3.4, life: 0.48, maxLife: 0.48 });
-}
+ const _turbo = !!(G.settings && G.settings.renderTier === '3d_fast');
+ if (p.rocket && Math.random() < (_turbo ? 0.50 : 0.88)) {
+ G.particles.push({ x: p.x, y: p.y, vx: (Math.random()-0.5)*14, vy: (Math.random()-0.5)*14, color: 'rgba(235,228,212,0.65)', size: 5.6, life: 0.62, maxLife: 0.62 });
+ G.particles.push({ x: p.x, y: p.y, vx: 0, vy: 0, color: 'rgba(255,152,48,0.90)', size: 3.0, life: 0.15, maxLife: 0.15 });
+ } else if (p.indirect && !p.isGrenade && Math.random() < (_turbo ? 0.32 : 0.62)) {
+ G.particles.push({ x: p.x, y: p.y, vx: (Math.random()-0.5)*7, vy: (Math.random()-0.5)*7, color: 'rgba(230,224,210,0.46)', size: 3.6, life: 0.54, maxLife: 0.54 });
+ } else if (!p.isMG && p.caliber >= 75 && Math.random() < (_turbo ? 0.18 : 0.42)) {
+ G.particles.push({ x: p.x, y: p.y, vx: (Math.random()-0.5)*5, vy: (Math.random()-0.5)*5, color: 'rgba(228,224,212,0.28)', size: 2.3, life: 0.24, maxLife: 0.24 });
+ }
  const flown = dist(p.startX, p.startY, p.x, p.y);
  if (p.x < 0 || p.x >WORLD_W || p.y < 0 || p.y >WORLD_H || flown >= p.maxDist) {
  p.alive = false;
@@ -11163,18 +11288,20 @@ const ENGINE3D = (() =>{
  const fwdLen = Math.max(220, aimD);
  const fx = Math.cos(aimP) * Math.cos(aimA), fy = Math.sin(aimP), fz = Math.cos(aimP) * Math.sin(aimA);
  if (G.dcSight && dcUnit.weapon && dcUnit.weapon.indirect) {
- const aimTx = clamp(G.mouse.wx, 30, WORLD_W - 30);
- const aimTz = clamp(G.mouse.wy, 30, WORLD_H - 30);
- const aimTy = getTerrainY(aimTx, aimTz);
- const dTarget = Math.hypot(aimTx - dcUnit.x, aimTz - dcUnit.y);
- const dirToT = Math.atan2(aimTz - dcUnit.y, aimTx - dcUnit.x);
- const backOff = clamp(dTarget * 0.34, 95, 280);
- const camX = clamp(aimTx - Math.cos(dirToT) * backOff + shX, 10, WORLD_W - 10);
- const camZ = clamp(aimTz - Math.sin(dirToT) * backOff, 10, WORLD_H - 10);
- const camY = Math.max(ty, aimTy) + clamp(dTarget * 0.56, 185, 480) + shY;
- camera.fov = 44; camera.updateProjectionMatrix();
+ // Stable elevated artillery observer camera: avoids mouse-to-ground feedback jitter so player can click/drag exact impact points!
+ const rngPx = Math.max(450, (dcUnit.weapon.rangeM || 450) * PIXELS_PER_METER);
+ const sectorA = (typeof G.dcIndirectSectorYaw === 'number' && !isNaN(G.dcIndirectSectorYaw)) ? G.dcIndirectSectorYaw : dcUnit.angle;
+ const focusX = clamp(dcUnit.x + Math.cos(sectorA) * Math.min(rngPx * 0.42, 620) + (G.dcIndirectPanX || 0), 80, WORLD_W - 80);
+ const focusZ = clamp(dcUnit.y + Math.sin(sectorA) * Math.min(rngPx * 0.42, 620) + (G.dcIndirectPanY || 0), 80, WORLD_H - 80);
+ const focusY = getTerrainY(focusX, focusZ);
+ const obsH = clamp(G.dcIndirectCamH || 740, 360, 1380);
+ const backZ = obsH * 0.62;
+ const camX = clamp(focusX - Math.cos(sectorA) * backZ * 0.35 + shX, 10, WORLD_W - 10);
+ const camZ = clamp(focusZ + backZ, 10, WORLD_H - 10);
+ const camY = Math.max(ty, focusY) + obsH + shY;
+ camera.fov = 48; camera.updateProjectionMatrix();
  camera.position.set(camX, camY, camZ);
- camera.lookAt(aimTx, aimTy + 6, aimTz);
+ camera.lookAt(focusX, focusY + 4, focusZ);
  } else if (G.dcSight) {
  const camX = clamp(dcUnit.x + Math.cos(aimA) * 18 + shX, 10, WORLD_W - 10);
  const camZ = clamp(dcUnit.y + Math.sin(aimA) * 18, 10, WORLD_H - 10);
@@ -11391,33 +11518,59 @@ const ENGINE3D = (() =>{
  for (const [id, mesh] of unitMeshes.entries()) {
  if (!activeIds.has(id)) { unitsGroup.remove(mesh); unitMeshes.delete(id); }
  }
- // 5. Sync 3D Glowing Elongated Tracer Streaks
+ // 5. Sync 3D Ballistic Tracers (Layered Glowing Core + Tail + Realistic Gravity Drop Arc!)
  const pGeo = matCache._pGeo || (matCache._pGeo = new THREE.BoxGeometry(1, 1, 1));
- const pMatAP = matCache._pMatAP || (matCache._pMatAP = new THREE.MeshBasicMaterial({ color: 0xfff0a0 }));
- const pMatHE = matCache._pMatHE || (matCache._pMatHE = new THREE.MeshBasicMaterial({ color: 0xff6b24 }));
+ const pMatAP = matCache._pMatAP || (matCache._pMatAP = new THREE.MeshBasicMaterial({ color: 0xfff6c2 }));
+ const pMatAPCR = matCache._pMatAPCR || (matCache._pMatAPCR = new THREE.MeshBasicMaterial({ color: 0xd9f5ff }));
+ const pMatHE = matCache._pMatHE || (matCache._pMatHE = new THREE.MeshBasicMaterial({ color: 0xff6e24 }));
+ const pMatMG = matCache._pMatMG || (matCache._pMatMG = new THREE.MeshBasicMaterial({ color: 0xffb347 }));
+ const pMatTail = matCache._pMatTail || (matCache._pMatTail = new THREE.MeshBasicMaterial({ color: 0xff8a30, transparent: true, opacity: 0.42 }));
+ const pTailPool = matCache._pTailPool || (matCache._pTailPool = []);
  let pi = 0;
  for (const p of G.projectiles) {
  let pm = projPool[pi];
  if (!pm) { pm = new THREE.Mesh(pGeo, pMatAP); fxGroup.add(pm); projPool.push(pm); }
+ let pt = pTailPool[pi];
+ if (!pt) { pt = new THREE.Mesh(pGeo, pMatTail); fxGroup.add(pt); pTailPool.push(pt); }
  pm.visible = true;
  const isArty = Boolean(p.indirect || p.rocket);
- const isHeavy = Boolean(isArty || (p.shell && p.shell.shellType === 'HE'));
- pm.material = isHeavy ? pMatHE : pMatAP;
+ const isHE = Boolean(isArty || (p.shell && (p.shell.shellType === 'HE' || p.shell.heat)));
+ pm.material = p.isAPCR ? pMatAPCR : (p.isMG ? pMatMG : (isHE ? pMatHE : pMatAP));
  const maxD = Math.max(1, p.maxDist || 1);
  const traveled = Math.hypot(p.x - (p.startX != null ? p.startX : p.x), p.y - (p.startY != null ? p.startY : p.y));
  const prog = clamp(traveled / maxD, 0, 1);
- const peakH = p.isGrenade ? 52 : (p.rocket ? 145 : 225);
- const arcH = isArty ? Math.sin(prog * Math.PI) * peakH : 12;
- pm.position.set(p.x, getTerrainY(p.x, p.y) + arcH, p.y);
- const sLen = p.rocket ? 28 : (isArty ? 19 : (p.isMG ? 13 : (p.caliber >= 75 ? 26 : 18)));
- const sRad = p.rocket ? 2.6 : (isHeavy ? 2.2 : (p.isMG ? 0.72 : 1.35));
+ const vel = Math.hypot(p.vx || 0, p.vy || 0) || 400;
+ const directDropPeak = p.isMG ? 1.6 : clamp((maxD / Math.max(240, vel)) * (p.caliber >= 75 ? 16 : 9), 2.5, 28);
+ const peakH = isArty ? (p.isGrenade ? 58 : (p.rocket ? 165 : clamp(maxD * 0.24, 145, 310))) : directDropPeak;
+ const baseH = isArty ? 8 : 11;
+ const arcH = baseH + Math.sin(prog * Math.PI) * peakH;
+ const py3 = getTerrainY(p.x, p.y) + arcH;
+ pm.position.set(p.x, py3, p.y);
+ const sLen = p.rocket ? 30 : (isArty ? 22 : (p.isMG ? 15 : (p.isAPCR ? 34 : (p.caliber >= 75 ? 28 : 20))));
+ const sRad = p.rocket ? 2.8 : (isHE ? 2.1 : (p.isMG ? 0.76 : (p.isAPCR ? 1.15 : 1.45)));
  pm.scale.set(sLen, sRad, sRad);
  pm.rotation.order = 'YXZ';
- pm.rotation.y = -Math.atan2(p.vy, p.vx);
- pm.rotation.z = isArty ? Math.atan2(Math.cos(prog * Math.PI) * Math.PI * peakH, maxD) : 0;
+ const yaw3 = -Math.atan2(p.vy, p.vx);
+ const pitch3 = Math.atan2(Math.cos(prog * Math.PI) * Math.PI * peakH, maxD);
+ pm.rotation.y = yaw3;
+ pm.rotation.z = pitch3;
+ // Secondary translucent tracer halo/tail for heavy shells & artillery
+ if (!p.isMG || pi % 2 === 0) {
+  pt.visible = true;
+  const tailLen = sLen * (isArty ? 2.2 : 1.75);
+  const backStep = tailLen * 0.32;
+  const dirN = Math.atan2(p.vy, p.vx);
+  pt.position.set(p.x - Math.cos(dirN) * backStep, py3 - Math.sin(pitch3) * backStep, p.y - Math.sin(dirN) * backStep);
+  pt.scale.set(tailLen, sRad * 0.58, sRad * 0.58);
+  pt.rotation.order = 'YXZ';
+  pt.rotation.y = yaw3;
+  pt.rotation.z = pitch3;
+ } else {
+  pt.visible = false;
+ }
  pi++;
  }
- for (let i = pi; i < projPool.length; i++) projPool[i].visible = false;
+ for (let i = pi; i < projPool.length; i++) { projPool[i].visible = false; if (pTailPool[i]) pTailPool[i].visible = false; }
  // 5b. Sync 3D Terrain-Conforming High-Detail WWII Artillery Blast Craters
  if (!matCache._craterMat) {
  const cc = document.createElement('canvas'); cc.width = 256; cc.height = 256;
@@ -12049,10 +12202,16 @@ function render3DOverlay(cw, ch) {
  }
  for (const u of G.units) {
  if (!u.alive || (u.side === 'p2' && !u.spottedByP1)) continue;
- if (u.downed || u.vetLevel >0 || u.hullDown) {
+ if (u.downed || u.vetLevel >0 || u.hullDown || u.immobile) {
  const p = ENGINE3D.worldToScreen3D(u.x, u.y, 18);
  if (!p) continue;
  ctx.save(); ctx.textAlign = 'center';
+ if (u.immobile) {
+  ctx.font = 'bold 10px monospace'; ctx.fillStyle = 'rgba(20,16,12,0.82)';
+  ctx.fillRect(p.x - 16, p.y - 38, 32, 14);
+  ctx.strokeStyle = '#f3d280'; ctx.lineWidth = 1; ctx.strokeRect(p.x - 16, p.y - 38, 32, 14);
+  ctx.fillStyle = '#f3d280'; ctx.fillText('固守', p.x, p.y - 28);
+ }
  if (u.downed) {
  const pulse = 0.65 + 0.35 * Math.sin(G.time * 8);
  ctx.fillStyle = `rgba(220,38,38,${pulse})`;
@@ -13093,6 +13252,18 @@ function cycleDCCamMode() {
 function toggleDCSight() {
  if (!G.dcUnitId) return;
  G.dcSight = !G.dcSight;
+ const dc = G.units.find(u => u.id === G.dcUnitId && u.alive);
+ if (dc && dc.weapon && dc.weapon.indirect) {
+  if (G.dcSight) {
+   if (document.pointerLockElement) { try { document.exitPointerLock(); } catch (_) {} }
+   G.dcIndirectSectorYaw = Number.isFinite(G.dcAimYaw) ? G.dcAimYaw : dc.angle;
+   G.dcIndirectPanX = 0; G.dcIndirectPanY = 0; G.dcIndirectCamH = 740;
+   const initR = clamp((dc.weapon.rangeM || 450) * PIXELS_PER_METER * 0.50, (dc.weapon.minRangeM || 45) * PIXELS_PER_METER + 80, (dc.weapon.rangeM || 450) * PIXELS_PER_METER * 0.85);
+   G.mouse.wx = clamp(dc.x + Math.cos(G.dcIndirectSectorYaw) * initR, 30, WORLD_W - 30);
+   G.mouse.wy = clamp(dc.y + Math.sin(G.dcIndirectSectorYaw) * initR, 30, WORLD_H - 30);
+   G.dcAimDist = initR;
+  }
+ }
  const b = document.getElementById('btn-dc-sight');
  if (b) b.classList.toggle('active', G.dcSight);
 }
@@ -13280,6 +13451,17 @@ canvas.addEventListener('pointermove', e =>{
  if (G.dcUnitId) {
  const dc = G.units.find(u =>u.id === G.dcUnitId && u.alive);
  if (dc) {
+ if (G.dcSight && dc.weapon && dc.weapon.indirect) {
+  G.mouse.sx = sx; G.mouse.sy = sy;
+  const wInd = screenToWorld(sx, sy);
+  if (wInd && Number.isFinite(wInd.x) && Number.isFinite(wInd.y)) {
+   G.mouse.wx = clamp(wInd.x, 30, WORLD_W - 30);
+   G.mouse.wy = clamp(wInd.y, 30, WORLD_H - 30);
+   G.dcAimYaw = Math.atan2(G.mouse.wy - dc.y, G.mouse.wx - dc.x);
+   G.dcAimDist = dist(dc.x, dc.y, G.mouse.wx, G.mouse.wy);
+  }
+  return;
+ }
  const locked = document.pointerLockElement === canvas;
  let dx = 0, dy = 0;
  if (locked) { dx = clamp(e.movementX || 0, -90, 90); dy = clamp(e.movementY || 0, -90, 90); }
@@ -14412,7 +14594,7 @@ function renderMapEditorCanvas() {
 }
  const statEl = document.getElementById('me-stats');
  if (statEl) {
- statEl.textContent = `据点 ${c.flags.length}/5 · 高地 ${c.hills.length} · 建筑 ${c.buildings.length} · 公路 ${c.roads.length} · 河流 ${c.rivers.length} · 战壕 ${c.trenches.length} · 树林 ${c.forests.length}`;
+ statEl.textContent = `据点 ${c.flags.length}/5 · 预设部队 ${(c.placedUnits || []).length} · 高地 ${c.hills.length} · 建筑 ${c.buildings.length} · 战壕 ${c.trenches.length} · 树林 ${c.forests.length}`;
  }
 }
 function initMapEditorIfNeeded() {
@@ -14571,7 +14753,9 @@ function initMapEditorIfNeeded() {
  const uidEl = document.getElementById('me-place-unit-id');
  const immEl = document.getElementById('me-place-immobile');
  const uid = (uidEl && uidEl.value) ? uidEl.value : (side === 'p1' ? 'ussr_t34_85' : 'ger_pz4h');
- c.placedUnits.push({ side, unitId: uid, x: Math.round(pt.x), y: Math.round(pt.y), angle: side === 'p1' ? 0 : Math.PI, immobile: !!(immEl && immEl.checked) });
+ const angEl = document.getElementById('me-place-angle');
+ const angVal = (angEl && angEl.value !== 'auto') ? parseFloat(angEl.value) : (side === 'p1' ? 0 : Math.PI);
+ c.placedUnits.push({ side, unitId: uid, x: Math.round(pt.x), y: Math.round(pt.y), angle: Number.isFinite(angVal) ? angVal : 0, immobile: !!(immEl && immEl.checked) });
  renderMapEditorCanvas(); return;
  }
  if (ME.tool === 'flag') {
@@ -14697,6 +14881,8 @@ function initMapEditorIfNeeded() {
  ME.cfg.name = (document.getElementById('me-name').value || '').trim() || '自定义战区 1944';
  const bmEl = document.getElementById('me-battle-mode');
  if (ME.cfg && bmEl) ME.cfg.battleMode = bmEl.value || 'skirmish';
+ const nsEl = document.getElementById('me-no-starter');
+ if (ME.cfg && nsEl) ME.cfg.noStarterForce = !!nsEl.checked;
  G.customMapConfig = JSON.parse(JSON.stringify(ME.cfg));
  lastLaunchMode = 'custom';
  const p1F = document.getElementById('me-p1').value;
@@ -15495,8 +15681,11 @@ function startBattle(p1F, p2F, mapId, aiDiff, sandbox, customRosters = null) {
  G.selectedIds.clear(); exitDirectControl();
  G.stats = { kills: 0, losses: 0, shotsFired: 0, pens: 0, ricos: 0 };
  document.getElementById('combat-log').innerHTML = '';
- spawnStarterForce(p1F, 'p1');
- spawnStarterForce(p2F, 'p2');
+ const _skipStarter = (mapId === 'custom' && G.customMapConfig && G.customMapConfig.noStarterForce && (G.customMapConfig.placedUnits || []).length > 0);
+ if (!_skipStarter) {
+  spawnStarterForce(p1F, 'p1');
+  spawnStarterForce(p2F, 'p2');
+ }
  if (mapId === 'custom' && G.customMapConfig) {
   const bMode = G.customMapConfig.battleMode || 'skirmish';
   G.customBattleMode = bMode;
@@ -16009,15 +16198,31 @@ function initMobileAndTouchControls() {
  const pr = dcProjectAim(G.mouse.wx, G.mouse.wy);
  G.mouse.sx = pr.x; G.mouse.sy = pr.y;
  };
+ const applyIndirectTouch = (cx, cy) => {
+  const dc = G.dcUnitId ? G.units.find(u => u.id === G.dcUnitId && u.alive) : null;
+  if (!dc || !G.dcSight || !dc.weapon || !dc.weapon.indirect) return false;
+  const rect = canvas.getBoundingClientRect();
+  const wInd = screenToWorld(cx - rect.left, cy - rect.top);
+  if (wInd && Number.isFinite(wInd.x) && Number.isFinite(wInd.y)) {
+   G.mouse.wx = clamp(wInd.x, 30, WORLD_W - 30);
+   G.mouse.wy = clamp(wInd.y, 30, WORLD_H - 30);
+   G.dcAimYaw = Math.atan2(G.mouse.wy - dc.y, G.mouse.wx - dc.x);
+   G.dcAimDist = dist(dc.x, dc.y, G.mouse.wx, G.mouse.wy);
+  }
+  return true;
+ };
  aimPad.addEventListener('pointerdown', e =>{
  e.preventDefault(); e.stopPropagation(); SFX.init();
  aimPtrId = e.pointerId; lastAX = e.clientX; lastAY = e.clientY;
  try { aimPad.setPointerCapture(e.pointerId); } catch (_) {}
+ applyIndirectTouch(e.clientX, e.clientY);
  });
  aimPad.addEventListener('pointermove', e =>{
  if (e.pointerId !== aimPtrId) return;
  e.preventDefault();
- applyAimDelta(e.clientX - lastAX, e.clientY - lastAY);
+ if (!applyIndirectTouch(e.clientX, e.clientY)) {
+  applyAimDelta(e.clientX - lastAX, e.clientY - lastAY);
+ }
  lastAX = e.clientX; lastAY = e.clientY;
  });
  const endAim = e =>{ if (e.pointerId === aimPtrId) aimPtrId = null; };
@@ -16661,26 +16866,17 @@ if (document.readyState === 'loading') {
 
 
 
-// === PLAYER JIELONG 8-ITEM GAMEPLAY UPGRADE RUNTIME ===
+// === WARFORGE 8-UPGRADE CLEAN RUNTIME ===
 (function() {
-  // 5. Double range of all deployable / crew-served support weapons (+25% vision)
-  // 8a. Equip all tanks & turreted armor with Coaxial MG (German tanks fast MG34/42)
+  // 8a. Equip tanks & turreted armor with Coaxial MG + Bow Hull MG cleanly (without mutating shared weapon ranges)
   if (typeof UNIT_TYPES !== 'undefined' && typeof WEAPONS !== 'undefined') {
-    const doubledWeapons = new Set();
     for (const uid in UNIT_TYPES) {
       const sp = UNIT_TYPES[uid];
       if (!sp) continue;
-      if (sp.cat === 'support' || sp.kind === 'atgun' || sp.kind === 'arty') {
-        const w = WEAPONS[sp.weapon];
-        if (w && !doubledWeapons.has(sp.weapon) && !w._wfRangeDoubled) {
-          w.rangeM = Math.round(w.rangeM * 2);
-          w._wfRangeDoubled = true;
-          doubledWeapons.add(sp.weapon);
-        }
-        if (sp.visionM) sp.visionM = Math.round(sp.visionM * 1.25);
-      }
-      if ((sp.cat === 'tank' || sp.kind === 'tank') && !sp.isSupply && !(WEAPONS[sp.weapon] && WEAPONS[sp.weapon].rocket)) {
+      const isTankLike = (sp.cat === 'tank' || sp.kind === 'tank') && !sp.isSupply && !(WEAPONS[sp.weapon] && WEAPONS[sp.weapon].rocket);
+      if (isTankLike) {
         sp.hasMG = true;
+        if (!sp.casemate && sp.armor && (sp.armor.front || 0) >= 30) sp.hasHullMG = true;
         if (sp.faction === 'ger') sp.mgFast = true;
       }
     }
@@ -16698,7 +16894,7 @@ if (document.readyState === 'loading') {
       cnt++;
     }
     if (cnt > 0) {
-      spawnFloatText(wx, wy - 20, ' 锁定轰击坐标!', '#ff9b6a', 12);
+      spawnFloatText(wx, wy - 20, '锁定轰击坐标!', '#ff9b6a', 12);
       if (typeof SFX !== 'undefined' && SFX.playClick) SFX.playClick();
     }
   };
@@ -16706,23 +16902,44 @@ if (document.readyState === 'loading') {
   const ordBarrage = document.getElementById('ord-barrage');
   if (ordBarrage) {
     ordBarrage.addEventListener('click', () => {
-      if (G.selectedIds.size > 0) {
-        G.orderMode = 'barrage';
-        if (typeof SFX !== 'undefined' && SFX.playClick) SFX.playClick();
+      const sel = G.units ? G.units.filter(u => u.alive && u.side === 'p1' && G.selectedIds.has(u.id) && !u.spec.isSupply) : [];
+      if (sel.length === 0) return;
+      if (sel.some(u => u.attackGround) && G.orderMode !== 'barrage') {
+        sel.forEach(u => { u.attackGround = null; });
+        G.orderMode = null;
+        addLog('已停止当前部队持续轰击', 'info');
+      } else {
+        G.orderMode = (G.orderMode === 'barrage' ? null : 'barrage');
       }
+      if (typeof SFX !== 'undefined' && SFX.playClick) SFX.playClick();
     });
   }
 
-  // 2. Wire Direct Control Deploy buttons (PC + Mobile)
+  // 2. Wire Direct Control Deploy buttons (PC + Mobile) with clean feedback
   ['btn-dc-deploy', 'btn-dc-touch-deploy'].forEach(id => {
     const el = document.getElementById(id);
     if (el) {
       el.addEventListener('click', ev => {
         ev.stopPropagation();
+        const dcU = G.dcUnitId ? G.units.find(u => u.id === G.dcUnitId && u.alive) : null;
+        if (dcU && dcU.isTowable && !dcU.towedById) {
+          if (dcU.deployState === 'deploying' || dcU.deployState === 'packing') {
+            spawnFloatText(dcU.x, dcU.y - 24, `请稍候 (${dcU.deployTimer.toFixed(1)}s)`, '#f7c768', 11);
+            return;
+          }
+        }
         if (typeof triggerDeployOrRecrewSelected === 'function') triggerDeployOrRecrewSelected();
       });
     }
   });
+
+  // 1. Mouse wheel zooms overhead artillery observer height smoothly in mortar curved view
+  window.addEventListener('wheel', ev => {
+    if (typeof G === 'undefined' || !G.dcUnitId || !G.dcSight) return;
+    const dcU = G.units.find(u => u.id === G.dcUnitId && u.alive);
+    if (!dcU || !dcU.weapon || !dcU.weapon.indirect) return;
+    G.dcIndirectCamH = clamp((G.dcIndirectCamH || 740) + (ev.deltaY > 0 ? 75 : -75), 360, 1380);
+  }, { passive: true });
 
   // 6. Populate Map Editor unit placement dropdown grouped by faction
   function populatePlaceUnitDropdown() {
@@ -16751,9 +16968,13 @@ if (document.readyState === 'loading') {
     if (typeof G === 'undefined') return;
     const ob = document.getElementById('ord-barrage');
     if (ob) {
-      const hasCombat = G.units && G.units.some(u => u.alive && u.side === 'p1' && G.selectedIds.has(u.id) && !u.spec.isSupply);
+      const selCombat = G.units ? G.units.filter(u => u.alive && u.side === 'p1' && G.selectedIds.has(u.id) && !u.spec.isSupply) : [];
+      const hasCombat = selCombat.length > 0;
+      const isBarraging = selCombat.some(u => !!u.attackGround);
       ob.disabled = !hasCombat;
+      ob.textContent = isBarraging ? '停止轰击 [V]' : '轰击 [V]';
       ob.classList.toggle('active', G.orderMode === 'barrage');
+      ob.classList.toggle('wf-barrage-active', isBarraging);
     }
     const dcU = G.dcUnitId ? G.units.find(u => u.id === G.dcUnitId && u.alive) : null;
     const pcDep = document.getElementById('btn-dc-deploy');
@@ -16765,19 +16986,27 @@ if (document.readyState === 'loading') {
 
     if (dcU) {
       const isIndirect = !!(dcU.weapon && dcU.weapon.indirect);
-      // 1. Update sight button text for mortar/artillery curved view & hide flat tank scope in mortar curved view
-      if (pcSight) pcSight.innerHTML = isIndirect ? '曲射视角 [Shift]' : '炮镜 [Shift]';
-      if (mbSight) mbSight.innerHTML = isIndirect ? '曲射' : '炮镜';
+      if (pcSight) pcSight.innerHTML = isIndirect ? (G.dcSight ? '退出曲射 [Shift]' : '曲射视角 [Shift]') : '炮镜 [Shift]';
+      if (mbSight) mbSight.innerHTML = isIndirect ? (G.dcSight ? '退出曲射' : '曲射') : '炮镜';
       if (sightSvg && isIndirect && G.dcSight) sightSvg.style.opacity = '0';
       else if (sightSvg && G.dcSight) sightSvg.style.opacity = '';
 
-      // 2. Show Deploy button for towable/deployable units in DC
       const showDep = !!dcU.isTowable;
-      const depTxt = dcU.deployState === 'deployed' ? '收起火炮' : (dcU.deployState === 'deploying' ? `架设中 ${dcU.deployTimer.toFixed(1)}s` : (dcU.deployState === 'packing' ? `收起中 ${dcU.deployTimer.toFixed(1)}s` : '架设火炮'));
-      if (pcDep) { pcDep.style.display = showDep ? 'inline-flex' : 'none'; pcDep.textContent = depTxt + ' [U]'; pcDep.classList.toggle('gold', dcU.deployState === 'limbered'); }
-      if (mbDep) { mbDep.style.display = showDep ? 'inline-flex' : 'none'; mbDep.textContent = depTxt; }
-
-      // 8a. Show Coax MG button in mobile DC when tank has MG
+      const needDep = dcU.deployState === 'limbered';
+      const isDep = dcU.deployState === 'deployed';
+      const depTxt = isDep ? '收起火炮' : (dcU.deployState === 'deploying' ? `架设 ${dcU.deployTimer.toFixed(1)}s` : (dcU.deployState === 'packing' ? `收起 ${dcU.deployTimer.toFixed(1)}s` : '架设火炮'));
+      if (pcDep) {
+        pcDep.style.display = showDep ? 'inline-flex' : 'none';
+        pcDep.textContent = depTxt + ' [U]';
+        pcDep.classList.toggle('wf-need-deploy', needDep);
+        pcDep.classList.toggle('wf-deployed', isDep);
+      }
+      if (mbDep) {
+        mbDep.style.display = showDep ? 'flex' : 'none';
+        mbDep.innerHTML = `<span>${depTxt}</span><span style="font-size:9px;opacity:0.85;">${isDep ? 'PACK' : 'DEPLOY'}</span>`;
+        mbDep.classList.toggle('wf-need-deploy', needDep);
+        mbDep.classList.toggle('wf-deployed', isDep);
+      }
       if (coaxBtn) coaxBtn.style.display = dcU.spec.hasMG ? 'flex' : 'none';
     } else {
       if (pcDep) pcDep.style.display = 'none';
@@ -16786,7 +17015,7 @@ if (document.readyState === 'loading') {
     }
   }, 120);
 
-  // 1 & 3. Lightweight Canvas Overlay for Mortar Overhead Curved-Trajectory Preview + Active Barrage Ground Markers
+  // 1 & 3. Lightweight Canvas Overlay for Mortar Overhead Curved-Trajectory Preview + Range Rings + Active Barrage Ground Markers
   let overlayCvs = document.getElementById('wf-ballistic-overlay');
   if (!overlayCvs) {
     overlayCvs = document.createElement('canvas');
@@ -16804,6 +17033,23 @@ if (document.readyState === 'loading') {
     const cw = window.innerWidth, ch = window.innerHeight;
     return { x: (wx - G.cam.x) * G.cam.zoom + cw * 0.5, y: (wy - G.cam.y) * G.cam.zoom + ch * 0.5 };
   }
+  function drawWorldRing(cx, cy, radiusPx, strokeStyle, dash, steps = 40) {
+    octx.save();
+    octx.strokeStyle = strokeStyle;
+    octx.lineWidth = 1.6;
+    if (dash) octx.setLineDash(dash);
+    octx.beginPath();
+    let started = false;
+    for (let i = 0; i <= steps; i++) {
+      const a = (i / steps) * Math.PI * 2;
+      const pt = worldToScreenAny(cx + Math.cos(a) * radiusPx, cy + Math.sin(a) * radiusPx, 4);
+      if (!pt) { started = false; continue; }
+      if (!started) { octx.moveTo(pt.x, pt.y); started = true; }
+      else octx.lineTo(pt.x, pt.y);
+    }
+    octx.stroke();
+    octx.restore();
+  }
   function drawBallisticOverlay() {
     requestAnimationFrame(drawBallisticOverlay);
     if (typeof G === 'undefined' || !G.running) return;
@@ -16815,7 +17061,7 @@ if (document.readyState === 'loading') {
     octx.setTransform(dpr, 0, 0, dpr, 0, 0);
     octx.clearRect(0, 0, cw, ch);
 
-    // Draw active barrage ground targets for selected friendly units
+    // Draw active barrage ground targets for friendly units
     const pulse = 0.65 + 0.35 * Math.sin(performance.now() * 0.006);
     for (const u of G.units) {
       if (!u.alive || u.side !== 'p1' || !u.attackGround) continue;
@@ -16836,7 +17082,7 @@ if (document.readyState === 'loading') {
       octx.restore();
     }
 
-    // Draw Mortar / Indirect-Fire Overhead Curved Trajectory Preview when dcSight is active!
+    // Draw Mortar / Indirect-Fire Overhead Curved Trajectory Preview + Range Rings when dcSight is active!
     if (G.dcUnitId && G.dcSight) {
       const dc = G.units.find(u => u.id === G.dcUnitId && u.alive);
       if (dc && dc.weapon && dc.weapon.indirect) {
@@ -16845,20 +17091,24 @@ if (document.readyState === 'loading') {
         const dPx = dist(dc.x, dc.y, tx, ty);
         const dM = Math.round(dPx / PIXELS_PER_METER);
         const minM = dc.weapon.minRangeM || 0;
-        const maxM = dc.weapon.rangeM || 400;
+        const maxM = dc.weapon.rangeM || 480;
         const valid = dM >= minM && dM <= maxM;
         const col = valid ? '#ffb84d' : '#ff5e57';
-        const peakH = dc.weapon.rocket ? 145 : 225;
+        const peakH = dc.weapon.rocket ? 165 : clamp(dPx * 0.24, 145, 310);
 
-        // Project 20-step parabolic 3D arc
+        // Min deadzone & max range rings on battlefield ground
+        if (minM > 0) drawWorldRing(dc.x, dc.y, minM * PIXELS_PER_METER, 'rgba(255, 94, 87, 0.55)', [5, 5], 32);
+        drawWorldRing(dc.x, dc.y, maxM * PIXELS_PER_METER, 'rgba(255, 196, 88, 0.42)', [10, 6], 48);
+
+        // Project 24-step parabolic 3D arc
         octx.save();
         octx.strokeStyle = col;
-        octx.lineWidth = 2.4;
+        octx.lineWidth = 2.6;
         octx.setLineDash([7, 5]);
         octx.beginPath();
         let started = false;
-        for (let i = 0; i <= 20; i++) {
-          const t = i / 20;
+        for (let i = 0; i <= 24; i++) {
+          const t = i / 24;
           const wx = dc.x + (tx - dc.x) * t;
           const wy = dc.y + (ty - dc.y) * t;
           const wz = 10 + Math.sin(t * Math.PI) * peakH;
@@ -16876,7 +17126,7 @@ if (document.readyState === 'loading') {
           const dispM = Math.max(8, Math.round(dM * (dc.weapon.rocket ? 0.14 : 0.075)));
           const pEdge = worldToScreenAny(tx + dispM * PIXELS_PER_METER, ty, 5);
           const rPx = pEdge ? clamp(Math.hypot(pEdge.x - pT.x, pEdge.y - pT.y), 18, 120) : 36;
-          octx.fillStyle = valid ? 'rgba(255, 168, 56, 0.14)' : 'rgba(255, 78, 70, 0.18)';
+          octx.fillStyle = valid ? 'rgba(255, 168, 56, 0.16)' : 'rgba(255, 78, 70, 0.20)';
           octx.strokeStyle = col; octx.lineWidth = 2.2;
           octx.beginPath(); octx.arc(pT.x, pT.y, rPx, 0, Math.PI * 2); octx.fill(); octx.stroke();
           octx.beginPath();
@@ -16887,11 +17137,12 @@ if (document.readyState === 'loading') {
           const shell = dc.weapon.shells[dc.activeShell] || Object.values(dc.weapon.shells)[0];
           const vel = clamp((shell ? shell.vel : 260) * 1.38, 290, 450);
           const flightS = (dPx / Math.max(1, vel)).toFixed(1);
-          const status = !valid ? (dM < minM ? `低于最小曲射 ${minM}m` : `超出射程 ${maxM}m`) : `飞行 ${flightS}s · 散布 ±${dispM}m`;
-          const label = `曲射视角 · ${dM}m · ${status}`;
+          const depWarn = (dc.isTowable && dc.deployState !== 'deployed') ? ' · 未架设!' : '';
+          const status = !valid ? (dM < minM ? `低于最小曲射 ${minM}m` : `超出射程 ${maxM}m`) : `飞行 ${flightS}s · 散布 ±${dispM}m${depWarn}`;
+          const label = `曲射校射 · ${dM}m · ${status}`;
           octx.font = 'bold 12px monospace';
           const tw = octx.measureText(label).width;
-          octx.fillStyle = 'rgba(18, 15, 12, 0.86)';
+          octx.fillStyle = 'rgba(18, 15, 12, 0.88)';
           octx.fillRect(pT.x - tw * 0.5 - 10, pT.y - rPx - 28, tw + 20, 22);
           octx.strokeStyle = col; octx.lineWidth = 1;
           octx.strokeRect(pT.x - tw * 0.5 - 10, pT.y - rPx - 28, tw + 20, 22);
