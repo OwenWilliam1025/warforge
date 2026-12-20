@@ -2556,6 +2556,342 @@ body.touch-ui.dc-active #minimap-panel {
 }
 /* === END HOTFIX 4 === */
 
+
+/* === PLAYER JIELONG 8-ITEM UPGRADE STYLES === */
+#btn-dc-coax {
+  width: 58px; height: 58px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #4b3d26, #241c12);
+  border: 2px solid #c9a156; color: #f6e4ba;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 800; cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.65);
+  touch-action: none;
+}
+#btn-dc-coax:active { transform: scale(0.93); background: #841d18; border-color: #f3d280; }
+#me-unit-place-bar select { background: #221c16 !important; color: #f0e0be !important; border: 1px solid #6d583e !important; }
+/* === END PLAYER JIELONG STYLES === */
+
+
+/* === UI AUDIT HOTFIX 5: PC & MOBILE OVERLAP / CLIPPING / CONTRAST POLISH === */
+/* 1. Hide PC deploy button inside #dc-banner on touch-ui (mobile uses #btn-dc-touch-deploy) */
+body.touch-ui #dc-banner #btn-dc-deploy {
+  display: none !important;
+}
+/* 2. Prevent PC #dc-banner right-side buttons from clipping on 1280px-1366px screens */
+#dc-banner {
+  flex-wrap: nowrap !important;
+  max-width: min(96vw, 1180px) !important;
+}
+#dc-banner > span:first-child { flex-shrink: 0; }
+#dc-banner .dc-kbd-hint {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#dc-banner .btn { flex-shrink: 0; }
+/* 3. Remove leftover 62px right gap on PC #top-bar now that #btn-fullscreen sits below #top-bar */
+body:not(.touch-ui).has-fullscreen-btn #top-bar {
+  right: max(8px, env(safe-area-inset-right)) !important;
+}
+/* 4. Prevent mobile #mobile-cmd-bar from colliding with bottom-right #mobile-reinf-toggle */
+body.touch-ui #mobile-cmd-bar {
+  max-width: calc(100vw - 168px) !important;
+}
+/* 5. Keep mobile #dc-banner clear of 3-button #dc-touch-top-actions & align #dc-aim-hint */
+body.touch-ui #dc-banner {
+  max-width: calc(100vw - 235px) !important;
+}
+body.touch-ui #dc-aim-hint {
+  top: calc(var(--wf-top-end, 38px) + 38px) !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  max-width: calc(100vw - 40px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* 6. Unify dark-sidebar select styling inside #page-map-editor #me-unit-place-bar */
+#menu-modal #page-map-editor #me-unit-place-bar select {
+  background: #221c16 !important;
+  color: #f0e0be !important;
+  border: 1px solid #6d583e !important;
+}
+/* === END UI AUDIT HOTFIX 5 === */
+
+/* === ARCHIVAL DOSSIER UI OVERHAUL — PHASE 3: IN-BATTLE HUD LIGHT-MATERIAL INTEGRATION === */
+:root {
+  --panel-bg: rgba(22, 19, 15, 0.91);
+  --panel-border: #6e5a3e;
+  --panel-highlight: #a88b58;
+  --text-main: #efe6d2;
+  --text-dim: #b8aa8f;
+  --accent-gold: #d9b060;
+}
+
+/* 1. Top Command Bar & Pills: Matte Archival Slate + Aged Brass Hairline */
+#top-bar .hud-pill {
+  background: linear-gradient(180deg, rgba(30, 26, 20, 0.94), rgba(19, 16, 13, 0.93)) !important;
+  border: 1px solid rgba(154, 126, 82, 0.62) !important;
+  border-radius: 3px !important;
+  box-shadow: inset 0 1px 0 rgba(242, 222, 178, 0.14), 0 4px 14px rgba(0, 0, 0, 0.62) !important;
+  color: #efe6d2;
+}
+#top-bar .ticket-box,
+#top-bar #battle-timer,
+#top-bar .mp-display,
+#top-bar #mp-val,
+#top-bar #p1-tickets,
+#top-bar #p2-tickets {
+  font-family: 'WFTypewriter', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+#top-bar .flag-badge {
+  border-radius: 2px !important;
+  border: 1px solid rgba(168, 139, 88, 0.55);
+  font-family: 'WFTypewriter', monospace;
+}
+#top-bar .hud-pill .btn {
+  background: rgba(38, 32, 24, 0.92);
+  border: 1px solid rgba(138, 114, 76, 0.65);
+  border-radius: 2px;
+  color: #efe4cb;
+}
+#top-bar .hud-pill .btn:hover {
+  background: rgba(58, 48, 34, 0.96);
+  border-color: #d9b060;
+  color: #fff6df;
+}
+#top-bar .hud-pill .btn.active,
+#top-bar .hud-pill .btn.gold {
+  background: linear-gradient(180deg, #5d4726, #3f2f18);
+  border-color: #e0b868;
+  color: #fff3d4;
+}
+
+/* 2. PC Bottom Tactical Desk: Minimap, Unit Inspector & Reinforcement Index Cards */
+#minimap-panel,
+#inspector-panel,
+#reinforce-panel {
+  background: linear-gradient(180deg, rgba(28, 24, 19, 0.94), rgba(18, 15, 12, 0.95)) !important;
+  border: 1px solid rgba(148, 120, 78, 0.6) !important;
+  border-radius: 3px !important;
+  box-shadow: inset 0 1px 0 rgba(242, 222, 178, 0.12), 0 6px 20px rgba(0, 0, 0, 0.66) !important;
+  color: #efe6d2;
+}
+#minimap-panel {
+  padding: 5px;
+  border-color: rgba(176, 143, 90, 0.68) !important;
+}
+.orders-row .btn {
+  background: rgba(36, 31, 24, 0.92);
+  border: 1px solid rgba(126, 104, 70, 0.58);
+  border-radius: 2px;
+  color: #ede2ca;
+}
+.orders-row .btn:hover:not(:disabled) {
+  background: rgba(62, 50, 34, 0.96);
+  border-color: #d9b060;
+  color: #fff6df;
+}
+.orders-row .btn.active {
+  background: #7c241d;
+  border-color: #e69d8c;
+  color: #fff4e6;
+}
+.reinf-card {
+  background: linear-gradient(180deg, rgba(35, 30, 23, 0.95), rgba(24, 20, 16, 0.96)) !important;
+  border: 1px solid rgba(124, 102, 70, 0.52) !important;
+  border-radius: 2px !important;
+  color: #efe6d2 !important;
+  box-shadow: inset 0 1px 0 rgba(245, 225, 180, 0.08);
+}
+.reinf-card:hover:not(:disabled) {
+  background: linear-gradient(180deg, rgba(56, 46, 32, 0.98), rgba(38, 31, 22, 0.98)) !important;
+  border-color: #d9b060 !important;
+}
+
+/* 3. Field Dispatch Radio, Combat Log, Call-in Bar, Pause Toast & Tutorial Field Manual */
+#radio-ticker {
+  background: rgba(24, 20, 16, 0.92) !important;
+  border: 1px solid rgba(154, 126, 82, 0.62) !important;
+  border-left: 3px solid #d9b060 !important;
+  border-radius: 2px !important;
+  color: #f2e8d2 !important;
+  font-family: 'WFTypewriter', 'Noto Sans SC', sans-serif;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+}
+#radio-ticker.warn {
+  border-left-color: #c84238 !important;
+  color: #ffd9d4 !important;
+}
+#pause-toast {
+  background: rgba(26, 21, 16, 0.94) !important;
+  border: 1px solid #d9b060 !important;
+  border-radius: 2px !important;
+  color: #f6e4b8 !important;
+  box-shadow: inset 0 0 0 1px rgba(217, 176, 96, 0.18), 0 6px 20px rgba(0, 0, 0, 0.68) !important;
+  letter-spacing: 0.04em;
+}
+#combat-log .log-line,
+#combat-log > div {
+  background: rgba(20, 17, 14, 0.78);
+  border-left: 2px solid rgba(168, 139, 88, 0.55);
+  border-radius: 2px;
+}
+#mobile-log-toggle {
+  background: rgba(24, 20, 16, 0.82) !important;
+  border: 1px solid rgba(154, 126, 82, 0.55) !important;
+  border-radius: 3px !important;
+  color: #e6dac0 !important;
+}
+#callin-bar .btn {
+  background: rgba(28, 24, 18, 0.92);
+  border: 1px solid rgba(160, 130, 84, 0.65);
+  border-radius: 3px;
+  color: #f1e5ca;
+}
+#callin-bar .btn:hover:not(:disabled) {
+  border-color: #e3bb6c;
+  background: rgba(54, 44, 30, 0.96);
+}
+body.touch-ui #callin-bar {
+  background: rgba(22, 18, 14, 0.95) !important;
+  border: 1px solid rgba(168, 138, 86, 0.65) !important;
+  border-radius: 4px !important;
+}
+#tutorial-hud {
+  background: linear-gradient(180deg, rgba(30, 25, 19, 0.96), rgba(20, 17, 13, 0.97)) !important;
+  border: 1.5px solid #c9a156 !important;
+  border-radius: 3px !important;
+  box-shadow: inset 0 0 0 1px rgba(235, 208, 152, 0.16), 0 10px 28px rgba(0, 0, 0, 0.74) !important;
+  color: #efe6d2 !important;
+}
+#tutorial-hud .th-title {
+  font-family: 'WFSerifZH', 'Noto Serif SC', Georgia, serif;
+  color: #f3d796 !important;
+}
+
+/* 4. Mobile Tactical Command Bar, Side Tools, Popovers & Reinforce Button */
+#mobile-cmd-bar {
+  background: linear-gradient(180deg, rgba(28, 24, 19, 0.94), rgba(18, 15, 12, 0.95)) !important;
+  border: 1px solid rgba(172, 140, 88, 0.68) !important;
+  border-radius: 4px !important;
+  box-shadow: inset 0 1px 0 rgba(242, 222, 178, 0.14), 0 6px 20px rgba(0, 0, 0, 0.68) !important;
+}
+body.touch-ui .mcmd-btn {
+  background: rgba(40, 34, 26, 0.94) !important;
+  border: 1px solid rgba(138, 114, 76, 0.62) !important;
+  border-radius: 3px !important;
+  color: #f0e6d0 !important;
+}
+body.touch-ui .mcmd-btn.active {
+  background: #7c241d !important;
+  border-color: #e6a88a !important;
+  color: #fff6e6 !important;
+}
+body.touch-ui .mcmd-btn.dc-hero {
+  background: linear-gradient(180deg, #c9973b, #986b1e) !important;
+  border-color: #f2d590 !important;
+  color: #19130b !important;
+  font-weight: 900 !important;
+}
+body.touch-ui #mcmd-drawer-toggle {
+  background: rgba(44, 37, 27, 0.95) !important;
+  border-color: rgba(176, 146, 94, 0.72) !important;
+  color: #f2e4c4 !important;
+}
+#mobile-reinf-toggle {
+  background: linear-gradient(180deg, rgba(44, 36, 24, 0.94), rgba(26, 21, 15, 0.95)) !important;
+  border: 1.5px solid #c9a156 !important;
+  border-radius: 4px !important;
+  color: #f6df9e !important;
+  box-shadow: inset 0 1px 0 rgba(245, 224, 176, 0.18), 0 4px 16px rgba(0, 0, 0, 0.65) !important;
+}
+.mtool-btn {
+  background: rgba(26, 22, 17, 0.90) !important;
+  border: 1px solid rgba(154, 126, 82, 0.58) !important;
+  border-radius: 4px !important;
+  color: #efe5ce !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55) !important;
+}
+.mtool-btn:active, .mtool-btn.active {
+  background: linear-gradient(180deg, #5d4726, #3d2e17) !important;
+  border-color: #e3bc6e !important;
+  color: #fff6df !important;
+}
+.wf-mobile-pop {
+  background: rgba(24, 20, 16, 0.97) !important;
+  border: 1px solid rgba(172, 140, 88, 0.72) !important;
+  border-radius: 4px !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.76) !important;
+}
+body.touch-ui #inspector-panel {
+  border-color: rgba(172, 140, 88, 0.75) !important;
+  border-radius: 4px !important;
+}
+
+/* 5. Direct Control HUD: Crimson Stamp Banner, Brass Sight Controls & Ordnance Triggers */
+#dc-banner {
+  background: linear-gradient(180deg, rgba(132, 30, 24, 0.95), rgba(96, 20, 16, 0.95)) !important;
+  border: 1px solid #d9a85c !important;
+  border-radius: 3px !important;
+  color: #fff4e4 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 222, 180, 0.22), 0 4px 16px rgba(0, 0, 0, 0.68) !important;
+}
+#dc-banner .dc-kbd-hint {
+  font-family: 'WFTypewriter', 'Noto Sans SC', sans-serif;
+  color: #f6dfbf;
+}
+#dc-banner .btn {
+  border-radius: 2px;
+  border-color: rgba(240, 206, 148, 0.65);
+}
+#dc-touch-top-actions .btn {
+  border-radius: 3px !important;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.58);
+}
+#dc-aim-hint {
+  background: rgba(24, 20, 15, 0.86) !important;
+  border: 1px solid rgba(176, 144, 90, 0.58) !important;
+  border-radius: 3px !important;
+  color: #efe3c8 !important;
+}
+#dc-joy-base {
+  background: radial-gradient(circle, rgba(28, 24, 18, 0.42) 0%, rgba(18, 15, 11, 0.80) 100%) !important;
+  border: 2px solid rgba(196, 158, 92, 0.68) !important;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.58), inset 0 0 14px rgba(217, 176, 96, 0.16) !important;
+}
+.dc-shell-pill {
+  background: rgba(24, 20, 16, 0.92) !important;
+  border: 1px solid rgba(146, 120, 80, 0.62) !important;
+  border-radius: 3px !important;
+  color: #e6dac0 !important;
+  font-family: 'WFTypewriter', monospace;
+}
+.dc-shell-pill.active {
+  background: linear-gradient(180deg, #6b4e24, #483316) !important;
+  border-color: #f0ca78 !important;
+  color: #fff6df !important;
+}
+#btn-dc-fire {
+  background: radial-gradient(circle at 35% 30%, #c84232, #7a1c14) !important;
+  border: 2.5px solid #e6be6c !important;
+  box-shadow: 0 6px 20px rgba(120, 24, 16, 0.62), inset 0 1px 4px rgba(255, 224, 180, 0.25) !important;
+}
+#btn-dc-fire.reloading {
+  background: radial-gradient(circle at 35% 30%, #574832, #31281c) !important;
+  border-color: #8f7a56 !important;
+  color: #dfd0b2 !important;
+}
+#btn-fullscreen {
+  background: rgba(24, 20, 16, 0.88) !important;
+  border: 1px solid rgba(172, 140, 88, 0.62) !important;
+  border-radius: 3px !important;
+  color: #ecdab0 !important;
+}
+/* === END ARCHIVAL DOSSIER UI OVERHAUL — PHASE 3 === */
 </style>
 
 <!-- Three.js 改由底部本地优先异步加载，避免外链阻塞首屏 -->
@@ -2670,7 +3006,8 @@ body.touch-ui.dc-active #minimap-panel {
  </div>
  <div id="dc-banner">
  <span>直接手操 — <span id="dc-unit-name">T-34/85</span></span>
- <span class="dc-kbd-hint" style="font-weight:400;font-size:11px;">[WASD]驾驶 · [鼠标]第三人称精密瞄准 · [Shift]光学炮镜 · [1-4]切弹 · [Tab]切换单位 · [Enter/Esc]退出</span>
+ <span class="dc-kbd-hint" style="font-weight:400;font-size:11px;">[WASD]移动 · [Shift]炮镜/曲射 · [Space]机枪 · [U]架设 · [1-4]切弹 · [Tab]切换 · [Esc]退出</span>
+ <button class="btn" id="btn-dc-deploy" style="display:none;padding:2px 7px;" title="架设或收起当前火炮">架设 [U]</button>
  <button class="btn gold" id="btn-dc-sight" style="padding:2px 7px;"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 4v3M12 17v3M4 12h3M17 12h3"/></svg>炮镜 [Shift]</button>
  <button class="btn" id="btn-exit-dc" style="padding:2px 7px;">退出</button>
  </div>
@@ -2717,6 +3054,7 @@ body.touch-ui.dc-active #minimap-panel {
  <div id="dc-aim-pad"></div>
  <div id="dc-aim-hint">全屏滑屏精密瞄准弱点 · 炮镜模式自动降敏精瞄</div>
  <div id="dc-touch-top-actions">
+ <button type="button" class="btn" id="btn-dc-touch-deploy" style="display:none;background:#2b3a28;border-color:#7fb574;color:#e8f6df;">架设</button>
  <button type="button" class="btn gold" id="btn-dc-touch-sight"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 4v3M12 17v3M4 12h3M17 12h3"/></svg>炮镜</button>
  <button type="button" class="btn" id="btn-dc-touch-exit" style="background:#5a2626;border-color:#d96666;">× 退出</button>
  </div>
@@ -2729,6 +3067,7 @@ body.touch-ui.dc-active #minimap-panel {
  <div id="dc-gun-cluster">
  <div id="dc-shell-strip"></div>
  <div class="dc-gun-row">
+  <button type="button" id="btn-dc-coax" style="display:none;"><span>机枪</span><span style="font-size:9px;opacity:0.85;">COAX</span></button>
   <button type="button" id="btn-dc-fire"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>开火</span><span id="dc-fire-sub" style="font-size:10px;font-weight:700;">就绪</span></button>
  </div>
  </div>
@@ -2910,6 +3249,7 @@ body.touch-ui.dc-active #minimap-panel {
  <button class="btn" id="ord-hatch" disabled title="开舱大幅提升视野但车长易被狙杀">闭舱 [B]</button>
  <button class="btn" id="ord-tow" disabled title="卡车/半履带车牵引或解挂火炮">牵引 [K]</button>
  <button class="btn" id="ord-deploy" disabled title="火炮架设/收起，或步兵接管白车">架设/接管 [U]</button>
+ <button class="btn" id="ord-barrage" disabled title="对指定地面或建筑持续轰击（可盲射迷雾与掩体）">轰击 [V]</button>
  <button class="btn" id="ord-trench" disabled title="工兵挖掘方向性战壕">挖战壕 [C]</button>
  <button class="btn" id="ord-atmine" disabled title="工兵埋设反坦克地雷">反坦雷 [6]</button>
  <button class="btn" id="ord-apmine" disabled title="工兵埋设反步兵地雷">反步雷 [N]</button>
@@ -3277,7 +3617,15 @@ body.touch-ui.dc-active #minimap-panel {
  <button type="button" class="me-tool-btn" data-me-tool="forest">树林</button>
  <button type="button" class="me-tool-btn" data-me-tool="mud">泥潭洼地</button>
  <button type="button" class="me-tool-btn" data-me-tool="rock">巨石拒马</button>
+ <button type="button" class="me-tool-btn" data-me-tool="unit_p1" style="color:#8be07b;">放置我方兵种</button>
+ <button type="button" class="me-tool-btn" data-me-tool="unit_p2" style="color:#ff8a7a;">放置敌方兵种</button>
  <button type="button" class="me-tool-btn" data-me-tool="erase" style="color:#ff9b90;">橡皮擦</button>
+ </div>
+ <div id="me-unit-place-bar" style="margin-top:8px;padding:7px 8px;background:rgba(20,17,14,0.88);border:1px solid rgba(130,104,70,0.55);border-radius:3px;display:flex;flex-direction:column;gap:6px;">
+ <div style="font-size:11px;font-weight:700;color:#e6cf9c;">兵种放置与攻防设置</div>
+ <label style="font-size:11px;color:#d6c6a5;display:flex;align-items:center;justify-content:space-between;gap:6px;">放置兵种 <select id="me-place-unit-id" style="flex:1;max-width:165px;font-size:11px;padding:2px 4px;"></select></label>
+ <label style="font-size:11px;color:#f3d280;display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="me-place-immobile"> 禁止行动（原地固守）</label>
+ <label style="font-size:11px;color:#d6c6a5;display:flex;align-items:center;justify-content:space-between;gap:6px;">攻防模式 <select id="me-battle-mode" style="flex:1;max-width:165px;font-size:11px;padding:2px 4px;"><option value="skirmish">遭遇战（对称夺点）</option><option value="p1_attack">我方进攻 · 敌方固守</option><option value="p1_defend">我方固守 · 敌方强攻</option></select></label>
  </div>
  <div class="me-action-row">
  <button type="button" class="btn" id="me-undo">撤销</button>
@@ -4156,8 +4504,8 @@ const WEAPONS = {
  ptrs41: { name: 'PTRS-41 14.5mm反坦枪', caliber: 14.5, reload: 1.4, rangeM: 130, dispDeg: 1.1, shells: { AP: { name: '14.5mm BS-41', pen10: 45, pen100: 34, pen200: 22, vel: 1012, dmg: 48, suppress: 8 } } },
  maxim_mg: { name: '马克沁 M1910 重机枪', caliber: 7.62, reload: 0.10, rangeM: 140, dispDeg: 2.1, shells: { AP: { name: '7.62mm 弹链', pen10: 11, pen100: 7, pen200: 4, vel: 820, dmg: 18, suppress: 20 } } },
  kar98_mg34: { name: 'Kar98k & MG-34', caliber: 7.92, reload: 0.28, rangeM: 120, dispDeg: 1.8, shells: { AP: { name: '7.92mm Mauser', pen10: 11, pen100: 7, pen200: 3, vel: 820, dmg: 24, suppress: 15 } } },
- kar98_mg42: { name: 'Kar98k & MG-42', caliber: 7.92, reload: 0.18, rangeM: 125, dispDeg: 2.0, shells: { AP: { name: '7.92mm SmK', pen10: 12, pen100: 7, pen200: 3, vel: 820, dmg: 22, suppress: 21 } } },
- stg44: { name: 'StG-44 突击步枪', caliber: 7.92, reload: 0.15, rangeM: 95, dispDeg: 2.6, shells: { AP: { name: '7.92 Kurz', pen10: 7, pen100: 4, pen200: 2, vel: 685, dmg: 21, suppress: 11 } } },
+ kar98_mg42: { name: 'Kar98k & MG-42', caliber: 7.92, reload: 0.24, rangeM: 120, dispDeg: 2.15, shells: { AP: { name: '7.92mm SmK', pen10: 12, pen100: 7, pen200: 3, vel: 820, dmg: 20, suppress: 15 } } },
+ stg44: { name: 'StG-44 突击步枪', caliber: 7.92, reload: 0.19, rangeM: 88, dispDeg: 2.9, shells: { AP: { name: '7.92 Kurz', pen10: 7, pen100: 4, pen200: 2, vel: 685, dmg: 19, suppress: 10 } } },
  lafette_mg42: { name: 'Lafette MG-42 重机枪', caliber: 7.92, reload: 0.065, rangeM: 145, dispDeg: 2.0, shells: { AP: { name: '7.92mm 重机弹链', pen10: 12, pen100: 8, pen200: 4, vel: 820, dmg: 16, suppress: 24 } } },
  garand_bar: { name: 'M1 加兰德 & BAR', caliber: 7.62, reload: 0.24, rangeM: 120, dispDeg: 1.7, shells: { AP: { name: '.30-06 M2', pen10: 12, pen100: 8, pen200: 4, vel: 850, dmg: 25, suppress: 14 } } },
  thompson: { name: 'M1A1 汤姆逊冲锋枪', caliber: 11.4, reload: 0.13, rangeM: 72, dispDeg: 3.9, shells: { AP: { name: '.45 ACP', pen10: 5, pen100: 2, pen200: 1, vel: 285, dmg: 19, suppress: 10 } } },
@@ -4239,9 +4587,9 @@ const UNIT_TYPES = {
  ussr_su100: { id:'ussr_su100', faction:'ussr', cat:'td', phase:3, kind:'td', name:'SU-100 重型坦歼', short:'SU-100', cost:330, hp:430, crew:4, len:45, wid:25, speed:52, revSpeed:20, turnRate:50, turretRate:15, casemate:true, armor:{front:75,frontSlope:50,side:45,sideSlope:20,rear:45,turretFront:75,turretSide:45}, weapon:'d10s_100', ammo:{AP:20,HE:13}, visionM:190, stealth:1.15, desc:'100mm D-10S 230m射程210穿深' },
  ussr_isu152: { id:'ussr_isu152', faction:'ussr', cat:'td', phase:4, kind:'td', shape:'heavy_td', name:'ISU-152 "猛兽杀手"', short:'ISU-152', cost:405, hp:580, crew:5, len:48, wid:28, speed:38, revSpeed:16, turnRate:38, turretRate:12, casemate:true, armor:{front:90,frontSlope:30,side:75,sideSlope:15,rear:60,turretFront:90,turretSide:75}, weapon:'ml20s_152', ammo:{HE:14,AP:6}, hasMG:true, visionM:175, stealth:0.9, desc:'152mm ML-20S 震瘫一切重坦' },
  // ---------------- GERMANY (22) ----------------
- ger_grenadier:{ id:'ger_grenadier', faction:'ger', cat:'infantry', phase:1, kind:'infantry', name:'国防军掷弹兵班 (4人)', short:'掷弹兵', cost:70, hp:100, crew:1, squadSize:4, len:10, wid:10, speed:34, revSpeed:22, turnRate:240, turretRate:240, weapon:'kar98_mg34', ammo:{AP:260}, grenades:2, visionM:158, stealth:1.7, desc:'Kar98k + MG-34 稳健战线步兵' },
+ ger_grenadier:{ id:'ger_grenadier', faction:'ger', cat:'infantry', phase:1, kind:'infantry', name:'国防军掷弹兵班 (4人)', short:'掷弹兵', cost:75, hp:100, crew:1, squadSize:4, len:10, wid:10, speed:34, revSpeed:22, turnRate:240, turretRate:240, weapon:'kar98_mg34', ammo:{AP:260}, grenades:2, visionM:158, stealth:1.7, desc:'Kar98k + MG-34 稳健战线步兵' },
  ger_pgren: { id:'ger_pgren', faction:'ger', cat:'infantry', phase:2, kind:'infantry', name:'装甲掷弹兵班 (4人)', short:'装掷兵', cost:95, hp:108, crew:1, squadSize:4, len:10, wid:10, speed:35, revSpeed:22, turnRate:245, turretRate:245, weapon:'kar98_mg42', ammo:{AP:320}, grenades:3, visionM:162, stealth:1.7, desc:'MG-42 高速压制+反坦克手雷' },
- ger_sturm: { id:'ger_sturm', faction:'ger', cat:'infantry', phase:2, kind:'infantry', name:'突击步枪班 (4人)', short:'StG44班', cost:105, hp:112, crew:1, squadSize:4, len:10, wid:10, speed:37, revSpeed:24, turnRate:255, turretRate:255, weapon:'stg44', ammo:{AP:360}, grenades:3, visionM:152, stealth:1.75, desc:'全员 StG-44 中近距离收割' },
+ ger_sturm: { id:'ger_sturm', faction:'ger', cat:'infantry', phase:2, kind:'infantry', name:'突击步枪班 (4人)', short:'StG44班', cost:115, hp:112, crew:1, squadSize:4, len:10, wid:10, speed:37, revSpeed:24, turnRate:255, turretRate:255, weapon:'stg44', ammo:{AP:360}, grenades:3, visionM:152, stealth:1.75, desc:'全员 StG-44 中近距离收割' },
  ger_sniper: { id:'ger_sniper', faction:'ger', cat:'infantry', phase:2, kind:'infantry', name:'德军狙击手 (1人)', short:'狙击手', cost:95, hp:90, crew:1, squadSize:1, len:10, wid:10, speed:36, revSpeed:24, turnRate:260, turretRate:260, weapon:'sniper_std', ammo:{AP:40}, grenades:1, visionM:205, stealth:2.55, desc:'170m隐蔽点杀炮班与重机枪' },
  ger_at: { id:'ger_at', faction:'ger', cat:'infantry', phase:2, kind:'infantry', name:'坦克杀手反坦组 (2人)', short:'坦克杀手', cost:95, hp:95, crew:1, squadSize:2, len:10, wid:10, speed:32, revSpeed:20, turnRate:230, turretRate:230, weapon:'panzerschreck', ammo:{HEAT:6}, grenades:2, visionM:152, stealth:1.85, desc:'88mm 200mm穿深破甲火箭' },
  ger_mg42: { id:'ger_mg42', faction:'ger', cat:'support', phase:1, kind:'atgun', shape:'mg', name:'Lafette MG-42 重机枪', short:'MG42重机', cost:85, hp:110, crew:2, len:18, wid:14, speed:15, revSpeed:12, turnRate:50, turretRate:48, armor:{front:4,frontSlope:0,side:2,sideSlope:0,rear:2,turretFront:4,turretSide:2}, weapon:'lafette_mg42', ammo:{AP:1200}, visionM:172, stealth:1.7, desc:'1200发/分恐怖步兵压制力' },
@@ -7893,11 +8241,26 @@ function updateUnit(u, dt) {
  G.mouse.wy = clamp(u.y + Math.sin(G.dcAimYaw) * G.dcAimDist, 20, WORLD_H - 20);
  G.mouse.sx = (canvas.clientWidth || window.innerWidth) * 0.5; G.mouse.sy = (canvas.clientHeight || window.innerHeight) * 0.5;
  if (G.mouse.leftDown || G.touchFire) fireMainWeapon(u, G.mouse.wx, G.mouse.wy);
- // Secondary/coax weapon removed in Direct Control
+ if (u.spec.hasMG && (G.touchCoax || G.keys.Space)) fireCoaxMG(u);
  leaveTrackMarks(u, dt);
  return;
  }
  // Autonomous RTS
+ if (u.immobile) { u.moveTarget = null; u.waypointQueue = []; u.reverse = false; }
+ // Independent Tank Coaxial MG scan vs nearby infantry/AT crews (fires even while main gun reloads or duels armor!)
+ if (u.spec.hasMG && u.mgTimer <= 0 && !u.holdFire && !u.spec.isSupply) {
+  let mgBest = null, mgBestD = 132 * PIXELS_PER_METER;
+  for (const e of G.units) {
+   if (!e.alive || e.side === u.side) continue;
+   if (u.side === 'p1' && !e.spottedByP1 && !G.fullVision) continue;
+   if (e.spec.kind !== 'infantry' && e.spec.kind !== 'atgun') continue;
+   const d = dist(u.x, u.y, e.x, e.y);
+   if (d < mgBestD && Math.abs(normAngle(Math.atan2(e.y - u.y, e.x - u.x) - u.turretAngle)) < 0.65 && hasLineOfSight(u.x, u.y, e.x, e.y, u.garrisonBldId, e.garrisonBldId)) {
+    mgBestD = d; mgBest = e;
+   }
+  }
+  if (mgBest) fireCoaxMG(u);
+ }
  let target = null;
  if (!u.spec.isSupply) {
  if (u.priorityTargetId) {
@@ -8023,6 +8386,41 @@ function updateUnit(u, dt) {
  fireMainWeapon(u, target.x, target.y);
  if (u.spec.hasMG && target.spec.kind === 'infantry' && tDist < 125 * PIXELS_PER_METER) fireCoaxMG(u);
  }
+ // Smarter Tank AI: Front-armor diamond angling (~18 deg) when stationary vs armor/AT, plus low-HP reverse retreat + smoke!
+ if (u.spec.kind === 'tank' && !u.immobile && (target.spec.kind === 'tank' || target.spec.kind === 'atgun')) {
+  if (!u.moveTarget) {
+   const desiredHull = aimA + 0.30;
+   u.angle = lerpAngle(u.angle, desiredHull, ((u.spec.turnRate * Math.PI) / 180) * dt * 0.75);
+  }
+  const isAIControlled = (u.side === 'p2' || (u.side === 'p1' && G.p1AutoAI));
+  if (isAIControlled && u.hp < u.spec.hp * 0.42 && tDist < 230 * PIXELS_PER_METER && (!u.moveTarget || !u.reverse)) {
+   const awayA = Math.atan2(u.y - target.y, u.x - target.x);
+   u.moveTarget = { x: clamp(u.x + Math.cos(awayA) * 115 * PIXELS_PER_METER, 60, WORLD_W - 60), y: clamp(u.y + Math.sin(awayA) * 115 * PIXELS_PER_METER, 60, WORLD_H - 60) };
+   u.reverse = true; u.waypointQueue = [];
+   if (u.ammo && (u.ammo.SMOKE || 0) > 0 && u.reloadTimer <= 0.1) {
+    u.selectShell('SMOKE'); fireMainWeapon(u, u.x + Math.cos(aimA) * 45 * PIXELS_PER_METER, u.y + Math.sin(aimA) * 45 * PIXELS_PER_METER);
+   }
+  }
+ }
+ } else if (u.attackGround) {
+  const ag = u.attackGround;
+  const agDist = dist(u.x, u.y, ag.x, ag.y);
+  const agMax = u.weapon.rangeM * PIXELS_PER_METER;
+  const agMin = (u.weapon.minRangeM || 0) * PIXELS_PER_METER;
+  const agA = Math.atan2(ag.y - u.y, ag.x - u.x);
+  if (u.isTowable && u.deployState === 'limbered') {
+   u.deployState = 'deploying'; u.deployTimer = u.deployDuration;
+  } else if (agDist > agMax && !u.immobile) {
+   if (!u.moveTarget) u.moveTarget = { x: ag.x - Math.cos(agA) * agMax * 0.88, y: ag.y - Math.sin(agA) * agMax * 0.88 };
+  } else if (agDist >= agMin && agDist <= agMax * 1.04) {
+   u.moveTarget = null;
+   if (u.ammo && (u.ammo.HE || 0) > 0 && u.activeShell !== 'HE') u.selectShell('HE');
+   u.turretAngle = lerpAngle(u.turretAngle, agA, ((u.spec.turretRate * Math.PI) / 180) * dt);
+   if (u.spec.turretRate < 50 || u.isTowable) u.angle = lerpAngle(u.angle, agA, ((u.spec.turnRate * Math.PI) / 180) * dt);
+   if (Math.abs(normAngle(agA - u.turretAngle)) < 0.14 && (!u.isTowable || u.deployState === 'deployed')) {
+    fireMainWeapon(u, ag.x, ag.y);
+   }
+  }
  } else {
  u.turretAngle = lerpAngle(u.turretAngle, u.angle, ((u.spec.turretRate * Math.PI) / 180) * dt * 0.6);
  }
@@ -8638,7 +9036,12 @@ function updateProjectiles(dt) {
  for (const p of G.projectiles) {
  if (!p.alive) continue;
  p.x += p.vx * dt; p.y += p.vy * dt;
- if (p.rocket && Math.random() < 0.7) G.particles.push({ x: p.x, y: p.y, vx: 0, vy: 0, color: 'rgba(220,215,205,0.55)', size: 4, life: 0.45, maxLife: 0.45 });
+ if (p.rocket && Math.random() < 0.85) {
+ G.particles.push({ x: p.x, y: p.y, vx: (Math.random()-0.5)*14, vy: (Math.random()-0.5)*14, color: 'rgba(235,228,212,0.62)', size: 5.2, life: 0.58, maxLife: 0.58 });
+ G.particles.push({ x: p.x, y: p.y, vx: 0, vy: 0, color: 'rgba(255,148,48,0.85)', size: 2.8, life: 0.14, maxLife: 0.14 });
+} else if (p.indirect && !p.isGrenade && Math.random() < 0.52) {
+ G.particles.push({ x: p.x, y: p.y, vx: (Math.random()-0.5)*8, vy: (Math.random()-0.5)*8, color: 'rgba(225,220,208,0.42)', size: 3.4, life: 0.48, maxLife: 0.48 });
+}
  const flown = dist(p.startX, p.startY, p.x, p.y);
  if (p.x < 0 || p.x >WORLD_W || p.y < 0 || p.y >WORLD_H || flown >= p.maxDist) {
  p.alive = false;
@@ -10759,7 +11162,20 @@ const ENGINE3D = (() =>{
  const aimP = clamp((typeof G.dcAimPitch === 'number' && !isNaN(G.dcAimPitch)) ? G.dcAimPitch : 0.03, -0.24, 0.36);
  const fwdLen = Math.max(220, aimD);
  const fx = Math.cos(aimP) * Math.cos(aimA), fy = Math.sin(aimP), fz = Math.cos(aimP) * Math.sin(aimA);
- if (G.dcSight) {
+ if (G.dcSight && dcUnit.weapon && dcUnit.weapon.indirect) {
+ const aimTx = clamp(G.mouse.wx, 30, WORLD_W - 30);
+ const aimTz = clamp(G.mouse.wy, 30, WORLD_H - 30);
+ const aimTy = getTerrainY(aimTx, aimTz);
+ const dTarget = Math.hypot(aimTx - dcUnit.x, aimTz - dcUnit.y);
+ const dirToT = Math.atan2(aimTz - dcUnit.y, aimTx - dcUnit.x);
+ const backOff = clamp(dTarget * 0.34, 95, 280);
+ const camX = clamp(aimTx - Math.cos(dirToT) * backOff + shX, 10, WORLD_W - 10);
+ const camZ = clamp(aimTz - Math.sin(dirToT) * backOff, 10, WORLD_H - 10);
+ const camY = Math.max(ty, aimTy) + clamp(dTarget * 0.56, 185, 480) + shY;
+ camera.fov = 44; camera.updateProjectionMatrix();
+ camera.position.set(camX, camY, camZ);
+ camera.lookAt(aimTx, aimTy + 6, aimTz);
+ } else if (G.dcSight) {
  const camX = clamp(dcUnit.x + Math.cos(aimA) * 18 + shX, 10, WORLD_W - 10);
  const camZ = clamp(dcUnit.y + Math.sin(aimA) * 18, 10, WORLD_H - 10);
  const camY = Math.max(ty + (dcUnit.spec.kind === 'infantry' ? 11 : 16), getTerrainY(camX, camZ) + 10) + shY;
@@ -10987,11 +11403,18 @@ const ENGINE3D = (() =>{
  const isArty = Boolean(p.indirect || p.rocket);
  const isHeavy = Boolean(isArty || (p.shell && p.shell.shellType === 'HE'));
  pm.material = isHeavy ? pMatHE : pMatAP;
+ const maxD = Math.max(1, p.maxDist || 1);
  const traveled = Math.hypot(p.x - (p.startX != null ? p.startX : p.x), p.y - (p.startY != null ? p.startY : p.y));
- const arcH = isArty ? Math.sin(clamp(traveled / Math.max(1, p.maxDist || 1), 0, 1) * Math.PI) * (p.isGrenade ? 48 : 165) : 12;
+ const prog = clamp(traveled / maxD, 0, 1);
+ const peakH = p.isGrenade ? 52 : (p.rocket ? 145 : 225);
+ const arcH = isArty ? Math.sin(prog * Math.PI) * peakH : 12;
  pm.position.set(p.x, getTerrainY(p.x, p.y) + arcH, p.y);
- pm.scale.set(isHeavy ? 20 : 15, isHeavy ? 2.1 : 1.35, isHeavy ? 2.1 : 1.35);
+ const sLen = p.rocket ? 28 : (isArty ? 19 : (p.isMG ? 13 : (p.caliber >= 75 ? 26 : 18)));
+ const sRad = p.rocket ? 2.6 : (isHeavy ? 2.2 : (p.isMG ? 0.72 : 1.35));
+ pm.scale.set(sLen, sRad, sRad);
+ pm.rotation.order = 'YXZ';
  pm.rotation.y = -Math.atan2(p.vy, p.vx);
+ pm.rotation.z = isArty ? Math.atan2(Math.cos(prog * Math.PI) * Math.PI * peakH, maxD) : 0;
  pi++;
  }
  for (let i = pi; i < projPool.length; i++) projPool[i].visible = false;
@@ -11516,7 +11939,7 @@ function render3DOverlay(cw, ch) {
  ctx.strokeStyle = col; ctx.lineWidth = 1.8;
  ctx.beginPath(); ctx.arc(pm.x, pm.y, 14, 0, Math.PI * 2); ctx.stroke();
  ctx.beginPath(); ctx.moveTo(pm.x - 20, pm.y); ctx.lineTo(pm.x + 20, pm.y); ctx.moveTo(pm.x, pm.y - 20); ctx.lineTo(pm.x, pm.y + 20); ctx.stroke();
- const modeNames = { attack: ' 攻击移动 (左键确认 / 右键取消)', reverse: ' 倒车 (右键确认 / Esc取消)', grenade: ' 投掷手雷 (右键取消)', smoke: ' 烟雾雷 (右键取消)', molotov: ' 燃烧瓶 (右键取消)', firearc: ' 伏击射界 (右键取消)', trench: ' 挖掘战壕 (右键取消)', atmine: ' 反坦雷 (右键取消)', apmine: '反步雷 (右键取消)', board: ' 选择登车载具 (右键取消)', tow: ' 选择牵引火炮 (右键取消)' };
+ const modeNames = { attack: ' 攻击移动 (左键确认 / 右键取消)', barrage: ' 轰击地面/盲射 (左键确认 / 右键取消)', reverse: ' 倒车 (右键确认 / Esc取消)', grenade: ' 投掷手雷 (右键取消)', smoke: ' 烟雾雷 (右键取消)', molotov: ' 燃烧瓶 (右键取消)', firearc: ' 伏击射界 (右键取消)', trench: ' 挖掘战壕 (右键取消)', atmine: ' 反坦雷 (右键取消)', apmine: '反步雷 (右键取消)', board: ' 选择登车载具 (右键取消)', tow: ' 选择牵引火炮 (右键取消)' };
  const mLbl = modeNames[G.orderMode] || (G.orderMode.startsWith('callin_') ? ' 左键指定支援坐标' : '');
  if (mLbl) {
  ctx.font = 'bold 11px FangSong, STFangsong, SimSun, serif'; ctx.textAlign = 'left';
@@ -12047,13 +12470,29 @@ function render() {
  // Projectiles
  for (const p of G.projectiles) {
  ctx.save();
- const prog = clamp(dist(p.startX, p.startY, p.x, p.y) / Math.max(1, p.maxDist), 0, 1);
- const arcH = p.indirect ? Math.sin(prog * Math.PI) * (p.rocket ? 55 : 85) : 0;
- if (arcH >2) { ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2); ctx.fill(); }
- ctx.strokeStyle = p.rocket ? '#ff7b29' : (p.isGrenade ? '#ffd166' : (p.isMG ? '#ffe89c' : (p.side === 'p1' ? '#ffe58f' : '#ff8c70')));
- ctx.lineWidth = p.rocket ? 4 : (p.caliber >= 75 ? 3.2 : (p.caliber >= 20 ? 2.4 : 1.4));
- const tail = p.rocket ? 28 : (p.isGrenade ? 6 : (p.caliber >= 75 ? 24 : 14));
- ctx.beginPath(); ctx.moveTo(p.x, p.y - arcH); ctx.lineTo(p.x - Math.cos(p.angle) * tail, p.y - Math.sin(p.angle) * tail - arcH * 0.85); ctx.stroke();
+ const maxD = Math.max(1, p.maxDist || 1);
+ const prog = clamp(dist(p.startX, p.startY, p.x, p.y) / maxD, 0, 1);
+ const peak2D = p.isGrenade ? 38 : (p.rocket ? 68 : 112);
+ const arcH = p.indirect ? Math.sin(prog * Math.PI) * peak2D : 0;
+ const prevProg = clamp(prog - 0.045, 0, 1);
+ const prevArcH = p.indirect ? Math.sin(prevProg * Math.PI) * peak2D : 0;
+ if (arcH > 2) {
+  ctx.fillStyle = 'rgba(0,0,0,0.32)';
+  ctx.beginPath(); ctx.ellipse(p.x, p.y, 4.5, 2.5, 0, 0, Math.PI * 2); ctx.fill();
+ }
+ const tail = p.rocket ? 34 : (p.isGrenade ? 8 : (p.isMG ? 16 : (p.caliber >= 75 ? 30 : 20)));
+ const tx0 = p.x, ty0 = p.y - arcH;
+ const tx1 = p.x - Math.cos(p.angle) * tail, ty1 = p.y - Math.sin(p.angle) * tail - (p.indirect ? prevArcH : 0);
+ const glowCol = p.rocket ? 'rgba(255,115,36,0.52)' : (p.isMG ? 'rgba(255,220,120,0.45)' : (p.side === 'p1' ? 'rgba(255,208,92,0.52)' : 'rgba(255,108,74,0.52)'));
+ const coreCol = p.rocket ? '#fff2cc' : (p.isGrenade ? '#ffd166' : (p.isMG ? '#fff5c8' : (p.side === 'p1' ? '#fff7d6' : '#ffd5b8')));
+ const lw = p.rocket ? 4.4 : (p.caliber >= 75 ? 3.2 : (p.caliber >= 20 ? 2.2 : 1.35));
+ ctx.lineCap = 'round';
+ ctx.strokeStyle = glowCol; ctx.lineWidth = lw * 2.5;
+ ctx.beginPath(); ctx.moveTo(tx0, ty0); ctx.lineTo(tx1, ty1); ctx.stroke();
+ ctx.strokeStyle = coreCol; ctx.lineWidth = lw;
+ ctx.beginPath(); ctx.moveTo(tx0, ty0); ctx.lineTo(tx1, ty1); ctx.stroke();
+ ctx.fillStyle = '#ffffff';
+ ctx.beginPath(); ctx.arc(tx0, ty0, Math.max(1.2, lw * 0.55), 0, Math.PI * 2); ctx.fill();
  ctx.restore();
  }
  // Particles
@@ -12744,6 +13183,7 @@ canvas.addEventListener('pointerdown', e =>{
  executeCallin(G.orderMode.replace('callin_', ''), w.x, w.y); G.orderMode = null; return;
  }
  if (G.orderMode === 'attack' && G.selectedIds.size >0) { issueMoveOrder(w.x, w.y, null, false, true); G.orderMode = null; return; }
+ if (G.orderMode === 'barrage' && G.selectedIds.size >0) { issueBarrageOrder(w.x, w.y); G.orderMode = null; return; }
  if ((G.orderMode === 'grenade' || G.orderMode === 'smoke' || G.orderMode === 'molotov') && G.selectedIds.size >0) {
  const kind = G.orderMode === 'grenade' ? 'frag' : G.orderMode;
  const inf = G.units.find(u =>u.alive && G.selectedIds.has(u.id) && (kind === 'frag' ? u.grenades >0 : (kind === 'smoke' ? u.smokeGrenades >0 : u.molotovs >0)));
@@ -12895,6 +13335,7 @@ const _handleCanvasPointerUp = e =>{
   executeCallin(G.orderMode.replace('callin_', ''), w.x, w.y);
   G.orderMode = null; _tState.mode = 'none'; return;
  }
+ if (G.orderMode === 'barrage' && G.selectedIds.size >0) { issueBarrageOrder(w.x, w.y); G.orderMode = null; return; }
  if ((G.orderMode === 'grenade' || G.orderMode === 'smoke' || G.orderMode === 'molotov') && G.selectedIds.size > 0) {
   const kind = G.orderMode === 'grenade' ? 'frag' : G.orderMode;
   const inf = G.units.find(u => u.alive && G.selectedIds.has(u.id) && (kind === 'frag' ? u.grenades > 0 : (kind === 'smoke' ? u.smokeGrenades > 0 : u.molotovs > 0)));
@@ -13289,6 +13730,7 @@ window.addEventListener('keydown', e =>{
  else if (e.code === 'KeyB') toggleHatchSelected();
  else if (e.code === 'KeyK') triggerTowSelected();
  else if (e.code === 'KeyU') triggerDeployOrRecrewSelected();
+ else if (e.code === 'KeyV' && G.selectedIds.size > 0 && !G.dcUnitId) { G.orderMode = 'barrage'; SFX.playClick(); }
  else if (e.code === 'KeyC' && G.selectedIds.size >0) G.orderMode = 'trench';
  else if (e.code === 'Digit6' && G.selectedIds.size >0) G.orderMode = 'atmine';
  else if (e.code === 'KeyN' && G.selectedIds.size >0) G.orderMode = 'apmine';
@@ -13635,6 +14077,7 @@ function meRescaleCfg(cfg, newScale) {
  if (Math.abs(k - 1) < 1e-4) return;
  const scPt = p => { p.x = Math.round(p.x * k); p.y = Math.round(p.y * k); };
  (cfg.flags || []).forEach(scPt);
+ (cfg.placedUnits || []).forEach(scPt);
  (cfg.hills || []).forEach(h => { scPt(h); h.rx = Math.round(h.rx * k); h.ry = Math.round(h.ry * k); });
  (cfg.buildings || []).forEach(b => { scPt(b); });
  (cfg.forests || []).forEach(f => { scPt(f); f.r = Math.round(f.r * k); });
@@ -13765,6 +14208,7 @@ function meEraseAt(wx, wy) {
  for (let i = 0; i < poly.length - 1; i++) if (segDist(wx, wy, poly[i].x, poly[i].y, poly[i+1].x, poly[i+1].y) < rad * 0.55) return true;
  return false;
  };
+ if (c.placedUnits) c.placedUnits = c.placedUnits.filter(u => Math.hypot(u.x - wx, u.y - wy) > rad * 0.75);
  c.flags = c.flags.filter(f =>Math.hypot(f.x - wx, f.y - wy) >rad * 0.65);
  c.hills = c.hills.filter(h =>Math.hypot(h.x - wx, h.y - wy) >Math.max(rad * 0.7, h.rx * 0.55));
  c.buildings = c.buildings.filter(b =>Math.hypot(b.x + b.w / 2 - wx, b.y + b.h / 2 - wy) >rad * 0.75);
@@ -13950,6 +14394,22 @@ function renderMapEditorCanvas() {
  ctx.stroke();
  ctx.setLineDash([]);
  }
+ if (c.placedUnits && c.placedUnits.length) {
+ for (const pu of c.placedUnits) {
+  const px = pu.x * sx, py = pu.y * sy;
+  const spec = UNIT_TYPES[pu.unitId];
+  const col = pu.side === 'p1' ? '#63e27a' : '#ff6b5e';
+  ctx.save();
+  ctx.fillStyle = pu.side === 'p1' ? 'rgba(30,90,42,0.88)' : 'rgba(118,28,24,0.88)';
+  ctx.strokeStyle = col; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(px, py, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + Math.cos(pu.angle || 0) * 15, py + Math.sin(pu.angle || 0) * 15); ctx.stroke();
+  ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff5d6';
+  const tag = (spec ? spec.short : pu.unitId) + (pu.immobile ? '[固]' : '');
+  ctx.fillText(tag, px, py - 12);
+  ctx.restore();
+ }
+}
  const statEl = document.getElementById('me-stats');
  if (statEl) {
  statEl.textContent = `据点 ${c.flags.length}/5 · 高地 ${c.hills.length} · 建筑 ${c.buildings.length} · 公路 ${c.roads.length} · 河流 ${c.rivers.length} · 战壕 ${c.trenches.length} · 树林 ${c.forests.length}`;
@@ -14105,6 +14565,15 @@ function initMapEditorIfNeeded() {
  const c = ME.cfg;
  const sc = c.isMicro ? 0.48 : 1.0;
  const bMult = ME.brush === 1 ? 0.68 : (ME.brush === 3 ? 1.38 : 1.0);
+ if (ME.tool === 'unit_p1' || ME.tool === 'unit_p2') {
+ if (!c.placedUnits) c.placedUnits = [];
+ const side = ME.tool === 'unit_p1' ? 'p1' : 'p2';
+ const uidEl = document.getElementById('me-place-unit-id');
+ const immEl = document.getElementById('me-place-immobile');
+ const uid = (uidEl && uidEl.value) ? uidEl.value : (side === 'p1' ? 'ussr_t34_85' : 'ger_pz4h');
+ c.placedUnits.push({ side, unitId: uid, x: Math.round(pt.x), y: Math.round(pt.y), angle: side === 'p1' ? 0 : Math.PI, immobile: !!(immEl && immEl.checked) });
+ renderMapEditorCanvas(); return;
+ }
  if (ME.tool === 'flag') {
  const hitIdx = c.flags.findIndex(f =>Math.hypot(f.x - pt.x, f.y - pt.y) < 110 * sc);
  if (hitIdx >= 0) {
@@ -14226,6 +14695,8 @@ function initMapEditorIfNeeded() {
  G.isTutorial = false;
  SFX.init();
  ME.cfg.name = (document.getElementById('me-name').value || '').trim() || '自定义战区 1944';
+ const bmEl = document.getElementById('me-battle-mode');
+ if (ME.cfg && bmEl) ME.cfg.battleMode = bmEl.value || 'skirmish';
  G.customMapConfig = JSON.parse(JSON.stringify(ME.cfg));
  lastLaunchMode = 'custom';
  const p1F = document.getElementById('me-p1').value;
@@ -15026,6 +15497,32 @@ function startBattle(p1F, p2F, mapId, aiDiff, sandbox, customRosters = null) {
  document.getElementById('combat-log').innerHTML = '';
  spawnStarterForce(p1F, 'p1');
  spawnStarterForce(p2F, 'p2');
+ if (mapId === 'custom' && G.customMapConfig) {
+  const bMode = G.customMapConfig.battleMode || 'skirmish';
+  G.customBattleMode = bMode;
+  if (bMode === 'p1_attack') {
+   G.mp.p1 += 180;
+   for (const fl of G.map.flags) { if (fl.x >= WORLD_W * 0.42) { fl.owner = 'p2'; fl.capProg = -100; } }
+   addLog('攻防作战：我方担任进攻方（+180MP突击经费），敌军已预先占领防线据点！', 'warn');
+  } else if (bMode === 'p1_defend') {
+   G.mp.p2 += 180;
+   for (const fl of G.map.flags) { if (fl.x <= WORLD_W * 0.58) { fl.owner = 'p1'; fl.capProg = 100; } }
+   addLog('攻防作战：我方担任防守方，请依托预先控制据点抵御敌军强攻！', 'good');
+  }
+  const placed = G.customMapConfig.placedUnits || [];
+  if (placed.length) {
+   for (const pu of placed) {
+    if (!UNIT_TYPES[pu.unitId]) continue;
+    const uNew = createUnit(pu.unitId, pu.side, clamp(pu.x, 40, WORLD_W - 40), clamp(pu.y, 40, WORLD_H - 40), pu.angle != null ? pu.angle : (pu.side === 'p1' ? 0 : Math.PI));
+    if (pu.immobile) {
+     uNew.immobile = true;
+     if (uNew.isTowable) { uNew.deployState = 'deployed'; uNew.deployTimer = 0; }
+    }
+    G.units.push(uNew);
+   }
+   addLog(`自设战场已部署 ${placed.length} 支地图预设部队`, 'info');
+  }
+ } else { G.customBattleMode = 'skirmish'; }
  G.cam.x = G.map.isMicro ? WORLD_W * 0.42 : 760; G.cam.y = WORLD_H / 2; G.cam.zoom = G.map.isMicro ? 0.92 : 0.72;
  const lead = G.units.find(u =>u.side === 'p1' && u.spec.kind !== 'infantry' && !u.spec.isSupply);
  if (lead) G.selectedIds.add(lead.id);
@@ -15943,6 +16440,7 @@ if (document.readyState === 'loading') {
         if (damaged) items.push(['抢修', () => { repairSelected(); }]);
         if (u.spec.kind === 'tank') items.push([u.hatchOpen ? '闭舱' : '开舱', () => { toggleHatchSelected(); }]);
         if (u.isTowable) items.push([u.deployState === 'deployed' ? '收起火炮' : '架设火炮', () => { triggerDeployOrRecrewSelected(); }]);
+        if (!u.spec.isSupply && (u.weapon.indirect || (u.ammo && (u.ammo.HE || 0) > 0) || u.weapon.caliber >= 37)) items.push(['轰击', () => { G.orderMode = 'barrage'; spawnFloatText(u.x, u.y - 24, '轻点地面指定轰击坐标', '#ff9b6a', 11); }]);
         if (u.ammo && (u.ammo.SMOKE || 0) > 0) items.push(['释放烟幕', () => { u.ammo.SMOKE--; G.smokes.push({ x: u.x, y: u.y, r: 78, life: 16, maxLife: 16 }); }]);
       }
       if (skBtn) skBtn.style.display = items.length > 0 ? '' : 'none';
@@ -16159,6 +16657,252 @@ if (document.readyState === 'loading') {
     btn.addEventListener('mouseenter', playPaperRustle);
     btn.addEventListener('pointerdown', playPaperRustle, { passive: true });
   });
+})();
+
+
+
+// === PLAYER JIELONG 8-ITEM GAMEPLAY UPGRADE RUNTIME ===
+(function() {
+  // 5. Double range of all deployable / crew-served support weapons (+25% vision)
+  // 8a. Equip all tanks & turreted armor with Coaxial MG (German tanks fast MG34/42)
+  if (typeof UNIT_TYPES !== 'undefined' && typeof WEAPONS !== 'undefined') {
+    const doubledWeapons = new Set();
+    for (const uid in UNIT_TYPES) {
+      const sp = UNIT_TYPES[uid];
+      if (!sp) continue;
+      if (sp.cat === 'support' || sp.kind === 'atgun' || sp.kind === 'arty') {
+        const w = WEAPONS[sp.weapon];
+        if (w && !doubledWeapons.has(sp.weapon) && !w._wfRangeDoubled) {
+          w.rangeM = Math.round(w.rangeM * 2);
+          w._wfRangeDoubled = true;
+          doubledWeapons.add(sp.weapon);
+        }
+        if (sp.visionM) sp.visionM = Math.round(sp.visionM * 1.25);
+      }
+      if ((sp.cat === 'tank' || sp.kind === 'tank') && !sp.isSupply && !(WEAPONS[sp.weapon] && WEAPONS[sp.weapon].rocket)) {
+        sp.hasMG = true;
+        if (sp.faction === 'ger') sp.mgFast = true;
+      }
+    }
+  }
+
+  // 3. Barrage (Attack Ground) order helper
+  window.issueBarrageOrder = function(wx, wy) {
+    let cnt = 0;
+    for (const u of G.units) {
+      if (!u.alive || u.side !== 'p1' || !G.selectedIds.has(u.id) || u.spec.isSupply) continue;
+      u.attackGround = { x: wx, y: wy };
+      u.priorityTargetId = null;
+      u.moveTarget = null;
+      u.waypointQueue = [];
+      cnt++;
+    }
+    if (cnt > 0) {
+      spawnFloatText(wx, wy - 20, ' 锁定轰击坐标!', '#ff9b6a', 12);
+      if (typeof SFX !== 'undefined' && SFX.playClick) SFX.playClick();
+    }
+  };
+
+  const ordBarrage = document.getElementById('ord-barrage');
+  if (ordBarrage) {
+    ordBarrage.addEventListener('click', () => {
+      if (G.selectedIds.size > 0) {
+        G.orderMode = 'barrage';
+        if (typeof SFX !== 'undefined' && SFX.playClick) SFX.playClick();
+      }
+    });
+  }
+
+  // 2. Wire Direct Control Deploy buttons (PC + Mobile)
+  ['btn-dc-deploy', 'btn-dc-touch-deploy'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.addEventListener('click', ev => {
+        ev.stopPropagation();
+        if (typeof triggerDeployOrRecrewSelected === 'function') triggerDeployOrRecrewSelected();
+      });
+    }
+  });
+
+  // 6. Populate Map Editor unit placement dropdown grouped by faction
+  function populatePlaceUnitDropdown() {
+    const sel = document.getElementById('me-place-unit-id');
+    if (!sel || sel.options.length > 0 || typeof UNIT_TYPES === 'undefined') return;
+    const facNames = { ussr: '苏联', ger: '德国', usa: '美国', uk: '英联邦' };
+    ['ussr', 'ger', 'usa', 'uk'].forEach(fac => {
+      const grp = document.createElement('optgroup');
+      grp.label = facNames[fac] || fac;
+      for (const uid in UNIT_TYPES) {
+        const sp = UNIT_TYPES[uid];
+        if (sp && sp.faction === fac) {
+          const opt = document.createElement('option');
+          opt.value = uid;
+          opt.textContent = `${sp.short} (${sp.cost}MP)`;
+          grp.appendChild(opt);
+        }
+      }
+      sel.appendChild(grp);
+    });
+  }
+  populatePlaceUnitDropdown();
+
+  // Sync DC deploy button, Coax button, Barrage button & Mortar Sight label smoothly at ~8Hz
+  setInterval(() => {
+    if (typeof G === 'undefined') return;
+    const ob = document.getElementById('ord-barrage');
+    if (ob) {
+      const hasCombat = G.units && G.units.some(u => u.alive && u.side === 'p1' && G.selectedIds.has(u.id) && !u.spec.isSupply);
+      ob.disabled = !hasCombat;
+      ob.classList.toggle('active', G.orderMode === 'barrage');
+    }
+    const dcU = G.dcUnitId ? G.units.find(u => u.id === G.dcUnitId && u.alive) : null;
+    const pcDep = document.getElementById('btn-dc-deploy');
+    const mbDep = document.getElementById('btn-dc-touch-deploy');
+    const coaxBtn = document.getElementById('btn-dc-coax');
+    const pcSight = document.getElementById('btn-dc-sight');
+    const mbSight = document.getElementById('btn-dc-touch-sight');
+    const sightSvg = document.getElementById('gunner-sight-svg');
+
+    if (dcU) {
+      const isIndirect = !!(dcU.weapon && dcU.weapon.indirect);
+      // 1. Update sight button text for mortar/artillery curved view & hide flat tank scope in mortar curved view
+      if (pcSight) pcSight.innerHTML = isIndirect ? '曲射视角 [Shift]' : '炮镜 [Shift]';
+      if (mbSight) mbSight.innerHTML = isIndirect ? '曲射' : '炮镜';
+      if (sightSvg && isIndirect && G.dcSight) sightSvg.style.opacity = '0';
+      else if (sightSvg && G.dcSight) sightSvg.style.opacity = '';
+
+      // 2. Show Deploy button for towable/deployable units in DC
+      const showDep = !!dcU.isTowable;
+      const depTxt = dcU.deployState === 'deployed' ? '收起火炮' : (dcU.deployState === 'deploying' ? `架设中 ${dcU.deployTimer.toFixed(1)}s` : (dcU.deployState === 'packing' ? `收起中 ${dcU.deployTimer.toFixed(1)}s` : '架设火炮'));
+      if (pcDep) { pcDep.style.display = showDep ? 'inline-flex' : 'none'; pcDep.textContent = depTxt + ' [U]'; pcDep.classList.toggle('gold', dcU.deployState === 'limbered'); }
+      if (mbDep) { mbDep.style.display = showDep ? 'inline-flex' : 'none'; mbDep.textContent = depTxt; }
+
+      // 8a. Show Coax MG button in mobile DC when tank has MG
+      if (coaxBtn) coaxBtn.style.display = dcU.spec.hasMG ? 'flex' : 'none';
+    } else {
+      if (pcDep) pcDep.style.display = 'none';
+      if (mbDep) mbDep.style.display = 'none';
+      if (coaxBtn) coaxBtn.style.display = 'none';
+    }
+  }, 120);
+
+  // 1 & 3. Lightweight Canvas Overlay for Mortar Overhead Curved-Trajectory Preview + Active Barrage Ground Markers
+  let overlayCvs = document.getElementById('wf-ballistic-overlay');
+  if (!overlayCvs) {
+    overlayCvs = document.createElement('canvas');
+    overlayCvs.id = 'wf-ballistic-overlay';
+    overlayCvs.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:24;';
+    const gw = document.getElementById('game-wrap');
+    if (gw) gw.appendChild(overlayCvs);
+  }
+  const octx = overlayCvs.getContext('2d');
+  function worldToScreenAny(wx, wy, wz = 4) {
+    if (typeof G === 'undefined') return null;
+    if (G.is3D && typeof ENGINE3D !== 'undefined' && ENGINE3D.worldToScreen3D) {
+      return ENGINE3D.worldToScreen3D(wx, wy, wz);
+    }
+    const cw = window.innerWidth, ch = window.innerHeight;
+    return { x: (wx - G.cam.x) * G.cam.zoom + cw * 0.5, y: (wy - G.cam.y) * G.cam.zoom + ch * 0.5 };
+  }
+  function drawBallisticOverlay() {
+    requestAnimationFrame(drawBallisticOverlay);
+    if (typeof G === 'undefined' || !G.running) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const cw = window.innerWidth, ch = window.innerHeight;
+    if (overlayCvs.width !== Math.round(cw * dpr) || overlayCvs.height !== Math.round(ch * dpr)) {
+      overlayCvs.width = Math.round(cw * dpr); overlayCvs.height = Math.round(ch * dpr);
+    }
+    octx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    octx.clearRect(0, 0, cw, ch);
+
+    // Draw active barrage ground targets for selected friendly units
+    const pulse = 0.65 + 0.35 * Math.sin(performance.now() * 0.006);
+    for (const u of G.units) {
+      if (!u.alive || u.side !== 'p1' || !u.attackGround) continue;
+      const p = worldToScreenAny(u.attackGround.x, u.attackGround.y, 4);
+      if (!p) continue;
+      octx.save();
+      octx.strokeStyle = `rgba(255, 130, 56, ${0.55 + 0.35 * pulse})`;
+      octx.lineWidth = 2;
+      octx.setLineDash([6, 4]);
+      octx.beginPath(); octx.arc(p.x, p.y, 18 + pulse * 5, 0, Math.PI * 2); octx.stroke();
+      octx.setLineDash([]);
+      octx.beginPath();
+      octx.moveTo(p.x - 10, p.y); octx.lineTo(p.x + 10, p.y);
+      octx.moveTo(p.x, p.y - 10); octx.lineTo(p.x, p.y + 10);
+      octx.stroke();
+      octx.font = 'bold 11px monospace'; octx.fillStyle = '#ffb578'; octx.textAlign = 'center';
+      octx.fillText('轰击点', p.x, p.y - 24);
+      octx.restore();
+    }
+
+    // Draw Mortar / Indirect-Fire Overhead Curved Trajectory Preview when dcSight is active!
+    if (G.dcUnitId && G.dcSight) {
+      const dc = G.units.find(u => u.id === G.dcUnitId && u.alive);
+      if (dc && dc.weapon && dc.weapon.indirect) {
+        const tx = clamp(G.mouse.wx, 20, WORLD_W - 20);
+        const ty = clamp(G.mouse.wy, 20, WORLD_H - 20);
+        const dPx = dist(dc.x, dc.y, tx, ty);
+        const dM = Math.round(dPx / PIXELS_PER_METER);
+        const minM = dc.weapon.minRangeM || 0;
+        const maxM = dc.weapon.rangeM || 400;
+        const valid = dM >= minM && dM <= maxM;
+        const col = valid ? '#ffb84d' : '#ff5e57';
+        const peakH = dc.weapon.rocket ? 145 : 225;
+
+        // Project 20-step parabolic 3D arc
+        octx.save();
+        octx.strokeStyle = col;
+        octx.lineWidth = 2.4;
+        octx.setLineDash([7, 5]);
+        octx.beginPath();
+        let started = false;
+        for (let i = 0; i <= 20; i++) {
+          const t = i / 20;
+          const wx = dc.x + (tx - dc.x) * t;
+          const wy = dc.y + (ty - dc.y) * t;
+          const wz = 10 + Math.sin(t * Math.PI) * peakH;
+          const pt = worldToScreenAny(wx, wy, wz);
+          if (!pt) continue;
+          if (!started) { octx.moveTo(pt.x, pt.y); started = true; }
+          else octx.lineTo(pt.x, pt.y);
+        }
+        octx.stroke();
+        octx.setLineDash([]);
+
+        // Impact dispersion ring at target point
+        const pT = worldToScreenAny(tx, ty, 5);
+        if (pT) {
+          const dispM = Math.max(8, Math.round(dM * (dc.weapon.rocket ? 0.14 : 0.075)));
+          const pEdge = worldToScreenAny(tx + dispM * PIXELS_PER_METER, ty, 5);
+          const rPx = pEdge ? clamp(Math.hypot(pEdge.x - pT.x, pEdge.y - pT.y), 18, 120) : 36;
+          octx.fillStyle = valid ? 'rgba(255, 168, 56, 0.14)' : 'rgba(255, 78, 70, 0.18)';
+          octx.strokeStyle = col; octx.lineWidth = 2.2;
+          octx.beginPath(); octx.arc(pT.x, pT.y, rPx, 0, Math.PI * 2); octx.fill(); octx.stroke();
+          octx.beginPath();
+          octx.moveTo(pT.x - 14, pT.y); octx.lineTo(pT.x + 14, pT.y);
+          octx.moveTo(pT.x, pT.y - 14); octx.lineTo(pT.x, pT.y + 14);
+          octx.stroke();
+
+          const shell = dc.weapon.shells[dc.activeShell] || Object.values(dc.weapon.shells)[0];
+          const vel = clamp((shell ? shell.vel : 260) * 1.38, 290, 450);
+          const flightS = (dPx / Math.max(1, vel)).toFixed(1);
+          const status = !valid ? (dM < minM ? `低于最小曲射 ${minM}m` : `超出射程 ${maxM}m`) : `飞行 ${flightS}s · 散布 ±${dispM}m`;
+          const label = `曲射视角 · ${dM}m · ${status}`;
+          octx.font = 'bold 12px monospace';
+          const tw = octx.measureText(label).width;
+          octx.fillStyle = 'rgba(18, 15, 12, 0.86)';
+          octx.fillRect(pT.x - tw * 0.5 - 10, pT.y - rPx - 28, tw + 20, 22);
+          octx.strokeStyle = col; octx.lineWidth = 1;
+          octx.strokeRect(pT.x - tw * 0.5 - 10, pT.y - rPx - 28, tw + 20, 22);
+          octx.fillStyle = col; octx.textAlign = 'center';
+          octx.fillText(label, pT.x, pT.y - rPx - 13);
+        }
+        octx.restore();
+      }
+    }
+  }
+  requestAnimationFrame(drawBallisticOverlay);
 })();
 
 </script>
