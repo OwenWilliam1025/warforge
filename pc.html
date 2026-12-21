@@ -8276,7 +8276,7 @@ function fireMainWeapon(u, targetX, targetY) {
  u.bloom = Math.min(4.0, u.bloom + (u.spec.kind === 'infantry' ? 0.45 : (u.weapon.magSize ? 0.35 : 1.5)));
  if (u.side === getLocalSide()) G.stats.shotsFired++;
  if (G.mpActive && G.mpIsHost && window.WFMPSync) {
-  window.WFMPSync.broadcastEvent({ ev: 'fire', x: mx, y: my, cal: u.weapon.caliber, ind: !!u.weapon.indirect, rkt: !!u.weapon.rocket, uid: u.id });
+  window.WFMPSync.broadcastEvent({ ev: 'fire', x: Math.round(mx), y: Math.round(my), cal: u.weapon.caliber, side: u.side, ind: !!u.weapon.indirect, rkt: !!u.weapon.rocket, uid: u.id });
  }
  if (u.weapon.rocket) {
  spawnParticles(mx, my, 12, '#ffae42', 20, 95, 3, 8, 0.5);
@@ -10180,8 +10180,8 @@ function updateFlagsAndEconomy(dt) {
  if (G.time > 1.5 && !G.gameOver) {
  const p1Alive = G.units.some(u =>u.alive && !u.abandoned && u.side === 'p1');
  const p2Alive = G.units.some(u =>u.alive && !u.abandoned && u.side === 'p2');
- if (!p2Alive) { G.gameOver = true; G.running = false; showEndModal(true, '敌方作战单位已全部歼灭！'); return; }
- if (!p1Alive) { G.gameOver = true; G.running = false; showEndModal(false, '我方作战单位已全部阵亡。'); return; }
+ if (!p2Alive) { G.gameOver = true; G.running = false; G._mpWinner = 'p1'; if (G.mpActive && G.mpIsHost && window.WFMPSync) window.WFMPSync.broadcastEvent({ ev: 'gameover', winner: 'p1', reason: 'annihilate' }); showEndModal(true, '敌方作战单位已全部歼灭！'); return; }
+ if (!p1Alive) { G.gameOver = true; G.running = false; G._mpWinner = 'p2'; if (G.mpActive && G.mpIsHost && window.WFMPSync) window.WFMPSync.broadcastEvent({ ev: 'gameover', winner: 'p2', reason: 'annihilate' }); showEndModal(false, '我方作战单位已全部阵亡。'); return; }
  }
  // Balanced, Lower Flag MP Income + Gradual Time/Phase Escalation!
  const baseMP = PHASE_BASE_MP[G.phase - 1];
@@ -10193,7 +10193,7 @@ function updateFlagsAndEconomy(dt) {
  if (!G.gameOver) {
  if (p1Owned >p2Owned) G.tickets.p2 = Math.max(0, G.tickets.p2 - (p1Owned - p2Owned) * 1.55 * dt);
  if (p2Owned >p1Owned) G.tickets.p1 = Math.max(0, G.tickets.p1 - (p2Owned - p1Owned) * 1.55 * dt);
- if (G.tickets.p1 <= 0 || G.tickets.p2 <= 0) { G.gameOver = true; G.running = false; showEndModal(G.tickets.p2 <= 0); }
+ if (G.tickets.p1 <= 0 || G.tickets.p2 <= 0) { const _w = G.tickets.p2 <= 0 ? 'p1' : 'p2'; G.gameOver = true; G.running = false; G._mpWinner = _w; if (G.mpActive && G.mpIsHost && window.WFMPSync) window.WFMPSync.broadcastEvent({ ev: 'gameover', winner: _w, reason: 'tickets' }); showEndModal(_w === 'p1'); }
  }
 }
 function updateVisibility() {
@@ -17478,7 +17478,7 @@ function startBattle(p1F, p2F, mapId, aiDiff, sandbox, customRosters = null) {
  if (th) th.classList.remove('show');
  }
  if (mapId !== 'custom' && mapId !== 'tutorial_ground') G.noReinforcements = false;
- G.sessionType = G._startingMP ? 'multiplayer' : 'solo'; G._startingMP = false; if (G.sessionType !== 'multiplayer') { G.mpSession = null; G.mpActive = false; G.mpIsHost = true; G.mpMode = null; G.localSide = 'p1'; G.localPlayerId = null; } G.running = true; G.paused = false; G._menuAutoPaused = false; G.gameOver = false; G.time = 0; G.phase = sandbox ? 4 : 1; if (typeof syncMenuResumeButtons === 'function') syncMenuResumeButtons();
+ G.sessionType = G._startingMP ? 'multiplayer' : 'solo'; G._startingMP = false; if (G.sessionType !== 'multiplayer') { G.mpSession = null; G.mpActive = false; G.mpIsHost = true; G.mpMode = null; G.localSide = 'p1'; G.localPlayerId = null; } G.running = true; G.paused = false; G._menuAutoPaused = false; G.gameOver = false; G._mpWinner = null; G._mpEndReason = null; G.time = 0; G.phase = sandbox ? 4 : 1; if (typeof syncMenuResumeButtons === 'function') syncMenuResumeButtons();
  G.p1Faction = p1F; G.p2Faction = p2F; G.mapId = mapId; G.aiDiff = aiDiff; G.sandboxUnlock = sandbox;
  G.customRosters = customRosters;
  document.getElementById('btn-pause').innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg> 暂停';
@@ -18642,7 +18642,25 @@ if (document.readyState === 'loading') {
   window.WFMPSync = (() => {
     let snapAcc = 0;
     let dcAcc = 0;
+    let dcKeepaliveAcc = 0;
+    let lastDcSig = '';
     let relayBound = false;
+    let snapSeq = 0;
+    let lastSentUnits = new Map(); // id -> packed signature string
+    let lastSentIds = new Set();
+    let pendingHostEvents = [];
+    let lastSmallArmsEvTs = { p1: 0, p2: 0 };
+
+    // Client-side snapshot coalescing queue (prevents burst stutter)
+    let pendingKeyframe = null;
+    let pendingDeltas = [];
+    let pendingClientEvents = [];
+    const clientUnitMap = new Map();
+
+    const DEP_TO_CODE = { limbered: 0, deploying: 1, deployed: 2, packing: 3, towed: 4 };
+    const CODE_TO_DEP = ['limbered', 'deploying', 'deployed', 'packing', 'towed'];
+    const ST_TO_CODE = { stand: 0, crouch: 1, prone: 2 };
+    const CODE_TO_ST = ['stand', 'crouch', 'prone'];
 
     function getPlayers() {
       return (G.mpSession && G.mpSession.room && G.mpSession.room.players) || [];
@@ -18652,17 +18670,47 @@ if (document.readyState === 'loading') {
       return getPlayers().find(p => p.id === pid) || null;
     }
 
+    function hasRemotePeer() {
+      const pls = getPlayers();
+      if (!pls || pls.length === 0) return true;
+      return pls.some(p => p.id !== G.localPlayerId && !p.offline);
+    }
+
+    function getWs() {
+      return window.WFNet && window.WFNet.state && window.WFNet.state.ws;
+    }
+
     function sendCommand(payload) {
       if (!window.WFNet || !G.mpActive) return;
+      const ws = getWs();
+      if (!ws || ws.readyState !== 1) return;
       const packet = Object.assign({ fromId: G.localPlayerId, fromSide: getLocalSide() }, payload);
       window.WFNet.sendRelay('cmd', packet);
     }
 
     function broadcastEvent(evObj) {
-      if (!window.WFNet || !G.mpActive || !G.mpIsHost) return;
-      const _ws = window.WFNet.state && window.WFNet.state.ws;
-      if (!_ws || _ws.readyState !== 1 || (_ws.bufferedAmount || 0) > 65536) return;
-      window.WFNet.sendRelay('event', evObj);
+      if (!window.WFNet || !G.mpActive || !G.mpIsHost || !evObj) return;
+      // Transfer events are rare and user-triggered: send immediately if socket is healthy
+      if (evObj.ev === 'transfer' || evObj.ev === 'gameover') {
+        const ws = getWs();
+        if (ws && ws.readyState === 1 && (ws.bufferedAmount || 0) < 32768) {
+          window.WFNet.sendRelay('event', evObj);
+        }
+        return;
+      }
+      // Throttle small-arms fire events to eliminate firefight frame storms
+      if (evObj.ev === 'fire' && (evObj.cal || 0) < 14) {
+        const now = performance.now();
+        const sideKey = evObj.side === 'p2' ? 'p2' : 'p1';
+        if (now - lastSmallArmsEvTs[sideKey] < 250) return;
+        lastSmallArmsEvTs[sideKey] = now;
+      }
+      // Batch combat events into the next 10Hz snapshot instead of sending per-shot WS frames
+      if (pendingHostEvents.length < 10) {
+        pendingHostEvents.push(evObj);
+      } else if (evObj.ev === 'kill') {
+        pendingHostEvents[pendingHostEvents.length - 1] = evObj;
+      }
     }
 
     function validateIdsForSender(ids, senderId, senderSide) {
@@ -18721,6 +18769,10 @@ if (document.readyState === 'loading') {
       } else if (p.cmd === 'buy') {
         const spec = UNIT_TYPES[p.unitId];
         if (!spec) return;
+        const senderFac = senderSide === 'p2' ? G.p2Faction : G.p1Faction;
+        const facRoster = ROSTER_MAP[senderFac];
+        const inRoster = facRoster && Object.values(facRoster).some(arr => Array.isArray(arr) && arr.includes(p.unitId));
+        if (!inRoster) return;
         if ((!G.sandboxUnlock && spec.phase > G.phase) || (G.mp[senderSide] || 0) < spec.cost) return;
         G.mp[senderSide] -= spec.cost;
         const sy = clamp(typeof p.sy === 'number' ? p.sy : WORLD_H * 0.5, 220, WORLD_H - 220);
@@ -18768,48 +18820,132 @@ if (document.readyState === 'loading') {
       };
     }
 
-    function buildSnapshot() {
-      const uArr = G.units.map(u => [
-        u.id, u.typeId, u.side, u.ownerId || '',
-        Math.round(u.x), Math.round(u.y),
-        Math.round(u.angle * 100) / 100, Math.round(u.turretAngle * 100) / 100,
-        Math.round(u.hp), u.alive ? 1 : 0, u.wreck ? 1 : 0, u.abandoned ? 1 : 0,
-        u.crew, u.deployState, u.stance,
-        u.spottedByP1 ? 1 : 0, u.spottedByP2 ? 1 : 0,
-        u.hullDown ? 1 : 0, u.fireTimer > 0 ? 1 : 0, u.downed ? 1 : 0,
-        Math.round(u.speedCur), u.activeShell || 'AP', Math.round((u.reloadTimer || 0) * 10) / 10
-      ]);
-      const pList = G.projectiles.length > 20 ? G.projectiles.slice(-20) : G.projectiles;
+    function packUnitFlags(u) {
+      return (u.alive ? 1 : 0)
+        | (u.wreck ? 2 : 0)
+        | (u.abandoned ? 4 : 0)
+        | (u.spottedByP1 ? 8 : 0)
+        | (u.spottedByP2 ? 16 : 0)
+        | (u.hullDown ? 32 : 0)
+        | (u.fireTimer > 0 ? 64 : 0)
+        | (u.downed ? 128 : 0);
+    }
+
+    function packFullRow(u) {
+      const x = Math.round(u.x), y = Math.round(u.y);
+      const a = Math.round(u.angle * 50), ta = Math.round(u.turretAngle * 50);
+      const hp = Math.round(u.hp), fl = packUnitFlags(u);
+      const dep = DEP_TO_CODE[u.deployState] ?? 0;
+      const st = ST_TO_CODE[u.stance] ?? 0;
+      const spd = Math.round(u.speedCur || 0);
+      const rld = Math.round((u.reloadTimer || 0) * 10);
+      return [u.id, u.typeId, u.side === 'p2' ? 1 : 0, u.ownerId || '', x, y, a, ta, hp, fl, u.crew || 0, dep, st, spd, u.activeShell || 'AP', rld];
+    }
+
+    function buildSnapshot(forceKeyframe) {
+      const isKeyframe = forceKeyframe || (snapSeq % 20 === 0);
+      snapSeq++;
+      const curIds = new Set();
+      const fullRows = [];
+      const deltaRows = [];
+      const removedIds = [];
+
+      for (const u of G.units) {
+        curIds.add(u.id);
+        const x = Math.round(u.x), y = Math.round(u.y);
+        const a = Math.round(u.angle * 50), ta = Math.round(u.turretAngle * 50);
+        const hp = Math.round(u.hp), fl = packUnitFlags(u);
+        const dep = DEP_TO_CODE[u.deployState] ?? 0;
+        const st = ST_TO_CODE[u.stance] ?? 0;
+        const spd = Math.round(u.speedCur || 0);
+        const rld = Math.round((u.reloadTimer || 0) * 10);
+        const own = u.ownerId || '';
+        const sh = u.activeShell || 'AP';
+        const sig = `${x},${y},${a},${ta},${hp},${fl},${u.crew || 0},${dep},${st},${spd},${rld},${own},${sh}`;
+        const prev = lastSentUnits.get(u.id);
+
+        if (isKeyframe || !prev) {
+          fullRows.push([u.id, u.typeId, u.side === 'p2' ? 1 : 0, own, x, y, a, ta, hp, fl, u.crew || 0, dep, st, spd, sh, rld]);
+          lastSentUnits.set(u.id, sig);
+        } else if (prev !== sig) {
+          // If owner or shell changed, send full row; otherwise ultra-compact 12-int delta row
+          const prevParts = prev.split(',');
+          if (prevParts[11] !== own || prevParts[12] !== sh) {
+            fullRows.push([u.id, u.typeId, u.side === 'p2' ? 1 : 0, own, x, y, a, ta, hp, fl, u.crew || 0, dep, st, spd, sh, rld]);
+          } else {
+            deltaRows.push([u.id, x, y, a, ta, hp, fl, u.crew || 0, dep, st, spd, rld]);
+          }
+          lastSentUnits.set(u.id, sig);
+        }
+      }
+
+      for (const oldId of lastSentIds) {
+        if (!curIds.has(oldId)) {
+          removedIds.push(oldId);
+          lastSentUnits.delete(oldId);
+        }
+      }
+      lastSentIds = curIds;
+
+      const pList = G.projectiles.length > 16 ? G.projectiles.slice(-16) : G.projectiles;
       const prArr = pList.map(p => [
         Math.round(p.startX), Math.round(p.startY),
         Math.round(p.x), Math.round(p.y),
-        Math.round(p.angle * 100) / 100, p.caliber || 7.92,
-        p.side, p.indirect ? 1 : 0, p.isMG ? 1 : 0, Math.round(p.maxDist || 400)
+        Math.round(p.angle * 50), p.caliber || 7.92,
+        p.side === 'p2' ? 1 : 0, (p.indirect ? 1 : 0) | (p.isMG ? 2 : 0),
+        Math.round(p.maxDist || 400)
       ]);
       const flArr = (G.map && G.map.flags ? G.map.flags : []).map(f => [f.owner || null, Math.round(f.capProg || 0)]);
-      const smArr = G.smokes.map(s => [Math.round(s.x), Math.round(s.y), Math.round(s.r), Math.round(s.life * 10) / 10]);
-      return {
-        t: Math.round(G.time * 100) / 100,
+      const smArr = G.smokes.length > 0 ? G.smokes.map(s => [Math.round(s.x), Math.round(s.y), Math.round(s.r), Math.round(s.life * 10)]) : [];
+      const evBatch = pendingHostEvents.length > 0 ? pendingHostEvents.splice(0, pendingHostEvents.length) : undefined;
+
+      const pkt = {
+        kf: isKeyframe ? 1 : 0,
+        t: Math.round(G.time * 10) / 10,
         ph: G.phase,
         tk: [Math.round(G.tickets.p1), Math.round(G.tickets.p2)],
         mp: [Math.floor(G.mp.p1), Math.floor(G.mp.p2)],
         mr: [G.mpRate.p1, G.mpRate.p2],
         go: G.gameOver ? 1 : 0,
-        fl: flArr,
-        u: uArr,
-        pr: prArr,
-        sm: smArr
+        gw: G._mpWinner || '',
+        fl: flArr
       };
+      if (fullRows.length > 0) pkt.fu = fullRows;
+      if (deltaRows.length > 0) pkt.du = deltaRows;
+      if (removedIds.length > 0) pkt.rm = removedIds;
+      if (prArr.length > 0 || isKeyframe) pkt.pr = prArr;
+      if (smArr.length > 0 || isKeyframe) pkt.sm = smArr;
+      if (evBatch) pkt.ev = evBatch;
+      return pkt;
+    }
+
+    function applyUnitFlags(u, fl) {
+      u.alive = !!(fl & 1);
+      u.wreck = !!(fl & 2);
+      u.abandoned = !!(fl & 4);
+      u.spottedByP1 = !!(fl & 8);
+      u.spottedByP2 = !!(fl & 16);
+      u.hullDown = !!(fl & 32);
+      u.fireTimer = (fl & 64) ? 2.0 : 0;
+      u.downed = !!(fl & 128);
+      if (!u.alive && G.selectedIds.has(u.id)) G.selectedIds.delete(u.id);
     }
 
     function applySnapshot(s) {
       if (!s || !G.running) return;
       G.time = s.t || G.time;
-      G.phase = s.ph || G.phase;
+      const prevPhase = G.phase;
+      if (s.ph) G.phase = s.ph;
+      if (s.ph && s.ph > prevPhase) {
+        addLog(`MP 战役进入【阶段 ${G.phase}】！高级装备与更高补给已解锁`, 'good');
+        if (typeof buildReinfDock === 'function') buildReinfDock();
+      }
       if (s.tk) { G.tickets.p1 = s.tk[0]; G.tickets.p2 = s.tk[1]; }
       if (s.mp) { G.mp.p1 = s.mp[0]; G.mp.p2 = s.mp[1]; }
       if (s.mr) { G.mpRate.p1 = s.mr[0]; G.mpRate.p2 = s.mr[1]; }
-      if (s.go && !G.gameOver) G.gameOver = true;
+      if (s.go && !G.gameOver) {
+        finishClientGameOver(s.gw || (G.tickets.p2 <= 0 ? 'p1' : 'p2'), '');
+      }
       if (s.fl && G.map && G.map.flags) {
         for (let i = 0; i < Math.min(s.fl.length, G.map.flags.length); i++) {
           G.map.flags[i].owner = s.fl[i][0];
@@ -18817,60 +18953,95 @@ if (document.readyState === 'loading') {
         }
       }
       if (Array.isArray(s.sm)) {
-        G.smokes = s.sm.map(sm => ({ x: sm[0], y: sm[1], r: sm[2], life: sm[3], maxLife: 18 }));
+        G.smokes = s.sm.map(sm => ({ x: sm[0], y: sm[1], r: sm[2], life: sm[3] / 10, maxLife: 18 }));
       }
       if (Array.isArray(s.pr)) {
-        G.projectiles = s.pr.map(pr => ({
-          startX: pr[0], startY: pr[1], x: pr[2], y: pr[3],
-          angle: pr[4], caliber: pr[5], side: pr[6],
-          indirect: !!pr[7], isMG: !!pr[8], maxDist: pr[9],
-          vx: Math.cos(pr[4]) * 600, vy: Math.sin(pr[4]) * 600,
-          shell: { splash: 0 }, alive: true
-        }));
+        G.projectiles = s.pr.map(pr => {
+          const ang = pr[4] / 50;
+          const pFlags = pr[7] || 0;
+          return {
+            startX: pr[0], startY: pr[1], x: pr[2], y: pr[3],
+            angle: ang, caliber: pr[5], side: pr[6] === 1 ? 'p2' : 'p1',
+            indirect: !!(pFlags & 1), isMG: !!(pFlags & 2), maxDist: pr[8],
+            vx: Math.cos(ang) * 600, vy: Math.sin(ang) * 600,
+            shell: { splash: 0 }, alive: true, _isRemoteVfx: true
+          };
+        });
       }
-      if (!Array.isArray(s.u)) return;
-      const byId = new Map();
-      for (const u of G.units) byId.set(u.id, u);
-      const seen = new Set();
-      for (const row of s.u) {
-        const id = row[0], typeId = row[1], side = row[2], ownerId = row[3] || null;
-        seen.add(id);
-        let u = byId.get(id);
-        if (!u && UNIT_TYPES[typeId]) {
-          u = new Unit(typeId, side, row[4], row[5], row[6]);
-          u.id = id;
-          if (id >= nextUnitId) nextUnitId = id + 1;
-          G.units.push(u);
-          byId.set(id, u);
-        }
-        if (!u) continue;
-        u.side = side;
-        u.ownerId = ownerId;
-        u._netX = row[4]; u._netY = row[5];
-        u._netAngle = row[6]; u._netTurretAngle = row[7];
-        if (Math.hypot(u.x - u._netX, u.y - u._netY) > 180) {
-          u.x = u._netX; u.y = u._netY; u.angle = u._netAngle; u.turretAngle = u._netTurretAngle;
-        }
-        u.hp = row[8];
-        u.alive = !!row[9];
-        u.wreck = !!row[10];
-        u.abandoned = !!row[11];
-        u.crew = row[12];
-        u.deployState = row[13];
-        u.stance = row[14];
-        u.spottedByP1 = !!row[15];
-        u.spottedByP2 = !!row[16];
-        u.hullDown = !!row[17];
-        u.fireTimer = row[18] ? 2.0 : 0;
-        u.downed = !!row[19];
-        u.speedCur = row[20];
-        u.activeShell = row[21] || u.activeShell;
-        u.reloadTimer = row[22] || 0;
-        if (!u.alive && G.selectedIds.has(u.id)) G.selectedIds.delete(u.id);
+
+      // Sync persistent clientUnitMap with G.units
+      if (clientUnitMap.size !== G.units.length) {
+        clientUnitMap.clear();
+        for (const u of G.units) clientUnitMap.set(u.id, u);
       }
-      // Remove units no longer present on Host
-      if (G.units.length > seen.size) {
+
+      const seen = s.kf ? new Set() : null;
+
+      // Full rows (keyframes + newly spawned + owner/shell changes)
+      if (Array.isArray(s.fu)) {
+        for (const row of s.fu) {
+          const id = row[0], typeId = row[1], side = row[2] === 1 ? 'p2' : 'p1', ownerId = row[3] || null;
+          const x = row[4], y = row[5], ang = row[6] / 50, tang = row[7] / 50;
+          if (seen) seen.add(id);
+          let u = clientUnitMap.get(id);
+          if (!u && UNIT_TYPES[typeId]) {
+            u = new Unit(typeId, side, x, y, ang);
+            u.id = id;
+            if (id >= nextUnitId) nextUnitId = id + 1;
+            G.units.push(u);
+            clientUnitMap.set(id, u);
+          }
+          if (!u) continue;
+          u.side = side;
+          u.ownerId = ownerId;
+          u._netX = x; u._netY = y; u._netAngle = ang; u._netTurretAngle = tang;
+          if (Math.hypot(u.x - x, u.y - y) > 180) { u.x = x; u.y = y; u.angle = ang; u.turretAngle = tang; }
+          u.hp = row[8];
+          applyUnitFlags(u, row[9]);
+          u.crew = row[10];
+          u.deployState = CODE_TO_DEP[row[11]] || 'limbered';
+          u.stance = CODE_TO_ST[row[12]] || 'stand';
+          u.speedCur = row[13];
+          u.activeShell = row[14] || u.activeShell;
+          u.reloadTimer = (row[15] || 0) / 10;
+        }
+      }
+
+      // Compact delta rows (moving/fighting units only)
+      if (Array.isArray(s.du)) {
+        for (const row of s.du) {
+          const u = clientUnitMap.get(row[0]);
+          if (!u) continue;
+          const x = row[1], y = row[2], ang = row[3] / 50, tang = row[4] / 50;
+          u._netX = x; u._netY = y; u._netAngle = ang; u._netTurretAngle = tang;
+          if (Math.hypot(u.x - x, u.y - y) > 180) { u.x = x; u.y = y; u.angle = ang; u.turretAngle = tang; }
+          u.hp = row[5];
+          applyUnitFlags(u, row[6]);
+          u.crew = row[7];
+          u.deployState = CODE_TO_DEP[row[8]] || 'limbered';
+          u.stance = CODE_TO_ST[row[9]] || 'stand';
+          u.speedCur = row[10];
+          u.reloadTimer = (row[11] || 0) / 10;
+        }
+      }
+
+      // Removals
+      if (s.kf && seen && G.units.length > seen.size) {
         G.units = G.units.filter(u => seen.has(u.id));
+        clientUnitMap.clear();
+        for (const u of G.units) clientUnitMap.set(u.id, u);
+      } else if (Array.isArray(s.rm) && s.rm.length > 0) {
+        const rmSet = new Set(s.rm);
+        G.units = G.units.filter(u => !rmSet.has(u.id));
+        for (const rid of s.rm) {
+          clientUnitMap.delete(rid);
+          G.selectedIds.delete(rid);
+        }
+      }
+
+      // Process batched combat events attached to snapshot
+      if (Array.isArray(s.ev)) {
+        for (const ev of s.ev) applyEvent(ev);
       }
     }
 
@@ -18881,7 +19052,7 @@ if (document.readyState === 'loading') {
         else if (ev.ind) SFX.playMortar(0.22);
         else if (ev.cal >= 20) {
           SFX.playCannon(ev.cal, 0.24);
-          spawnParticles(ev.x, ev.y, ev.cal >= 75 ? 8 : 4, '#ffcf6e', 25, 110, 2, 5, 0.28);
+          spawnParticles(ev.x, ev.y, ev.cal >= 75 ? 6 : 3, '#ffcf6e', 25, 110, 2, 5, 0.24);
           if (typeof ENGINE3D !== 'undefined' && ENGINE3D.isReady() && ev.cal >= 37) {
             ENGINE3D.flash(ev.x, ev.y, 0xffaa44, clamp(ev.cal / 18, 2.2, 6.5), 200, 0.14);
           }
@@ -18890,28 +19061,80 @@ if (document.readyState === 'loading') {
         }
       } else if (ev.ev === 'kill') {
         SFX.playExplosion(true, 0.38);
-        spawnParticles(ev.x, ev.y, 24, '#ff8c2b', 30, 170, 3, 9, 0.7);
+        spawnParticles(ev.x, ev.y, 20, '#ff8c2b', 30, 170, 3, 9, 0.65);
         spawnFloatText(ev.x, ev.y - 24, ev.reason || '被摧毁!', '#ff7670', 12);
         addLog(`${ev.name || '单位'} ${ev.reason || '被摧毁'}`, ev.side === getLocalSide() ? 'kill' : 'good');
       } else if (ev.ev === 'transfer') {
         addLog(`${ev.fromName} 向 ${ev.toName} 移交了 ${ev.count} 支部队`, 'good');
         if (ev.toId === G.localPlayerId) spawnFloatText(G.cam.x, G.cam.y - 30, `收到队友移交的 ${ev.count} 支部队`, '#8be07b', 13);
+      } else if (ev.ev === 'gameover') {
+        finishClientGameOver(ev.winner, ev.reason || '');
       }
+    }
+
+    function finishClientGameOver(winnerSide, reasonCode) {
+      if (G.gameOver) return;
+      G.gameOver = true;
+      G.running = false;
+      const wSide = winnerSide || (G.tickets.p2 <= 0 ? 'p1' : 'p2');
+      const isSpec = !!(G.mpSession && G.mpSession.role === 'spectator');
+      const localWin = isSpec ? (wSide === 'p1') : (wSide === getLocalSide());
+      let desc = '';
+      if (isSpec) {
+        desc = wSide === 'p1' ? 'P1 阵营取得本场联机战役胜利！' : 'P2 阵营取得本场联机战役胜利！';
+      } else if (reasonCode === 'annihilate') {
+        desc = localWin ? '敌方作战单位已全部歼灭！' : '我方作战单位已全部阵亡。';
+      } else {
+        desc = localWin ? '敌军战局票数归零，我方取得胜利！' : '我方战局票数耗尽，本场战役失利。';
+      }
+      if (typeof showEndModal === 'function') showEndModal(localWin, desc);
+    }
+
+    function resetSyncState() {
+      snapAcc = 0; dcAcc = 0; dcKeepaliveAcc = 0; lastDcSig = '';
+      snapSeq = 0;
+      lastSentUnits.clear();
+      lastSentIds.clear();
+      pendingHostEvents.length = 0;
+      pendingKeyframe = null;
+      pendingDeltas.length = 0;
+      pendingClientEvents.length = 0;
+      clientUnitMap.clear();
     }
 
     function hostStep(rawDt) {
       snapAcc += rawDt;
-      if (snapAcc >= 0.10) {
+      // 10Hz normal; automatically back off to 5Hz if socket has any queue buildup
+      const ws = getWs();
+      const buf = ws ? (ws.bufferedAmount || 0) : 0;
+      const interval = buf > 8192 ? 0.20 : 0.10;
+      if (snapAcc >= interval) {
         snapAcc = 0;
-        const _ws = window.WFNet && window.WFNet.state && window.WFNet.state.ws;
-        if (window.WFNet && _ws && _ws.readyState === 1 && (_ws.bufferedAmount || 0) < 32768) {
-          window.WFNet.sendRelay('snap', buildSnapshot());
-        }
+        if (!window.WFNet || !ws || ws.readyState !== 1) return;
+        if (!hasRemotePeer()) return;
+        if (buf > 24576) return; // hard backpressure guard: never starve ping/pong
+        window.WFNet.sendRelay('snap', buildSnapshot(false));
       }
     }
 
     function clientStep(rawDt) {
-      const k = Math.min(1, rawDt * 14);
+      // 1. Consume coalesced snapshots ONCE per animation frame (eliminates burst GC/stutter)
+      if (pendingKeyframe) {
+        const kf = pendingKeyframe;
+        pendingKeyframe = null;
+        applySnapshot(kf);
+      }
+      if (pendingDeltas.length > 0) {
+        const list = pendingDeltas.splice(0, pendingDeltas.length);
+        for (const d of list) applySnapshot(d);
+      }
+      if (pendingClientEvents.length > 0) {
+        const evs = pendingClientEvents.splice(0, pendingClientEvents.length);
+        for (const ev of evs) applyEvent(ev);
+      }
+
+      // 2. Smooth 60fps unit interpolation + client-side visual tracer glide
+      const k = Math.min(1, rawDt * 12);
       for (const u of G.units) {
         if (u._netX != null) {
           u.x += (u._netX - u.x) * k;
@@ -18920,10 +19143,19 @@ if (document.readyState === 'loading') {
         if (u._netAngle != null) u.angle = lerpAngle(u.angle, u._netAngle, k);
         if (u._netTurretAngle != null) u.turretAngle = lerpAngle(u.turretAngle, u._netTurretAngle, k);
       }
-      // Forward Client Direct Control input to Host at 20Hz
+      for (const p of G.projectiles) {
+        if (!p.alive) continue;
+        p.x += p.vx * rawDt;
+        p.y += p.vy * rawDt;
+        if (Math.hypot(p.x - p.startX, p.y - p.startY) >= p.maxDist) p.alive = false;
+      }
+      for (const s of G.smokes) s.life -= rawDt;
+      G.smokes = G.smokes.filter(s => s.life > 0);
+
+      // 3. Forward Client Direct Control input at 10Hz with delta-dedup & backpressure
       if (G.dcUnitId) {
-        const dcU = G.units.find(u => u.id === G.dcUnitId && u.alive);
-        if (!dcU) {
+        const dcU = clientUnitMap.get(G.dcUnitId) || G.units.find(u => u.id === G.dcUnitId && u.alive);
+        if (!dcU || !dcU.alive) {
           exitDirectControl();
         } else {
           const _maxR = Math.max(120, ((dcU.weapon && dcU.weapon.rangeM) || 180) * PIXELS_PER_METER);
@@ -18932,22 +19164,32 @@ if (document.readyState === 'loading') {
             window.__wfComputeDCAimRay(dcU, _maxR);
           }
           dcAcc += rawDt;
-          if (dcAcc >= 0.05 && window.WFNet) {
+          dcKeepaliveAcc += rawDt;
+          if (dcAcc >= 0.10 && window.WFNet) {
             dcAcc = 0;
+            const ws = getWs();
+            if (!ws || ws.readyState !== 1 || (ws.bufferedAmount || 0) > 16384) return;
             const jx = (G.touchJoy && G.touchJoy.active) ? G.touchJoy.x : 0;
             const jy = (G.touchJoy && G.touchJoy.active) ? G.touchJoy.y : 0;
-            window.WFNet.sendRelay('dc', {
-              fromId: G.localPlayerId, fromSide: getLocalSide(),
-              unitId: dcU.id,
-              throt: clamp((G.keys['KeyW'] ? 1 : 0) - (G.keys['KeyS'] ? 1 : 0) - jy, -1, 1),
-              steer: clamp((G.keys['KeyD'] ? 1 : 0) - (G.keys['KeyA'] ? 1 : 0) + jx, -1, 1),
-              fwd: (G.keys['KeyW'] ? 1 : 0) - (G.keys['KeyS'] ? 1 : 0) - jy,
-              strafe: (G.keys['KeyD'] ? 1 : 0) - (G.keys['KeyA'] ? 1 : 0) + jx,
-              aimYaw: G.dcAimYaw, wx: G.mouse.wx, wy: G.mouse.wy,
-              fire: Boolean(G.mouse.leftDown || G.touchFire),
-              coax: Boolean(G.touchCoax || G.keys.Space),
-              ads: Boolean(G.dcADS), sprint: Boolean(G.dcSprint), stance: dcU.stance
-            });
+            const throt = Math.round(clamp((G.keys['KeyW'] ? 1 : 0) - (G.keys['KeyS'] ? 1 : 0) - jy, -1, 1) * 10) / 10;
+            const steer = Math.round(clamp((G.keys['KeyD'] ? 1 : 0) - (G.keys['KeyA'] ? 1 : 0) + jx, -1, 1) * 10) / 10;
+            const fwd = Math.round(((G.keys['KeyW'] ? 1 : 0) - (G.keys['KeyS'] ? 1 : 0) - jy) * 10) / 10;
+            const strafe = Math.round(((G.keys['KeyD'] ? 1 : 0) - (G.keys['KeyA'] ? 1 : 0) + jx) * 10) / 10;
+            const aimYaw = Math.round((G.dcAimYaw || 0) * 50) / 50;
+            const wx = Math.round(G.mouse.wx || 0), wy = Math.round(G.mouse.wy || 0);
+            const fire = Boolean(G.mouse.leftDown || G.touchFire);
+            const coax = Boolean(G.touchCoax || G.keys.Space);
+            const ads = Boolean(G.dcADS), sprint = Boolean(G.dcSprint);
+            const sig = `${dcU.id}|${throt}|${steer}|${fwd}|${strafe}|${aimYaw}|${wx}|${wy}|${fire?1:0}|${coax?1:0}|${ads?1:0}|${sprint?1:0}|${dcU.stance}`;
+            if (sig !== lastDcSig || dcKeepaliveAcc >= 0.25) {
+              lastDcSig = sig;
+              dcKeepaliveAcc = 0;
+              window.WFNet.sendRelay('dc', {
+                fromId: G.localPlayerId, fromSide: getLocalSide(),
+                unitId: dcU.id, throt, steer, fwd, strafe, aimYaw, wx, wy,
+                fire, coax, ads, sprint, stance: dcU.stance
+              });
+            }
           }
         }
       }
@@ -18956,7 +19198,7 @@ if (document.readyState === 'loading') {
     function transferSelectedToAlly(targetPlayerId = null) {
       if (!G.mpActive) { addLog('仅在联机合作模式可移交部队', 'info'); return false; }
       const mySide = getLocalSide();
-      const allies = getPlayers().filter(p => p.side === mySide && p.id !== G.localPlayerId);
+      const allies = getPlayers().filter(p => p.side === mySide && p.id !== G.localPlayerId && p.role !== 'spectator');
       if (allies.length === 0) { addLog('当前阵营没有可移交的在线队友', 'warn'); return false; }
       const target = (targetPlayerId ? allies.find(a => a.id === targetPlayerId) : allies[0]) || allies[0];
       const ids = G.units.filter(u => canControlUnit(u) && G.selectedIds.has(u.id)).map(u => u.id);
@@ -18986,13 +19228,22 @@ if (document.readyState === 'loading') {
           if (msg.channel === 'cmd') handleHostCmd(msg);
           else if (msg.channel === 'dc') handleHostDC(msg);
         } else {
-          if (msg.channel === 'snap') applySnapshot(msg.payload);
-          else if (msg.channel === 'event') applyEvent(msg.payload);
+          if (msg.channel === 'snap' && msg.payload) {
+            if (msg.payload.kf) {
+              pendingKeyframe = msg.payload;
+              pendingDeltas.length = 0;
+            } else {
+              if (pendingDeltas.length >= 4) pendingDeltas.shift();
+              pendingDeltas.push(msg.payload);
+            }
+          } else if (msg.channel === 'event' && msg.payload) {
+            if (pendingClientEvents.length < 12) pendingClientEvents.push(msg.payload);
+          }
         }
       });
     }
 
-    return { hostStep, clientStep, sendCommand, broadcastEvent, transferSelectedToAlly, bindRelay };
+    return { hostStep, clientStep, sendCommand, broadcastEvent, transferSelectedToAlly, bindRelay, resetSyncState };
   })();
 
   // Quick Co-op unit handover shortcut (Alt+T)
@@ -19037,7 +19288,7 @@ if (document.readyState === 'loading') {
       if (G.mpMode !== 'coop' && !G.mpIsHost && sess.role !== 'spectator') G.localSide = 'p2';
       G.localPlayerId = sess.localId || null;
       G.mpSession = sess;
-      if (window.WFMPSync) window.WFMPSync.bindRelay();
+      if (window.WFMPSync) { window.WFMPSync.resetSyncState(); window.WFMPSync.bindRelay(); }
       SFX.init();
       const mm = document.getElementById('menu-modal');
       if (mm) mm.classList.remove('show');
@@ -19070,7 +19321,7 @@ if (document.readyState === 'loading') {
       if (typeof buildReinfDock === 'function') buildReinfDock();
       updateVisibility();
       updateHUD();
-      const roleTag = G.mpIsHost ? '房主权威主机' : '客机 20Hz 同步';
+      const roleTag = G.mpIsHost ? '房主权威主机' : '客机 10Hz 增量同步';
       const coopHint = G.mpMode === 'coop' ? ' · Alt+T 可向队友移交选中部队' : '';
       addLog('已接入联机同步 [' + sess.roomCode + '] · ' + roleTag + ' · 阵营 ' + G.localSide.toUpperCase() + coopHint, 'good');
     } catch (e) {
