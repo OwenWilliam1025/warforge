@@ -3395,6 +3395,42 @@ html:not(.wf-strip-art-ready) #page-home #btn-home-donate:hover {
 }
 
 
+
+
+/* === MP Step 2: Spectator HUD, Co-op Transfer & Conn Banner === */
+#mp-conn-banner {
+  display:none; position:fixed; top:54px; left:50%; transform:translateX(-50%);
+  z-index:260; align-items:center; gap:8px; padding:5px 14px;
+  background:rgba(28,22,14,0.94); border:1px solid rgba(226,184,87,0.68);
+  color:#f2df9e; font-size:12px; letter-spacing:0.04em; border-radius:3px;
+  box-shadow:0 4px 16px rgba(0,0,0,0.55); pointer-events:none; white-space:nowrap;
+}
+#mp-conn-banner.show { display:inline-flex; }
+#mp-conn-banner.bad { border-color:rgba(214,92,83,0.78); color:#f5bdb8; background:rgba(36,16,16,0.94); }
+#mp-spec-badge {
+  display:none; align-items:center; gap:6px; padding:2px 8px;
+  border:1px solid rgba(130,178,220,0.55); background:rgba(16,24,32,0.9);
+  font-size:11px; color:#b9d8f5; letter-spacing:0.04em; border-radius:2px; white-space:nowrap;
+}
+body.mp-spectator #mp-spec-badge { display:inline-flex; }
+body.mp-spectator #reinf-panel,
+body.mp-spectator #bottom-bar .order-grid,
+body.mp-spectator #btn-dc,
+body.mp-spectator #btn-mp-transfer,
+body.mp-spectator #mob-action-dock,
+body.mp-spectator #mob-reinf-btn { display:none !important; }
+#btn-mp-transfer { display:none; border-color:rgba(140,201,147,0.55); color:#c5ebd0; }
+#btn-mp-transfer.show { display:inline-flex; }
+/* === MP Step 1: Isolation, AI Fill, Spectator & HUD Badge === */
+#mp-hud-badge { display:none; align-items:center; gap:6px; padding:2px 8px; border:1px solid rgba(190,174,132,0.42); background:rgba(16,20,16,0.88); font-size:11px; color:#e6dcbe; letter-spacing:0.04em; border-radius:2px; white-space:nowrap; }
+#mp-hud-badge.show { display:inline-flex; }
+#mp-hud-badge .mp-dot { width:7px; height:7px; border-radius:50%; background:#68c97a; display:inline-block; }
+#mp-hud-badge .mp-dot.warn { background:#e2b857; }
+#mp-hud-badge .mp-dot.bad { background:#d65c53; }
+#btn-mp-leave-battle { display:none; border-color:rgba(214,92,83,0.55) !important; color:#f0b5ae !important; }
+#page-multiplayer .mp-slot.ai { border-color:rgba(148,176,130,0.42); background:rgba(20,26,20,0.72); }
+#page-multiplayer .mp-slot.offline { border-style:dashed; border-color:rgba(226,184,87,0.6); opacity:0.86; }
+#page-multiplayer .mp-spec-box { padding:7px 10px; border:1px dashed rgba(190,174,132,0.3); background:rgba(12,15,12,0.6); font-size:12px; color:#b8b29f; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; }
 /* === Multiplayer War Room (Window 5) === */
 #page-multiplayer .mp-status-bar { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:10px; padding:8px 12px; border:1px solid rgba(190,174,132,0.28); background:rgba(20,24,20,0.68); font-size:12px; color:#d8d0bc; }
 #page-multiplayer .mp-dot { width:8px; height:8px; border-radius:50%; background:#8a8576; display:inline-block; vertical-align:middle; margin-right:5px; }
@@ -3475,6 +3511,9 @@ html:not(.wf-strip-art-ready) #page-home #btn-home-donate:hover {
 </script>
 <div id="wf-loading-mask" aria-live="polite"><div class="wf-spinner"></div><div id="wf-loading-text">正在加载…</div></div>
 <div id="game-wrap">
+<div id="mp-conn-banner" aria-live="polite"></div>
+<div id="mp-spec-badge">观战模式 · 自由镜头</div>
+
  <button type="button" id="btn-fullscreen" aria-label="切换全屏" title="切换全屏">⛶</button>
  <canvas id="webgl-canvas"></canvas>
  <canvas id="game-canvas"></canvas>
@@ -3524,7 +3563,7 @@ html:not(.wf-strip-art-ready) #page-home #btn-home-donate:hover {
  <button class="btn active" id="btn-radio" title="开关战地无线电语音播报"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5M19.1 4.9c3.9 3.9 3.9 10.2 0 14.1M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><circle cx="12" cy="12" r="2"/></svg></button>
  <button class="btn" id="btn-touch-mode" title="切换手机横屏触控界面与虚拟手操摇杆"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>触控</button>
  <button class="btn" id="btn-help" title="操作与弹道手册 [H]"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></button>
- <button class="btn gold" id="btn-menu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>菜单</button>
+ <span id="mp-hud-badge"><span class="mp-dot" id="mp-hud-dot"></span><span id="mp-hud-text">------ · --ms</span></span><button class="btn gold" id="btn-menu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>菜单</button>
  </div>
  </div>
  <div id="dc-banner">
@@ -3734,7 +3773,8 @@ html:not(.wf-strip-art-ready) #page-home #btn-home-donate:hover {
  </div>
  <div class="insp-head-actions">
  <button class="btn" id="btn-insp-detail" disabled title="查看完整装甲、穿深与武器参数">数据</button>
- <button class="btn gold" id="btn-dc" disabled><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/></svg>手操 [Enter]</button>
+  <button class="btn" id="btn-mp-transfer" title="将选中部队移交给合作队友 [Alt+T]">移交部队</button>
+<button class="btn gold" id="btn-dc" disabled><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/></svg>手操 [Enter]</button>
  </div>
  </div>
  <div class="insp-body">
@@ -3827,6 +3867,7 @@ html:not(.wf-strip-art-ready) #page-home #btn-home-donate:hover {
  </div>
  <nav class="tw-menu-list" aria-label="主菜单">
  <button type="button" class="tw-menu-btn primary-resume" id="btn-close-menu" style="display:none;"><span class="wf-btn-main"><svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg><span>继续当前战斗</span></span><span class="wf-btn-stamp">ACTIVE</span></button>
+ <button type="button" class="tw-menu-btn" id="btn-mp-leave-battle" style="display:none;"><span class="wf-btn-main"><svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>退出联机房间</span></span><span class="wf-btn-stamp">LEAVE</span></button>
  <button type="button" class="tw-menu-btn" data-nav-page="page-tutorial"><span class="wf-btn-main"><svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg><span>新手教学</span></span><span class="wf-btn-stamp">TRAINING</span></button>
  <button type="button" class="tw-menu-btn" data-nav-page="page-campaign"><span class="wf-btn-main"><svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l6-6M14 4l6 6-10 10H4v-6L14 4z"/></svg><span>单人战役</span></span><span class="wf-btn-stamp">CLASSIFIED</span></button>
  <button type="button" class="tw-menu-btn" data-nav-page="page-map-editor"><span class="wf-btn-main"><svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg><span>自设战场</span></span><span class="wf-btn-stamp">FIELD OPS</span></button>
@@ -3867,17 +3908,17 @@ html:not(.wf-strip-art-ready) #page-home #btn-home-donate:hover {
  <div class="mp-field"><span>模式</span>
  <select id="mp-create-mode">
  <option value="1v1">1v1 对抗</option>
- <option value="coop">合作打 AI（最多4人）</option>
- <option value="2v2">2v2 阵地战</option>
+ <option value="coop">2 人合作打 AI</option>
  </select>
  </div>
  <div class="mp-field"><span>地图</span>
  <select id="mp-create-map">
- <option value="prokhorovka">普罗霍罗夫卡草原</option>
- <option value="villers">维莱博卡日城镇</option>
- <option value="kursk">库尔斯克高地</option>
- <option value="normandy">诺曼底树篱</option>
+ <option value="kursk">库尔斯克大草原</option>
+ <option value="stalingrad">斯大林格勒废墟</option>
+ <option value="normandy">诺曼底树篱战</option>
+ <option value="el_alamein">阿拉曼沙漠高地</option>
  <option value="ardennes">阿登森林雪原</option>
+ <option value="twin_bridges">双桥争夺战</option>
  </select>
  </div>
  <div class="mp-field"><span>房名</span><input type="text" id="mp-create-name" maxlength="24" placeholder="例如：东线坦克突击局"></div>
@@ -3890,8 +3931,8 @@ html:not(.wf-strip-art-ready) #page-home #btn-home-donate:hover {
  <input type="text" id="mp-join-code" maxlength="6" placeholder="输入 6 位房间码" style="text-transform:uppercase;letter-spacing:0.15em;">
  <button type="button" class="btn primary" id="mp-btn-join-code">加入</button>
  </div>
- <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;">
- <span style="font-size:12px;color:#b8b19c;">公开房间列表</span>
+ <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;gap:8px;flex-wrap:wrap;">
+ <label style="font-size:11px;color:#b8b19c;display:flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" id="mp-filter-joinable"> 只看可加入</label>
  <button type="button" class="btn" id="mp-btn-refresh" style="padding:3px 8px;font-size:11px;">刷新列表</button>
  </div>
  <div class="mp-room-list" id="mp-room-list">
@@ -3912,6 +3953,10 @@ html:not(.wf-strip-art-ready) #page-home #btn-home-donate:hover {
  <button type="button" class="btn" id="mp-btn-leave">退出房间</button>
  </div>
  <div class="mp-slot-list" id="mp-slot-list" style="margin-top:6px;"></div>
+ <div class="mp-spec-box" style="margin-top:6px;">
+ <span id="mp-spec-list">观战席：暂无</span>
+ <button type="button" class="btn" id="mp-btn-toggle-spec" style="padding:3px 10px;font-size:11px;">切入观战</button>
+ </div>
  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:6px;">
  <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
  <span style="font-size:12px;color:#c8c2af;">己方国家:</span>
@@ -4841,7 +4886,7 @@ class AudioManager {
  const barIdx = Math.floor(localStep / 8); // 0..7 bars per movement
  const beatInBar = localStep % 8; // 0..7 eighth-notes per bar
  const mov = MOVEMENTS[movIdx];
- const _bgmMenuOpen = document.getElementById('menu-modal')?.classList.contains('show');
+ const _bgmMenuOpen = (typeof G === 'undefined' || G.sessionType !== 'multiplayer') && document.getElementById('menu-modal')?.classList.contains('show');
  const inBattle = (typeof G !== 'undefined' && G && G.running && !G.paused && !_bgmMenuOpen) ? 1.0 : 0.62;
  const heat = clamp(this.combatHeat * inBattle + (movIdx === 3 ? 0.22 : (movIdx === 1 ? 0.14 : 0)), 0, 1);
  const isBuildUp = mov.suspense && barIdx >= 6; // Dramatic 2-bar crescendo before Grand Finale!
@@ -4965,7 +5010,8 @@ class AudioManager {
  if (this.sfxMuted || !this.ctx || this.ctx.state !== 'running') return false;
  if (k !== 'clk') {
   const _mmSfx = document.getElementById('menu-modal');
-  if ((typeof G !== 'undefined' && G && G.paused) || (_mmSfx && _mmSfx.classList.contains('show'))) return false;
+  const _isMP = (typeof G !== 'undefined' && G && G.sessionType === 'multiplayer');
+  if ((typeof G !== 'undefined' && G && G.paused) || (!_isMP && _mmSfx && _mmSfx.classList.contains('show'))) return false;
  }
  const now = this.ctx.currentTime;
  if (now - (this.lastT[k] || 0) < minGap) return false;
@@ -5066,7 +5112,8 @@ const Radio = {
  playSquelch() {
  if (!this.enabled || SFX.sfxMuted) return;
  const _mmRad = document.getElementById('menu-modal');
- if ((typeof G !== 'undefined' && G && G.paused) || (_mmRad && _mmRad.classList.contains('show'))) return;
+ const _isMPRad = (typeof G !== 'undefined' && G && G.sessionType === 'multiplayer');
+ if ((typeof G !== 'undefined' && G && G.paused) || (!_isMPRad && _mmRad && _mmRad.classList.contains('show'))) return;
  try {
  SFX.init();
  const ctx = SFX.ctx; if (!ctx) return;
@@ -7373,8 +7420,24 @@ const G = {
  mouse: { sx: 0, sy: 0, wx: 1100, wy: 1300, leftDown: false, rightDown: false, midDown: false, midLastS: null, dragStartS: null, rightDragW: null, rightCanceledOrder: false, miniDrag: false },
  keys: {}, aiTimer: 0,
  stats: { kills: 0, losses: 0, shotsFired: 0, pens: 0, ricos: 0 },
- gameOver: false, time: 0
+ gameOver: false, time: 0,
+ mpActive: false, mpIsHost: true, mpMode: null, localSide: 'p1', localPlayerId: null, mpSession: null
 };
+function getLocalSide() { return (G.mpActive && G.localSide) ? G.localSide : 'p1'; }
+function getLocalFaction() { return getLocalSide() === 'p2' ? G.p2Faction : G.p1Faction; }
+function canControlUnit(u) {
+ if (!u || !u.alive || u.abandoned) return false;
+ if (G.mpActive && G.mpSession && G.mpSession.role === 'spectator') return false;
+ if (u.side !== getLocalSide()) return false;
+ if (G.mpActive && G.mpMode === 'coop' && u.ownerId && G.localPlayerId && u.ownerId !== G.localPlayerId) return false;
+ return true;
+}
+function isSpottedByLocal(u) {
+ if (!u) return false;
+ if (G.mpActive && G.mpSession && G.mpSession.role === 'spectator') return true;
+ if (G.fullVision || u.side === getLocalSide() || u.abandoned) return true;
+ return getLocalSide() === 'p2' ? !!u.spottedByP2 : !!u.spottedByP1;
+}
 const SHELL_CN = {
  AP: { short: '穿甲', btn: '1:穿甲', mob: '穿甲', tip: '穿甲弹（反坦克）：专打轻中重型坦克装甲，穿深随距离衰减' },
  APCR: { short: '硬芯', btn: '2:硬芯', mob: '硬芯', tip: '硬芯穿甲弹（破重甲）：高初速高穿深，专克近中距离重型坦克正面装甲' },
@@ -7389,6 +7452,7 @@ class Unit {
  this.id = nextUnitId++;
  this.typeId = typeId; this.spec = spec;
  this.side = side; // 'p1' (player) or 'p2' (AI)
+ this.ownerId = null;
  this.faction = spec.faction;
  this.x = x; this.y = y; this.angle = angle; this.turretAngle = angle;
  this.speedCur = 0; this.hp = spec.hp; this.maxHp = spec.hp;
@@ -8198,7 +8262,10 @@ function fireMainWeapon(u, targetX, targetY) {
  shell, isAPCR: u.activeShell === 'APCR', isMG: false, isDC: (u.id === G.dcUnitId), indirect: !!u.weapon.indirect, rocket: !!u.weapon.rocket, alive: true
  });
  u.bloom = Math.min(4.0, u.bloom + (u.spec.kind === 'infantry' ? 0.45 : (u.weapon.magSize ? 0.35 : 1.5)));
- if (u.side === 'p1') G.stats.shotsFired++;
+ if (u.side === getLocalSide()) G.stats.shotsFired++;
+ if (G.mpActive && G.mpIsHost && window.WFMPSync) {
+  window.WFMPSync.broadcastEvent({ ev: 'fire', x: mx, y: my, cal: u.weapon.caliber, ind: !!u.weapon.indirect, rkt: !!u.weapon.rocket, uid: u.id });
+ }
  if (u.weapon.rocket) {
  spawnParticles(mx, my, 12, '#ffae42', 20, 95, 3, 8, 0.5);
  spawnParticles(mx, my, 10, 'rgba(210,210,200,0.65)', 10, 55, 6, 13, 1.0);
@@ -8692,6 +8759,9 @@ function handleProjectileImpact(p, hitUnit) {
 }
 function killUnit(u, killerSide, reason) {
  if (!u.alive) return;
+ if (G.mpActive && G.mpIsHost && window.WFMPSync) {
+  window.WFMPSync.broadcastEvent({ ev: 'kill', uid: u.id, x: u.x, y: u.y, side: u.side, name: u.spec.short, reason: reason || '被摧毁' });
+ }
  u.alive = false; u.hp = 0; u.abandoned = false; u.deathTime = G.time || 0; u.moveTarget = null; u.path = []; u.waypointQueue = []; u.attackMove = false; u.speedCur = 0; G.selectedIds.delete(u.id);
  if (G.dcUnitId === u.id) exitDirectControl();
  if (u.towingId) { const g = G.units.find(x =>x.id === u.towingId); if (g) { g.towedById = null; g.deployState = 'limbered'; } u.towingId = null; }
@@ -9081,6 +9151,52 @@ function updateUnit(u, dt) {
  }
  }
  const isDC = (u.id === G.dcUnitId);
+ // Host-side remote Direct Control execution for multiplayer guest players
+ if (!isDC && G.mpActive && G.mpIsHost && u._remoteDC && (performance.now() - u._remoteDC.ts < 850)) {
+  const rdc = u._remoteDC;
+  const turnRad = ((u.spec.turnRate * Math.PI) / 180) * dt * (u.mods.tracks < 50 ? 0.45 : 1);
+  const turrRad = ((u.spec.turretRate * Math.PI) / 180) * dt * (u.mods.turret <= 15 ? 0 : (u.mods.turret < 60 ? 0.4 : 1));
+  if (u.spec.kind === 'infantry') {
+   if (rdc.stance) u.stance = rdc.stance;
+   const len = Math.hypot(rdc.fwd || 0, rdc.strafe || 0);
+   if (len > 0.08) {
+    const fx = Math.cos(rdc.aimYaw || 0), fy = Math.sin(rdc.aimYaw || 0);
+    const rx = -fy, ry = fx;
+    const vx = (fx * (rdc.fwd || 0) + rx * (rdc.strafe || 0)) / len;
+    const vy = (fy * (rdc.fwd || 0) + ry * (rdc.strafe || 0)) / len;
+    const mobInf = getTerrainMobility(u, vx, vy);
+    const stanceMul = u.stance === 'prone' ? 0.35 : (u.stance === 'crouch' ? 0.65 : 1);
+    const sp = u.spec.speed * Math.min(1, len) * stanceMul * (rdc.ads ? 0.65 : 1) * (rdc.sprint ? 1.38 : 1) * mobInf.speedMult * (u.suppression > 50 ? 0.45 : 1);
+    moveUnitWithCollision(u, vx * sp * dt, vy * sp * dt); u.speedCur = sp;
+   } else u.speedCur = 0;
+   u.angle = rdc.aimYaw || u.angle; u.turretAngle = u.angle;
+  } else {
+   if (!u.isImmobilized()) {
+    const throt = clamp(rdc.throt || 0, -1, 1);
+    const steer = clamp(rdc.steer || 0, -1, 1);
+    const isRev = (throt < -0.12) || (Math.abs(throt) <= 0.12 && u.speedCur < -4);
+    const mobVeh = getTerrainMobility(u, Math.cos(u.angle) * (isRev ? -1 : 1), Math.sin(u.angle) * (isRev ? -1 : 1));
+    const effSteer = isRev ? -steer : steer;
+    if (Math.abs(effSteer) > 0.12) u.angle = normAngle(u.angle + effSteer * turnRad * mobVeh.turnMult);
+    const maxFwd = u.spec.speed * (u.mods.engine < 55 ? 0.55 : 1) * mobVeh.speedMult;
+    const maxRev = -u.spec.revSpeed * (u.mods.engine < 55 ? 0.55 : 1) * Math.min(1.05, mobVeh.speedMult);
+    const tgtSp = throt > 0.12 ? maxFwd * throt : (throt < -0.12 ? maxRev * (-throt) : 0);
+    u.speedCur += clamp(tgtSp - u.speedCur, -65 * dt, 55 * dt);
+    if (Math.abs(u.speedCur) > 0.5) moveUnitWithCollision(u, Math.cos(u.angle) * u.speedCur * dt, Math.sin(u.angle) * u.speedCur * dt);
+   } else u.speedCur = 0;
+   const aimA = typeof rdc.aimYaw === 'number' ? rdc.aimYaw : u.turretAngle;
+   if (u.spec.casemate || u.spec.kind === 'atgun') {
+    const arcHalf = ((u.spec.gunArc != null ? u.spec.gunArc : 14) * Math.PI) / 180;
+    const diff = normAngle(aimA - u.angle);
+    if (Math.abs(diff) <= arcHalf) u.turretAngle = lerpAngle(u.turretAngle, aimA, turrRad);
+    else { if (!u.isImmobilized()) u.angle = lerpAngle(u.angle, aimA, turnRad * 0.85); u.turretAngle = normAngle(u.angle + clamp(normAngle(aimA - u.angle), -arcHalf, arcHalf)); }
+   } else u.turretAngle = lerpAngle(u.turretAngle, aimA, turrRad);
+  }
+  if (rdc.fire && typeof rdc.wx === 'number' && typeof rdc.wy === 'number') fireMainWeapon(u, rdc.wx, rdc.wy);
+  if (rdc.coax && u.spec.hasMG) fireCoaxMG(u);
+  leaveTrackMarks(u, dt);
+  return;
+ }
  if (isDC) {
  const turnRad = ((u.spec.turnRate * Math.PI) / 180) * dt * (u.mods.tracks < 50 ? 0.45 : 1);
  const turrRad = ((u.spec.turretRate * Math.PI) / 180) * dt * (u.mods.turret <= 15 ? 0 : (u.mods.turret < 60 ? 0.4 : 1));
@@ -9949,16 +10065,30 @@ function runSideAI(side, dt) {
 }
 function updateAI(dt) {
  if (G.isTutorial) return;
+ if (G.mpActive) {
+  if (!G.mpIsHost) return;
+  const players = (G.mpSession && G.mpSession.room && G.mpSession.room.players) || [];
+  const p2HasHuman = G.mpMode !== 'coop' && players.some(p => p.side === 'p2');
+  if (!p2HasHuman) runSideAI('p2', dt);
+  return;
+ }
  runSideAI('p2', dt);
  if (G.p1AutoAI) runSideAI('p1', dt);
 }
-function executeCallin(kind, wx, wy) {
+function executeCallin(kind, wx, wy, sideOverride = null) {
  const cfg = { recon: { cost: 60, cd: 38 }, smoke: { cost: 80, cd: 32 }, arty: { cost: 180, cd: 55 } }[kind];
  if (!cfg) return;
- if (G.mp.p1 < cfg.cost || G.callinCD[kind] >0) {
+ if (!sideOverride && G.mpActive && !G.mpIsHost && window.WFMPSync) {
+  window.WFMPSync.sendCommand({ cmd: 'callin', kind, wx, wy });
+  spawnFloatText(wx, wy - 16, '已发送支援请求...', '#ffd166', 11);
+  return;
+ }
+ const side = sideOverride || getLocalSide();
+ if ((G.mp[side] || 0) < cfg.cost || (!sideOverride && G.callinCD[kind] > 0)) {
  spawnFloatText(wx, wy - 16, '军费不足或支援冷却中', '#ff7670', 11); return;
  }
- G.mp.p1 -= cfg.cost; G.callinCD[kind] = cfg.cd;
+ G.mp[side] -= cfg.cost;
+ if (!sideOverride) G.callinCD[kind] = cfg.cd;
  if (kind === 'recon') {
  G.reconPlanes.push({ x: -120, y: clamp(wy, 220, WORLD_H - 220), vx: 340, vy: 0, life: 18 });
  spawnFloatText(wx, wy - 20, ' 侦察机已起飞!', '#7ef085', 13);
@@ -10141,6 +10271,11 @@ function spawnImpactVFX(p, surface = 'ground') {
 function updateProjectiles(dt) {
  for (const p of G.projectiles) {
  if (!p.alive) continue;
+ if (p._isRemoteVfx) {
+  p.x += p.vx * dt; p.y += p.vy * dt;
+  if (Math.hypot(p.x - p.startX, p.y - p.startY) >= p.maxDist) p.alive = false;
+  continue;
+ }
  const prevX = p.x, prevY = p.y;
  const nextX = prevX + p.vx * dt, nextY = prevY + p.vy * dt;
  const _turbo = !!(G.settings && G.settings.renderTier === '3d_fast');
@@ -13018,6 +13153,32 @@ function screenToWorld(sx, sy) {
  }
  return { x: (sx - canvas.clientWidth / 2) / G.cam.zoom + G.cam.x, y: (sy - canvas.clientHeight / 2) / G.cam.zoom + G.cam.y };
 }
+// [W4-MP] Multiplayer affiliation visual metadata helper (read-only for rendering)
+function getMPUnitVisualMeta(u) {
+ if (!u || u.abandoned) {
+  return { kind: 'abandoned', bar: '#e8e2c5', text: '#e8e2c5', mini: '#e8e2c5', tag: '[白车]' };
+ }
+ const sess = (G && G.sessionType === 'multiplayer' && G.mpSession) ? G.mpSession : null;
+ if (!sess) {
+  return u.side === 'p1'
+   ? { kind: 'self', bar: '#5ed968', text: '#eaf7e8', mini: '#7be36b', tag: '' }
+   : { kind: 'enemy', bar: '#ef6059', text: '#ffd2cf', mini: '#ff5e57', tag: '' };
+ }
+ if (sess.role === 'spectator') {
+  return u.side === 'p1'
+   ? { kind: 'p1', bar: '#5ed968', text: '#eaf7e8', mini: '#7be36b', tag: '' }
+   : { kind: 'p2', bar: '#ef6059', text: '#ffd2cf', mini: '#ff5e57', tag: '' };
+ }
+ const localSide = sess.localSide || 'p1';
+ const localId = sess.localId || null;
+ if (u.side !== localSide) {
+  return { kind: 'enemy', bar: '#ef6059', text: '#ffd2cf', mini: '#ff5e57', tag: '' };
+ }
+ if (u.ownerId && localId && u.ownerId !== localId) {
+  return { kind: 'ally', bar: '#4da8da', text: '#d6effc', mini: '#5ec0f2', tag: '[友]' };
+ }
+ return { kind: 'self', bar: '#5ed968', text: '#eaf7e8', mini: '#7be36b', tag: '' };
+}
 function render3DOverlay(cw, ch) {
  render3DOverlay._labels = [];
  // Helper to draw a projected 3D ground circle/ring
@@ -13089,8 +13250,14 @@ function render3DOverlay(cw, ch) {
  // 4. Units: Selection rings, Waypoints, Fire Arcs, Supply Auras, LOS rings, HP/Reload/Suppression
  for (const u of G.units) {
  if (!u.alive || u.wreck || u.inVehicleId != null || u.garrisonBldId != null) continue;
- if (u.side === 'p2' && !u.spottedByP1) continue;
- if (u.side !== 'p1' && u.side !== 'p2' && !u.abandoned) continue;
+ {
+  const _mp = (G.sessionType === 'multiplayer' && G.mpSession) ? G.mpSession : null;
+  const _isSpec = !!(_mp && _mp.role === 'spectator');
+  const _localSide = _mp ? (_mp.localSide || 'p1') : 'p1';
+  const _spotted = _localSide === 'p1' ? !!u.spottedByP1 : (u.spottedByLocal != null ? !!u.spottedByLocal : true);
+  if (!_isSpec && u.side !== _localSide && !u.abandoned && !_spotted) continue;
+  if (u.side !== 'p1' && u.side !== 'p2' && !u.abandoned) continue;
+ }
  const isSel = G.selectedIds.has(u.id) || G.dcUnitId === u.id;
  // Towing link line
  if (u.towingId) {
@@ -13219,7 +13386,8 @@ function render3DOverlay(cw, ch) {
  continue;
  }
  const bw = 40;
- const col = u.side === 'p1' ? '#5ed968' : '#ef6059';
+ const _vm = getMPUnitVisualMeta(u);
+ const col = _vm.bar;
  ctx.fillStyle = 'rgba(12,16,12,0.78)';
  ctx.fillRect(p.x - bw / 2, p.y - 13, bw, 5);
  ctx.fillStyle = col;
@@ -13251,9 +13419,10 @@ function render3DOverlay(cw, ch) {
  render3DOverlay._labels.push({ x: p.x, y: ly });
  const extra = (u.passengerIds && u.passengerIds.length >0) ? ` [载${u.passengerIds.length}]` : (u.repairing ? ' [修]' : '');
  ctx.font = 'bold 10px "", "Huiwen-mincho", STFangsong, serif'; ctx.textAlign = 'center';
- ctx.fillStyle = '#090c09'; ctx.fillText(u.spec.short + extra, p.x + 1, ly + 1);
- ctx.fillStyle = u.side === 'p1' ? '#eaf7e8' : '#ffd2cf';
- ctx.fillText(u.spec.short + extra, p.x, ly);
+ const _tag = _vm.tag ? (' ' + _vm.tag) : '';
+ ctx.fillStyle = '#090c09'; ctx.fillText(u.spec.short + _tag + extra, p.x + 1, ly + 1);
+ ctx.fillStyle = _vm.text;
+ ctx.fillText(u.spec.short + _tag + extra, p.x, ly);
  }
  }
  }
@@ -13497,7 +13666,7 @@ function render3DOverlay(cw, ch) {
  if (G.map && G.map.buildings) {
  for (const b of G.map.buildings) {
  if (b.hp <= 0 || !b.garrisonIds || b.garrisonIds.length === 0) continue;
- const p1In = b.garrisonIds.filter(id =>{ const u = G.units.find(x =>x.id === id && x.alive && x.side === 'p1'); return !!u; });
+ const p1In = b.garrisonIds.filter(id =>{ const u = G.units.find(x =>x.id === id && canControlUnit(x)); return !!u; });
  const p2In = b.garrisonIds.filter(id =>{ const u = G.units.find(x =>x.id === id && x.alive && x.side === 'p2' && x.spottedByP1); return !!u; });
  if (p1In.length === 0 && p2In.length === 0) continue;
  const anySel = p1In.some(id =>G.selectedIds.has(id));
@@ -14297,8 +14466,12 @@ function renderMinimap(force) {
  mctx.fillRect(m.x * sx - 1.5, m.y * sy - 1.5, 3, 3);
  }
  for (const u of G.units) {
- if (!u.alive || u.wreck || u.inVehicleId != null || (u.side !== 'p1' && !u.abandoned && !u.spottedByP1)) continue;
- mctx.fillStyle = u.abandoned ? '#e8e2c5' : (u.side === 'p1' ? '#7be36b' : '#ff5e57');
+ const _mmMP = (G.sessionType === 'multiplayer' && G.mpSession) ? G.mpSession : null;
+ const _mmSpec = !!(_mmMP && _mmMP.role === 'spectator');
+ const _mmSide = _mmMP ? (_mmMP.localSide || 'p1') : 'p1';
+ const _mmSpot = _mmSide === 'p1' ? !!u.spottedByP1 : (u.spottedByLocal != null ? !!u.spottedByLocal : true);
+ if (!u.alive || u.wreck || u.inVehicleId != null || (!_mmSpec && u.side !== _mmSide && !u.abandoned && !_mmSpot)) continue;
+ mctx.fillStyle = getMPUnitVisualMeta(u).mini;
  const sz = u.spec.kind === 'infantry' ? 2 : 3.2;
  mctx.fillRect(u.x * sx - sz / 2, u.y * sy - sz / 2, sz, sz);
  }
@@ -14329,26 +14502,27 @@ function updateHUD() {
  }
  document.getElementById('phase-tag').textContent = G.sandboxUnlock ? '沙盒全解' : `阶段 ${G.phase}/4`;
  document.getElementById('clock-val').textContent = fmtClock(G.time);
- document.getElementById('mp-val').textContent = Math.floor(G.mp.p1);
- document.getElementById('mp-rate').textContent = `(+${G.mpRate.p1}/s)`;
+ const _locS = getLocalSide();
+ document.getElementById('mp-val').textContent = Math.floor(G.mp[_locS] || 0);
+ document.getElementById('mp-rate').textContent = `(+${G.mpRate[_locS] || 0}/s)`;
  // Update Commander Call-in Buttons
  const ciMap = { recon: { id: 'ci-recon', cdId: 'ci-recon-cd', cost: 60 }, smoke: { id: 'ci-smoke', cdId: 'ci-smoke-cd', cost: 80 }, arty: { id: 'ci-arty', cdId: 'ci-arty-cd', cost: 180 } };
  for (const [k, c] of Object.entries(ciMap)) {
  const b = document.getElementById(c.id), lbl = document.getElementById(c.cdId);
  if (b && lbl) {
  const cd = Math.ceil(G.callinCD[k] || 0);
- b.disabled = !G.running || cd >0 || G.mp.p1 < c.cost;
+ b.disabled = !G.running || cd >0 || (G.mp[_locS] || 0) < c.cost;
  b.classList.toggle('active', G.orderMode === 'callin_' + k);
  lbl.textContent = cd >0 ? `${cd}s` : `${c.cost} MP`;
  }
  }
- const fCount = G.units.filter(u =>u.alive && u.side === 'p1').length;
+ const fCount = G.units.filter(u =>u.alive && u.side === _locS).length;
  const eCount = G.units.filter(u =>u.alive && u.side === 'p2' && u.spottedByP1).length;
  document.getElementById('unit-count-label').textContent = `己方: ${fCount} | 视野敌军: ${eCount}`;
  updateSquadBarUI();
  document.querySelectorAll('.reinf-card').forEach(btn =>{
  const locked = Number(btn.dataset.phase) >G.phase && !G.sandboxUnlock;
- btn.disabled = locked || G.mp.p1 < Number(btn.dataset.cost);
+ btn.disabled = locked || (G.mp[_locS] || 0) < Number(btn.dataset.cost);
  });
  const selUnits = G.units.filter(u =>u.alive && G.selectedIds.has(u.id));
  const primary = G.dcUnitId ? G.units.find(u =>u.id === G.dcUnitId && u.alive) : selUnits[0];
@@ -14469,7 +14643,8 @@ function updateHUD() {
  ['ord-attack','ord-reverse','ord-stop','ord-repair','ord-grenade','ord-stance','ord-holdfire','ord-hatch','ord-tow','ord-deploy','ord-trench','ord-atmine','ord-apmine','ord-smoke','ord-molotov','ord-board','ord-firearc','ord-loot','ord-bail'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = el.disabled ? 'none' : ''; });
 }
 function buildReinfDock() {
- const f = FACTIONS[G.p1Faction];
+ const _locF = getLocalFaction();
+ const f = FACTIONS[_locF] || FACTIONS[G.p1Faction];
  const tag = document.getElementById('faction-tag');
  tag.textContent = f.short + ' ' + f.name; tag.style.color = f.color;
  const grid = document.getElementById('reinf-grid'); grid.innerHTML = '';
@@ -14481,7 +14656,7 @@ function buildReinfDock() {
  grid.innerHTML = '<div style="grid-column:1/-1;padding:12px;text-align:center;color:#ffd166;font-size:12px;line-height:1.6;"><b>微操精英小战场模式</b><br><span style="color:#a8b5a0;">本局无额外增援，仅凭初始 4 支精英单位决胜！善用进驻建筑、拉烟、燃烧瓶、伏击射界[Y]与 Shift 路径绕后全歼敌军或夺取核心点。</span></div>';
  return;
  }
- const list = (ROSTER_MAP[G.p1Faction] && ROSTER_MAP[G.p1Faction][G.activeCat]) || [];
+ const list = (ROSTER_MAP[_locF] && ROSTER_MAP[_locF][G.activeCat]) || [];
  for (const id of list) {
  const spec = UNIT_TYPES[id], w = WEAPONS[spec.weapon];
  const locked = !G.sandboxUnlock && spec.phase >G.phase;
@@ -14502,12 +14677,23 @@ function buildReinfDock() {
  }
  btn.addEventListener('click', () =>{
  SFX.init(); SFX.playClick();
- if ((!G.sandboxUnlock && spec.phase >G.phase) || G.mp.p1 < spec.cost) return;
- G.mp.p1 -= spec.cost;
+ const locSide = getLocalSide();
+ if ((!G.sandboxUnlock && spec.phase > G.phase) || (G.mp[locSide] || 0) < spec.cost) return;
  const sy = clamp(G.cam.y + (Math.random() - 0.5) * 280, 260, WORLD_H - 260);
- const spawned = spawnUnit(id, 'p1', 180, sy, 0);
+ if (G.mpActive && !G.mpIsHost && window.WFMPSync) {
+  window.WFMPSync.sendCommand({ cmd: 'buy', unitId: id, sy });
+  addLog(`已请求增援: ${spec.name}`, 'info');
+  return;
+ }
+ G.mp[locSide] -= spec.cost;
+ const sx = locSide === 'p2' ? (WORLD_W - 180) : 180;
+ const tx = locSide === 'p2' ? (WORLD_W - 460) : 460;
+ const spawned = spawnUnit(id, locSide, sx, sy, locSide === 'p2' ? Math.PI : 0);
  G.selectedIds.clear();
- spawned.forEach(u =>{ G.selectedIds.add(u.id); u.moveTarget = { x: 460, y: sy }; u.attackMove = !spec.isSupply; });
+ spawned.forEach(u =>{
+  if (G.mpActive && G.localPlayerId) u.ownerId = G.localPlayerId;
+  G.selectedIds.add(u.id); u.moveTarget = { x: tx, y: sy }; u.attackMove = !spec.isSupply;
+ });
  addLog(`增援抵达: ${spec.name}`, 'good');
  });
  grid.appendChild(btn);
@@ -14521,7 +14707,7 @@ document.querySelectorAll('#reinf-tabs .reinf-tab').forEach(tab =>{
  });
 });
 function enterDirectControl(u) {
- if (!u || !u.alive || u.side !== 'p1') return;
+ if (!canControlUnit(u)) return;
  G.dcUnitId = u.id; G.selectedIds.clear(); G.selectedIds.add(u.id); G.orderMode = null;
  // Lock Direct Control strictly to 3rd-Person Perspective (only 1 mode)
  G.dcCamMode = 'chase'; G.dcFreeCam = false; G.dcSight = false; const bs = document.getElementById('btn-dc-sight'); if (bs) bs.classList.remove('active');
@@ -14635,7 +14821,7 @@ function updateDCCamBtn() {
  G.dcFreeCam = false;
 }
 function cycleDCUnit() {
- const mine = G.units.filter(u =>u.alive && u.side === 'p1');
+ const mine = G.units.filter(u =>canControlUnit(u));
  if (mine.length === 0) return;
  const idx = mine.findIndex(u =>u.id === G.dcUnitId);
  enterDirectControl(mine[(idx + 1) % mine.length]);
@@ -14678,7 +14864,7 @@ canvas.addEventListener('dblclick', e =>{
  const rect = canvas.getBoundingClientRect();
  const w = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
  for (const u of G.units) {
- if (u.alive && u.side === 'p1' && dist(w.x, w.y, u.x, u.y) < u.radius + 16) { enterDirectControl(u); break; }
+ if (canControlUnit(u) && dist(w.x, w.y, u.x, u.y) < u.radius + 16) { enterDirectControl(u); break; }
  }
 });
 const _canvasPointers = new Map();
@@ -14897,7 +15083,7 @@ const _handleCanvasPointerUp = e =>{
   if (Math.hypot(x2 - x1, y2 - y1) >= 12) {
    G.selectedIds.clear();
    for (const u of G.units) {
-    if (!u.alive || u.side !== 'p1' || u.inVehicleId != null || u.garrisonBldId != null) continue;
+    if (!canControlUnit(u) || u.inVehicleId != null || u.garrisonBldId != null) continue;
     let ps = null;
     if (G.is3D && ENGINE3D.isReady()) ps = ENGINE3D.worldToScreen3D(u.x, u.y, u.spec.kind === 'infantry' ? 10 : 14);
     else ps = { x: (u.x - G.cam.x) * G.cam.zoom + canvas.clientWidth / 2, y: (u.y - G.cam.y) * G.cam.zoom + canvas.clientHeight / 2 };
@@ -14963,7 +15149,7 @@ const _handleCanvasPointerUp = e =>{
  }
  let hitFriendly = null;
  for (const u of G.units) {
- if (u.alive && u.side === 'p1' && dist(w.x, w.y, u.x, u.y) < u.radius + 26) { hitFriendly = u; break; }
+ if (canControlUnit(u) && dist(w.x, w.y, u.x, u.y) < u.radius + 26) { hitFriendly = u; break; }
  }
  const selInfsT = G.units.filter(u => u.alive && G.selectedIds.has(u.id) && u.spec.kind === 'infantry');
  if (hitFriendly) {
@@ -15061,7 +15247,7 @@ const _handleCanvasPointerUp = e =>{
  let clicked = null, bestD = 32;
  if (G.is3D && ENGINE3D.isReady()) {
  for (const u of G.units) {
- if (!u.alive || u.side !== 'p1' || u.inVehicleId != null || u.garrisonBldId != null) continue;
+ if (!canControlUnit(u) || u.inVehicleId != null || u.garrisonBldId != null) continue;
  const ps = ENGINE3D.worldToScreen3D(u.x, u.y, u.spec.kind === 'infantry' ? 10 : 14);
  if (!ps) continue;
  const sd = Math.hypot(ps.x - sx, ps.y - sy);
@@ -15070,7 +15256,7 @@ const _handleCanvasPointerUp = e =>{
  }
  if (!clicked) {
  bestD = 30;
- for (const u of G.units) if (u.alive && u.side === 'p1') { const d = dist(w.x, w.y, u.x, u.y); if (d < u.radius + 14 && d < bestD) { bestD = d; clicked = u; } }
+ for (const u of G.units) if (canControlUnit(u)) { const d = dist(w.x, w.y, u.x, u.y); if (d < u.radius + 14 && d < bestD) { bestD = d; clicked = u; } }
  }
  if (clicked && clicked.garrisonBldId == null) {
  G.selectedIds.add(clicked.id);
@@ -15100,7 +15286,7 @@ const _handleCanvasPointerUp = e =>{
  } else {
  const w1 = screenToWorld(Math.min(sx, G.mouse.dragStartS.x), Math.min(sy, G.mouse.dragStartS.y));
  const w2 = screenToWorld(Math.max(sx, G.mouse.dragStartS.x), Math.max(sy, G.mouse.dragStartS.y));
- for (const u of G.units) if (u.alive && u.side === 'p1' && u.x >= w1.x && u.x <= w2.x && u.y >= w1.y && u.y <= w2.y) G.selectedIds.add(u.id);
+ for (const u of G.units) if (canControlUnit(u) && u.x >= w1.x && u.x <= w2.x && u.y >= w1.y && u.y <= w2.y) G.selectedIds.add(u.id);
  }
  }
  G.mouse.dragStartS = null;
@@ -15198,8 +15384,19 @@ function spawnClickRipple(wx, wy, color = '#6eeb7d') {
  G.clickRipples.push({ x: wx, y: wy, color, life: 0.55, maxLife: 0.55 });
  if (G.clickRipples.length >24) G.clickRipples.shift();
 }
-function issueMoveOrder(wx, wy, faceAngle, reverse, attackMove, queue = false) {
- const units = G.units.filter(u =>u.alive && G.selectedIds.has(u.id));
+function issueMoveOrder(wx, wy, faceAngle, reverse, attackMove, queue = false, unitIdsOverride = null) {
+ if (!unitIdsOverride && G.mpActive && !G.mpIsHost && window.WFMPSync) {
+  const ids = G.units.filter(u => canControlUnit(u) && G.selectedIds.has(u.id)).map(u => u.id);
+  if (ids.length > 0) {
+   const rCol = queue ? '#ffd166' : (reverse ? '#f7c768' : (attackMove ? '#ff6b57' : '#6eeb7d'));
+   spawnClickRipple(wx, wy, rCol);
+   window.WFMPSync.sendCommand({ cmd: 'move', ids, wx, wy, faceAngle, reverse: !!reverse, attackMove: !!attackMove, queue: !!queue });
+  }
+  return;
+ }
+ const units = unitIdsOverride
+  ? G.units.filter(u => u.alive && !u.abandoned && unitIdsOverride.includes(u.id))
+  : G.units.filter(u => u.alive && G.selectedIds.has(u.id));
  if (units.length >0) {
  const rCol = queue ? '#ffd166' : (reverse ? '#f7c768' : (attackMove ? '#ff6b57' : '#6eeb7d'));
  spawnClickRipple(wx, wy, rCol);
@@ -15385,7 +15582,7 @@ window.addEventListener('blur', clearAllHeldInputs);
 document.addEventListener('visibilitychange', () =>{ if (document.hidden) clearAllHeldInputs(); });
 function assignControlGroup(n) {
  if (!G.controlGroups) G.controlGroups = { 1: new Set(), 2: new Set(), 3: new Set(), 4: new Set(), 5: new Set() };
- const aliveSel = [...G.selectedIds].filter(id =>G.units.some(u =>u.id === id && u.alive && u.side === 'p1'));
+ const aliveSel = [...G.selectedIds].filter(id =>G.units.some(u =>u.id === id && canControlUnit(u)));
  G.controlGroups[n] = new Set(aliveSel);
  SFX.playClick();
  const first = aliveSel.length ? G.units.find(u =>u.id === aliveSel[0]) : null;
@@ -15394,7 +15591,7 @@ function assignControlGroup(n) {
 }
 function selectControlGroup(n) {
  if (!G.controlGroups || !G.controlGroups[n]) return;
- const aliveUnits = [...G.controlGroups[n]].map(id =>G.units.find(u =>u.id === id && u.alive && u.side === 'p1')).filter(Boolean);
+ const aliveUnits = [...G.controlGroups[n]].map(id =>G.units.find(u =>u.id === id && canControlUnit(u))).filter(Boolean);
  G.controlGroups[n] = new Set(aliveUnits.map(u =>u.id));
  if (aliveUnits.length === 0) { updateSquadBarUI(); return; }
  G.selectedIds.clear();
@@ -15419,7 +15616,7 @@ function updateSquadBarUI() {
  if (!btn || !cnt) continue;
  let alive = 0, anySel = false;
  for (const id of G.controlGroups[n]) {
- const u = G.units.find(x =>x.id === id && x.alive && x.side === 'p1');
+ const u = G.units.find(x =>x.id === id && canControlUnit(x));
  if (u) { alive++; if (G.selectedIds.has(id)) anySel = true; }
  }
  cnt.textContent = alive >0 ? String(alive) : '—';
@@ -15452,10 +15649,15 @@ function undoLastWaypointSelected() {
  spawnFloatText(firstU.x, firstU.y - 22, '撤回上一段路径', '#ffd166', 11);
  }
 }
-function stopSelected() {
+function stopSelected(unitIdsOverride = null) {
+ if (!unitIdsOverride && G.mpActive && !G.mpIsHost && window.WFMPSync) {
+  const ids = G.units.filter(u => canControlUnit(u) && G.selectedIds.has(u.id)).map(u => u.id);
+  if (ids.length > 0) window.WFMPSync.sendCommand({ cmd: 'stop', ids });
+  return;
+ }
  let firstU = null;
  G.units.forEach(u =>{
- if (u.alive && G.selectedIds.has(u.id)) {
+ if (u.alive && (unitIdsOverride ? unitIdsOverride.includes(u.id) : G.selectedIds.has(u.id))) {
  u.moveTarget = null; u.path = []; u.waypointQueue = [];
  u.attackMove = false; u.stuckTimer = 0;
  u.pendingGarrisonId = null; u.pendingBoardId = null;
@@ -15466,20 +15668,35 @@ function stopSelected() {
  });
  if (firstU) spawnFloatText(firstU.x, firstU.y - 22, '停止', '#ffd166', 10);
 }
-function repairSelected() {
+function repairSelected(unitIdsOverride = null) {
+ if (!unitIdsOverride && G.mpActive && !G.mpIsHost && window.WFMPSync) {
+  const ids = G.units.filter(u => canControlUnit(u) && (G.selectedIds.has(u.id) || u.id === G.dcUnitId) && u.spec.kind !== 'infantry').map(u => u.id);
+  if (ids.length > 0) window.WFMPSync.sendCommand({ cmd: 'repair', ids });
+  return;
+ }
  G.units.forEach(u =>{
- if (u.alive && (G.selectedIds.has(u.id) || u.id === G.dcUnitId) && u.spec.kind !== 'infantry') {
+ if (u.alive && (unitIdsOverride ? unitIdsOverride.includes(u.id) : (G.selectedIds.has(u.id) || u.id === G.dcUnitId)) && u.spec.kind !== 'infantry') {
  u.repairing = !u.repairing; if (u.repairing) { u.moveTarget = null; spawnFloatText(u.x, u.y - 22, '开始抢修...', '#ffd166', 11); }
  }
  });
 }
-function cycleStanceSelected() {
+function cycleStanceSelected(unitIdsOverride = null) {
+ if (!unitIdsOverride && G.mpActive && !G.mpIsHost && window.WFMPSync) {
+  const ids = G.units.filter(u => canControlUnit(u) && (G.selectedIds.has(u.id) || u.id === G.dcUnitId) && u.spec.kind === 'infantry').map(u => u.id);
+  if (ids.length > 0) window.WFMPSync.sendCommand({ cmd: 'stance', ids });
+  return;
+ }
  const nx = { stand: 'crouch', crouch: 'prone', prone: 'stand' };
- G.units.forEach(u =>{ if (u.alive && (G.selectedIds.has(u.id) || u.id === G.dcUnitId) && u.spec.kind === 'infantry') u.stance = nx[u.stance]; });
+ G.units.forEach(u =>{ if (u.alive && (unitIdsOverride ? unitIdsOverride.includes(u.id) : (G.selectedIds.has(u.id) || u.id === G.dcUnitId)) && u.spec.kind === 'infantry') u.stance = nx[u.stance]; });
 }
-function toggleHoldFireSelected() {
- const first = G.units.find(u =>u.alive && G.selectedIds.has(u.id)); if (!first) return;
- const val = !first.holdFire; G.units.forEach(u =>{ if (u.alive && G.selectedIds.has(u.id)) u.holdFire = val; });
+function toggleHoldFireSelected(unitIdsOverride = null) {
+ if (!unitIdsOverride && G.mpActive && !G.mpIsHost && window.WFMPSync) {
+  const ids = G.units.filter(u => canControlUnit(u) && G.selectedIds.has(u.id)).map(u => u.id);
+  if (ids.length > 0) window.WFMPSync.sendCommand({ cmd: 'holdfire', ids });
+  return;
+ }
+ const first = G.units.find(u => u.alive && (unitIdsOverride ? unitIdsOverride.includes(u.id) : G.selectedIds.has(u.id))); if (!first) return;
+ const val = !first.holdFire; G.units.forEach(u =>{ if (u.alive && (unitIdsOverride ? unitIdsOverride.includes(u.id) : G.selectedIds.has(u.id))) u.holdFire = val; });
 }
 // Wire Top & Dock Buttons
 document.getElementById('btn-pause').addEventListener('click', togglePause);
@@ -15498,28 +15715,59 @@ document.getElementById('btn-mute').addEventListener('click', () =>{
 });
 document.getElementById('btn-help').addEventListener('click', () =>document.getElementById('help-modal').classList.add('show'));
 document.getElementById('btn-close-help').addEventListener('click', () =>document.getElementById('help-modal').classList.remove('show'));
+function syncMenuResumeButtons() {
+ const isMP = (G.sessionType === 'multiplayer' && G.mpSession && G.mpSession.active);
+ const active = !!(G.running && !G.gameOver);
+ const resumeBtn = document.getElementById('btn-close-menu');
+ const leaveMpBtn = document.getElementById('btn-mp-leave-battle');
+ if (resumeBtn) {
+  resumeBtn.style.display = active ? 'inline-flex' : 'none';
+  const lbl = resumeBtn.querySelector('.wf-btn-main span');
+  const stp = resumeBtn.querySelector('.wf-btn-stamp');
+  if (lbl) lbl.textContent = isMP ? '返回联机战场' : '继续当前战斗';
+  if (stp) stp.textContent = isMP ? 'ONLINE' : 'ACTIVE';
+ }
+ if (leaveMpBtn) leaveMpBtn.style.display = (active && isMP) ? 'inline-flex' : 'none';
+ const hudBadge = document.getElementById('mp-hud-badge');
+ if (hudBadge) hudBadge.classList.toggle('show', active && isMP);
+}
+window.syncMenuResumeButtons = syncMenuResumeButtons;
 document.getElementById('btn-menu').addEventListener('click', () =>{
+ const isMP = (G.sessionType === 'multiplayer' && G.mpSession && G.mpSession.active);
  if (G.running && !G.gameOver) {
-  if (!G.paused) {
-   G._menuAutoPaused = true;
-   G.paused = true;
+  if (!isMP) {
+   if (!G.paused) { G._menuAutoPaused = true; G.paused = true; }
+   syncPauseBtnUI(false);
+   try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
   }
-  syncPauseBtnUI(false);
   if (typeof clearAllHeldInputs === 'function') clearAllHeldInputs();
   if (document.pointerLockElement && document.exitPointerLock) { try { document.exitPointerLock(); } catch (_) {} }
-  try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
  }
- document.getElementById('btn-close-menu').style.display = (G.running && !G.gameOver) ? 'inline-flex' : 'none';
+ syncMenuResumeButtons();
  showMenuPage('page-home');
  document.getElementById('menu-modal').classList.add('show');
 });
 document.getElementById('btn-close-menu').addEventListener('click', () =>{
  document.getElementById('menu-modal').classList.remove('show');
- if (G.running && !G.gameOver && G._menuAutoPaused) {
+ const isMP = (G.sessionType === 'multiplayer' && G.mpSession && G.mpSession.active);
+ if (!isMP && G.running && !G.gameOver && G._menuAutoPaused) {
   G._menuAutoPaused = false;
   G.paused = false;
   syncPauseBtnUI(false);
  }
+});
+const _btnLeaveMpBattle = document.getElementById('btn-mp-leave-battle');
+if (_btnLeaveMpBattle) _btnLeaveMpBattle.addEventListener('click', () =>{
+ if (!confirm('确定要退出当前联机房间并返回联机作战室吗？')) return;
+ if (window.WFNet && window.WFNet.leaveRoom) window.WFNet.leaveRoom();
+ if (window.WFNet) window.WFNet.session = null;
+ G.sessionType = 'solo'; G.mpSession = null; if (typeof syncMpBattleUI === 'function') syncMpBattleUI();
+ G.running = false; G.paused = false; G._menuAutoPaused = false;
+ exitDirectControl();
+ if (typeof clearAllHeldInputs === 'function') clearAllHeldInputs();
+ syncPauseBtnUI(false);
+ syncMenuResumeButtons();
+ showMenuPage('page-multiplayer');
 });
 document.getElementById('btn-dc').addEventListener('click', () =>{
  if (G.dcUnitId) exitDirectControl(); else { const sel = G.units.find(u =>u.alive && G.selectedIds.has(u.id)); if (sel) enterDirectControl(sel); }
@@ -17292,7 +17540,7 @@ function startBattle(p1F, p2F, mapId, aiDiff, sandbox, customRosters = null) {
  if (th) th.classList.remove('show');
  }
  if (mapId !== 'custom' && mapId !== 'tutorial_ground') G.noReinforcements = false;
- G.running = true; G.paused = false; G._menuAutoPaused = false; G.gameOver = false; G.time = 0; G.phase = sandbox ? 4 : 1;
+ G.sessionType = G._startingMP ? 'multiplayer' : 'solo'; G._startingMP = false; if (G.sessionType !== 'multiplayer') { G.mpSession = null; G.mpActive = false; G.mpIsHost = true; G.mpMode = null; G.localSide = 'p1'; G.localPlayerId = null; } G.running = true; G.paused = false; G._menuAutoPaused = false; G.gameOver = false; G.time = 0; G.phase = sandbox ? 4 : 1; if (typeof syncMenuResumeButtons === 'function') syncMenuResumeButtons();
  G.p1Faction = p1F; G.p2Faction = p2F; G.mapId = mapId; G.aiDiff = aiDiff; G.sandboxUnlock = sandbox;
  G.customRosters = customRosters;
  document.getElementById('btn-pause').innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg> 暂停';
@@ -17417,19 +17665,25 @@ function loop(ts) {
  if (G.clickRipples[i].life <= 0) G.clickRipples.splice(i, 1);
  }
  }
- const _loopMenuOpen = document.getElementById('menu-modal')?.classList.contains('show');
+ const _loopMenuOpen = (G.sessionType !== 'multiplayer') && document.getElementById('menu-modal')?.classList.contains('show');
  if (G.isTutorial && G.running && !G.paused && !_loopMenuOpen) updateTutorialProgress();
  // Throttled into hudTimer below
  if (G.running && !G.paused && !_loopMenuOpen) {
- const dt = rawDt * G.speed; G.time += dt;
+ const dt = rawDt * G.speed;
+ if (G.mpActive && !G.mpIsHost && window.WFMPSync) {
+  window.WFMPSync.clientStep(rawDt);
+ } else {
+  G.time += dt;
  __visTimer += rawDt;
  if (__visTimer >= 0.18) { __visTimer = 0; updateVisibility(); }
- for (const u of G.units) { try { updateUnit(u, dt); } catch (_) {} }
- updateProjectiles(dt);
- updateAI(dt);
- updateCallins(dt);
- updateFlagsAndEconomy(dt);
- for (const s of G.smokes) s.life -= dt; G.smokes = G.smokes.filter(s =>s.life >0);
+  for (const u of G.units) { try { updateUnit(u, dt); } catch (_) {} }
+  updateProjectiles(dt);
+  updateAI(dt);
+  updateCallins(dt);
+  updateFlagsAndEconomy(dt);
+  for (const s of G.smokes) s.life -= dt; G.smokes = G.smokes.filter(s =>s.life >0);
+  if (G.mpActive && G.mpIsHost && window.WFMPSync) window.WFMPSync.hostStep(rawDt);
+ }
  for (const pt of G.particles) { pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vx *= 0.94; pt.vy *= 0.94; pt.life -= dt; }
  G.particles = G.particles.filter(pt =>pt.life >0);
  for (const ft of G.floatTexts) { ft.y -= 18 * dt; ft.life -= dt; }
@@ -17600,7 +17854,7 @@ function updateMobileHUD() {
  const strip = document.getElementById('mobile-squad-strip');
  if (strip) { strip.classList.remove('show'); strip.style.display = 'none'; }
  return;
- const mine = G.units.filter(u =>u.alive && u.side === 'p1');
+ const mine = G.units.filter(u =>canControlUnit(u));
  const typeTotals = {};
  for (const u of mine) {
  const key = u.spec.short || u.spec.name;
@@ -18449,6 +18703,440 @@ if (document.readyState === 'loading') {
       }
     } catch (_) {}
   });
+  // =========================================================================
+  // WINDOW 2 MULTIPLAYER CORE SYNC ENGINE (20Hz Host Snapshot + Cmd + Coop)
+  // =========================================================================
+  window.WFMPSync = (() => {
+    let snapAcc = 0;
+    let dcAcc = 0;
+    let relayBound = false;
+
+    function getPlayers() {
+      return (G.mpSession && G.mpSession.room && G.mpSession.room.players) || [];
+    }
+
+    function getPlayerById(pid) {
+      return getPlayers().find(p => p.id === pid) || null;
+    }
+
+    function sendCommand(payload) {
+      if (!window.WFNet || !G.mpActive) return;
+      const packet = Object.assign({ fromId: G.localPlayerId, fromSide: getLocalSide() }, payload);
+      window.WFNet.sendRelay('cmd', packet);
+    }
+
+    function broadcastEvent(evObj) {
+      if (!window.WFNet || !G.mpActive || !G.mpIsHost) return;
+      window.WFNet.sendRelay('event', evObj);
+    }
+
+    function validateIdsForSender(ids, senderId, senderSide) {
+      if (!Array.isArray(ids)) return [];
+      const idSet = new Set(ids);
+      return G.units.filter(u => {
+        if (!u.alive || u.abandoned || !idSet.has(u.id)) return false;
+        if (u.side !== senderSide) return false;
+        if (G.mpMode === 'coop' && u.ownerId && senderId && u.ownerId !== senderId) return false;
+        return true;
+      }).map(u => u.id);
+    }
+
+    function handleHostCmd(msg) {
+      const p = msg && msg.payload;
+      if (!p || !p.cmd) return;
+      const senderId = p.fromId || msg.from || null;
+      const senderPl = getPlayerById(senderId);
+      const senderSide = (senderPl && senderPl.side) || p.fromSide || 'p2';
+      if (p.cmd === 'move') {
+        const valid = validateIdsForSender(p.ids, senderId, senderSide);
+        if (valid.length > 0) issueMoveOrder(p.wx, p.wy, p.faceAngle, !!p.reverse, !!p.attackMove, !!p.queue, valid);
+      } else if (p.cmd === 'stop') {
+        const valid = validateIdsForSender(p.ids, senderId, senderSide);
+        if (valid.length > 0) stopSelected(valid);
+      } else if (p.cmd === 'barrage') {
+        const valid = validateIdsForSender(p.ids, senderId, senderSide);
+        if (valid.length > 0 && typeof window.issueBarrageOrder === 'function') window.issueBarrageOrder(p.wx, p.wy, valid);
+      } else if (p.cmd === 'repair') {
+        const valid = validateIdsForSender(p.ids, senderId, senderSide);
+        if (valid.length > 0) repairSelected(valid);
+      } else if (p.cmd === 'stance') {
+        const valid = validateIdsForSender(p.ids, senderId, senderSide);
+        if (valid.length > 0) cycleStanceSelected(valid);
+      } else if (p.cmd === 'holdfire') {
+        const valid = validateIdsForSender(p.ids, senderId, senderSide);
+        if (valid.length > 0) toggleHoldFireSelected(valid);
+      } else if (p.cmd === 'attack') {
+        const valid = validateIdsForSender(p.ids, senderId, senderSide);
+        const tgt = G.units.find(x => x.id === p.targetId && x.alive);
+        if (tgt) {
+          for (const uid of valid) {
+            const u = G.units.find(x => x.id === uid);
+            if (u) { u.priorityTargetId = tgt.id; u.attackGround = null; }
+          }
+        }
+      } else if (p.cmd === 'deploy') {
+        const valid = validateIdsForSender(p.ids, senderId, senderSide);
+        for (const uid of valid) {
+          const u = G.units.find(x => x.id === uid);
+          if (u && u.isTowable && !u.towedById) {
+            if (u.deployState === 'deployed') { u.deployState = 'packing'; u.deployTimer = u.deployDuration * 0.65; }
+            else if (u.deployState === 'limbered') { u.deployState = 'deploying'; u.deployTimer = u.deployDuration; }
+          }
+        }
+      } else if (p.cmd === 'buy') {
+        const spec = UNIT_TYPES[p.unitId];
+        if (!spec) return;
+        if ((!G.sandboxUnlock && spec.phase > G.phase) || (G.mp[senderSide] || 0) < spec.cost) return;
+        G.mp[senderSide] -= spec.cost;
+        const sy = clamp(typeof p.sy === 'number' ? p.sy : WORLD_H * 0.5, 220, WORLD_H - 220);
+        const sx = senderSide === 'p2' ? (WORLD_W - 180) : 180;
+        const tx = senderSide === 'p2' ? (WORLD_W - 460) : 460;
+        const spawned = spawnUnit(p.unitId, senderSide, sx, sy, senderSide === 'p2' ? Math.PI : 0);
+        spawned.forEach(u => {
+          u.ownerId = senderId;
+          u.moveTarget = { x: tx, y: sy };
+          u.attackMove = !spec.isSupply;
+        });
+      } else if (p.cmd === 'callin') {
+        executeCallin(p.kind, p.wx, p.wy, senderSide);
+      } else if (p.cmd === 'transfer') {
+        const valid = validateIdsForSender(p.ids, senderId, senderSide);
+        const targetPl = getPlayerById(p.toPlayerId);
+        if (!targetPl || targetPl.side !== senderSide || valid.length === 0) return;
+        for (const uid of valid) {
+          const u = G.units.find(x => x.id === uid);
+          if (u) u.ownerId = targetPl.id;
+        }
+        const fromName = (senderPl && senderPl.name) || '队友';
+        broadcastEvent({ ev: 'transfer', count: valid.length, fromId: senderId, toId: targetPl.id, fromName, toName: targetPl.name || '队友' });
+        addLog(`${fromName} 向 ${targetPl.name || '队友'} 移交了 ${valid.length} 支部队`, 'good');
+      }
+    }
+
+    function handleHostDC(msg) {
+      const p = msg && msg.payload;
+      if (!p || !p.unitId) return;
+      const senderId = p.fromId || msg.from || null;
+      const senderPl = getPlayerById(senderId);
+      const senderSide = (senderPl && senderPl.side) || p.fromSide || 'p2';
+      const u = G.units.find(x => x.id === p.unitId && x.alive && !x.abandoned && x.side === senderSide);
+      if (!u) return;
+      if (G.mpMode === 'coop' && u.ownerId && senderId && u.ownerId !== senderId) return;
+      if (p.exit) { u._remoteDC = null; return; }
+      u._remoteDC = {
+        ts: performance.now(),
+        throt: p.throt || 0, steer: p.steer || 0,
+        fwd: p.fwd || 0, strafe: p.strafe || 0,
+        aimYaw: p.aimYaw, wx: p.wx, wy: p.wy,
+        fire: !!p.fire, coax: !!p.coax,
+        ads: !!p.ads, sprint: !!p.sprint, stance: p.stance || null
+      };
+    }
+
+    function buildSnapshot() {
+      const uArr = G.units.map(u => [
+        u.id, u.typeId, u.side, u.ownerId || '',
+        Math.round(u.x * 10) / 10, Math.round(u.y * 10) / 10,
+        Math.round(u.angle * 100) / 100, Math.round(u.turretAngle * 100) / 100,
+        Math.round(u.hp), u.alive ? 1 : 0, u.wreck ? 1 : 0, u.abandoned ? 1 : 0,
+        u.crew, u.deployState, u.stance,
+        u.spottedByP1 ? 1 : 0, u.spottedByP2 ? 1 : 0,
+        u.hullDown ? 1 : 0, u.fireTimer > 0 ? 1 : 0, u.downed ? 1 : 0,
+        Math.round(u.speedCur), u.activeShell || 'AP', Math.round((u.reloadTimer || 0) * 10) / 10
+      ]);
+      const pList = G.projectiles.length > 48 ? G.projectiles.slice(-48) : G.projectiles;
+      const prArr = pList.map(p => [
+        Math.round(p.startX), Math.round(p.startY),
+        Math.round(p.x), Math.round(p.y),
+        Math.round(p.angle * 100) / 100, p.caliber || 7.92,
+        p.side, p.indirect ? 1 : 0, p.isMG ? 1 : 0, Math.round(p.maxDist || 400)
+      ]);
+      const flArr = (G.map && G.map.flags ? G.map.flags : []).map(f => [f.owner || null, Math.round(f.capProg || 0)]);
+      const smArr = G.smokes.map(s => [Math.round(s.x), Math.round(s.y), Math.round(s.r), Math.round(s.life * 10) / 10]);
+      return {
+        t: Math.round(G.time * 100) / 100,
+        ph: G.phase,
+        tk: [Math.round(G.tickets.p1), Math.round(G.tickets.p2)],
+        mp: [Math.floor(G.mp.p1), Math.floor(G.mp.p2)],
+        mr: [G.mpRate.p1, G.mpRate.p2],
+        go: G.gameOver ? 1 : 0,
+        fl: flArr,
+        u: uArr,
+        pr: prArr,
+        sm: smArr
+      };
+    }
+
+    function applySnapshot(s) {
+      if (!s || !G.running) return;
+      G.time = s.t || G.time;
+      G.phase = s.ph || G.phase;
+      if (s.tk) { G.tickets.p1 = s.tk[0]; G.tickets.p2 = s.tk[1]; }
+      if (s.mp) { G.mp.p1 = s.mp[0]; G.mp.p2 = s.mp[1]; }
+      if (s.mr) { G.mpRate.p1 = s.mr[0]; G.mpRate.p2 = s.mr[1]; }
+      if (s.go && !G.gameOver) G.gameOver = true;
+      if (s.fl && G.map && G.map.flags) {
+        for (let i = 0; i < Math.min(s.fl.length, G.map.flags.length); i++) {
+          G.map.flags[i].owner = s.fl[i][0];
+          G.map.flags[i].capProg = s.fl[i][1];
+        }
+      }
+      if (Array.isArray(s.sm)) {
+        G.smokes = s.sm.map(sm => ({ x: sm[0], y: sm[1], r: sm[2], life: sm[3], maxLife: 18 }));
+      }
+      if (Array.isArray(s.pr)) {
+        G.projectiles = s.pr.map(pr => ({
+          startX: pr[0], startY: pr[1], x: pr[2], y: pr[3],
+          angle: pr[4], caliber: pr[5], side: pr[6],
+          indirect: !!pr[7], isMG: !!pr[8], maxDist: pr[9],
+          vx: Math.cos(pr[4]) * 600, vy: Math.sin(pr[4]) * 600,
+          shell: { splash: 0 }, alive: true
+        }));
+      }
+      if (!Array.isArray(s.u)) return;
+      const byId = new Map();
+      for (const u of G.units) byId.set(u.id, u);
+      const seen = new Set();
+      for (const row of s.u) {
+        const id = row[0], typeId = row[1], side = row[2], ownerId = row[3] || null;
+        seen.add(id);
+        let u = byId.get(id);
+        if (!u && UNIT_TYPES[typeId]) {
+          u = new Unit(typeId, side, row[4], row[5], row[6]);
+          u.id = id;
+          if (id >= nextUnitId) nextUnitId = id + 1;
+          G.units.push(u);
+          byId.set(id, u);
+        }
+        if (!u) continue;
+        u.side = side;
+        u.ownerId = ownerId;
+        u._netX = row[4]; u._netY = row[5];
+        u._netAngle = row[6]; u._netTurretAngle = row[7];
+        if (Math.hypot(u.x - u._netX, u.y - u._netY) > 180) {
+          u.x = u._netX; u.y = u._netY; u.angle = u._netAngle; u.turretAngle = u._netTurretAngle;
+        }
+        u.hp = row[8];
+        u.alive = !!row[9];
+        u.wreck = !!row[10];
+        u.abandoned = !!row[11];
+        u.crew = row[12];
+        u.deployState = row[13];
+        u.stance = row[14];
+        u.spottedByP1 = !!row[15];
+        u.spottedByP2 = !!row[16];
+        u.hullDown = !!row[17];
+        u.fireTimer = row[18] ? 2.0 : 0;
+        u.downed = !!row[19];
+        u.speedCur = row[20];
+        u.activeShell = row[21] || u.activeShell;
+        u.reloadTimer = row[22] || 0;
+        if (!u.alive && G.selectedIds.has(u.id)) G.selectedIds.delete(u.id);
+      }
+      // Remove units no longer present on Host
+      if (G.units.length > seen.size) {
+        G.units = G.units.filter(u => seen.has(u.id));
+      }
+    }
+
+    function applyEvent(ev) {
+      if (!ev || !G.running) return;
+      if (ev.ev === 'fire') {
+        if (ev.rkt) SFX.playRocket(0.22);
+        else if (ev.ind) SFX.playMortar(0.22);
+        else if (ev.cal >= 20) {
+          SFX.playCannon(ev.cal, 0.24);
+          spawnParticles(ev.x, ev.y, ev.cal >= 75 ? 8 : 4, '#ffcf6e', 25, 110, 2, 5, 0.28);
+          if (typeof ENGINE3D !== 'undefined' && ENGINE3D.isReady() && ev.cal >= 37) {
+            ENGINE3D.flash(ev.x, ev.y, 0xffaa44, clamp(ev.cal / 18, 2.2, 6.5), 200, 0.14);
+          }
+        } else {
+          SFX.playMG(false, 0.08);
+        }
+      } else if (ev.ev === 'kill') {
+        SFX.playExplosion(true, 0.38);
+        spawnParticles(ev.x, ev.y, 24, '#ff8c2b', 30, 170, 3, 9, 0.7);
+        spawnFloatText(ev.x, ev.y - 24, ev.reason || '被摧毁!', '#ff7670', 12);
+        addLog(`${ev.name || '单位'} ${ev.reason || '被摧毁'}`, ev.side === getLocalSide() ? 'kill' : 'good');
+      } else if (ev.ev === 'transfer') {
+        addLog(`${ev.fromName} 向 ${ev.toName} 移交了 ${ev.count} 支部队`, 'good');
+        if (ev.toId === G.localPlayerId) spawnFloatText(G.cam.x, G.cam.y - 30, `收到队友移交的 ${ev.count} 支部队`, '#8be07b', 13);
+      }
+    }
+
+    function hostStep(rawDt) {
+      snapAcc += rawDt;
+      if (snapAcc >= 0.05) {
+        snapAcc = 0;
+        if (window.WFNet) window.WFNet.sendRelay('snap', buildSnapshot());
+      }
+    }
+
+    function clientStep(rawDt) {
+      const k = Math.min(1, rawDt * 14);
+      for (const u of G.units) {
+        if (u._netX != null) {
+          u.x += (u._netX - u.x) * k;
+          u.y += (u._netY - u.y) * k;
+        }
+        if (u._netAngle != null) u.angle = lerpAngle(u.angle, u._netAngle, k);
+        if (u._netTurretAngle != null) u.turretAngle = lerpAngle(u.turretAngle, u._netTurretAngle, k);
+      }
+      // Forward Client Direct Control input to Host at 20Hz
+      if (G.dcUnitId) {
+        const dcU = G.units.find(u => u.id === G.dcUnitId && u.alive);
+        if (!dcU) {
+          exitDirectControl();
+        } else {
+          const _maxR = Math.max(120, ((dcU.weapon && dcU.weapon.rangeM) || 180) * PIXELS_PER_METER);
+          if (G.is3D && typeof window.__wfComputeDCAimRay === 'function' && !(G.dcSight && dcU.weapon && dcU.weapon.indirect)) {
+            G.dcCamYaw = G.dcAimYaw;
+            window.__wfComputeDCAimRay(dcU, _maxR);
+          }
+          dcAcc += rawDt;
+          if (dcAcc >= 0.05 && window.WFNet) {
+            dcAcc = 0;
+            const jx = (G.touchJoy && G.touchJoy.active) ? G.touchJoy.x : 0;
+            const jy = (G.touchJoy && G.touchJoy.active) ? G.touchJoy.y : 0;
+            window.WFNet.sendRelay('dc', {
+              fromId: G.localPlayerId, fromSide: getLocalSide(),
+              unitId: dcU.id,
+              throt: clamp((G.keys['KeyW'] ? 1 : 0) - (G.keys['KeyS'] ? 1 : 0) - jy, -1, 1),
+              steer: clamp((G.keys['KeyD'] ? 1 : 0) - (G.keys['KeyA'] ? 1 : 0) + jx, -1, 1),
+              fwd: (G.keys['KeyW'] ? 1 : 0) - (G.keys['KeyS'] ? 1 : 0) - jy,
+              strafe: (G.keys['KeyD'] ? 1 : 0) - (G.keys['KeyA'] ? 1 : 0) + jx,
+              aimYaw: G.dcAimYaw, wx: G.mouse.wx, wy: G.mouse.wy,
+              fire: Boolean(G.mouse.leftDown || G.touchFire),
+              coax: Boolean(G.touchCoax || G.keys.Space),
+              ads: Boolean(G.dcADS), sprint: Boolean(G.dcSprint), stance: dcU.stance
+            });
+          }
+        }
+      }
+    }
+
+    function transferSelectedToAlly(targetPlayerId = null) {
+      if (!G.mpActive) { addLog('仅在联机合作模式可移交部队', 'info'); return false; }
+      const mySide = getLocalSide();
+      const allies = getPlayers().filter(p => p.side === mySide && p.id !== G.localPlayerId);
+      if (allies.length === 0) { addLog('当前阵营没有可移交的在线队友', 'warn'); return false; }
+      const target = (targetPlayerId ? allies.find(a => a.id === targetPlayerId) : allies[0]) || allies[0];
+      const ids = G.units.filter(u => canControlUnit(u) && G.selectedIds.has(u.id)).map(u => u.id);
+      if (ids.length === 0) { addLog('请先选中需要移交的己方部队', 'warn'); return false; }
+      G.selectedIds.clear();
+      if (G.mpIsHost) {
+        for (const uid of ids) {
+          const u = G.units.find(x => x.id === uid);
+          if (u) u.ownerId = target.id;
+        }
+        const me = getPlayerById(G.localPlayerId);
+        broadcastEvent({ ev: 'transfer', count: ids.length, fromId: G.localPlayerId, toId: target.id, fromName: (me && me.name) || '房主', toName: target.name || '队友' });
+        addLog(`已向 ${target.name || '队友'} 移交 ${ids.length} 支部队`, 'good');
+      } else {
+        sendCommand({ cmd: 'transfer', ids, toPlayerId: target.id });
+        addLog(`已请求向 ${target.name || '队友'} 移交 ${ids.length} 支部队`, 'info');
+      }
+      return true;
+    }
+
+    function bindRelay() {
+      if (relayBound || !window.WFNet || typeof window.WFNet.onRelay !== 'function') return;
+      relayBound = true;
+      window.WFNet.onRelay((msg) => {
+        if (!G.mpActive || !msg) return;
+        if (G.mpIsHost) {
+          if (msg.channel === 'cmd') handleHostCmd(msg);
+          else if (msg.channel === 'dc') handleHostDC(msg);
+        } else {
+          if (msg.channel === 'snap') applySnapshot(msg.payload);
+          else if (msg.channel === 'event') applyEvent(msg.payload);
+        }
+      });
+    }
+
+    return { hostStep, clientStep, sendCommand, broadcastEvent, transferSelectedToAlly, bindRelay };
+  })();
+
+  // Quick Co-op unit handover shortcut (Alt+T)
+  window.addEventListener('keydown', (e) => {
+    if (e.altKey && e.code === 'KeyT' && G.running && G.mpActive && !G.dcUnitId) {
+      e.preventDefault();
+      if (window.WFMPSync) window.WFMPSync.transferSelectedToAlly();
+    }
+  });
+
+  // Hook Multiplayer War Room game_start event -> launch battlefield with 20Hz sync
+  window.addEventListener('wf:mp-game-start', (ev) => {
+    try {
+      const sess = ev && ev.detail ? ev.detail : (window.WFNet && window.WFNet.session);
+      if (!sess || !sess.room) return;
+      const validMaps = ['kursk', 'stalingrad', 'normandy', 'el_alamein', 'ardennes', 'twin_bridges'];
+      const mapId = validMaps.includes(sess.room.mapId) ? sess.room.mapId : 'kursk';
+      const normFac = (f) => {
+        if (!f) return 'ussr';
+        if (f === 'sov') return 'ussr';
+        if (f === 'germany') return 'ger';
+        return FACTIONS[f] ? f : 'ussr';
+      };
+      const players = (sess.room.players || []).filter(p => p.role !== 'spectator');
+      const p1Players = players.filter(p => p.side === 'p1');
+      const p2Players = players.filter(p => p.side === 'p2');
+      const p1Player = p1Players[0] || players[0];
+      const p2Player = p2Players[0];
+      const p1F = normFac(p1Player && p1Player.faction);
+      const p2F = p2Player ? normFac(p2Player.faction) : (p1F === 'ger' ? 'ussr' : 'ger');
+      const aiSlots = sess.room.aiSlots || [];
+      const p2AI = aiSlots.find(a => a.side === 'p2') || aiSlots[0];
+      const finalP2F = (!p2Player && p2AI && p2AI.faction) ? normFac(p2AI.faction) : p2F;
+      const aiMap = { easy: 'easy', normal: 'normal', veteran: 'hard' };
+      const aiDiff = (p2AI && aiMap[p2AI.diff]) ? aiMap[p2AI.diff] : 'normal';
+      G._startingMP = true;
+      G.mpActive = true;
+      G.mpIsHost = !!sess.isHost;
+      G.mpMode = sess.mode || '1v1';
+      G.localSide = (sess.role === 'spectator') ? 'p1' : (sess.localSide || 'p1');
+      G.localPlayerId = sess.localId || null;
+      G.mpSession = sess;
+      if (window.WFMPSync) window.WFMPSync.bindRelay();
+      SFX.init();
+      const mm = document.getElementById('menu-modal');
+      if (mm) mm.classList.remove('show');
+      startBattle(p1F, finalP2F, mapId, aiDiff, false);
+      if (typeof syncMpBattleUI === 'function') syncMpBattleUI();
+      if (typeof syncMenuResumeButtons === 'function') syncMenuResumeButtons();
+      // Assign initial unit ownership (Co-op splits p1 starter forces evenly among teammates)
+      if (G.mpIsHost) {
+        const p1Units = G.units.filter(u => u.side === 'p1');
+        if (p1Players.length > 0) {
+          p1Units.forEach((u, idx) => { u.ownerId = p1Players[idx % p1Players.length].id; });
+        }
+        const p2Units = G.units.filter(u => u.side === 'p2');
+        if (p2Players.length > 0) {
+          p2Units.forEach((u, idx) => { u.ownerId = p2Players[idx % p2Players.length].id; });
+        }
+      } else {
+        // Client clears local starter units and awaits Host's first 20Hz authoritative snapshot
+        G.units = [];
+      }
+      // Position camera & initial selection for localSide (p2 starts on right side)
+      G.selectedIds.clear();
+      if (G.localSide === 'p2') {
+        G.cam.x = WORLD_W - (G.map.isMicro ? WORLD_W * 0.42 : 760);
+        G.cam.y = WORLD_H / 2;
+      }
+      const lead = G.units.find(u => canControlUnit(u) && u.spec.kind !== 'infantry' && !u.spec.isSupply) || G.units.find(u => canControlUnit(u));
+      if (lead) G.selectedIds.add(lead.id);
+      if (typeof buildReinfDock === 'function') buildReinfDock();
+      updateVisibility();
+      updateHUD();
+      const roleTag = G.mpIsHost ? '房主权威主机' : '客机 20Hz 同步';
+      const coopHint = G.mpMode === 'coop' ? ' · Alt+T 可向队友移交选中部队' : '';
+      addLog('已接入联机同步 [' + sess.roomCode + '] · ' + roleTag + ' · 阵营 ' + G.localSide.toUpperCase() + coopHint, 'good');
+    } catch (e) {
+      G._startingMPBattle = false;
+      console.error('mp-game-start error:', e);
+    }
+  });
   // First-battle newbie one-line hint so new players immediately know how to move & attack
   const _origStart2 = startBattle;
   let _newbieHintShown = false;
@@ -18495,10 +19183,19 @@ if (document.readyState === 'loading') {
   }
 
   // 3. Barrage (Attack Ground) order helper
-  window.issueBarrageOrder = function(wx, wy) {
+  window.issueBarrageOrder = function(wx, wy, unitIdsOverride = null) {
+    if (!unitIdsOverride && G.mpActive && !G.mpIsHost && window.WFMPSync) {
+      const ids = G.units.filter(u => canControlUnit(u) && G.selectedIds.has(u.id) && !u.spec.isSupply).map(u => u.id);
+      if (ids.length > 0) {
+        spawnFloatText(wx, wy - 20, '锁定轰击坐标!', '#ff9b6a', 12);
+        window.WFMPSync.sendCommand({ cmd: 'barrage', ids, wx, wy });
+      }
+      return;
+    }
     let cnt = 0;
     for (const u of G.units) {
-      if (!u.alive || u.side !== 'p1' || !G.selectedIds.has(u.id) || u.spec.isSupply) continue;
+      if (!u.alive || u.spec.isSupply) continue;
+      if (unitIdsOverride ? !unitIdsOverride.includes(u.id) : (!canControlUnit(u) || !G.selectedIds.has(u.id))) continue;
       u.attackGround = { x: wx, y: wy };
       u.priorityTargetId = null;
       u.moveTarget = null;
@@ -19313,314 +20010,461 @@ if (document.readyState === 'loading') {
 </script>
 
 <script>
-// === WAR FORGE Multiplayer Relay Client (Phase 1 Lobby & Transport API) ===
+// === WAR FORGE Multiplayer Relay Client (Phase 2: Isolation, AI Fill, Spectator, 60s Reconnect) ===
 (function() {
   const RELAY_URL = 'wss://43-132-174-220.sslip.io';
+  const MAP_NAMES = { kursk: '库尔斯克', stalingrad: '斯大林格勒', normandy: '诺曼底', el_alamein: '阿拉曼', ardennes: '阿登森林', twin_bridges: '双桥争夺' };
   const relayHandlers = new Set();
+  const savedToken = sessionStorage.getItem('wf_mp_token') || ('t_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36));
+  sessionStorage.setItem('wf_mp_token', savedToken);
   const state = {
-    url: RELAY_URL,
-    ws: null,
-    status: 'offline',
-    clientId: null,
-    room: null,
-    isHost: false,
-    pingMs: null,
-    pingTimer: null,
-    myReady: false,
-    myFaction: 'ussr',
+    url: RELAY_URL, token: savedToken, ws: null, status: 'offline', clientId: null,
+    room: null, lastRooms: [], isHost: false, pingMs: null, pingTimer: null,
+    myReady: false, myRole: 'player', myFaction: 'ussr', countdownVal: 0,
     callsign: (localStorage.getItem('wf_mp_callsign') || ('指挥官' + Math.floor(100 + Math.random() * 899))).slice(0, 16)
   };
-
   function el(id) { return document.getElementById(id); }
   function toast(msg, isErr) {
-    const t = el('mp-toast');
-    if (!t) return;
-    t.style.color = isErr ? '#e87a70' : '#f0c975';
-    t.textContent = msg || '';
+    const t = el('mp-toast'); if (!t) return;
+    t.style.color = isErr ? '#e87a70' : '#f0c975'; t.textContent = msg || '';
+  }
+  function updateHudBadge() {
+    const dot = el('mp-hud-dot'), txt = el('mp-hud-text');
+    if (!txt || !state.room) return;
+    txt.textContent = state.room.code + ' · ' + (state.pingMs != null ? state.pingMs : '--') + 'ms';
+    if (dot) dot.className = 'mp-dot ' + (state.status !== 'online' ? 'bad' : (state.pingMs != null && state.pingMs > 180 ? 'bad' : (state.pingMs != null && state.pingMs > 100 ? 'warn' : '')));
   }
   function setConnUI(status, text) {
     state.status = status;
-    const dot = el('mp-conn-dot');
-    const txt = el('mp-conn-text');
+    const dot = el('mp-conn-dot'), txt = el('mp-conn-text');
     if (dot) dot.className = 'mp-dot ' + (status === 'online' ? 'online' : (status === 'connecting' ? 'connecting' : (status === 'error' ? 'error' : '')));
     if (txt) txt.textContent = text;
+    updateHudBadge();
   }
   function updatePingUI() {
     const p = el('mp-ping-text');
     if (p) p.textContent = '延迟: ' + (state.pingMs != null ? state.pingMs + ' ms' : '-- ms');
+    updateHudBadge();
   }
   function appendChat(sender, text, isSys) {
-    const log = el('mp-chat-log');
-    if (!log) return;
+    const log = el('mp-chat-log'); if (!log) return;
     const line = document.createElement('div');
-    if (isSys) {
-      line.style.color = '#9eb38f';
-      line.textContent = '[系统] ' + text;
-    } else {
-      const b = document.createElement('strong');
-      b.style.color = '#e6d39a';
-      b.textContent = sender + ': ';
-      line.appendChild(b);
-      line.appendChild(document.createTextNode(text));
+    if (isSys) { line.style.color = '#9eb38f'; line.textContent = '[系统] ' + text; }
+    else {
+      const b = document.createElement('strong'); b.style.color = '#e6d39a'; b.textContent = sender + ': ';
+      line.appendChild(b); line.appendChild(document.createTextNode(text));
     }
-    log.appendChild(line);
-    log.scrollTop = log.scrollHeight;
+    log.appendChild(line); log.scrollTop = log.scrollHeight;
   }
-  function modeLabel(m) { return m === 'coop' ? '合作打 AI' : (m === '2v2' ? '2v2 阵地战' : '1v1 对抗'); }
+  function modeLabel(m) { return m === 'coop' ? '2人合作' : '1v1对抗'; }
   function facLabel(f) { return ({ ussr: '苏联', sov: '苏联', ger: '德国', usa: '美国', uk: '英国' })[f] || f; }
-
-  function renderRoom() {
-    const lv = el('mp-lobby-view');
-    const rv = el('mp-room-view');
-    if (!lv || !rv) return;
-    if (!state.room) {
-      lv.style.display = '';
-      rv.style.display = 'none';
-      return;
-    }
-    lv.style.display = 'none';
-    rv.style.display = '';
-    el('mp-room-code').textContent = state.room.code;
-    el('mp-room-meta').textContent = modeLabel(state.room.mode) + ' · ' + state.room.playerCount + '/' + state.room.maxPlayers;
-    const list = el('mp-slot-list');
-    list.innerHTML = '';
-    (state.room.players || []).forEach(p => {
-      const row = document.createElement('div');
-      row.className = 'mp-slot' + (p.ready ? ' ready' : '');
-      const left = document.createElement('div');
-      left.style.cssText = 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;';
-      const badge = document.createElement('span');
-      badge.className = 'mp-tag';
-      badge.textContent = p.isHost ? '房主' : ('位' + p.slot);
-      const name = document.createElement('strong');
-      name.textContent = p.name + (p.id === state.clientId ? ' (你)' : '');
-      const side = document.createElement('span');
-      side.style.color = p.side === 'p1' ? '#8cc993' : '#e0897d';
-      side.textContent = (state.room.mode === 'coop' ? '我方协同' : (p.side === 'p1' ? '红方 P1' : '蓝方 P2')) + ' · ' + facLabel(p.faction);
-      left.appendChild(badge); left.appendChild(name); left.appendChild(side);
-      const right = document.createElement('span');
-      right.style.color = p.ready ? '#77d487' : '#c9b478';
-      right.textContent = p.ready ? '已准备' : '未准备';
-      row.appendChild(left); row.appendChild(right);
-      list.appendChild(row);
-    });
-    const me = (state.room.players || []).find(p => p.id === state.clientId);
-    if (me) { state.myReady = !!me.ready; state.myFaction = me.faction || state.myFaction; }
-    const startBtn = el('mp-btn-start');
-    const readyBtn = el('mp-btn-ready');
-    if (startBtn) startBtn.style.display = state.isHost ? 'inline-flex' : 'none';
-    if (readyBtn) readyBtn.textContent = state.myReady ? '取消准备' : '准备就绪';
-    const facSel = el('mp-my-faction');
-    if (facSel && facSel.value !== state.myFaction) facSel.value = state.myFaction;
-  }
-
-  function renderRoomList(rooms) {
-    const wrap = el('mp-room-list');
-    if (!wrap) return;
-    wrap.innerHTML = '';
-    if (!rooms || rooms.length === 0) {
-      wrap.innerHTML = '<div style="font-size:12px;color:#938d7c;padding:8px;">当前暂无公开房间，你可以新建一个作战室并把房间码发给好友。</div>';
-      return;
-    }
-    rooms.forEach(r => {
-      const row = document.createElement('div');
-      row.className = 'mp-room-item';
-      const info = document.createElement('div');
-      const title = document.createElement('strong');
-      title.textContent = r.name + ' ';
-      const meta = document.createElement('span');
-      meta.style.color = '#a8a28f';
-      meta.textContent = '(' + modeLabel(r.mode) + ' · ' + r.playerCount + '/' + r.maxPlayers + ' · ' + r.code + ')';
-      info.appendChild(title); info.appendChild(meta);
-      const btn = document.createElement('button');
-      btn.type = 'button'; btn.className = 'btn primary';
-      btn.style.cssText = 'padding:3px 10px;font-size:11px;';
-      btn.textContent = '加入';
-      btn.addEventListener('click', () => joinRoom(r.code));
-      row.appendChild(info); row.appendChild(btn);
-      wrap.appendChild(row);
-    });
-  }
-
+  function diffLabel(d) { return ({ easy: '简单AI', normal: '普通AI', hard: '老兵AI' })[d] || '普通AI'; }
   function rawSend(obj) {
-    if (state.ws && state.ws.readyState === 1) {
-      state.ws.send(JSON.stringify(obj));
-      return true;
-    }
+    if (state.ws && state.ws.readyState === 1) { state.ws.send(JSON.stringify(obj)); return true; }
     return false;
   }
-
+  function renderRoom() {
+    const lv = el('mp-lobby-view'), rv = el('mp-room-view');
+    if (!lv || !rv) return;
+    if (!state.room) { lv.style.display = ''; rv.style.display = 'none'; return; }
+    lv.style.display = 'none'; rv.style.display = '';
+    el('mp-room-code').textContent = state.room.code;
+    el('mp-room-meta').textContent = modeLabel(state.room.mode) + ' · ' + (MAP_NAMES[state.room.mapId] || state.room.mapId) + ' · ' + state.room.playerCount + '/' + state.room.maxPlayers;
+    const list = el('mp-slot-list'); list.innerHTML = '';
+    const allPlayers = state.room.players || [];
+    const activePlayers = allPlayers.filter(p => p.role !== 'spectator');
+    const specs = allPlayers.filter(p => p.role === 'spectator');
+    const ais = state.room.aiSlots || [];
+    const maxP = state.room.maxPlayers || 2;
+    for (let slot = 1; slot <= maxP; slot++) {
+      const p = activePlayers.find(x => x.slot === slot);
+      const ai = !p ? ais.find(x => x.slot === slot) : null;
+      const row = document.createElement('div');
+      if (p) {
+        row.className = 'mp-slot' + (p.ready ? ' ready' : '') + (p.offline ? ' offline' : '');
+        const left = document.createElement('div'); left.style.cssText = 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;';
+        const badge = document.createElement('span'); badge.className = 'mp-tag'; badge.textContent = p.isHost ? '房主' : ('位' + slot);
+        const name = document.createElement('strong'); name.textContent = p.name + (p.id === state.clientId ? ' (你)' : '');
+        const side = document.createElement('span'); side.style.color = p.side === 'p1' ? '#8cc993' : '#e0897d';
+        side.textContent = (state.room.mode === 'coop' ? '协同' : (p.side === 'p1' ? '红方P1' : '蓝方P2')) + ' · ' + facLabel(p.faction);
+        left.appendChild(badge); left.appendChild(name); left.appendChild(side);
+        const right = document.createElement('span'); right.style.color = p.offline ? '#e2b857' : (p.ready ? '#77d487' : '#c9b478');
+        right.textContent = p.offline ? '断线重连中(60s)' : (p.ready ? '已准备' : '未准备');
+        row.appendChild(left); row.appendChild(right);
+      } else if (ai) {
+        row.className = 'mp-slot ai';
+        const left = document.createElement('div'); left.style.cssText = 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;';
+        const badge = document.createElement('span'); badge.className = 'mp-tag'; badge.textContent = 'AI 位' + slot;
+        const txt = document.createElement('strong'); txt.textContent = diffLabel(ai.diff) + ' · ' + facLabel(ai.faction);
+        left.appendChild(badge); left.appendChild(txt); row.appendChild(left);
+        if (state.isHost) {
+          const ctrl = document.createElement('div'); ctrl.style.cssText = 'display:flex;gap:6px;align-items:center;';
+          const dSel = document.createElement('select');
+          dSel.style.cssText = 'padding:2px 6px;font-size:11px;background:#101410;color:#e6dcbe;border:1px solid rgba(190,174,132,0.4);';
+          [['easy', '简单'], ['normal', '普通'], ['hard', '老兵']].forEach(([v, n]) => {
+            const o = document.createElement('option'); o.value = v; o.textContent = n; if (ai.diff === v) o.selected = true; dSel.appendChild(o);
+          });
+          dSel.addEventListener('change', () => rawSend({ type: 'set_ai', slot, diff: dSel.value }));
+          const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'btn'; rm.style.cssText = 'padding:2px 8px;font-size:11px;'; rm.textContent = '移除';
+          rm.addEventListener('click', () => rawSend({ type: 'remove_ai', slot }));
+          ctrl.appendChild(dSel); ctrl.appendChild(rm); row.appendChild(ctrl);
+        }
+      } else {
+        row.className = 'mp-slot';
+        const left = document.createElement('span'); left.style.color = '#938d7c'; left.textContent = '空席位 ' + slot + '（等待玩家加入）';
+        row.appendChild(left);
+        if (state.isHost) {
+          const addBtn = document.createElement('button'); addBtn.type = 'button'; addBtn.className = 'btn'; addBtn.style.cssText = 'padding:2px 10px;font-size:11px;'; addBtn.textContent = '+ 添加 AI';
+          addBtn.addEventListener('click', () => rawSend({ type: 'add_ai', slot, diff: 'normal' }));
+          row.appendChild(addBtn);
+        }
+      }
+      list.appendChild(row);
+    }
+    const specListEl = el('mp-spec-list');
+    if (specListEl) specListEl.textContent = specs.length ? ('观战席：' + specs.map(s => s.name).join('、')) : '观战席：暂无';
+    const me = allPlayers.find(p => p.id === state.clientId);
+    if (me) { state.myReady = !!me.ready; state.myRole = me.role || 'player'; state.myFaction = me.faction || state.myFaction; }
+    const toggleSpecBtn = el('mp-btn-toggle-spec');
+    if (toggleSpecBtn) toggleSpecBtn.textContent = state.myRole === 'spectator' ? '返回参战' : '切入观战';
+    const startBtn = el('mp-btn-start'), readyBtn = el('mp-btn-ready');
+    const othersNotReady = activePlayers.filter(p => !p.isHost && !p.ready && !p.offline);
+    if (startBtn) {
+      startBtn.style.display = state.isHost ? 'inline-flex' : 'none';
+      if (state.countdownVal > 0) { startBtn.textContent = '开战倒计时 ' + state.countdownVal + '...'; startBtn.disabled = true; }
+      else if (othersNotReady.length > 0) { startBtn.textContent = '等待 ' + othersNotReady.length + ' 人准备'; startBtn.disabled = true; }
+      else { startBtn.textContent = '开始联机作战'; startBtn.disabled = false; }
+    }
+    if (readyBtn) {
+      readyBtn.style.display = state.myRole === 'spectator' ? 'none' : 'inline-flex';
+      readyBtn.textContent = state.myReady ? '取消准备' : '准备就绪';
+    }
+    const facSel = el('mp-my-faction');
+    if (facSel && facSel.value !== state.myFaction) facSel.value = state.myFaction;
+    updateHudBadge();
+  }
+  function renderRoomList(rooms) {
+    state.lastRooms = rooms || [];
+    const wrap = el('mp-room-list'); if (!wrap) return;
+    const onlyJoin = !!el('mp-filter-joinable')?.checked;
+    const filtered = state.lastRooms.filter(r => !onlyJoin || (r.status === 'lobby' && r.playerCount < r.maxPlayers));
+    wrap.innerHTML = '';
+    if (filtered.length === 0) {
+      wrap.innerHTML = '<div style="font-size:12px;color:#938d7c;padding:8px;">当前暂无符合条件的公开房间，你可以新建一个作战室并把房间码发给好友。</div>';
+      return;
+    }
+    filtered.forEach(r => {
+      const row = document.createElement('div'); row.className = 'mp-room-item';
+      const info = document.createElement('div');
+      const title = document.createElement('strong'); title.textContent = r.name + ' ';
+      const st = r.status === 'playing' ? '作战中·可观战' : '等待中';
+      const meta = document.createElement('span'); meta.style.color = '#a8a28f';
+      meta.textContent = '(' + modeLabel(r.mode) + ' · ' + (MAP_NAMES[r.mapId] || r.mapId) + ' · ' + r.playerCount + '/' + r.maxPlayers + ' · ' + st + ')';
+      info.appendChild(title); info.appendChild(meta);
+      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn primary';
+      btn.style.cssText = 'padding:3px 10px;font-size:11px;';
+      btn.textContent = r.status === 'playing' ? '观战' : '加入';
+      btn.addEventListener('click', () => joinRoom(r.code, r.status === 'playing' ? 'spectator' : 'player'));
+      row.appendChild(info); row.appendChild(btn); wrap.appendChild(row);
+    });
+  }
   function connect() {
     if (state.ws && (state.ws.readyState === 0 || state.ws.readyState === 1)) return;
-    setConnUI('connecting', '连接香港中继中...');
-    toast('');
+    setConnUI('connecting', '连接香港中继中...'); toast('');
     try {
-      const ws = new WebSocket(state.url);
-      state.ws = ws;
+      const ws = new WebSocket(state.url); state.ws = ws;
       ws.onopen = () => {
         setConnUI('online', '已连接香港中继');
+        rawSend({ type: 'auth', token: state.token, name: state.callsign });
         if (state.pingTimer) clearInterval(state.pingTimer);
-        rawSend({ type: 'ping', t: Date.now() });
-        rawSend({ type: 'list_rooms' });
-        state.pingTimer = setInterval(() => {
-          if (state.ws && state.ws.readyState === 1) rawSend({ type: 'ping', t: Date.now() });
-        }, 8000);
+        rawSend({ type: 'ping', t: Date.now() }); rawSend({ type: 'list_rooms' });
+        state.pingTimer = setInterval(() => { if (state.ws && state.ws.readyState === 1) rawSend({ type: 'ping', t: Date.now() }); }, 8000);
       };
       ws.onmessage = (ev) => {
-        let msg;
-        try { msg = JSON.parse(ev.data); } catch { return; }
+        let msg; try { msg = JSON.parse(ev.data); } catch { return; }
         if (!msg || !msg.type) return;
         if (msg.type === 'welcome') { state.clientId = msg.id; }
         else if (msg.type === 'pong') { state.pingMs = Math.max(1, Date.now() - (msg.t || Date.now())); updatePingUI(); }
         else if (msg.type === 'room_list') { renderRoomList(msg.rooms); }
         else if (msg.type === 'room_joined') {
-          state.room = msg.room; state.isHost = !!msg.isHost;
-          toast('已进入作战室 ' + msg.room.code);
-          const log = el('mp-chat-log'); if (log) log.innerHTML = '';
-          appendChat('', '已连接作战室，房间码 ' + msg.room.code + '，可复制发给好友加入。', true);
+          state.room = msg.room; state.isHost = !!msg.isHost; state.countdownVal = 0;
+          toast(msg.reconnected ? '已断线重连回作战室 ' + msg.room.code : '已进入作战室 ' + msg.room.code);
+          const log = el('mp-chat-log'); if (log && !msg.reconnected) log.innerHTML = '';
+          appendChat('', msg.reconnected ? '重连成功，已恢复席位。' : ('已连接作战室，房间码 ' + msg.room.code + '，可复制发给好友加入。'), true);
           renderRoom();
-        } else if (msg.type === 'room_update') {
-          state.room = msg.room;
+        } else if (msg.type === 'room_update') { state.room = msg.room; renderRoom(); }
+        else if (msg.type === 'countdown') {
+          state.countdownVal = msg.sec || 0;
+          if (state.countdownVal > 0) appendChat('', '战斗将在 ' + state.countdownVal + ' 秒后开始！', true);
           renderRoom();
         } else if (msg.type === 'left_room') {
-          state.room = null; state.isHost = false;
-          renderRoom();
-          rawSend({ type: 'list_rooms' });
+          state.room = null; state.isHost = false; state.countdownVal = 0;
+          renderRoom(); rawSend({ type: 'list_rooms' });
         } else if (msg.type === 'room_closed') {
-          state.room = null; state.isHost = false;
-          renderRoom();
-          toast('房主已退出，作战室已解散', true);
-          rawSend({ type: 'list_rooms' });
-        } else if (msg.type === 'error') {
-          toast(msg.message || '操作失败', true);
-        } else if (msg.type === 'game_start') {
-          state.room = msg.room;
-          appendChat('', '房主已启动联机作战！', true);
-          renderRoom();
+          state.room = null; state.isHost = false; state.countdownVal = 0;
+          renderRoom(); toast('房主已退出，作战室已解散', true); rawSend({ type: 'list_rooms' });
+        } else if (msg.type === 'error') { toast(msg.message || '操作失败', true); }
+        else if (msg.type === 'game_start') {
+          state.room = msg.room; state.countdownVal = 0;
+          appendChat('', '联机作战正式开始！', true); renderRoom();
           const me = (msg.room.players || []).find(p => p.id === state.clientId);
           window.WFNet.session = {
-            active: true,
-            roomCode: msg.room.code,
-            mode: msg.room.mode,
-            isHost: state.isHost,
-            localId: state.clientId,
-            localSide: me ? me.side : 'p1',
-            room: msg.room
+            active: true, roomCode: msg.room.code, mode: msg.room.mode,
+            isHost: state.isHost, localId: state.clientId,
+            localSide: me ? me.side : 'p1', role: me ? (me.role || 'player') : 'player', room: msg.room
           };
-          const mm = el('menu-modal');
-          if (mm) mm.classList.remove('show');
+          const mm = el('menu-modal'); if (mm) mm.classList.remove('show');
           window.dispatchEvent(new CustomEvent('wf:mp-game-start', { detail: window.WFNet.session }));
         } else if (msg.type === 'relay') {
-          if (msg.channel === 'chat' && msg.payload && msg.payload.text) {
-            appendChat(msg.payload.sender || '队友', msg.payload.text, false);
-          } else {
-            relayHandlers.forEach(fn => { try { fn(msg); } catch (_) {} });
-          }
+          if (msg.channel === 'chat' && msg.payload && msg.payload.text) appendChat(msg.payload.sender || '队友', msg.payload.text, false);
+          else relayHandlers.forEach(fn => { try { fn(msg); } catch (_) {} });
         }
       };
       ws.onerror = () => { setConnUI('error', '连接异常'); toast('无法连接香港中继服务器', true); };
       ws.onclose = () => {
         if (state.pingTimer) { clearInterval(state.pingTimer); state.pingTimer = null; }
         state.ws = null;
-        if (state.status !== 'error') setConnUI('offline', '已断开');
+        if (state.status !== 'error') setConnUI('offline', '已断开（60秒内可重连）');
       };
-    } catch (e) {
-      setConnUI('error', '连接失败');
-      toast('浏览器不支持或连接被拦截', true);
-    }
+    } catch (e) { setConnUI('error', '连接失败'); toast('浏览器不支持或连接被拦截', true); }
   }
-
-  function joinRoom(code) {
+  function joinRoom(code, role) {
     const clean = String(code || '').trim().toUpperCase();
     if (clean.length < 4) { toast('请输入正确的房间码', true); return; }
     if (!state.ws || state.ws.readyState !== 1) { connect(); toast('正在连接中继，请稍后再点加入', true); return; }
-    rawSend({ type: 'join_room', code: clean, name: state.callsign, faction: state.myFaction });
+    rawSend({ type: 'join_room', code: clean, token: state.token, name: state.callsign, faction: state.myFaction, role: role || 'player' });
   }
-
   window.WFNet = {
-    url: RELAY_URL,
-    state,
-    session: null,
-    connect,
+    url: RELAY_URL, state, session: null, connect,
     refreshRooms: () => rawSend({ type: 'list_rooms' }),
-    createRoom: (opts) => rawSend({ type: 'create_room', name: state.callsign, faction: state.myFaction, ...opts }),
-    joinRoom,
-    leaveRoom: () => rawSend({ type: 'leave_room' }),
+    createRoom: (opts) => rawSend({ type: 'create_room', token: state.token, name: state.callsign, faction: state.myFaction, ...opts }),
+    joinRoom, leaveRoom: () => rawSend({ type: 'leave_room' }),
     sendRelay: (channel, payload, to) => rawSend({ type: 'relay', channel, payload, to }),
     onRelay: (fn) => { if (typeof fn === 'function') relayHandlers.add(fn); return () => relayHandlers.delete(fn); }
   };
 
+// [W4-MP] Client-side 3D VFX relay listener (channel === 'event')
+(function initW4MPVfxRelay() {
+ if (window.__wfW4MPVfxBound) return;
+ if (!window.WFNet || typeof window.WFNet.onRelay !== 'function') return;
+ window.__wfW4MPVfxBound = true;
+ const seenIds = [];
+ const seenSet = new Set();
+ function markSeen(id) {
+  if (!id) return false;
+  if (seenSet.has(id)) return true;
+  seenSet.add(id);
+  seenIds.push(id);
+  if (seenIds.length > 96) {
+   const old = seenIds.shift();
+   seenSet.delete(old);
+  }
+  return false;
+ }
+ function getLocalMP() {
+  return (G && G.sessionType === 'multiplayer' && G.mpSession) ? G.mpSession : (window.WFNet && window.WFNet.session);
+ }
+ function spawnRemoteShot(ev) {
+  const x0 = Number(ev.x ?? ev.startX ?? ev.sx);
+  const y0 = Number(ev.y ?? ev.startY ?? ev.sy);
+  if (!Number.isFinite(x0) || !Number.isFinite(y0)) return;
+  const cal = Number(ev.caliber ?? ev.cal ?? 75);
+  const isMG = !!ev.isMG || cal < 14;
+  const angle = Number.isFinite(ev.angle) ? ev.angle : (
+   Number.isFinite(ev.tx) && Number.isFinite(ev.ty) ? Math.atan2(ev.ty - y0, ev.tx - x0) : 0
+  );
+  const maxDist = Number(ev.maxDist ?? ev.dist ?? (
+   Number.isFinite(ev.tx) && Number.isFinite(ev.ty) ? Math.hypot(ev.tx - x0, ev.ty - y0) : (isMG ? 240 : 420)
+  ));
+  const speed = Number(ev.speed ?? (isMG ? 780 : 640));
+  const indirect = !!ev.indirect;
+  const rocket = !!ev.rocket;
+  const getY = (px, py) => (typeof ENGINE3D !== 'undefined' && ENGINE3D.isReady && ENGINE3D.isReady() && typeof ENGINE3D.getTerrainY === 'function')
+   ? ENGINE3D.getTerrainY(px, py) : 0;
+  const tx = Number.isFinite(ev.tx) ? ev.tx : (x0 + Math.cos(angle) * maxDist);
+  const ty = Number.isFinite(ev.ty) ? ev.ty : (y0 + Math.sin(angle) * maxDist);
+  const startY3 = Number.isFinite(ev.startY3) ? ev.startY3 : (getY(x0, y0) + (isMG ? 9 : 13));
+  const endY3 = Number.isFinite(ev.endY3) ? ev.endY3 : (getY(tx, ty) + (indirect ? 2 : 6));
+  const directPeakH = indirect ? Math.max(28, maxDist * 0.22) : Math.min(4.5, Math.max(0.3, maxDist * 0.004));
+  G.projectiles.push({
+   x: x0, y: y0, startX: x0, startY: y0,
+   vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+   startY3, endY3, directPeakH, targetDist: Math.max(40, maxDist),
+   angle, maxDist: Math.max(20, maxDist),
+   side: ev.side || 'p1', shooterId: ev.shooterId || ev.unitId || null,
+   caliber: cal, isMG, isAPCR: !!ev.isAPCR, indirect, rocket,
+   alive: true, _isRemoteVfx: true
+  });
+  if (typeof ENGINE3D !== 'undefined' && ENGINE3D.isReady && ENGINE3D.isReady()) {
+   const intensity = isMG ? 1.1 : Math.min(5.2, Math.max(2.2, cal / 20));
+   ENGINE3D.flash(x0, y0, isMG ? 0xffdd88 : 0xffaa44, intensity, isMG ? 75 : 165, isMG ? 0.06 : 0.13);
+  }
+  const puffCount = isMG ? 1 : 3;
+  for (let i = 0; i < puffCount; i++) {
+   const a = angle + (Math.random() - 0.5) * 0.9;
+   const sp = (isMG ? 12 : 24) + Math.random() * (isMG ? 18 : 42);
+   const lf = (isMG ? 0.22 : 0.45) + Math.random() * 0.22;
+   G.particles.push({
+    x: x0, y: y0, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+    color: 'rgba(198,190,174,0.55)', size: isMG ? 1.8 : 4.2 + Math.random() * 3.2,
+    life: lf, maxLife: lf, vfxKind: 'dust', riseH: isMG ? 6 : 16, baseH: isMG ? 8 : 12
+   });
+  }
+ }
+ function spawnRemoteDestroy(ev) {
+  const x = Number(ev.x);
+  const y = Number(ev.y);
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+  if (ev.unitId && G && Array.isArray(G.units)) {
+   const u = G.units.find(item => item.id === ev.unitId);
+   if (u && u.spec && u.spec.kind !== 'infantry') {
+    u.wreck = true;
+    u.alive = false;
+   }
+  }
+  const isInf = !!ev.isInfantry;
+  if (isInf) {
+   G.particles.push({ x, y, vx: 0, vy: 0, color: 'rgba(120,112,96,0.5)', size: 3.5, life: 0.45, maxLife: 0.45, vfxKind: 'dust', riseH: 8, baseH: 2 });
+   return;
+  }
+  const r = Number(ev.radius ?? 16);
+  G.craters.push({ x, y, r: Math.min(20, Math.max(10, r * 0.95)) });
+  if (G.craters.length > 150) G.craters.shift();
+  for (let i = 0; i < 8; i++) {
+   const a = Math.random() * Math.PI * 2;
+   const sp = 25 + Math.random() * 88;
+   const lf = 0.28 + Math.random() * 0.26;
+   G.particles.push({
+    x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+    color: i % 2 === 0 ? '#ff9933' : '#ffdd66', size: 5.5 + Math.random() * 6.5,
+    life: lf, maxLife: lf, vfxKind: 'fire', riseH: 34, baseH: 6
+   });
+  }
+  for (let i = 0; i < 7; i++) {
+   const a = Math.random() * Math.PI * 2;
+   const sp = 12 + Math.random() * 44;
+   const lf = 1.1 + Math.random() * 0.9;
+   G.particles.push({
+    x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+    color: 'rgba(28,26,24,0.86)', size: 6.5 + Math.random() * 8.5,
+    life: lf, maxLife: lf, vfxKind: 'soot', riseH: 52, baseH: 8
+   });
+  }
+  for (let i = 0; i < 5; i++) {
+   const a = Math.random() * Math.PI * 2;
+   const sp = 42 + Math.random() * 110;
+   const lf = 0.55 + Math.random() * 0.35;
+   G.particles.push({
+    x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+    color: '#3f3b35', size: 2.6 + Math.random() * 2.8,
+    life: lf, maxLife: lf, vfxKind: 'debris', riseH: 40, baseH: 8
+   });
+  }
+  if (Array.isArray(G.smokes)) {
+   G.smokes.push({ x, y, r: 24, life: 9.0, maxLife: 9.0 });
+   if (G.smokes.length > 48) G.smokes.shift();
+  }
+  if (typeof ENGINE3D !== 'undefined' && ENGINE3D.isReady && ENGINE3D.isReady()) {
+   ENGINE3D.flash(x, y, 0xff8822, 6.0, 260, 0.28);
+   if (typeof ENGINE3D.shake === 'function') ENGINE3D.shake(5.5, 0.28);
+  }
+ }
+ window.WFNet.onRelay((msg) => {
+  try {
+   if (!msg || msg.channel !== 'event' || !msg.payload) return;
+   const sess = getLocalMP();
+   if (!sess || sess.isHost) return;
+   const ev = msg.payload;
+   const dedupKey = ev.eid || ev.eventId || ev.seq || null;
+   if (dedupKey && markSeen(String(dedupKey))) return;
+   const kind = String(ev.type || ev.kind || '').toLowerCase();
+   if (kind === 'muzzle' || kind === 'shot' || kind === 'fire') {
+    spawnRemoteShot(ev);
+   } else if (kind === 'impact' || kind === 'hit') {
+    if (typeof spawnImpactVFX === 'function' && Number.isFinite(Number(ev.x)) && Number.isFinite(Number(ev.y))) {
+     spawnImpactVFX({ x: Number(ev.x), y: Number(ev.y), caliber: Number(ev.caliber ?? ev.cal ?? 75), isMG: !!ev.isMG }, ev.surface || 'ground');
+    }
+   } else if (kind === 'destroy' || kind === 'kill' || kind === 'explosion' || kind === 'wreck') {
+    spawnRemoteDestroy(ev);
+   }
+  } catch (_) {}
+ });
+})();
+
   function bindUI() {
     const cs = el('mp-callsign');
-    if (cs) {
-      cs.value = state.callsign;
-      cs.addEventListener('change', () => {
-        state.callsign = (cs.value.trim() || '指挥官').slice(0, 16);
-        localStorage.setItem('wf_mp_callsign', state.callsign);
-      });
-    }
-    const rec = el('mp-btn-reconnect');
-    if (rec) rec.addEventListener('click', () => { if (state.ws) try { state.ws.close(); } catch (_) {} connect(); });
-    const ref = el('mp-btn-refresh');
-    if (ref) ref.addEventListener('click', () => { if (!rawSend({ type: 'list_rooms' })) connect(); });
+    if (cs) { cs.value = state.callsign; cs.addEventListener('change', () => { state.callsign = (cs.value.trim() || '指挥官').slice(0, 16); localStorage.setItem('wf_mp_callsign', state.callsign); }); }
+    const rec = el('mp-btn-reconnect'); if (rec) rec.addEventListener('click', () => { if (state.ws) try { state.ws.close(); } catch (_) {} connect(); });
+    const ref = el('mp-btn-refresh'); if (ref) ref.addEventListener('click', () => { if (!rawSend({ type: 'list_rooms' })) connect(); });
+    const flt = el('mp-filter-joinable'); if (flt) flt.addEventListener('change', () => renderRoomList(state.lastRooms));
     const createBtn = el('mp-btn-create');
     if (createBtn) createBtn.addEventListener('click', () => {
       if (!state.ws || state.ws.readyState !== 1) { connect(); toast('正在连接中继，连接成功后请再点创建', true); return; }
-      rawSend({
-        type: 'create_room',
-        mode: el('mp-create-mode').value,
-        mapId: el('mp-create-map').value,
-        roomName: el('mp-create-name').value.trim(),
-        isPublic: !!el('mp-create-public').checked,
-        name: state.callsign,
-        faction: state.myFaction
-      });
+      rawSend({ type: 'create_room', token: state.token, mode: el('mp-create-mode').value, mapId: el('mp-create-map').value, roomName: el('mp-create-name').value.trim(), isPublic: !!el('mp-create-public').checked, name: state.callsign, faction: state.myFaction });
     });
-    const joinBtn = el('mp-btn-join-code');
-    if (joinBtn) joinBtn.addEventListener('click', () => joinRoom(el('mp-join-code').value));
-    const leaveBtn = el('mp-btn-leave');
-    if (leaveBtn) leaveBtn.addEventListener('click', () => rawSend({ type: 'leave_room' }));
+    const joinBtn = el('mp-btn-join-code'); if (joinBtn) joinBtn.addEventListener('click', () => joinRoom(el('mp-join-code').value));
+    const leaveBtn = el('mp-btn-leave'); if (leaveBtn) leaveBtn.addEventListener('click', () => rawSend({ type: 'leave_room' }));
     const copyBtn = el('mp-btn-copy-code');
     if (copyBtn) copyBtn.addEventListener('click', () => {
       if (!state.room) return;
       if (navigator.clipboard) navigator.clipboard.writeText(state.room.code).then(() => toast('已复制房间码: ' + state.room.code)).catch(() => toast('房间码: ' + state.room.code));
       else toast('房间码: ' + state.room.code);
     });
-    const facSel = el('mp-my-faction');
-    if (facSel) facSel.addEventListener('change', () => {
-      state.myFaction = facSel.value;
-      if (state.room) rawSend({ type: 'update_player', faction: state.myFaction });
-    });
-    const readyBtn = el('mp-btn-ready');
-    if (readyBtn) readyBtn.addEventListener('click', () => {
-      state.myReady = !state.myReady;
-      rawSend({ type: 'update_player', ready: state.myReady });
-    });
-    const startBtn = el('mp-btn-start');
-    if (startBtn) startBtn.addEventListener('click', () => {
-      if (!state.isHost || !state.room) return;
-      rawSend({ type: 'start_game', config: { mapId: state.room.mapId, mode: state.room.mode } });
-    });
+    const facSel = el('mp-my-faction'); if (facSel) facSel.addEventListener('change', () => { state.myFaction = facSel.value; if (state.room) rawSend({ type: 'update_player', faction: state.myFaction }); });
+    const readyBtn = el('mp-btn-ready'); if (readyBtn) readyBtn.addEventListener('click', () => { state.myReady = !state.myReady; rawSend({ type: 'update_player', ready: state.myReady }); });
+    const specBtn = el('mp-btn-toggle-spec'); if (specBtn) specBtn.addEventListener('click', () => { rawSend({ type: 'update_player', role: state.myRole === 'spectator' ? 'player' : 'spectator' }); });
+    const startBtn = el('mp-btn-start'); if (startBtn) startBtn.addEventListener('click', () => { if (!state.isHost || !state.room) return; rawSend({ type: 'start_game', config: { mapId: state.room.mapId, mode: state.room.mode } }); });
     const sendChat = () => {
-      const inp = el('mp-chat-input');
-      if (!inp) return;
-      const text = inp.value.trim();
-      if (!text || !state.room) return;
-      inp.value = '';
-      appendChat(state.callsign + ' (你)', text, false);
+      const inp = el('mp-chat-input'); if (!inp) return;
+      const text = inp.value.trim(); if (!text || !state.room) return;
+      inp.value = ''; appendChat(state.callsign + ' (你)', text, false);
       rawSend({ type: 'relay', channel: 'chat', payload: { sender: state.callsign, text } });
     };
-    const sendBtn = el('mp-btn-send-chat');
-    if (sendBtn) sendBtn.addEventListener('click', sendChat);
-    const chatInp = el('mp-chat-input');
-    if (chatInp) chatInp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); sendChat(); } });
-
-    document.querySelectorAll('[data-nav-page="page-multiplayer"]').forEach(btn => {
-      btn.addEventListener('click', () => { connect(); });
-    });
+    const sendBtn = el('mp-btn-send-chat'); if (sendBtn) sendBtn.addEventListener('click', sendChat);
+    const chatInp = el('mp-chat-input'); if (chatInp) chatInp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); sendChat(); } });
+    document.querySelectorAll('[data-nav-page="page-multiplayer"]').forEach(btn => btn.addEventListener('click', () => connect()));
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindUI);
   else bindUI();
+})();
+
+function syncMpBattleUI() {
+  const isMP = (G && G.sessionType === 'multiplayer' && G.mpSession);
+  const isSpec = !!(isMP && G.mpSession.role === 'spectator');
+  const isCoop = !!(isMP && G.mpSession.mode === 'coop' && !isSpec);
+  document.body.classList.toggle('mp-spectator', isSpec && !!G.running);
+  const tBtn = document.getElementById('btn-mp-transfer');
+  if (tBtn) tBtn.classList.toggle('show', isCoop && !!G.running);
+  const banner = document.getElementById('mp-conn-banner');
+  if (!banner) return;
+  if (!isMP || !G.running) { banner.className = ''; banner.textContent = ''; return; }
+  const st = window.WFNet && window.WFNet.state;
+  if (!st || st.status === 'offline' || st.status === 'error') {
+    banner.className = 'show bad';
+    banner.textContent = '中继连接已断开 · 60 秒内重连保留原席位';
+    return;
+  }
+  const players = (st.room && st.room.players) || [];
+  const off = players.find(p => p.offline && p.id !== st.clientId);
+  if (off) {
+    banner.className = 'show';
+    banner.textContent = '队友/对手「' + off.name + '」掉线 · 60 秒内重连保留席位';
+    return;
+  }
+  banner.className = '';
+  banner.textContent = '';
+}
+window.syncMpBattleUI = syncMpBattleUI;
+(function initMpStep2Hooks() {
+  const tBtn = document.getElementById('btn-mp-transfer');
+  if (tBtn) tBtn.addEventListener('click', () => {
+    if (window.WFMPSync && typeof window.WFMPSync.transferSelectedToAlly === 'function') {
+      window.WFMPSync.transferSelectedToAlly();
+    } else if (typeof addLog === 'function') {
+      addLog('合作移交需先合入窗口 2 的 WFMPSync 同步层。', 'warn');
+    }
+  });
+  setInterval(() => { if (G && G.running && G.sessionType === 'multiplayer') syncMpBattleUI(); }, 1000);
 })();
 </script>
 </body>
