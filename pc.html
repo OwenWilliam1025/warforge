@@ -20377,23 +20377,67 @@ if (document.readyState === 'loading') {
       row.appendChild(info); row.appendChild(btn); wrap.appendChild(row);
     });
   }
-  function connect() {
-    if (state.ws && (state.ws.readyState === 0 || state.ws.readyState === 1)) return;
+  let connectTimer = null, elapsedTimer = null, connectRetry = 0, pingSamples = [];
+  function clearConnTimers() {
+    if (connectTimer) { clearTimeout(connectTimer); connectTimer = null; }
+    if (elapsedTimer) { clearInterval(elapsedTimer); elapsedTimer = null; }
+  }
+  function connect(force = false) {
+    if (!force && state.ws && (state.ws.readyState === 0 || state.ws.readyState === 1)) return;
+    if (force && state.ws) {
+      const oldWs = state.ws; state.ws = null;
+      try { oldWs.onopen = oldWs.onmessage = oldWs.onerror = oldWs.onclose = null; oldWs.close(); } catch (_) {}
+    }
+    clearConnTimers();
+    if (state.pingTimer) { clearInterval(state.pingTimer); state.pingTimer = null; }
+    const startTs = Date.now();
     setConnUI('connecting', '连接香港中继中...'); toast('');
+    elapsedTimer = setInterval(() => {
+      if (!state.ws || state.ws.readyState !== 0) { clearConnTimers(); return; }
+      const sec = ((Date.now() - startTs) / 1000).toFixed(1);
+      setConnUI('connecting', '连接香港中继中 (' + sec + 's)...');
+    }, 500);
     try {
       const ws = new WebSocket(state.url); state.ws = ws;
+      connectTimer = setTimeout(() => {
+        if (state.ws !== ws || ws.readyState === 1) return;
+        clearConnTimers();
+        state.ws = null;
+        try { ws.onopen = ws.onmessage = ws.onerror = ws.onclose = null; ws.close(); } catch (_) {}
+        if (connectRetry < 2) {
+          connectRetry++;
+          setConnUI('connecting', '连接超时，第 ' + connectRetry + ' 次重连...');
+          setTimeout(() => connect(true), 400);
+        } else {
+          setConnUI('error', '连接超时（请切换网络或点重连）');
+          toast('香港中继握手超时，可切换 Wi-Fi/流量后重试', true);
+        }
+      }, 6000);
       ws.onopen = () => {
+        if (state.ws !== ws) { try { ws.close(); } catch (_) {} return; }
+        clearConnTimers(); connectRetry = 0; pingSamples = [];
         setConnUI('online', '已连接香港中继');
         rawSend({ type: 'auth', token: state.token, name: state.callsign });
         if (state.pingTimer) clearInterval(state.pingTimer);
         rawSend({ type: 'ping', t: Date.now() }); rawSend({ type: 'list_rooms' });
-        state.pingTimer = setInterval(() => { if (state.ws && state.ws.readyState === 1) rawSend({ type: 'ping', t: Date.now() }); }, 8000);
+        state.pingTimer = setInterval(() => {
+          if (state.ws === ws && ws.readyState === 1 && (ws.bufferedAmount || 0) < 16384) rawSend({ type: 'ping', t: Date.now() });
+        }, 3000);
       };
       ws.onmessage = (ev) => {
+        if (state.ws !== ws) return;
         let msg; try { msg = JSON.parse(ev.data); } catch { return; }
         if (!msg || !msg.type) return;
         if (msg.type === 'welcome') { state.clientId = msg.id; }
-        else if (msg.type === 'pong') { const rtt = Math.max(1, Date.now() - (msg.t || Date.now())); if (rtt < 15000) state.pingMs = rtt; else state.pingMs = 9999; updatePingUI(); }
+        else if (msg.type === 'pong') {
+          const rtt = Math.max(1, Date.now() - (msg.t || Date.now()));
+          if (rtt < 15000) {
+            pingSamples.push(rtt); if (pingSamples.length > 3) pingSamples.shift();
+            const sorted = pingSamples.slice().sort((a, b) => a - b);
+            state.pingMs = sorted[Math.floor(sorted.length / 2)];
+          } else state.pingMs = 9999;
+          updatePingUI();
+        }
         else if (msg.type === 'room_list') { renderRoomList(msg.rooms); }
         else if (msg.type === 'room_joined') {
           state.room = msg.room; state.isHost = !!msg.isHost; state.countdownVal = 0;
@@ -20429,8 +20473,14 @@ if (document.readyState === 'loading') {
           else relayHandlers.forEach(fn => { try { fn(msg); } catch (_) {} });
         }
       };
-      ws.onerror = () => { setConnUI('error', '连接异常'); toast('无法连接香港中继服务器', true); };
+      ws.onerror = () => {
+        if (state.ws !== ws) return;
+        clearConnTimers();
+        setConnUI('error', '连接异常'); toast('无法连接香港中继服务器', true);
+      };
       ws.onclose = () => {
+        if (state.ws !== ws) return;
+        clearConnTimers();
         if (state.pingTimer) { clearInterval(state.pingTimer); state.pingTimer = null; }
         state.ws = null;
         if (state.status !== 'error') setConnUI('offline', '已断开（60秒内可重连）');
@@ -20607,7 +20657,7 @@ if (document.readyState === 'loading') {
   function bindUI() {
     const cs = el('mp-callsign');
     if (cs) { cs.value = state.callsign; cs.addEventListener('change', () => { state.callsign = (cs.value.trim() || '指挥官').slice(0, 16); localStorage.setItem('wf_mp_callsign', state.callsign); }); }
-    const rec = el('mp-btn-reconnect'); if (rec) rec.addEventListener('click', () => { if (state.ws) try { state.ws.close(); } catch (_) {} connect(); });
+    const rec = el('mp-btn-reconnect'); if (rec) rec.addEventListener('click', () => { connectRetry = 0; connect(true); });
     const ref = el('mp-btn-refresh'); if (ref) ref.addEventListener('click', () => { if (!rawSend({ type: 'list_rooms' })) connect(); });
     const flt = el('mp-filter-joinable'); if (flt) flt.addEventListener('change', () => renderRoomList(state.lastRooms));
     const createBtn = el('mp-btn-create');
