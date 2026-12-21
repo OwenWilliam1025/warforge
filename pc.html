@@ -13144,7 +13144,7 @@ function render3DOverlay(cw, ch) {
  // 1. Player Mines (AT & AP)
  if (G.mines && G.mines.length >0) {
  for (const mn of G.mines) {
- if (mn.side !== 'p1') continue;
+ if (mn.side !== getLocalSide() && !(G.mpActive && G.mpSession && G.mpSession.role === 'spectator')) continue;
  const pm = ENGINE3D.worldToScreen3D(mn.x, mn.y, 2);
  if (!pm) continue;
  ctx.save();
@@ -17484,7 +17484,7 @@ function startBattle(p1F, p2F, mapId, aiDiff, sandbox, customRosters = null) {
  if (th) th.classList.remove('show');
  }
  if (mapId !== 'custom' && mapId !== 'tutorial_ground') G.noReinforcements = false;
- G.sessionType = G._startingMP ? 'multiplayer' : 'solo'; G._startingMP = false; if (G.sessionType !== 'multiplayer') { G.mpSession = null; G.mpActive = false; G.mpIsHost = true; G.mpMode = null; G.localSide = 'p1'; G.localPlayerId = null; } G.running = true; G.paused = false; G._menuAutoPaused = false; G.gameOver = false; G._mpWinner = null; G._mpEndReason = null; G.time = 0; G.phase = sandbox ? 4 : 1; if (typeof syncMenuResumeButtons === 'function') syncMenuResumeButtons();
+ G.sessionType = G._startingMP ? 'multiplayer' : 'solo'; G._startingMP = false; if (G.sessionType !== 'multiplayer') { G.mpSession = null; G.mpActive = false; G.mpIsHost = true; G.mpMode = null; G.localSide = 'p1'; G.localPlayerId = null; } G.running = true; G.paused = false; G._menuAutoPaused = false; G.gameOver = false; G._mpWinner = null; G._mpEndReason = null; G._mpClientAutoSel = false; G.time = 0; G.phase = sandbox ? 4 : 1; if (typeof syncMenuResumeButtons === 'function') syncMenuResumeButtons();
  G.p1Faction = p1F; G.p2Faction = p2F; G.mapId = mapId; G.aiDiff = aiDiff; G.sandboxUnlock = sandbox;
  G.customRosters = customRosters;
  document.getElementById('btn-pause').innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg> 暂停';
@@ -18849,7 +18849,7 @@ if (document.readyState === 'loading') {
     }
 
     function buildSnapshot(forceKeyframe) {
-      const isKeyframe = forceKeyframe || (snapSeq % 20 === 0);
+      const isKeyframe = forceKeyframe || (snapSeq === 5) || (snapSeq % 20 === 0);
       snapSeq++;
       const curIds = new Set();
       const fullRows = [];
@@ -19042,6 +19042,15 @@ if (document.readyState === 'loading') {
         for (const rid of s.rm) {
           clientUnitMap.delete(rid);
           G.selectedIds.delete(rid);
+        }
+      }
+
+      // Auto-select a starter unit on Client when first keyframe populates G.units
+      if (s.kf && !G._mpClientAutoSel && G.units.length > 0) {
+        G._mpClientAutoSel = true;
+        if (G.selectedIds.size === 0) {
+          const lead = G.units.find(u => canControlUnit(u) && u.spec.kind !== 'infantry' && !u.spec.isSupply) || G.units.find(u => canControlUnit(u));
+          if (lead) G.selectedIds.add(lead.id);
         }
       }
 
