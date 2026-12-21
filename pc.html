@@ -3509,7 +3509,7 @@ body.mp-spectator #mob-reinf-btn { display:none !important; }
 <div id="mp-conn-banner" aria-live="polite"></div>
 <div id="mp-spec-badge">观战模式 · 自由镜头</div>
 
- <button type="button" id="btn-fullscreen" aria-label="切换全屏" title="切换全屏">⛶</button>
+ <button type="button" id="btn-fullscreen" aria-label="切换全屏" title="切换全屏"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
  <canvas id="webgl-canvas"></canvas>
  <canvas id="game-canvas"></canvas>
  <div id="top-bar">
@@ -4635,7 +4635,7 @@ body.mp-spectator #mob-reinf-btn { display:none !important; }
  <button class="btn" id="btn-end-continue" style="min-height:44px;">继续自由交战</button>
  <button class="btn gold" id="btn-end-conquest" style="display:none;min-height:44px;">返回征服指挥部（保存老兵与缴获）</button>
  <button class="btn gold" id="btn-end-restart" style="min-height:44px;">返回战役选择</button>
- <button class="btn" id="btn-end-donate" style="min-height:44px;border-color:rgba(212,168,79,0.55);color:#f0d89a;">☕ 请开发者喝奶茶</button>
+ <button class="btn" id="btn-end-donate" style="min-height:44px;border-color:rgba(212,168,79,0.55);color:#f0d89a;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true" style="flex-shrink:0"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg> 支持开发者</button>
  </div>
  </div>
  </div>
@@ -6035,6 +6035,28 @@ function closeUnitDetailModal() {
  const modal = document.getElementById('unit-detail-modal');
  if (modal) modal.classList.remove('show');
 }
+// === [GoH Balance Pass] 步兵全面强化（位于 UNIT_TYPES 定义之后，杜绝 TDZ 报错） ===
+(function applyGoHInfantryBuff() {
+  if (typeof UNIT_TYPES !== 'object' || !UNIT_TYPES) return;
+  for (const k in UNIT_TYPES) {
+    const s = UNIT_TYPES[k];
+    if (!s || s.kind !== 'infantry') continue;
+    s.hp = Math.round((s.hp || 100) * 1.35);
+    s.speed = Math.round((s.speed || 34) * 1.15);
+    s.revSpeed = Math.round((s.revSpeed || 22) * 1.15);
+    if (s.visionM) s.visionM = Math.round(s.visionM * 1.15);
+  }
+  // 增强所有火炮射程（迫击炮、榴弹炮、火箭炮、自行火炮 +30%）
+  if (typeof WEAPONS === 'object' && WEAPONS) {
+    for (const wk in WEAPONS) {
+      const w = WEAPONS[wk];
+      if (!w || !w.rangeM) continue;
+      if (w.indirect || w.rocket || /mortar|howitzer|arty|katyusha|nebel|priest|sexton|wespe|hummel|bishop|isu152|su152/i.test(wk)) {
+        w.rangeM = Math.round(w.rangeM * 1.30);
+      }
+    }
+  }
+})();
 const ROSTER_MAP = {};
 for (const u of Object.values(UNIT_TYPES)) {
  if (!ROSTER_MAP[u.faction]) ROSTER_MAP[u.faction] = { infantry: [], support: [], light: [], tank: [], td: [] };
@@ -8149,14 +8171,14 @@ function getUnitVisionRangePx(obs, angleToTgt) {
  const obsElev = getElevation(obs.x, obs.y);
  if (obsElev >0.25) basePx *= (1 + Math.min(0.18, obsElev * 0.09));
  if (obs.crewRoles && obs.maxCrew >= 3 && !obs.crewRoles.commander) basePx *= 0.80;
- if (obs.spec.kind === 'tank') {
- const diff = Math.abs(normAngle(angleToTgt - obs.turretAngle));
+ if (obs.spec.kind === 'tank' || obs.spec.kind === 'spg') {
+ const diff = Math.abs(normAngle(angleToTgt - (obs.turretAngle ?? obs.angle)));
  if (obs.hatchOpen) {
- // Commander unbuttoned: wide ±125° cone + 22% bonus, rear 55%
- return diff <= 2.18 ? basePx * 1.22 : basePx * 0.55;
+  // 开舱仅扩大正前方扇区（±55°），左右后方依然完全盲区
+  return diff <= 0.96 ? basePx * 1.18 : 0;
  } else {
- // Buttoned-up periscope: narrow ±38° forward cone, severe 28% side/rear blind spot!
- return diff <= 0.66 ? basePx : basePx * 0.28;
+  // 闭舱仅正前方窄扇区（±38°），左右后方完全看不到
+  return diff <= 0.66 ? basePx : 0;
  }
  }
  return basePx;
@@ -8172,10 +8194,16 @@ function canSpot(obs, tgt) {
  const elevDiff = getElevation(obs.x, obs.y) - getElevation(tgt.x, tgt.y);
  if (elevDiff >0) maxSpotPx *= (1 + 0.16 * elevDiff);
  let stealth = tgt.spec.stealth;
+ const _obsIsVeh = (obs.spec.kind === 'tank' || obs.spec.kind === 'spg' || obs.spec.kind === 'recon' || obs.spec.kind === 'halftrack');
  if (tgt.spec.kind === 'infantry') {
-  if (tgt.stance === 'prone') stealth *= 1.55;
-  else if (tgt.stance === 'crouch') stealth *= 1.25;
-  if (tgt.inCover && Math.abs(tgt.speedCur) < 2) stealth *= 1.22;
+  if (tgt.stance === 'prone') stealth *= 1.65;
+  else if (tgt.stance === 'crouch') stealth *= 1.30;
+  if (tgt.inCover && Math.abs(tgt.speedCur) < 2) stealth *= 1.28;
+  // GoH 核心不对称视野：静止躲在建筑或林地里的步兵极难被载具远距发现
+  if (_obsIsVeh && Math.abs(tgt.speedCur) < 2 && tgt.spotTimer <= 0) {
+   if (tgt.garrisonBldId != null) stealth *= 1.85;
+   if (pointInForest(tgt.x, tgt.y)) stealth *= 1.75;
+  }
  }
  // GoH AT Gun Ambush Camouflage when deployed & stationary!
  if (tgt.spec.kind === 'atgun' && tgt.deployState === 'deployed' && Math.abs(tgt.speedCur) < 2) stealth *= 1.65;
@@ -8185,6 +8213,7 @@ function canSpot(obs, tgt) {
  if (pointInForest(tgt.x, tgt.y)) stealth *= (tgt.spotTimer > 0 ? 1.10 : 1.48);
  if (Math.abs(tgt.speedCur) > 5) stealth *= 0.72;
  if (tgt.spotTimer > 0) stealth *= 0.42;
+ if (maxSpotPx <= 0) return false;
  // Proximity auto-detect inside 18m (WoT proximity spotting through cover/bushes)
  if (d > maxSpotPx / stealth && d > 18 * PIXELS_PER_METER) return false;
  const eyeObs = obs.garrisonBldId != null ? 19 : (obs.spec.kind === 'infantry' ? (obs.stance === 'prone' ? 4.5 : 7.5) : (obs.spec.kind === 'atgun' ? 8.5 : 13));
@@ -8572,7 +8601,7 @@ function handleProjectileImpact(p, hitUnit) {
  const blastFrom = Math.atan2(p.y - u.y, p.x - u.x);
  if (u.spec.kind === 'infantry') {
  if (u.inVehicleId != null) continue;
- const cov = u.garrisonBldId != null ? { mult: s.incendiary ? 0.85 : 0.30, flanked: false } : getDirectionalCoverEffect(u, blastFrom);
+ const cov = u.garrisonBldId != null ? { mult: s.incendiary ? 0.85 : 0.20, flanked: false } : getDirectionalCoverEffect(u, blastFrom);
  u.suppression = clamp(u.suppression + 72 * falloff * (cov.flanked ? 1.15 : cov.mult), 0, 100);
  u.hp -= s.dmg * falloff * cov.mult * (u.stance === 'prone' ? 0.55 : 1);
  if (u.hp <= 0) tryDownOrKillInfantry(u, p.side, s.incendiary ? ' 燃烧瓶烧毙' : '高爆破片击杀', s.dmg >= 140 || !!s.incendiary, p.shooterId);
@@ -8653,7 +8682,7 @@ function handleProjectileImpact(p, hitUnit) {
  }
  // Direct hit on Infantry (with Directional Cover!)
  if (hitUnit.spec.kind === 'infantry') {
- const cov = hitUnit.garrisonBldId != null ? { mult: 0.28, flanked: false } : getDirectionalCoverEffect(hitUnit, incomingFrom);
+ const cov = hitUnit.garrisonBldId != null ? { mult: 0.20, flanked: false } : getDirectionalCoverEffect(hitUnit, incomingFrom);
  let mult = cov.mult * (hitUnit.stance === 'prone' ? 0.5 : (hitUnit.stance === 'crouch' ? 0.75 : 1));
  hitUnit.suppression = clamp(hitUnit.suppression + (s.suppress || 12) * (cov.flanked ? 1.25 : 1), 0, 100);
  hitUnit.hp -= s.dmg * mult;
@@ -8770,7 +8799,15 @@ function handleProjectileImpact(p, hitUnit) {
  hitUnit.mods.tracks = Math.max(0, hitUnit.mods.tracks - 22);
  }
  }
- // Thin-skinned armored cars / light vehicles (e.g. Sd.Kfz. 222, front <= 22mm) hull break vs medium/heavy cannon
+ // Thin-skinned armored cars / recon / halftracks: full 360° vision, but fragile vs anti-tank fire
+ const _isLightScout = (hitUnit.spec.kind === 'recon' || hitUnit.spec.kind === 'halftrack');
+ if (_isLightScout && impact.subZone !== 'tracks' && (p.caliber >= 20 || isHEAT || isAPHE || isAPCR)) {
+  hitUnit.hp -= Math.round((hitUnit.spec.hp || 180) * 0.45);
+  hitUnit.mods.ammoRack = Math.max(0, hitUnit.mods.ammoRack - Math.round(72 * calScale * spallPower));
+  if (p.caliber >= 45 || isHEAT || isAPCR || hitUnit.hp <= 0 || hitUnit.mods.ammoRack <= 0) {
+   killUnit(hitUnit, p.side, '轻甲穿透解体!'); return;
+  }
+ }
  if ((hitUnit.spec.armor.front || 0) <= 22 && impact.subZone !== 'tracks') {
   hitUnit.mods.ammoRack = Math.max(0, hitUnit.mods.ammoRack - Math.round(52 * calScale * spallPower));
   if (p.caliber >= 75 || (isAPHE && p.caliber >= 50) || (isHEAT && p.caliber >= 45) || hitUnit.mods.ammoRack <= 0) {
@@ -9032,30 +9069,54 @@ function updateUnit(u, dt) {
  if (!veh) { u.inVehicleId = null; }
  else { u.x = veh.x; u.y = veh.y; u.angle = veh.angle; u.speedCur = 0; return; }
  }
- // Pending Garrison Building Order
+ // Pending Garrison Building Order (防卡死：最近可行走门廊点 + 路径缓存 + 超时强进兜底)
  if (u.pendingGarrisonId != null && u.spec.kind === 'infantry') {
  const b = G.map.buildings.find(x =>x.id === u.pendingGarrisonId && x.hp >0);
- if (!b || b.garrisonIds.length >= 6) { u.pendingGarrisonId = null; }
- else {
- const cx = clamp(u.x, b.x, b.x + b.w), cy = clamp(u.y, b.y, b.y + b.h);
- if (dist(u.x, u.y, cx, cy) <= 44) {
- // Check enemy clash inside building
- const enemyInside = b.garrisonIds.map(id =>G.units.find(x =>x.id === id && x.alive)).find(x =>x && x.side !== u.side);
- if (enemyInside) {
- enemyInside.hp -= 55; u.hp -= 45;
- spawnFloatText(b.x + b.w / 2, b.y - 10, ' 屋内近战清楼!', '#ff7670', 11);
- if (enemyInside.hp <= 0) killUnit(enemyInside, u.side, '屋内近战清除');
- if (u.hp <= 0) { killUnit(u, enemyInside.side, '攻楼阵亡'); return; }
- }
- if (!b.garrisonIds.some(id =>{ const x = G.units.find(k =>k.id === id && k.alive); return x && x.side !== u.side; })) {
- u.garrisonBldId = b.id; b.garrisonIds.push(u.id);
- u.x = b.x + b.w * 0.5; u.y = b.y + b.h * 0.5;
- u.pendingGarrisonId = null; u.moveTarget = null; u.path = [];
- if (u.side === 'p1') spawnFloatText(b.x + b.w / 2, b.y - 14, ` 已进驻建筑 (${b.garrisonIds.length}/6)`, '#8be07b', 11);
- }
+ if (!b || b.garrisonIds.length >= 6) {
+  u.pendingGarrisonId = null; u._garTargetBldId = null; u._garStuckTimer = 0; u._garLastDist = null;
  } else {
- u.moveTarget = { x: cx, y: cy, faceAngle: null, reverse: false };
- }
+  const cx = clamp(u.x, b.x, b.x + b.w), cy = clamp(u.y, b.y, b.y + b.h);
+  const dWall = dist(u.x, u.y, cx, cy);
+  if (u._garTargetBldId !== b.id) {
+   u._garTargetBldId = b.id; u._garStuckTimer = 0; u._garLastDist = dWall;
+   const pad = 18;
+   const edges = [
+    { x: clamp(u.x, b.x + 8, b.x + b.w - 8), y: b.y - pad },
+    { x: clamp(u.x, b.x + 8, b.x + b.w - 8), y: b.y + b.h + pad },
+    { x: b.x - pad, y: clamp(u.y, b.y + 8, b.y + b.h - 8) },
+    { x: b.x + b.w + pad, y: clamp(u.y, b.y + 8, b.y + b.h - 8) }
+   ];
+   edges.sort((p1, p2) => dist(u.x, u.y, p1.x, p1.y) - dist(u.x, u.y, p2.x, p2.y));
+   const entry = edges[0];
+   u.moveTarget = { x: clamp(entry.x, 30, WORLD_W - 30), y: clamp(entry.y, 30, WORLD_H - 30), faceAngle: null, reverse: false };
+   u.path = (typeof findPath === 'function') ? findPath(u.x, u.y, u.moveTarget.x, u.moveTarget.y, false) : [];
+  } else {
+   if (u._garLastDist != null && dWall >= u._garLastDist - 3) u._garStuckTimer = (u._garStuckTimer || 0) + dt;
+   else u._garStuckTimer = Math.max(0, (u._garStuckTimer || 0) - dt * 0.5);
+   u._garLastDist = dWall;
+  }
+  if (dWall <= 68 || (u._garStuckTimer >= 1.1 && dWall <= 105)) {
+   const enemyInside = b.garrisonIds.map(id =>G.units.find(x =>x.id === id && x.alive)).find(x =>x && x.side !== u.side);
+   if (enemyInside) {
+    enemyInside.hp -= 65; u.hp -= 40;
+    spawnFloatText(b.x + b.w / 2, b.y - 10, '屋内近战清楼', '#ff7670', 11);
+    if (enemyInside.hp <= 0) killUnit(enemyInside, u.side, '屋内近战清除');
+    if (u.hp <= 0) { killUnit(u, enemyInside.side, '攻楼阵亡'); return; }
+   }
+   if (!b.garrisonIds.some(id =>{ const x = G.units.find(k =>k.id === id && k.alive); return x && x.side !== u.side; })) {
+    u.garrisonBldId = b.id; b.garrisonIds.push(u.id);
+    u.x = b.x + b.w * 0.5; u.y = b.y + b.h * 0.5;
+    u.pendingGarrisonId = null; u._garTargetBldId = null; u._garStuckTimer = 0; u._garLastDist = null;
+    u.moveTarget = null; u.path = [];
+    if (u.side === getLocalSide()) spawnFloatText(b.x + b.w / 2, b.y - 14, `已进驻建筑 (${b.garrisonIds.length}/6)`, '#8be07b', 11);
+   }
+  } else if (!u.moveTarget) {
+   const pad = 18;
+   const entryX = clamp(cx + (u.x < b.x ? -pad : (u.x > b.x + b.w ? pad : 0)), 30, WORLD_W - 30);
+   const entryY = clamp(cy + (u.y < b.y ? -pad : (u.y > b.y + b.h ? pad : 0)), 30, WORLD_H - 30);
+   u.moveTarget = { x: entryX, y: entryY, faceAngle: null, reverse: false };
+   u.path = (typeof findPath === 'function') ? findPath(u.x, u.y, entryX, entryY, false) : [];
+  }
  }
  }
  // Pending Vehicle Boarding Order
@@ -9165,7 +9226,44 @@ function updateUnit(u, dt) {
  u.coverInfo = getCoverInfo(u);
  u.inCover = !!u.coverInfo;
  u.suppression = Math.max(0, u.suppression - dt * (u.inCover ? 16 : 9));
- if (u.suppression >55) u.stance = 'prone';
+ if (u.spec.kind === 'infantry' && u.id !== G.dcUnitId && u.garrisonBldId == null && u.inVehicleId == null) {
+  if (u.suppression > 38) u.stance = 'prone';
+  else if (u.suppression > 20 && u.stance === 'stand') u.stance = 'crouch';
+  // 智能寻掩体：野外空闲步兵受压制/遭火力时，主动抢进附近建筑掩体
+  if (!u.moveTarget && !u.pendingGarrisonId && !u.inCover && u.suppression >= 18) {
+   const nearSafeBld = G.map.buildings.find(b => b.hp > 0 && b.garrisonIds.length < 6 && dist(u.x, u.y, b.x + b.w * 0.5, b.y + b.h * 0.5) < 165);
+   if (nearSafeBld) u.pendingGarrisonId = nearSafeBld.id;
+  }
+  // GoH 死角反装甲反应：敌方载具逼近至侧后盲区或贴脸时，自动投掷燃烧瓶/手雷
+  u._autoAtThrowCD = Math.max(0, (u._autoAtThrowCD || 0) - dt);
+  if (u._autoAtThrowCD <= 0 && (u.molotovs > 0 || u.grenades > 0)) {
+   let nearArmor = null, nearAD = 99999;
+   for (const e of G.units) {
+    if (!e.alive || e.side === u.side || e.abandoned || e.inVehicleId != null) continue;
+    const isVeh = (e.spec.kind === 'tank' || e.spec.kind === 'spg' || e.spec.kind === 'halftrack' || e.spec.kind === 'recon');
+    const isOpenOrGun = !!(e.spec.openTop || e.spec.kind === 'atgun');
+    if (!isVeh && !isOpenOrGun) continue;
+    const ed = dist(u.x, u.y, e.x, e.y);
+    if (ed > 118 || ed >= nearAD) continue;
+    const relAng = Math.abs(normAngle(Math.atan2(u.y - e.y, u.x - e.x) - (e.turretAngle ?? e.angle)));
+    if (relAng > 0.85 || ed <= 78) {
+     if (hasLineOfSight(u.x, u.y, e.x, e.y, null, e.garrisonBldId)) {
+      nearArmor = e; nearAD = ed;
+     }
+    }
+   }
+   if (nearArmor) {
+    const useMol = (u.molotovs > 0 && (nearArmor.spec.kind === 'tank' || nearArmor.spec.kind === 'spg' || nearArmor.spec.kind === 'halftrack' || nearArmor.spec.kind === 'recon'));
+    if (useMol) {
+     throwGrenade(u, nearArmor.x, nearArmor.y, 'molotov');
+     u._autoAtThrowCD = 5.5;
+    } else if (u.grenades > 0 && (nearArmor.spec.openTop || nearArmor.spec.kind === 'atgun')) {
+     throwGrenade(u, nearArmor.x, nearArmor.y, 'frag');
+     u._autoAtThrowCD = 4.5;
+    }
+   }
+  }
+ }
  }
  if (u.repairing) {
  if (!u.alive || u.abandoned || u.crew <= 0) { u.repairing = false; return; }
@@ -9509,13 +9607,9 @@ function updateUnit(u, dt) {
  u.turretAngle = normAngle(u.angle + clamp(normAngle(aimA - u.angle), -arcRad, arcRad));
  } else if (u.spec.kind === 'infantry') { u.turretAngle = aimA; if (!u.moveTarget) u.angle = aimA; }
  else u.turretAngle = lerpAngle(u.turretAngle, aimA, turrRad);
- if (u.spec.kind !== 'infantry' && !u.weapon.indirect) {
- if (target.spec.kind === 'infantry' || target.spec.kind === 'atgun' || target.spec.armor.front <= 15) {
- if ((u.ammo.HE || 0) >0 && u.activeShell !== 'HE') u.selectShell('HE');
- } else {
- if (u.weapon.shells.AP && (u.ammo.AP || 0) >0 && u.activeShell !== 'AP') u.selectShell('AP');
- else if (u.weapon.shells.HEAT && (u.ammo.HEAT || 0) >0 && u.activeShell !== 'HEAT') u.selectShell('HEAT');
- }
+ // 智能自动切弹（手操直控 u.id === G.dcUnitId 时严格禁止自动切换）
+ if (u.id !== G.dcUnitId && u.spec.kind !== 'infantry' && u.weapon && !u.weapon.indirect && u.weapon.shells && u.ammo) {
+  autoSelectBestShell(u, target, tDist);
  }
  if (inRange && Math.abs(normAngle(aimA - u.turretAngle)) < 0.1) {
  fireMainWeapon(u, target.x, target.y);
@@ -9528,7 +9622,7 @@ function updateUnit(u, dt) {
    u.angle = lerpAngle(u.angle, desiredHull, ((u.spec.turnRate * Math.PI) / 180) * dt * 0.75);
   }
   const _isP2HumanMP = !!(G.mpActive && G.mpMode === '1v1' && !(G.mpSession && G.mpSession.room && (G.mpSession.room.aiSlots || []).some(a => a.side === 'p2')));
-   const isAIControlled = ((u.side === 'p2' && !_isP2HumanMP) || (u.side === 'p1' && G.p1AutoAI));
+   const isAIControlled = ((u.side === 'p2' && (!_isP2HumanMP || (G.mpAutoAI && G.mpAutoAI.p2))) || (u.side === 'p1' && (G.p1AutoAI || (G.mpAutoAI && G.mpAutoAI.p1))));
   if (isAIControlled && u.hp < u.spec.hp * 0.42 && tDist < 230 * PIXELS_PER_METER && (!u.moveTarget || !u.reverse)) {
    const awayA = Math.atan2(u.y - target.y, u.x - target.x);
    u.moveTarget = { x: clamp(u.x + Math.cos(awayA) * 115 * PIXELS_PER_METER, 60, WORLD_W - 60), y: clamp(u.y + Math.sin(awayA) * 115 * PIXELS_PER_METER, 60, WORLD_H - 60) };
@@ -9936,6 +10030,70 @@ function runSideAI(side, dt) {
    }
   }
 
+  // GoH 智能反坦克步兵 AI：带反坦武器/燃烧瓶自动绕侧后盲区伏击；无反坦手段且无掩体时主动避让进楼
+  if (u.spec.kind === 'infantry' && u.garrisonBldId == null && u.inVehicleId == null && !u.recrewTargetId) {
+   const isATWeapon = !!(u.weapon && u.weapon.shells && (u.weapon.shells.HEAT || (u.weapon.shells.AP && u.weapon.shells.AP.pen >= 20)));
+   const hasMol = (u.molotovs || 0) > 0;
+   let threatVeh = null, threatVehD = 420;
+   for (const e of enemyUnits) {
+    const eArmor = (e.spec.armor && e.spec.armor.front) ? e.spec.armor.front : 0;
+    if (e.spec.kind !== 'tank' && e.spec.kind !== 'spg' && eArmor <= 15) continue;
+    const dE = dist(u.x, u.y, e.x, e.y);
+    if (dE < threatVehD) { threatVeh = e; threatVehD = dE; }
+   }
+   if (threatVeh) {
+    if (hasMol && threatVehD <= 118) {
+     throwGrenade(u, threatVeh.x, threatVeh.y, 'molotov');
+     continue;
+    }
+    if ((hasMol || isATWeapon) && threatVehD <= 290) {
+     // 绕向敌坦炮口反方向（侧后盲区）突袭，避免正面吃同轴机枪
+     const blindAng = normAngle((threatVeh.turretAngle ?? threatVeh.angle) + Math.PI + (u._aiLane || 0) * 0.55);
+     const flankX = clamp(threatVeh.x + Math.cos(blindAng) * 58, 90, WORLD_W - 90);
+     const flankY = clamp(threatVeh.y + Math.sin(blindAng) * 58, 90, WORLD_H - 90);
+     if (u.suppression >= 35 && u.smokeGrenades > 0) {
+      const sAng = Math.atan2(threatVeh.y - u.y, threatVeh.x - u.x);
+      throwGrenade(u, u.x + Math.cos(sAng) * 68, u.y + Math.sin(sAng) * 68, 'smoke');
+     }
+     u.moveTarget = { x: flankX, y: flankY, faceAngle: Math.atan2(threatVeh.y - flankY, threatVeh.x - flankX) };
+     u.path = findPath(u.x, u.y, flankX, flankY, false);
+     continue;
+    }
+    if (!hasMol && !isATWeapon && threatVehD <= 235 && !u.inCover) {
+     const safeBld = G.map.buildings.find(b => b.hp > 0 && b.garrisonIds.length < 6 && dist(u.x, u.y, b.x + b.w * 0.5, b.y + b.h * 0.5) < 280);
+     if (safeBld) {
+      u.pendingGarrisonId = safeBld.id;
+      continue;
+     }
+    }
+   }
+   // 发现任意敌军时：无掩体优先抢建筑或林地，并沿远离敌方火线的安全侧翼路线推进
+   if (!u.inCover && !u.pendingGarrisonId) {
+    const anyThreat = enemyUnits.find(e => dist(u.x, u.y, e.x, e.y) < 380);
+    if (anyThreat) {
+     const nearBld = G.map.buildings.find(b => b.hp > 0 && b.garrisonIds.length < 6 && dist(u.x, u.y, b.x + b.w * 0.5, b.y + b.h * 0.5) < 240 && dist(anyThreat.x, anyThreat.y, b.x + b.w * 0.5, b.y + b.h * 0.5) > 95);
+     if (nearBld) {
+      u.pendingGarrisonId = nearBld.id;
+      continue;
+     }
+     // 尝试向远离敌军火线的林地/侧翼安全点移动
+     const awayAng = Math.atan2(u.y - anyThreat.y, u.x - anyThreat.x);
+     const sideSign = ((u._aiLane || 0) >= 0) ? 1 : -1;
+     let safePt = null;
+     for (const angOff of [0.85 * sideSign, -0.85 * sideSign, 0.35 * sideSign, 0]) {
+      const cx = clamp(u.x + Math.cos(awayAng + angOff) * 95, 80, WORLD_W - 80);
+      const cy = clamp(u.y + Math.sin(awayAng + angOff) * 95, 80, WORLD_H - 80);
+      if (pointInForest(cx, cy)) { safePt = { x: cx, y: cy }; break; }
+     }
+     if (safePt && !u.moveTarget) {
+      u.moveTarget = { x: safePt.x, y: safePt.y, faceAngle: Math.atan2(anyThreat.y - safePt.y, anyThreat.x - safePt.x) };
+      u.path = findPath(u.x, u.y, safePt.x, safePt.y, false);
+      continue;
+     }
+    }
+   }
+  }
+
   if (u.spec.isEngineer && u.atMines > 0 && !u.engTask && Math.random() < 0.28) {
    const f = G.map.flags.find(fl => fl.owner === side) || G.map.flags[isP1 ? 0 : Math.max(0, G.map.flags.length - 1)];
    if (f && dist(u.x, u.y, f.x, f.y) < 400) {
@@ -10098,13 +10256,60 @@ function runSideAI(side, dt) {
   }
  }
 }
+function autoSelectBestShell(u, target, tDistPx) {
+ if (!u || u.id === G.dcUnitId || !target || !target.spec || !u.weapon || u.weapon.indirect || !u.weapon.shells || !u.ammo) return;
+ const shells = u.weapon.shells;
+ const has = (k) => shells[k] && (u.ammo[k] || 0) > 0;
+ const tKind = target.spec.kind;
+ const effArmor = (target.spec.armor && target.spec.armor.front) ? target.spec.armor.front : 0;
+ const isSoft = (tKind === 'infantry' || tKind === 'atgun' || effArmor <= 12);
+ let pick = null;
+ if (isSoft) {
+  if (has('HE')) pick = 'HE';
+  else if (has('HEAT')) pick = 'HEAT';
+  else if (has('AP')) pick = 'AP';
+  else if (has('APCR')) pick = 'APCR';
+ } else {
+  const distM = (tDistPx || 0) / PIXELS_PER_METER;
+  const getPen = (k) => {
+   if (!has(k)) return -1;
+   try {
+    if (typeof getPenetrationAtDist === 'function') return getPenetrationAtDist(u.weapon, k, distM);
+   } catch (_) {}
+   return (shells[k] && shells[k].pen) || 0;
+  };
+  const apPen = getPen('AP');
+  const apcrPen = getPen('APCR');
+  const heatPen = getPen('HEAT');
+  if (apPen >= effArmor * 1.12) {
+   pick = 'AP';
+  } else if (apcrPen >= effArmor * 0.95 && apcrPen > apPen) {
+   pick = 'APCR';
+  } else if (heatPen >= effArmor * 0.85 && heatPen > apPen) {
+   pick = 'HEAT';
+  } else if (apcrPen > apPen && apcrPen > heatPen) {
+   pick = 'APCR';
+  } else if (heatPen > apPen) {
+   pick = 'HEAT';
+  } else if (apPen > 0) {
+   pick = 'AP';
+  } else if (has('HE')) {
+   pick = 'HE';
+  }
+ }
+ if (pick && pick !== u.activeShell) {
+  u.selectShell(pick);
+ }
+}
 function updateAI(dt) {
  if (G.isTutorial) return;
+ if (!G.mpAutoAI) G.mpAutoAI = { p1: false, p2: false };
  if (G.mpActive) {
   if (!G.mpIsHost) return;
   const players = (G.mpSession && G.mpSession.room && G.mpSession.room.players) || [];
   const p2HasHuman = G.mpMode !== 'coop' && players.some(p => p.side === 'p2');
-  if (!p2HasHuman) runSideAI('p2', dt);
+  if (!p2HasHuman || G.mpAutoAI.p2) runSideAI('p2', dt);
+  if (G.mpAutoAI.p1 || G.p1AutoAI) runSideAI('p1', dt);
   return;
  }
  runSideAI('p2', dt);
@@ -10192,9 +10397,9 @@ function updateFlagsAndEconomy(dt) {
  for (const f of G.map.flags) {
  let c1 = 0, c2 = 0;
  for (const u of G.units) {
- if (!u.alive) continue;
+ if (!u.alive || u.abandoned) continue;
  if (dist(u.x, u.y, f.x, f.y) < 145) {
- const w = u.spec.kind === 'infantry' ? 2 : 1;
+ const w = u.spec.kind === 'infantry' ? 3 : 1;
  if (u.side === 'p1') c1 += w; else c2 += w;
  }
  }
@@ -15820,8 +16025,21 @@ document.getElementById('btn-close-menu').addEventListener('click', () =>{
  }
 });
 const _btnLeaveMpBattle = document.getElementById('btn-mp-leave-battle');
+let _leaveMpConfirmTimer = null;
 if (_btnLeaveMpBattle) _btnLeaveMpBattle.addEventListener('click', () =>{
- if (!confirm('确定要退出当前联机房间并返回联机作战室吗？')) return;
+ if (!_leaveMpConfirmTimer) {
+  const origText = _btnLeaveMpBattle.textContent;
+  _btnLeaveMpBattle.textContent = '再点一次确认退出';
+  _btnLeaveMpBattle.dataset.origText = origText;
+  _leaveMpConfirmTimer = setTimeout(() =>{
+   _leaveMpConfirmTimer = null;
+   if (_btnLeaveMpBattle.dataset.origText) _btnLeaveMpBattle.textContent = _btnLeaveMpBattle.dataset.origText;
+  }, 4000);
+  return;
+ }
+ clearTimeout(_leaveMpConfirmTimer);
+ _leaveMpConfirmTimer = null;
+ if (_btnLeaveMpBattle.dataset.origText) _btnLeaveMpBattle.textContent = _btnLeaveMpBattle.dataset.origText;
  if (window.WFNet && window.WFNet.leaveRoom) window.WFNet.leaveRoom();
  if (window.WFNet) window.WFNet.session = null;
  G.sessionType = 'solo'; G.mpSession = null; if (typeof syncMpBattleUI === 'function') syncMpBattleUI();
@@ -17629,7 +17847,7 @@ function startBattle(p1F, p2F, mapId, aiDiff, sandbox, customRosters = null) {
  G.tickets = { p1: 600, p2: 600 };
  const startMP = sandbox ? 1000 : 260;
  G.mp = { p1: startMP, p2: aiDiff === 'super' ? Math.round(startMP * 1.45) : startMP };
- G.units = []; G.projectiles = []; G.particles = []; G.craters = []; G.smokes = []; G.tracks = []; G.floatTexts = []; G.mines = []; G.soundBlips = []; G.groundLoot = []; G.reconPlanes = []; G.pendingBarrages = []; G.callinCD = { recon: 0, smoke: 0, arty: 0 }; G.callinCDBySide = { p1: { recon: 0, smoke: 0, arty: 0 }, p2: { recon: 0, smoke: 0, arty: 0 } }; G._aiState = null; G._aiStateP1 = null; G.aiTimer = 1.2; G.fullVision = !!(G._pendingFullVision); G.p1AutoAI = !!(G._pendingP1AutoAI); G._pendingFullVision = false; G._pendingP1AutoAI = false; if (typeof syncAutoP1Buttons === 'function') syncAutoP1Buttons();
+ G.units = []; G.projectiles = []; G.particles = []; G.craters = []; G.smokes = []; G.tracks = []; G.floatTexts = []; G.mines = []; G.soundBlips = []; G.groundLoot = []; G.reconPlanes = []; G.pendingBarrages = []; G.callinCD = { recon: 0, smoke: 0, arty: 0 }; G.callinCDBySide = { p1: { recon: 0, smoke: 0, arty: 0 }, p2: { recon: 0, smoke: 0, arty: 0 } }; G._aiState = null; G._aiStateP1 = null; G.aiTimer = 1.2; G.fullVision = !!(G._pendingFullVision); G.p1AutoAI = !!(G._pendingP1AutoAI); G.mpAutoAI = { p1: false, p2: false }; G._pendingFullVision = false; G._pendingP1AutoAI = false; if (typeof syncAutoP1Buttons === 'function') syncAutoP1Buttons();
  G.selectedIds.clear(); exitDirectControl();
  G.stats = { kills: 0, losses: 0, shotsFired: 0, pens: 0, ricos: 0 };
  document.getElementById('combat-log').innerHTML = '';
@@ -18035,6 +18253,15 @@ function initMobileAndTouchControls() {
  function toggleP1AutoAI() {
   if (!G || !G.running) return;
   G.p1AutoAI = !G.p1AutoAI;
+  if (!G.mpAutoAI) G.mpAutoAI = { p1: false, p2: false };
+  if (G.mpActive) {
+   const mySide = (typeof getLocalSide === 'function') ? getLocalSide() : 'p1';
+   if (G.mpIsHost) {
+    G.mpAutoAI[mySide] = G.p1AutoAI;
+   } else if (window.WFMPSync && typeof window.WFMPSync.sendCommand === 'function') {
+    window.WFMPSync.sendCommand({ cmd: 'autotakeover', on: G.p1AutoAI });
+   }
+  }
   window.syncAutoP1Buttons();
   SFX.playClick();
   if (G.p1AutoAI) {
@@ -18874,6 +19101,11 @@ if (document.readyState === 'loading') {
       if (p.cmd === 'move') {
         const valid = validateIdsForSender(p.ids, senderId, senderSide);
         if (valid.length > 0) issueMoveOrder(p.wx, p.wy, p.faceAngle, !!p.reverse, !!p.attackMove, !!p.queue, valid);
+      } else if (p.cmd === 'autotakeover') {
+        if (!G.mpAutoAI) G.mpAutoAI = { p1: false, p2: false };
+        const tSide = (G.mpMode === 'coop') ? 'p1' : senderSide;
+        G.mpAutoAI[tSide] = !!p.on;
+        if (tSide === 'p1' && senderId === (G.mpSession && G.mpSession.localId)) G.p1AutoAI = !!p.on;
       } else if (p.cmd === 'stop') {
         const valid = validateIdsForSender(p.ids, senderId, senderSide);
         if (valid.length > 0) stopSelected(valid);
@@ -20726,13 +20958,16 @@ if (document.readyState === 'loading') {
   const RELAY_URL = 'wss://43-132-174-220.sslip.io';
   const MAP_NAMES = { kursk: '库尔斯克', stalingrad: '斯大林格勒', normandy: '诺曼底', el_alamein: '阿拉曼', ardennes: '阿登森林', twin_bridges: '双桥争夺' };
   const relayHandlers = new Set();
-  const savedToken = sessionStorage.getItem('wf_mp_token') || ('t_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36));
-  sessionStorage.setItem('wf_mp_token', savedToken);
+  function safeSessionGet(k) { try { return sessionStorage.getItem(k); } catch (_) { return null; } }
+  function safeSessionSet(k, v) { try { sessionStorage.setItem(k, v); } catch (_) {} }
+  function safeLocalGet(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }
+  const savedToken = safeSessionGet('wf_mp_token') || ('t_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36));
+  safeSessionSet('wf_mp_token', savedToken);
   const state = {
     url: RELAY_URL, token: savedToken, ws: null, status: 'offline', clientId: null,
     room: null, lastRooms: [], isHost: false, pingMs: null, pingTimer: null,
     myReady: false, myRole: 'player', myFaction: 'ussr', countdownVal: 0,
-    callsign: (localStorage.getItem('wf_mp_callsign') || ('指挥官' + Math.floor(100 + Math.random() * 899))).slice(0, 16)
+    callsign: (safeLocalGet('wf_mp_callsign') || ('指挥官' + Math.floor(100 + Math.random() * 899))).slice(0, 16)
   };
   function el(id) { return document.getElementById(id); }
   function toast(msg, isErr) {
@@ -20754,7 +20989,7 @@ if (document.readyState === 'loading') {
   }
   function updatePingUI() {
     const p = el('mp-ping-text');
-    if (p) p.textContent = '延迟: ' + (state.pingMs != null ? state.pingMs + ' ms' : '-- ms');
+    if (p) p.textContent = '延迟: ' + (state.pingMs == null ? '-- ms' : (state.pingMs >= 9000 ? '拥塞' : state.pingMs + ' ms'));
     updateHudBadge();
   }
   function appendChat(sender, text, isSys) {
@@ -20985,7 +21220,15 @@ if (document.readyState === 'loading') {
         clearConnTimers();
         if (state.pingTimer) { clearInterval(state.pingTimer); state.pingTimer = null; }
         state.ws = null;
-        if (state.status !== 'error') setConnUI('offline', '已断开（60秒内可重连）');
+        const inActiveMp = !!(state.room || (window.G && window.G.sessionType === 'multiplayer'));
+        if (inActiveMp && connectRetry < 3) {
+          connectRetry++;
+          const waitMs = Math.min(5000, 1200 * connectRetry);
+          setConnUI('connecting', '连接中断，' + (waitMs / 1000).toFixed(1) + '秒后自动重连 (' + connectRetry + '/3)...');
+          setTimeout(() => { if (!state.ws && (state.room || (window.G && window.G.sessionType === 'multiplayer'))) connect(true); }, waitMs);
+        } else {
+          if (state.status !== 'error') setConnUI('offline', '已断开（60秒内可重连）');
+        }
       };
     } catch (e) { setConnUI('error', '连接失败'); toast('浏览器不支持或连接被拦截', true); }
   }
