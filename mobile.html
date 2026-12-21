@@ -18727,6 +18727,8 @@ if (document.readyState === 'loading') {
 
     function broadcastEvent(evObj) {
       if (!window.WFNet || !G.mpActive || !G.mpIsHost) return;
+      const _ws = window.WFNet.state && window.WFNet.state.ws;
+      if (!_ws || _ws.readyState !== 1 || (_ws.bufferedAmount || 0) > 65536) return;
       window.WFNet.sendRelay('event', evObj);
     }
 
@@ -18836,7 +18838,7 @@ if (document.readyState === 'loading') {
     function buildSnapshot() {
       const uArr = G.units.map(u => [
         u.id, u.typeId, u.side, u.ownerId || '',
-        Math.round(u.x * 10) / 10, Math.round(u.y * 10) / 10,
+        Math.round(u.x), Math.round(u.y),
         Math.round(u.angle * 100) / 100, Math.round(u.turretAngle * 100) / 100,
         Math.round(u.hp), u.alive ? 1 : 0, u.wreck ? 1 : 0, u.abandoned ? 1 : 0,
         u.crew, u.deployState, u.stance,
@@ -18844,7 +18846,7 @@ if (document.readyState === 'loading') {
         u.hullDown ? 1 : 0, u.fireTimer > 0 ? 1 : 0, u.downed ? 1 : 0,
         Math.round(u.speedCur), u.activeShell || 'AP', Math.round((u.reloadTimer || 0) * 10) / 10
       ]);
-      const pList = G.projectiles.length > 48 ? G.projectiles.slice(-48) : G.projectiles;
+      const pList = G.projectiles.length > 20 ? G.projectiles.slice(-20) : G.projectiles;
       const prArr = pList.map(p => [
         Math.round(p.startX), Math.round(p.startY),
         Math.round(p.x), Math.round(p.y),
@@ -18966,9 +18968,12 @@ if (document.readyState === 'loading') {
 
     function hostStep(rawDt) {
       snapAcc += rawDt;
-      if (snapAcc >= 0.05) {
+      if (snapAcc >= 0.10) {
         snapAcc = 0;
-        if (window.WFNet) window.WFNet.sendRelay('snap', buildSnapshot());
+        const _ws = window.WFNet && window.WFNet.state && window.WFNet.state.ws;
+        if (window.WFNet && _ws && _ws.readyState === 1 && (_ws.bufferedAmount || 0) < 32768) {
+          window.WFNet.sendRelay('snap', buildSnapshot());
+        }
       }
     }
 
@@ -19095,7 +19100,8 @@ if (document.readyState === 'loading') {
       G.mpActive = true;
       G.mpIsHost = !!sess.isHost;
       G.mpMode = sess.mode || '1v1';
-      G.localSide = (sess.role === 'spectator') ? 'p1' : (sess.localSide || 'p1');
+      G.localSide = (sess.role === 'spectator') ? 'p1' : (sess.localSide || ((G.mpMode !== 'coop' && !G.mpIsHost) ? 'p2' : 'p1'));
+      if (G.mpMode !== 'coop' && !G.mpIsHost && sess.role !== 'spectator') G.localSide = 'p2';
       G.localPlayerId = sess.localId || null;
       G.mpSession = sess;
       if (window.WFMPSync) window.WFMPSync.bindRelay();
@@ -19121,10 +19127,11 @@ if (document.readyState === 'loading') {
       }
       // Position camera & initial selection for localSide (p2 starts on right side)
       G.selectedIds.clear();
-      if (G.localSide === 'p2') {
-        G.cam.x = WORLD_W - (G.map.isMicro ? WORLD_W * 0.42 : 760);
-        G.cam.y = WORLD_H / 2;
-      }
+      const _mpCamX = G.localSide === 'p2'
+        ? (WORLD_W - (G.map.isMicro ? WORLD_W * 0.42 : 760))
+        : (G.map.isMicro ? WORLD_W * 0.42 : 760);
+      G.cam.x = _mpCamX; G.cam.y = WORLD_H / 2;
+      requestAnimationFrame(() => { if (G.running && G.mpActive) { G.cam.x = _mpCamX; G.cam.y = WORLD_H / 2; } });
       const lead = G.units.find(u => canControlUnit(u) && u.spec.kind !== 'infantry' && !u.spec.isSupply) || G.units.find(u => canControlUnit(u));
       if (lead) G.selectedIds.add(lead.id);
       if (typeof buildReinfDock === 'function') buildReinfDock();
@@ -20061,7 +20068,7 @@ if (document.readyState === 'loading') {
   function facLabel(f) { return ({ ussr: '苏联', sov: '苏联', ger: '德国', usa: '美国', uk: '英国' })[f] || f; }
   function diffLabel(d) { return ({ easy: '简单AI', normal: '普通AI', hard: '老兵AI' })[d] || '普通AI'; }
   function rawSend(obj) {
-    if (state.ws && state.ws.readyState === 1) { state.ws.send(JSON.stringify(obj)); return true; }
+    if (state.ws && state.ws.readyState === 1) { if ((obj.type === 'relay' && obj.channel === 'snap') && (state.ws.bufferedAmount || 0) > 32768) return false; state.ws.send(JSON.stringify(obj)); return true; }
     return false;
   }
   function renderRoom() {
@@ -20185,7 +20192,7 @@ if (document.readyState === 'loading') {
         let msg; try { msg = JSON.parse(ev.data); } catch { return; }
         if (!msg || !msg.type) return;
         if (msg.type === 'welcome') { state.clientId = msg.id; }
-        else if (msg.type === 'pong') { state.pingMs = Math.max(1, Date.now() - (msg.t || Date.now())); updatePingUI(); }
+        else if (msg.type === 'pong') { const rtt = Math.max(1, Date.now() - (msg.t || Date.now())); if (rtt < 15000) state.pingMs = rtt; else state.pingMs = 9999; updatePingUI(); }
         else if (msg.type === 'room_list') { renderRoomList(msg.rooms); }
         else if (msg.type === 'room_joined') {
           state.room = msg.room; state.isHost = !!msg.isHost; state.countdownVal = 0;
@@ -20212,7 +20219,7 @@ if (document.readyState === 'loading') {
           window.WFNet.session = {
             active: true, roomCode: msg.room.code, mode: msg.room.mode,
             isHost: state.isHost, localId: state.clientId,
-            localSide: me ? me.side : 'p1', role: me ? (me.role || 'player') : 'player', room: msg.room
+            localSide: (me && me.side) ? me.side : ((msg.room.mode === 'coop' || state.isHost) ? 'p1' : 'p2'), role: me ? (me.role || 'player') : 'player', room: msg.room
           };
           const mm = el('menu-modal'); if (mm) mm.classList.remove('show');
           window.dispatchEvent(new CustomEvent('wf:mp-game-start', { detail: window.WFNet.session }));
