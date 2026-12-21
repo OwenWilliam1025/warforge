@@ -19066,6 +19066,7 @@ if (document.readyState === 'loading') {
   });
 
   // Hook Multiplayer War Room game_start event -> launch battlefield with 20Hz sync
+  window.G = G;
   window.addEventListener('wf:mp-game-start', (ev) => {
     try {
       const sess = ev && ev.detail ? ev.detail : (window.WFNet && window.WFNet.session);
@@ -20429,15 +20430,15 @@ if (document.readyState === 'loading') {
 })();
 
 function syncMpBattleUI() {
-  const isMP = (G && G.sessionType === 'multiplayer' && G.mpSession);
-  const isSpec = !!(isMP && G.mpSession.role === 'spectator');
-  const isCoop = !!(isMP && G.mpSession.mode === 'coop' && !isSpec);
-  document.body.classList.toggle('mp-spectator', isSpec && !!G.running);
+  const g = window.G; const isMP = !!(g && g.sessionType === 'multiplayer' && g.mpSession);
+  const isSpec = !!(isMP && g.mpSession.role === 'spectator');
+  const isCoop = !!(isMP && g.mpSession.mode === 'coop' && !isSpec);
+  document.body.classList.toggle('mp-spectator', isSpec && !!(g && g.running));
   const tBtn = document.getElementById('btn-mp-transfer');
-  if (tBtn) tBtn.classList.toggle('show', isCoop && !!G.running);
+  if (tBtn) tBtn.classList.toggle('show', isCoop && !!(g && g.running));
   const banner = document.getElementById('mp-conn-banner');
   if (!banner) return;
-  if (!isMP || !G.running) { banner.className = ''; banner.textContent = ''; return; }
+  if (!isMP || !(g && g.running)) { banner.className = ''; banner.textContent = ''; return; }
   const st = window.WFNet && window.WFNet.state;
   if (!st || st.status === 'offline' || st.status === 'error') {
     banner.className = 'show bad';
@@ -20464,7 +20465,7 @@ window.syncMpBattleUI = syncMpBattleUI;
       addLog('合作移交需先合入窗口 2 的 WFMPSync 同步层。', 'warn');
     }
   });
-  setInterval(() => { if (G && G.running && G.sessionType === 'multiplayer') syncMpBattleUI(); }, 1000);
+  setInterval(() => { const g = window.G; if (g && g.running && g.sessionType === 'multiplayer') syncMpBattleUI(); }, 1000);
 })();
 </script>
 </body>
