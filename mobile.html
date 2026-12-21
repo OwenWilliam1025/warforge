@@ -7415,7 +7415,7 @@ const G = {
  units: [], projectiles: [], particles: [], craters: [], smokes: [], tracks: [], floatTexts: [], mines: [], soundBlips: [], groundLoot: [], reconPlanes: [], pendingBarrages: [], clickRipples: [],
  controlGroups: { 1: new Set(), 2: new Set(), 3: new Set(), 4: new Set(), 5: new Set() }, lastGroupTap: { grp: 0, time: 0 },
  selectedIds: new Set(), dcUnitId: null, dcFreeCam: false, dcCamMode: 'follow', dcSight: false, orderMode: null, touchUI: false, touchJoy: { active: false, x: 0, y: 0 }, touchFire: false, touchCoax: false, mobileReinfOpen: false,
- callinCD: { recon: 0, smoke: 0, arty: 0 }, isConquestBattle: false,
+ callinCD: { recon: 0, smoke: 0, arty: 0 }, callinCDBySide: { p1: { recon: 0, smoke: 0, arty: 0 }, p2: { recon: 0, smoke: 0, arty: 0 } }, isConquestBattle: false,
  cam: { x: 1100, y: 1300, zoom: 0.78, yaw: 0, pitch: 0.90 }, is3D: true,
  mouse: { sx: 0, sy: 0, wx: 1100, wy: 1300, leftDown: false, rightDown: false, midDown: false, midLastS: null, dragStartS: null, rightDragW: null, rightCanceledOrder: false, miniDrag: false },
  keys: {}, aiTimer: 0,
@@ -8327,8 +8327,13 @@ function fireHullMG(u, targetAngle) {
  spawnParticles(bowX, bowY, 2, '#ffd06b', 30, 65, 1.3, 2.2, 0.09);
  SFX.playMG(u.spec.mgFast, 0.065);
 }
-function throwGrenade(u, tx, ty, kind = 'frag') {
+function throwGrenade(u, tx, ty, kind = 'frag', _fromHost = false) {
  if (!u.alive || u.inVehicleId != null) return;
+ if (!_fromHost && G.mpActive && !G.mpIsHost && window.WFMPSync) {
+  window.WFMPSync.sendCommand({ cmd: 'grenade', unitId: u.id, tx, ty, kind });
+  spawnFloatText(u.x, u.y - 20, kind === 'smoke' ? '投掷烟雾弹...' : (kind === 'molotov' ? '投掷燃烧瓶...' : '投掷手雷...'), '#ffd166', 10);
+  return;
+ }
  if (kind === 'frag' && u.grenades <= 0) return;
  if (kind === 'smoke' && u.smokeGrenades <= 0) return;
  if (kind === 'molotov' && u.molotovs <= 0) return;
@@ -8405,28 +8410,43 @@ function dropGroundLoot(u) {
  life: 160
  });
 }
-function bailOutSelected() {
+function bailOutSelected(idsOverride = null) {
+ if (!idsOverride && G.mpActive && !G.mpIsHost && window.WFMPSync) {
+  const ids = G.units.filter(u => canControlUnit(u) && u.spec.kind !== 'infantry' && u.crew > 0 && G.selectedIds.has(u.id)).map(u => u.id);
+  if (ids.length > 0) window.WFMPSync.sendCommand({ cmd: 'bail', ids });
+  return;
+ }
  let bailed = 0;
  for (const u of G.units) {
- if (!u.alive || u.abandoned || u.side !== 'p1' || u.spec.kind === 'infantry' || !G.selectedIds.has(u.id)) continue;
+ const matched = idsOverride ? (u.alive && !u.abandoned && idsOverride.includes(u.id)) : (canControlUnit(u) && G.selectedIds.has(u.id));
+ if (!matched || u.spec.kind === 'infantry') continue;
  if (u.crew <= 0) continue;
+ const uSide = u.side;
+ const uOwner = u.ownerId || null;
  const crewCount = Math.min(2, u.crew);
  const rawCrew = { ussr: 'ussr_smg', ger: 'ger_grenadier', usa: 'usa_rifle', uk: 'uk_rifle' }[u.faction] || 'ussr_smg';
  const crewType = UNIT_TYPES[rawCrew] ? rawCrew : 'ussr_smg';
  for (let i = 0; i < crewCount; i++) {
- const cu = new Unit(crewType, 'p1', clamp(u.x + (i ? 22 : -22), 45, WORLD_W - 45), clamp(u.y + 18, 45, WORLD_H - 45), u.angle);
+ const cu = new Unit(crewType, uSide, clamp(u.x + (i ? 22 : -22), 45, WORLD_W - 45), clamp(u.y + 18, 45, WORLD_H - 45), u.angle);
+ cu.ownerId = uOwner;
  cu.role = 'crew'; cu.roleLabel = '坦克车组'; cu.hp = 85; cu.maxHp = 85; cu.grenades = 1;
  G.units.push(cu);
  }
- abandonUnit(u, 'p2', '车组紧急跳车');
+ abandonUnit(u, uSide === 'p1' ? 'p2' : 'p1', '车组紧急跳车');
  bailed++;
  }
- if (bailed >0) Radio.call('车组已紧急跳车！载具转为无主空车，安全后可重新接管！', 'warn', true);
+ if (bailed >0 && !idsOverride) Radio.call('车组已紧急跳车！载具转为无主空车，安全后可重新接管！', 'warn', true);
 }
-function triggerLootOrSelfAid() {
+function triggerLootOrSelfAid(idsOverride = null) {
+ if (!idsOverride && G.mpActive && !G.mpIsHost && window.WFMPSync) {
+  const ids = G.units.filter(u => canControlUnit(u) && u.spec.kind === 'infantry' && G.selectedIds.has(u.id)).map(u => u.id);
+  if (ids.length > 0) window.WFMPSync.sendCommand({ cmd: 'selfaid', ids });
+  return;
+ }
  let acted = false;
  for (const u of G.units) {
- if (!u.alive || u.side !== 'p1' || u.spec.kind !== 'infantry' || !G.selectedIds.has(u.id)) continue;
+ const matched = idsOverride ? (u.alive && !u.abandoned && idsOverride.includes(u.id)) : (canControlUnit(u) && G.selectedIds.has(u.id));
+ if (!matched || u.spec.kind !== 'infantry') continue;
  if (u.downed && u.bandages >0) {
  u.reviveProgress = Math.max(u.reviveProgress, 0.1);
  spawnFloatText(u.x, u.y - 22, ' 正在绷带自救...', '#8be07b', 11);
@@ -9065,11 +9085,13 @@ function updateUnit(u, dt) {
  if (tk.type === 'trench') {
  const perp = tk.angle + Math.PI / 2;
  const half = 42;
- G.map.trenches.push({
- x1: tk.x - Math.cos(perp) * half, y1: tk.y - Math.sin(perp) * half,
- x2: tk.x + Math.cos(perp) * half, y2: tk.y + Math.sin(perp) * half,
- facing: tk.angle, playerBuilt: true
- });
+ const _nt = {
+ x1: Math.round(tk.x - Math.cos(perp) * half), y1: Math.round(tk.y - Math.sin(perp) * half),
+ x2: Math.round(tk.x + Math.cos(perp) * half), y2: Math.round(tk.y + Math.sin(perp) * half),
+ facing: Math.round(tk.angle * 100) / 100, playerBuilt: true
+ };
+ G.map.trenches.push(_nt);
+ if (G.mpActive && G.mpIsHost && window.WFMPSync) window.WFMPSync.broadcastEvent({ ev: 'trench', x1: _nt.x1, y1: _nt.y1, x2: _nt.x2, y2: _nt.y2, facing: _nt.facing });
  spawnFloatText(tk.x, tk.y - 22, ' 方向性战壕完工!', '#8be07b', 11);
  } else if (tk.type === 'atmine' && u.atMines >0) {
  u.atMines--;
@@ -9493,7 +9515,8 @@ function updateUnit(u, dt) {
    const desiredHull = aimA + 0.30;
    u.angle = lerpAngle(u.angle, desiredHull, ((u.spec.turnRate * Math.PI) / 180) * dt * 0.75);
   }
-  const isAIControlled = (u.side === 'p2' || (u.side === 'p1' && G.p1AutoAI));
+  const _isP2HumanMP = !!(G.mpActive && G.mpMode === '1v1' && !(G.mpSession && G.mpSession.room && (G.mpSession.room.aiSlots || []).some(a => a.side === 'p2')));
+   const isAIControlled = ((u.side === 'p2' && !_isP2HumanMP) || (u.side === 'p1' && G.p1AutoAI));
   if (isAIControlled && u.hp < u.spec.hp * 0.42 && tDist < 230 * PIXELS_PER_METER && (!u.moveTarget || !u.reverse)) {
    const awayA = Math.atan2(u.y - target.y, u.x - target.x);
    u.moveTarget = { x: clamp(u.x + Math.cos(awayA) * 115 * PIXELS_PER_METER, 60, WORLD_W - 60), y: clamp(u.y + Math.sin(awayA) * 115 * PIXELS_PER_METER, 60, WORLD_H - 60) };
@@ -10084,11 +10107,14 @@ function executeCallin(kind, wx, wy, sideOverride = null) {
   return;
  }
  const side = sideOverride || getLocalSide();
- if ((G.mp[side] || 0) < cfg.cost || (!sideOverride && G.callinCD[kind] > 0)) {
- spawnFloatText(wx, wy - 16, '军费不足或支援冷却中', '#ff7670', 11); return;
+ if (!G.callinCDBySide) G.callinCDBySide = { p1: { recon: 0, smoke: 0, arty: 0 }, p2: { recon: 0, smoke: 0, arty: 0 } };
+ const sideCD = G.callinCDBySide[side] || G.callinCD;
+ if ((G.mp[side] || 0) < cfg.cost || (sideCD[kind] || 0) > 0) {
+ if (!sideOverride) spawnFloatText(wx, wy - 16, '军费不足或支援冷却中', '#ff7670', 11); return;
  }
  G.mp[side] -= cfg.cost;
- if (!sideOverride) G.callinCD[kind] = cfg.cd;
+ sideCD[kind] = cfg.cd;
+ if (side === getLocalSide()) G.callinCD[kind] = cfg.cd;
  if (kind === 'recon') {
  G.reconPlanes.push({ x: -120, y: clamp(wy, 220, WORLD_H - 220), vx: 340, vy: 0, life: 18 });
  spawnFloatText(wx, wy - 20, ' 侦察机已起飞!', '#7ef085', 13);
@@ -10106,9 +10132,14 @@ function executeCallin(kind, wx, wy, sideOverride = null) {
  }
 }
 function updateCallins(dt) {
- for (const k of ['recon', 'smoke', 'arty']) {
- if (G.callinCD[k] >0) G.callinCD[k] = Math.max(0, G.callinCD[k] - dt);
+ if (!G.callinCDBySide) G.callinCDBySide = { p1: { recon: 0, smoke: 0, arty: 0 }, p2: { recon: 0, smoke: 0, arty: 0 } };
+ for (const sKey of ['p1', 'p2']) {
+  for (const k of ['recon', 'smoke', 'arty']) {
+   if (G.callinCDBySide[sKey][k] > 0) G.callinCDBySide[sKey][k] = Math.max(0, G.callinCDBySide[sKey][k] - dt);
+  }
  }
+ const _locCD = G.callinCDBySide[getLocalSide()] || G.callinCDBySide.p1;
+ for (const k of ['recon', 'smoke', 'arty']) G.callinCD[k] = _locCD[k];
  for (const rp of G.reconPlanes) { rp.x += rp.vx * dt; rp.y += rp.vy * dt; rp.life -= dt; }
  G.reconPlanes = G.reconPlanes.filter(rp =>rp.life >0 && rp.x < WORLD_W + 250);
  for (const item of G.groundLoot) item.life -= dt;
@@ -12725,7 +12756,17 @@ const ENGINE3D = (() =>{
  if (_vec3.z >1) return null; // behind camera
  return { x: (_vec3.x * 0.5 + 0.5) * cw, y: (-_vec3.y * 0.5 + 0.5) * ch };
  }
+ let _mpFrame = 0, _mpShadowAutoOff = false, _mpPrevPR = 0;
  function renderFrame() {
+ const _isMobMP = !!(G && G.mpActive && G.touchUI);
+ _mpFrame++;
+ const _doStatic = !_isMobMP || (_mpFrame % 3 === 1);
+ if (renderer) {
+  const _wantPR = _isMobMP ? 1 : ((!G.settings || G.settings.renderMode === '3d_fast') ? 1 : Math.min(G.touchUI ? 1.5 : 2.0, window.devicePixelRatio || 1));
+  if (_mpPrevPR !== _wantPR) { _mpPrevPR = _wantPR; renderer.setPixelRatio(_wantPR); }
+  if (_isMobMP && renderer.shadowMap.enabled) { renderer.shadowMap.enabled = false; _mpShadowAutoOff = true; }
+  else if (!_isMobMP && _mpShadowAutoOff && G.settings && G.settings.renderMode !== '3d_fast') { renderer.shadowMap.enabled = true; renderer.shadowMap.needsUpdate = true; _mpShadowAutoOff = false; }
+ }
  if (!ready || !renderer || !scene || !camera || !G.map) return;
  updateCamera();
  const nowSec = performance.now() * 0.001;
@@ -12753,7 +12794,7 @@ const ENGINE3D = (() =>{
  pos.needsUpdate = true;
  }
  // 1. Sync Buildings (3-stage battle damage: intact ->scorched damaged ->sculpted smoking ruins!)
- for (const bm of bldMeshes) {
+ if (_doStatic) for (const bm of bldMeshes) {
  const alive = bm.b.hp >0;
  const isDmg = alive && bm.b.hp <= (bm.b.maxHp || 300) * 0.58;
  if (isDmg && !bm.damagedApplied) {
@@ -12775,7 +12816,7 @@ const ENGINE3D = (() =>{
  }
  }
  // 2. Sync Trees (topple in 3D when crushed + gentle wind sway when standing!)
- for (const tm of treeMeshes) {
+ if (_doStatic) for (const tm of treeMeshes) {
  if (!tm.t.alive && !tm.fallen) {
  tm.fallen = true;
  tm.grp.rotation.z = Math.PI * 0.47;
@@ -12791,8 +12832,8 @@ const ENGINE3D = (() =>{
  }
  // 3. Sync Flags (vivid high-contrast capture zone colors)
  const nowT = performance.now() * 0.004;
- for (const fm of flagMeshes) {
- const col = fm.fl.owner === 'p1' ? 0x3ef058 : (fm.fl.owner === 'p2' ? 0xff3b30 : 0xffcc33);
+ if (_doStatic) for (const fm of flagMeshes) {
+ const _ff = getMPFlagIsFriendly(fm.fl.owner); const col = _ff === true ? 0x3ef058 : (_ff === false ? 0xff3b30 : 0xffcc33);
  fm.bannerMat.color.setHex(col);
  fm.ringMat.color.setHex(col);
  if (fm.fillMat) fm.fillMat.color.setHex(col);
@@ -12881,8 +12922,9 @@ const ENGINE3D = (() =>{
  const pMatMG = matCache._pMatMG || (matCache._pMatMG = new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.62 }));
  const pMatTail = matCache._pMatTail || (matCache._pMatTail = new THREE.MeshBasicMaterial({ color: 0xff8a30, transparent: true, opacity: 0.42 }));
  const pTailPool = matCache._pTailPool || (matCache._pTailPool = []);
- let pi = 0;
+ let pi = 0; const _maxProj = _isMobMP ? 24 : 80;
  for (const p of G.projectiles) {
+ if (pi >= _maxProj) break;
  let pm = projPool[pi];
  if (!pm) { pm = new THREE.Mesh(pGeo, pMatAP); fxGroup.add(pm); projPool.push(pm); }
  let pt = pTailPool[pi];
@@ -12996,7 +13038,7 @@ const ENGINE3D = (() =>{
  matCache._craterMat = new THREE.MeshLambertMaterial({ map: cTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
  }
  let ci = 0;
- const maxCraters = Math.min(G.craters.length, 48);
+ const maxCraters = Math.min(G.craters.length, _isMobMP ? 18 : 48);
  for (let k = G.craters.length - maxCraters; k < G.craters.length; k++) {
  const cr = G.craters[k];
  if (!cr) continue;
@@ -13054,8 +13096,9 @@ const ENGINE3D = (() =>{
  matCache._volWaterMat = new THREE.SpriteMaterial({ map: makeCloudTex('rgba(236,246,252,0.92)','rgba(180,210,226,0.55)','rgba(150,190,210,0)'), transparent: true, depthWrite: false });
  matCache._volDebrisMat = new THREE.SpriteMaterial({ map: makeCloudTex('rgba(196,188,174,0.86)','rgba(150,142,130,0.48)','rgba(126,120,110,0)'), transparent: true, depthWrite: false });
  }
- let si = 0;
+ let si = 0; const _maxSmokes = _isMobMP ? 14 : 32;
  for (const sm of G.smokes) {
+ if (si >= _maxSmokes) break;
  let smSp = smokePool[si];
  if (!smSp) { smSp = new THREE.Sprite(matCache._volSmokeMat); fxGroup.add(smSp); smokePool.push(smSp); }
  smSp.visible = true;
@@ -13067,7 +13110,8 @@ const ENGINE3D = (() =>{
  for (let i = si; i < smokePool.length; i++) smokePool[i].visible = false;
  // 7. Volumetric Billboard Explosions, Fireballs & Dark Oil Smoke Plumes
  let ei = 0;
- for (let k = 0; k < G.particles.length && ei < 64; k++) {
+ const _maxExp = _isMobMP ? 28 : 64;
+ for (let k = 0; k < G.particles.length && ei < _maxExp; k++) {
  const pt = G.particles[k];
  const ptR = pt ? (pt.r || pt.size || 0) : 0;
  if (!pt || pt.life <= 0 || ptR < 2.2) continue;
@@ -13154,6 +13198,12 @@ function screenToWorld(sx, sy) {
  return { x: (sx - canvas.clientWidth / 2) / G.cam.zoom + G.cam.x, y: (sy - canvas.clientHeight / 2) / G.cam.zoom + G.cam.y };
 }
 // [W4-MP] Multiplayer affiliation visual metadata helper (read-only for rendering)
+function getMPFlagIsFriendly(owner) {
+ if (!owner) return null;
+ const mp = (G && G.sessionType === 'multiplayer' && G.mpSession) ? G.mpSession : null;
+ if (!mp || mp.role === 'spectator') return owner === 'p1';
+ return owner === (mp.localSide || getLocalSide());
+}
 function getMPUnitVisualMeta(u) {
  if (!u || u.abandoned) {
   return { kind: 'abandoned', bar: '#e8e2c5', text: '#e8e2c5', mini: '#e8e2c5', tag: '[白车]' };
@@ -13434,7 +13484,7 @@ function render3DOverlay(cw, ch) {
  if (!pf) continue;
  ctx.font = 'bold 11px FangSong, STFangsong, SimSun, serif'; ctx.textAlign = 'center';
  ctx.fillStyle = '#0b0e0a'; ctx.fillText(` ${fl.name}`, pf.x + 1, pf.y + 1);
- ctx.fillStyle = fl.owner === 'p1' ? '#7ef085' : (fl.owner === 'p2' ? '#ff7a74' : '#ffd166');
+ const _flf = getMPFlagIsFriendly(fl.owner); ctx.fillStyle = _flf === true ? '#7ef085' : (_flf === false ? '#ff7a74' : '#ffd166');
  ctx.fillText(` ${fl.name}`, pf.x, pf.y);
  }
  }
@@ -13906,13 +13956,13 @@ function render() {
  }
  // Flags
  for (const f of G.map.flags) {
- const col = f.owner === 'p1' ? '#3ef058' : (f.owner === 'p2' ? '#ff3b30' : '#ffcc33');
+ const _f2f = getMPFlagIsFriendly(f.owner); const col = _f2f === true ? '#3ef058' : (_f2f === false ? '#ff3b30' : '#ffcc33');
  ctx.save();
  ctx.strokeStyle = 'rgba(10,14,10,0.65)'; ctx.lineWidth = 6.5;
  ctx.beginPath(); ctx.arc(f.x, f.y, 145, 0, Math.PI * 2); ctx.stroke();
  ctx.strokeStyle = col; ctx.lineWidth = 3.5; ctx.setLineDash([12, 6]);
  ctx.beginPath(); ctx.arc(f.x, f.y, 145, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
- ctx.fillStyle = f.owner === 'p1' ? 'rgba(62,240,88,0.18)' : (f.owner === 'p2' ? 'rgba(255,59,48,0.18)' : 'rgba(255,204,51,0.14)');
+ ctx.fillStyle = _f2f === true ? 'rgba(62,240,88,0.18)' : (_f2f === false ? 'rgba(255,59,48,0.18)' : 'rgba(255,204,51,0.14)');
  ctx.fill();
  ctx.fillStyle = '#181d17'; ctx.beginPath(); ctx.arc(f.x, f.y, 19, 0, Math.PI * 2); ctx.fill();
  ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.stroke();
@@ -14141,8 +14191,8 @@ function render() {
  const tail = p.rocket ? 34 : (p.isGrenade ? 8 : (isSmall2D ? 8 : (p.caliber >= 75 ? 30 : (p.caliber >= 37 ? 22 : 14))));
  const tx0 = p.x, ty0 = p.y - arcH;
  const tx1 = p.x - Math.cos(p.angle) * tail, ty1 = p.y - Math.sin(p.angle) * tail - (p.indirect ? prevArcH : 0);
- const glowCol = p.rocket ? 'rgba(255,115,36,0.52)' : (isSmall2D ? 'rgba(255,214,120,0.22)' : (p.side === 'p1' ? 'rgba(255,208,92,0.52)' : 'rgba(255,108,74,0.52)'));
- const coreCol = p.rocket ? '#fff2cc' : (p.isGrenade ? '#ffd166' : (isSmall2D ? 'rgba(255,236,178,0.78)' : (p.side === 'p1' ? '#fff7d6' : '#ffd5b8')));
+ const _pf = getMPFlagIsFriendly(p.side) !== false; const glowCol = p.rocket ? 'rgba(255,115,36,0.52)' : (isSmall2D ? 'rgba(255,214,120,0.22)' : (_pf ? 'rgba(255,208,92,0.52)' : 'rgba(255,108,74,0.52)'));
+ const coreCol = p.rocket ? '#fff2cc' : (p.isGrenade ? '#ffd166' : (isSmall2D ? 'rgba(255,236,178,0.78)' : (_pf ? '#fff7d6' : '#ffd5b8')));
  const lw = p.rocket ? 4.4 : (p.caliber >= 75 ? 3.2 : (p.caliber >= 37 ? 2.3 : (p.caliber >= 14 ? 1.5 : 0.75)));
  ctx.lineCap = 'round';
  ctx.strokeStyle = glowCol; ctx.lineWidth = lw * (isSmall2D ? 1.5 : 2.5);
@@ -14457,7 +14507,7 @@ function renderMinimap(force) {
  mctx.fillStyle = '#5c544b';
  for (const b of G.map.buildings) if (b.hp >0) mctx.fillRect(b.x * sx, b.y * sy, Math.max(2, b.w * sx), Math.max(2, b.h * sy));
  for (const f of G.map.flags) {
- mctx.fillStyle = f.owner === 'p1' ? '#68b85a' : (f.owner === 'p2' ? '#d9534f' : '#d4d0be');
+ const _mf = getMPFlagIsFriendly(f.owner); mctx.fillStyle = _mf === true ? '#68b85a' : (_mf === false ? '#d9534f' : '#d4d0be');
  mctx.beginPath(); mctx.arc(f.x * sx, f.y * sy, 3.6, 0, Math.PI * 2); mctx.fill();
  }
  for (const m of G.mines) {
@@ -14593,7 +14643,7 @@ function updateHUD() {
  btn.disabled = cnt <= 0;
  btn.textContent = `${getShellCn(k, 'btn')}(${cnt})`;
  btn.title = `${getShellCn(k, 'tip')}${s.pen10 ? `｜穿深 ${s.pen10}/${s.pen100 || s.pen10}/${s.pen200 || s.pen100 || s.pen10}mm` : ''}`;
- btn.addEventListener('click', () =>{ SFX.playClick(); selUnits.forEach(u =>u.selectShell(k)); primary.selectShell(k); });
+ btn.addEventListener('click', () =>{ SFX.playClick(); const _ids = []; selUnits.forEach(u => { if (canControlUnit(u)) { u.selectShell(k); _ids.push(u.id); } }); if (canControlUnit(primary)) { primary.selectShell(k); if (!_ids.includes(primary.id)) _ids.push(primary.id); } if (G.mpActive && !G.mpIsHost && window.WFMPSync && _ids.length > 0) window.WFMPSync.sendCommand({ cmd: 'shell', ids: _ids, shell: k }); });
  ammoBox.appendChild(btn);
  });
  const relDen = primary.weapon.magSize && primary.magLeft === primary.weapon.magSize ? primary.weapon.magReload : primary.effectiveReload();
@@ -14762,6 +14812,9 @@ function enterDirectControl(u) {
  updateDCTouchOverlay();
 }
 function exitDirectControl() {
+ if (G && G.mpActive && !G.mpIsHost && G.dcUnitId && window.WFMPSync && typeof window.WFMPSync.notifyDCExit === 'function') {
+  window.WFMPSync.notifyDCExit(G.dcUnitId);
+ }
  G.dcUnitId = null; G.dcFreeCam = false; G.dcCamMode = 'follow'; G.dcSight = false;
  G.dcADS = false; G.dcSprint = false; G.touchADS = false; G.touchSprint = false; G.dcDispCur = null; G._dcPivotY = null; G._dcSpringCur = 1.0; G.dcGunBlock = null; G._dcOorSince = 0;
  G.touchFire = false; G.touchCoax = false;
@@ -14827,6 +14880,10 @@ function cycleDCUnit() {
  enterDirectControl(mine[(idx + 1) % mine.length]);
 }
 function setSpeed(sp) {
+ if (G.sessionType === 'multiplayer' && G.running && Math.abs(sp - 1.0) > 0.01) {
+  if (typeof addLog === 'function') addLog('联机模式锁定 1.0x 实时同步，无法调速', 'warn');
+  sp = 1.0;
+ }
  G.speed = sp;
  [['btn-sp-025', 0.25], ['btn-sp-05', 0.5], ['btn-sp-1', 1.0], ['btn-sp-2', 2.0]].forEach(([id, v]) =>{
  document.getElementById(id).classList.toggle('active', Math.abs(G.speed - v) < 0.01);
@@ -14853,6 +14910,11 @@ function syncPauseBtnUI(showToast = false) {
  }
 }
 function togglePause() {
+ if (G.sessionType === 'multiplayer' && G.running) {
+  G.paused = false; G._menuAutoPaused = false; syncPauseBtnUI(false);
+  if (typeof addLog === 'function') addLog('联机模式无法暂停战局', 'warn');
+  return;
+ }
  G.paused = !G.paused;
  G._menuAutoPaused = false;
  syncPauseBtnUI(true);
@@ -14922,35 +14984,45 @@ canvas.addEventListener('pointerdown', e =>{
  if (inf) throwGrenade(inf, w.x, w.y, kind); G.orderMode = null; return;
  }
  if (G.orderMode === 'firearc' && G.selectedIds.size >0) {
+ const _faIds = [];
  G.units.forEach(u =>{
- if (u.alive && G.selectedIds.has(u.id) && !u.spec.isSupply) {
+ if (canControlUnit(u) && G.selectedIds.has(u.id) && !u.spec.isSupply) {
  u.fireArc = { angle: Math.atan2(w.y - u.y, w.x - u.x), halfWidth: 0.52 };
+ _faIds.push(u.id);
  spawnFloatText(u.x, u.y - 24, ' 已锁定伏击射界 (±30°)', '#ffd166', 11);
  }
  });
+ if (G.mpActive && !G.mpIsHost && window.WFMPSync && _faIds.length > 0) window.WFMPSync.sendCommand({ cmd: 'firearc', ids: _faIds, wx: w.x, wy: w.y });
  G.orderMode = null; return;
  }
  if (G.orderMode === 'board' && G.selectedIds.size >0) {
  const veh = G.units.find(u =>canControlUnit(u) && u.cargoCapacity >0 && dist(w.x, w.y, u.x, u.y) < u.radius + 28);
  if (veh) {
- G.units.forEach(u =>{ if (u.alive && G.selectedIds.has(u.id) && u.spec.kind === 'infantry') u.pendingBoardId = veh.id; });
+ const _bIds = [];
+ G.units.forEach(u =>{ if (canControlUnit(u) && G.selectedIds.has(u.id) && u.spec.kind === 'infantry') { u.pendingBoardId = veh.id; _bIds.push(u.id); } });
+ if (G.mpActive && !G.mpIsHost && window.WFMPSync && _bIds.length > 0) window.WFMPSync.sendCommand({ cmd: 'board', ids: _bIds, vehicleId: veh.id });
  spawnFloatText(veh.x, veh.y - 24, ' 步兵前往登车', '#8be07b', 11);
  }
  G.orderMode = null; return;
  }
  if (G.orderMode === 'tow' && G.selectedIds.size >0) {
- const tr = G.units.find(u =>u.alive && G.selectedIds.has(u.id) && u.canTow && !u.towingId);
+ const tr = G.units.find(u =>canControlUnit(u) && G.selectedIds.has(u.id) && u.canTow && !u.towingId);
  const gun = G.units.find(u =>canControlUnit(u) && u.isTowable && !u.towedById && dist(w.x, w.y, u.x, u.y) < u.radius + 28);
- if (tr && gun) { tr.pendingTowGunId = gun.id; spawnFloatText(gun.x, gun.y - 22, ' 前往挂接火炮', '#ffd166', 11); }
+ if (tr && gun) {
+  tr.pendingTowGunId = gun.id;
+  if (G.mpActive && !G.mpIsHost && window.WFMPSync) window.WFMPSync.sendCommand({ cmd: 'tow', tractorId: tr.id, gunId: gun.id });
+  spawnFloatText(gun.x, gun.y - 22, ' 前往挂接火炮', '#ffd166', 11);
+ }
  else spawnFloatText(w.x, w.y - 16, '请点击友军反坦克炮/火炮', '#f7c768', 11);
  G.orderMode = null; return;
  }
  if ((G.orderMode === 'trench' || G.orderMode === 'atmine' || G.orderMode === 'apmine') && G.selectedIds.size >0) {
- const eng = G.units.find(u =>u.alive && G.selectedIds.has(u.id) && u.spec.isEngineer);
+ const eng = G.units.find(u =>canControlUnit(u) && G.selectedIds.has(u.id) && u.spec.isEngineer);
  if (eng) {
  const ang = Math.atan2(w.y - eng.y, w.x - eng.x);
  const dur = G.orderMode === 'trench' ? 3.5 : 2.0;
  eng.engTask = { type: G.orderMode, x: w.x, y: w.y, angle: ang, progress: 0, duration: dur };
+ if (G.mpActive && !G.mpIsHost && window.WFMPSync) window.WFMPSync.sendCommand({ cmd: 'eng', unitId: eng.id, type: G.orderMode, wx: w.x, wy: w.y });
  const lbl = G.orderMode === 'trench' ? ' 前往挖掘战壕' : (G.orderMode === 'atmine' ? ' 前往埋反坦雷' : '前往埋反步雷');
  spawnFloatText(w.x, w.y - 18, lbl, '#8be07b', 11);
  }
@@ -15113,35 +15185,45 @@ const _handleCanvasPointerUp = e =>{
   G.orderMode = null; _tState.mode = 'none'; return;
  }
  if (G.orderMode === 'firearc' && G.selectedIds.size > 0) {
+  const _tFaIds = [];
   G.units.forEach(u => {
-   if (u.alive && G.selectedIds.has(u.id) && !u.spec.isSupply) {
+   if (canControlUnit(u) && G.selectedIds.has(u.id) && !u.spec.isSupply) {
     u.fireArc = { angle: Math.atan2(w.y - u.y, w.x - u.x), halfWidth: 0.52 };
+    _tFaIds.push(u.id);
     spawnFloatText(u.x, u.y - 24, '已锁定伏击射界 (±30°)', '#ffd166', 11);
    }
   });
+  if (G.mpActive && !G.mpIsHost && window.WFMPSync && _tFaIds.length > 0) window.WFMPSync.sendCommand({ cmd: 'firearc', ids: _tFaIds, wx: w.x, wy: w.y });
   G.orderMode = null; _tState.mode = 'none'; return;
  }
  if (G.orderMode === 'board' && G.selectedIds.size > 0) {
   const veh = G.units.find(u => canControlUnit(u) && u.cargoCapacity > 0 && dist(w.x, w.y, u.x, u.y) < u.radius + 32);
   if (veh) {
-   G.units.forEach(u => { if (u.alive && G.selectedIds.has(u.id) && u.spec.kind === 'infantry') u.pendingBoardId = veh.id; });
+   const _tBIds = [];
+   G.units.forEach(u => { if (canControlUnit(u) && G.selectedIds.has(u.id) && u.spec.kind === 'infantry') { u.pendingBoardId = veh.id; _tBIds.push(u.id); } });
+   if (G.mpActive && !G.mpIsHost && window.WFMPSync && _tBIds.length > 0) window.WFMPSync.sendCommand({ cmd: 'board', ids: _tBIds, vehicleId: veh.id });
    spawnFloatText(veh.x, veh.y - 24, '步兵前往登车', '#8be07b', 11);
   }
   G.orderMode = null; _tState.mode = 'none'; return;
  }
  if (G.orderMode === 'tow' && G.selectedIds.size > 0) {
-  const tr = G.units.find(u => u.alive && G.selectedIds.has(u.id) && u.canTow && !u.towingId);
+  const tr = G.units.find(u => canControlUnit(u) && G.selectedIds.has(u.id) && u.canTow && !u.towingId);
   const gun = G.units.find(u => canControlUnit(u) && u.isTowable && !u.towedById && dist(w.x, w.y, u.x, u.y) < u.radius + 32);
-  if (tr && gun) { tr.pendingTowGunId = gun.id; spawnFloatText(gun.x, gun.y - 22, '前往挂接火炮', '#ffd166', 11); }
+  if (tr && gun) {
+   tr.pendingTowGunId = gun.id;
+   if (G.mpActive && !G.mpIsHost && window.WFMPSync) window.WFMPSync.sendCommand({ cmd: 'tow', tractorId: tr.id, gunId: gun.id });
+   spawnFloatText(gun.x, gun.y - 22, '前往挂接火炮', '#ffd166', 11);
+  }
   else spawnFloatText(w.x, w.y - 16, '请点击友军反坦克炮/火炮', '#f7c768', 11);
   G.orderMode = null; _tState.mode = 'none'; return;
  }
  if ((G.orderMode === 'trench' || G.orderMode === 'atmine' || G.orderMode === 'apmine') && G.selectedIds.size > 0) {
-  const eng = G.units.find(u => u.alive && G.selectedIds.has(u.id) && u.spec.isEngineer);
+  const eng = G.units.find(u => canControlUnit(u) && G.selectedIds.has(u.id) && u.spec.isEngineer);
   if (eng) {
    const ang = Math.atan2(w.y - eng.y, w.x - eng.x);
    const dur = G.orderMode === 'trench' ? 3.5 : 2.0;
    eng.engTask = { type: G.orderMode, x: w.x, y: w.y, angle: ang, progress: 0, duration: dur };
+   if (G.mpActive && !G.mpIsHost && window.WFMPSync) window.WFMPSync.sendCommand({ cmd: 'eng', unitId: eng.id, type: G.orderMode, wx: w.x, wy: w.y });
    const lbl = G.orderMode === 'trench' ? '前往挖掘战壕' : (G.orderMode === 'atmine' ? '前往埋反坦雷' : '前往埋反步雷');
    spawnFloatText(w.x, w.y - 18, lbl, '#8be07b', 11);
   }
@@ -15156,6 +15238,7 @@ const _handleCanvasPointerUp = e =>{
  // If only infantry selected and tapping a friendly transport/tank with cargo space, board it unless double-tapping
  if (hitFriendly.cargoCapacity > 0 && !hitFriendly.abandoned && selInfsT.length > 0 && selInfsT.length === G.selectedIds.size && !G.selectedIds.has(hitFriendly.id) && G.orderMode === 'board') {
   selInfsT.forEach(inf => { inf.pendingBoardId = hitFriendly.id; });
+  if (G.mpActive && !G.mpIsHost && window.WFMPSync) window.WFMPSync.sendCommand({ cmd: 'board', ids: selInfsT.map(x => x.id), vehicleId: hitFriendly.id });
   spawnFloatText(hitFriendly.x, hitFriendly.y - 24, '步兵前往登车', '#8be07b', 11);
   G.orderMode = null; _tState.mode = 'none'; return;
  }
@@ -15185,16 +15268,18 @@ const _handleCanvasPointerUp = e =>{
   }
  }
  if (hitEnemy) {
- const _tAtkIds = []; G.units.forEach(u =>{ if (canControlUnit(u) && G.selectedIds.has(u.id)) { u.priorityTargetId = hitEnemy.id; _tAtkIds.push(u.id); } });
+ const _tAtkIds = []; const _tAtkNow = performance.now(); G.units.forEach(u =>{ if (canControlUnit(u) && G.selectedIds.has(u.id)) { u.priorityTargetId = hitEnemy.id; u.attackGround = null; u._mpPreviewTs = _tAtkNow; _tAtkIds.push(u.id); } });
  if (G.mpActive && !G.mpIsHost && window.WFMPSync && _tAtkIds.length > 0) window.WFMPSync.sendCommand({ cmd: 'attack', ids: _tAtkIds, targetId: hitEnemy.id });
  spawnClickRipple(hitEnemy.x, hitEnemy.y, '#ff5e57');
  SFX.playClick();
  } else if (hitAbandoned && selInfsT.length > 0) {
  selInfsT[0].recrewTargetId = hitAbandoned.id;
+ if (G.mpActive && !G.mpIsHost && window.WFMPSync) window.WFMPSync.sendCommand({ cmd: 'recrew', unitId: selInfsT[0].id, targetId: hitAbandoned.id });
  spawnClickRipple(hitAbandoned.x, hitAbandoned.y, '#8be07b');
  spawnFloatText(hitAbandoned.x, hitAbandoned.y - 22, '前往接管白车!', '#8be07b', 11);
  SFX.playClick();
  } else if (hitBld && hitBld.hp > 0 && selInfsT.length > 0 && selInfsT.some(inf => inf.garrisonBldId !== hitBld.id)) {
+ const _tgIds = [];
  selInfsT.forEach(inf => {
   if (inf.garrisonBldId === hitBld.id) return;
   if (inf.garrisonBldId != null) {
@@ -15202,8 +15287,9 @@ const _handleCanvasPointerUp = e =>{
    if (oldB) oldB.garrisonIds = oldB.garrisonIds.filter(id => id !== inf.id);
    inf.garrisonBldId = null;
   }
-  inf.pendingGarrisonId = hitBld.id;
+  inf.pendingGarrisonId = hitBld.id; _tgIds.push(inf.id);
  });
+ if (G.mpActive && !G.mpIsHost && window.WFMPSync && _tgIds.length > 0) window.WFMPSync.sendCommand({ cmd: 'garrison', ids: _tgIds, buildingId: hitBld.id });
  spawnClickRipple(hitBld.x + hitBld.w / 2, hitBld.y + hitBld.h / 2, '#8be07b');
  spawnFloatText(hitBld.x + hitBld.w / 2, hitBld.y - 14, '步兵前往进驻建筑', '#8be07b', 11);
  G.orderMode = null;
@@ -15325,7 +15411,7 @@ const _handleCanvasPointerUp = e =>{
  };
  const enemy = pickUnitAt(u =>u.alive && u.side !== getLocalSide() && isSpottedByLocal(u) && u.inVehicleId == null, 12, 20);
  if (enemy) {
- const _atkIds = []; G.units.forEach(u =>{ if (canControlUnit(u) && G.selectedIds.has(u.id)) { u.priorityTargetId = enemy.id; u.holdFire = false; _atkIds.push(u.id); } });
+ const _atkIds = []; const _atkNow = performance.now(); G.units.forEach(u =>{ if (canControlUnit(u) && G.selectedIds.has(u.id)) { u.priorityTargetId = enemy.id; u.attackGround = null; u.holdFire = false; u._mpPreviewTs = _atkNow; _atkIds.push(u.id); } });
  if (G.mpActive && !G.mpIsHost && window.WFMPSync && _atkIds.length > 0) window.WFMPSync.sendCommand({ cmd: 'attack', ids: _atkIds, targetId: enemy.id });
  spawnClickRipple(enemy.x, enemy.y, '#ff4d4d');
  spawnFloatText(enemy.x, enemy.y - 22, '集火目标!', '#ff6b57', 11);
@@ -15336,8 +15422,10 @@ const _handleCanvasPointerUp = e =>{
  const carrier = pickUnitAt(u =>canControlUnit(u) && u.cargoCapacity >0 && !G.selectedIds.has(u.id), 10, 16);
  if (ab && selInfs.length >0) {
  selInfs[0].recrewTargetId = ab.id;
+ if (G.mpActive && !G.mpIsHost && window.WFMPSync) window.WFMPSync.sendCommand({ cmd: 'recrew', unitId: selInfs[0].id, targetId: ab.id });
  spawnFloatText(ab.x, ab.y - 22, ' 前往接管白车!', '#8be07b', 11);
  } else if (bld && bld.hp >0 && selInfs.length >0 && selInfs.some(inf =>inf.garrisonBldId !== bld.id)) {
+ const _gIds = [];
  selInfs.forEach(inf =>{
  if (inf.garrisonBldId === bld.id) return;
  if (inf.garrisonBldId != null) {
@@ -15345,11 +15433,13 @@ const _handleCanvasPointerUp = e =>{
  if (oldB) oldB.garrisonIds = oldB.garrisonIds.filter(id =>id !== inf.id);
  inf.garrisonBldId = null;
  }
- inf.pendingGarrisonId = bld.id;
+ inf.pendingGarrisonId = bld.id; _gIds.push(inf.id);
  });
+ if (G.mpActive && !G.mpIsHost && window.WFMPSync && _gIds.length > 0) window.WFMPSync.sendCommand({ cmd: 'garrison', ids: _gIds, buildingId: bld.id });
  spawnFloatText(bld.x + bld.w / 2, bld.y - 14, ' 前往进驻建筑', '#8be07b', 11);
  } else if (carrier && selInfs.length >0) {
  selInfs.forEach(inf =>{ inf.pendingBoardId = carrier.id; });
+ if (G.mpActive && !G.mpIsHost && window.WFMPSync) window.WFMPSync.sendCommand({ cmd: 'board', ids: selInfs.map(x => x.id), vehicleId: carrier.id });
  spawnFloatText(carrier.x, carrier.y - 24, ' 前往登车', '#8be07b', 11);
  } else {
  issueMoveOrder(w.x, w.y, null, G.orderMode === 'reverse', false, false); G.orderMode = null;
@@ -15388,10 +15478,32 @@ function spawnClickRipple(wx, wy, color = '#6eeb7d') {
 }
 function issueMoveOrder(wx, wy, faceAngle, reverse, attackMove, queue = false, unitIdsOverride = null) {
  if (!unitIdsOverride && G.mpActive && !G.mpIsHost && window.WFMPSync) {
-  const ids = G.units.filter(u => canControlUnit(u) && G.selectedIds.has(u.id)).map(u => u.id);
-  if (ids.length > 0) {
+  const cUnits = G.units.filter(u => canControlUnit(u) && G.selectedIds.has(u.id));
+  if (cUnits.length > 0) {
+   const ids = cUnits.map(u => u.id);
    const rCol = queue ? '#ffd166' : (reverse ? '#f7c768' : (attackMove ? '#ff6b57' : '#6eeb7d'));
    spawnClickRipple(wx, wy, rCol);
+   const cols = Math.ceil(Math.sqrt(cUnits.length));
+   const nowTs = performance.now();
+   cUnits.forEach((u, i) => {
+    const col = i % cols, row = Math.floor(i / cols);
+    const sp = u.spec.kind === 'infantry' ? 24 : 52;
+    const tx = clamp(wx + (col - (cols - 1) / 2) * sp, 35, WORLD_W - 35);
+    const ty = clamp(wy + (row - (Math.ceil(cUnits.length / cols) - 1) / 2) * sp, 35, WORLD_H - 35);
+    const wp = { x: tx, y: ty, faceAngle, reverse: !!reverse };
+    u.attackGround = null;
+    u.priorityTargetId = null;
+    u.attackMove = !!attackMove;
+    u.reverse = !!reverse;
+    u._mpPreviewTs = nowTs;
+    if (queue && u.moveTarget) {
+     if (!Array.isArray(u.waypointQueue)) u.waypointQueue = [];
+     u.waypointQueue.push(wp);
+    } else {
+     u.moveTarget = wp;
+     u.waypointQueue = [];
+    }
+   });
    window.WFMPSync.sendCommand({ cmd: 'move', ids, wx, wy, faceAngle, reverse: !!reverse, attackMove: !!attackMove, queue: !!queue });
   }
   return;
@@ -15542,7 +15654,9 @@ window.addEventListener('keydown', e =>{
  assignControlGroup(gNum);
  } else {
  const m = { Digit1: 'AP', Digit2: 'APCR', Digit3: 'HEAT', Digit4: 'HE', Digit5: 'SMOKE' };
- G.units.forEach(u =>{ if (u.alive && (G.selectedIds.has(u.id) || u.id === G.dcUnitId)) u.selectShell(m[e.code]); });
+ const _shIds = [];
+ G.units.forEach(u =>{ if (canControlUnit(u) && (G.selectedIds.has(u.id) || u.id === G.dcUnitId)) { u.selectShell(m[e.code]); _shIds.push(u.id); } });
+ if (G.mpActive && !G.mpIsHost && window.WFMPSync && _shIds.length > 0) window.WFMPSync.sendCommand({ cmd: 'shell', ids: _shIds, shell: m[e.code] });
  }
  } else if (e.code === 'Backspace' && !G.dcUnitId && G.selectedIds.size >0) {
  e.preventDefault();
@@ -15653,8 +15767,15 @@ function undoLastWaypointSelected() {
 }
 function stopSelected(unitIdsOverride = null) {
  if (!unitIdsOverride && G.mpActive && !G.mpIsHost && window.WFMPSync) {
-  const ids = G.units.filter(u => canControlUnit(u) && G.selectedIds.has(u.id)).map(u => u.id);
-  if (ids.length > 0) window.WFMPSync.sendCommand({ cmd: 'stop', ids });
+  const cUnits = G.units.filter(u => canControlUnit(u) && G.selectedIds.has(u.id));
+  if (cUnits.length > 0) {
+   cUnits.forEach(u => {
+    u.moveTarget = null; u.path = []; u.waypointQueue = [];
+    u.attackMove = false; u.priorityTargetId = null; u.attackGround = null; u._mpPreviewTs = 0;
+   });
+   spawnFloatText(cUnits[0].x, cUnits[0].y - 22, '停止', '#ffd166', 10);
+   window.WFMPSync.sendCommand({ cmd: 'stop', ids: cUnits.map(u => u.id) });
+  }
   return;
  }
  let firstU = null;
@@ -15783,22 +15904,26 @@ document.getElementById('ord-grenade').addEventListener('click', () =>{ G.orderM
 document.getElementById('ord-stance').addEventListener('click', cycleStanceSelected);
 document.getElementById('ord-holdfire').addEventListener('click', toggleHoldFireSelected);
 function toggleHatchSelected() {
+ const _hIds = [];
  G.units.forEach(u =>{
- if (u.alive && !u.abandoned && (G.selectedIds.has(u.id) || u.id === G.dcUnitId) && u.spec.kind === 'tank') {
- u.hatchOpen = !u.hatchOpen;
+ if (canControlUnit(u) && (G.selectedIds.has(u.id) || u.id === G.dcUnitId) && u.spec.kind === 'tank') {
+ u.hatchOpen = !u.hatchOpen; _hIds.push(u.id);
  spawnFloatText(u.x, u.y - 24, u.hatchOpen ? ' 车长开舱探头!' : ' 车长闭舱防护', u.hatchOpen ? '#ffd166' : '#8be07b', 11);
  }
  });
+ if (G.mpActive && !G.mpIsHost && window.WFMPSync && _hIds.length > 0) window.WFMPSync.sendCommand({ cmd: 'hatch', ids: _hIds });
 }
 function triggerTowSelected() {
- const units = G.units.filter(u =>u.alive && !u.abandoned && G.selectedIds.has(u.id));
+ const units = G.units.filter(u =>canControlUnit(u) && G.selectedIds.has(u.id));
  for (const u of units) {
  if (u.towingId != null) {
+ if (G.mpActive && !G.mpIsHost && window.WFMPSync) window.WFMPSync.sendCommand({ cmd: 'untow', ids: [u.id] });
  const gun = G.units.find(x =>x.id === u.towingId);
  if (gun) { gun.towedById = null; gun.deployState = 'deploying'; gun.deployTimer = gun.deployDuration; spawnFloatText(gun.x, gun.y - 24, ' 已解挂，自动架设中...', '#8be07b', 11); }
  u.towingId = null; return;
  }
  if (u.towedById != null) {
+ if (G.mpActive && !G.mpIsHost && window.WFMPSync) window.WFMPSync.sendCommand({ cmd: 'untow', ids: [u.id] });
  const tr = G.units.find(x =>x.id === u.towedById);
  if (tr) tr.towingId = null;
  u.towedById = null; u.deployState = 'deploying'; u.deployTimer = u.deployDuration;
@@ -15820,7 +15945,11 @@ function triggerDeployOrRecrewSelected() {
  } else if (u.spec.kind === 'infantry') {
  let nearest = null, bestD = 260;
  for (const ab of G.units) if (ab.alive && ab.abandoned) { const d = dist(u.x, u.y, ab.x, ab.y); if (d < bestD) { bestD = d; nearest = ab; } }
- if (nearest) { u.recrewTargetId = nearest.id; spawnFloatText(nearest.x, nearest.y - 22, ' 前往接管白车!', '#8be07b', 11); return; }
+ if (nearest) {
+  u.recrewTargetId = nearest.id;
+  if (G.mpActive && !G.mpIsHost && window.WFMPSync) window.WFMPSync.sendCommand({ cmd: 'recrew', unitId: u.id, targetId: nearest.id });
+  spawnFloatText(nearest.x, nearest.y - 22, ' 前往接管白车!', '#8be07b', 11); return;
+ }
  }
  }
 }
@@ -15831,10 +15960,11 @@ document.getElementById('ord-trench').addEventListener('click', () =>{ G.orderMo
 document.getElementById('ord-atmine').addEventListener('click', () =>{ G.orderMode = 'atmine'; });
 document.getElementById('ord-apmine').addEventListener('click', () =>{ G.orderMode = 'apmine'; });
 function triggerBoardOrUnloadSelected() {
- const units = G.units.filter(u =>u.alive && !u.abandoned && G.selectedIds.has(u.id));
+ const units = G.units.filter(u =>canControlUnit(u) && G.selectedIds.has(u.id));
  // Evacuate garrisoned infantry from buildings when pressing [O]!
  const garrisoned = units.filter(u =>u.garrisonBldId != null);
  if (garrisoned.length >0) {
+ if (G.mpActive && !G.mpIsHost && window.WFMPSync) window.WFMPSync.sendCommand({ cmd: 'unload', ids: garrisoned.map(u => u.id) });
  garrisoned.forEach((u, idx) =>{
  const b = G.map.buildings.find(x =>x.id === u.garrisonBldId);
  if (b) {
@@ -15850,6 +15980,7 @@ function triggerBoardOrUnloadSelected() {
  }
  for (const u of units) {
  if (u.passengerIds && u.passengerIds.length >0) {
+ if (G.mpActive && !G.mpIsHost && window.WFMPSync) window.WFMPSync.sendCommand({ cmd: 'unload', ids: [u.id] });
  u.passengerIds.forEach((pid, idx) =>{
  const pu = G.units.find(x =>x.id === pid && x.alive);
  if (pu) {
@@ -15868,10 +15999,11 @@ function triggerBoardOrUnloadSelected() {
  if (units.some(u =>u.spec.kind === 'infantry')) { G.orderMode = 'board'; spawnFloatText(units[0].x, units[0].y - 22, '点击友军载具/坦克登车', '#ffd166', 11); }
 }
 function triggerFireArcSelected() {
- const units = G.units.filter(u =>u.alive && !u.abandoned && G.selectedIds.has(u.id) && !u.spec.isSupply);
+ const units = G.units.filter(u =>canControlUnit(u) && G.selectedIds.has(u.id) && !u.spec.isSupply);
  if (units.length === 0) return;
  if (units.some(u =>u.fireArc)) {
  units.forEach(u =>{ u.fireArc = null; });
+ if (G.mpActive && !G.mpIsHost && window.WFMPSync) window.WFMPSync.sendCommand({ cmd: 'firearc', ids: units.map(u => u.id), clear: true });
  spawnFloatText(units[0].x, units[0].y - 22, '已解除固定伏击射界', '#b5bfae', 11);
  } else {
  G.orderMode = 'firearc';
@@ -17559,7 +17691,7 @@ function startBattle(p1F, p2F, mapId, aiDiff, sandbox, customRosters = null) {
  G.tickets = { p1: 600, p2: 600 };
  const startMP = sandbox ? 1000 : 260;
  G.mp = { p1: startMP, p2: aiDiff === 'super' ? Math.round(startMP * 1.45) : startMP };
- G.units = []; G.projectiles = []; G.particles = []; G.craters = []; G.smokes = []; G.tracks = []; G.floatTexts = []; G.mines = []; G.soundBlips = []; G.groundLoot = []; G.reconPlanes = []; G.pendingBarrages = []; G.callinCD = { recon: 0, smoke: 0, arty: 0 }; G._aiState = null; G._aiStateP1 = null; G.aiTimer = 1.2; G.fullVision = !!(G._pendingFullVision); G.p1AutoAI = !!(G._pendingP1AutoAI); G._pendingFullVision = false; G._pendingP1AutoAI = false; if (typeof syncAutoP1Buttons === 'function') syncAutoP1Buttons();
+ G.units = []; G.projectiles = []; G.particles = []; G.craters = []; G.smokes = []; G.tracks = []; G.floatTexts = []; G.mines = []; G.soundBlips = []; G.groundLoot = []; G.reconPlanes = []; G.pendingBarrages = []; G.callinCD = { recon: 0, smoke: 0, arty: 0 }; G.callinCDBySide = { p1: { recon: 0, smoke: 0, arty: 0 }, p2: { recon: 0, smoke: 0, arty: 0 } }; G._aiState = null; G._aiStateP1 = null; G.aiTimer = 1.2; G.fullVision = !!(G._pendingFullVision); G.p1AutoAI = !!(G._pendingP1AutoAI); G._pendingFullVision = false; G._pendingP1AutoAI = false; if (typeof syncAutoP1Buttons === 'function') syncAutoP1Buttons();
  G.selectedIds.clear(); exitDirectControl();
  G.stats = { kills: 0, losses: 0, shotsFired: 0, pens: 0, ricos: 0 };
  document.getElementById('combat-log').innerHTML = '';
@@ -17936,9 +18068,12 @@ function initMobileAndTouchControls() {
  });
  bindMcmd('mcmd-smoke', () =>{
  G.units.forEach(u =>{
- if (G.selectedIds.has(u.id) && u.alive) {
+ if (G.selectedIds.has(u.id) && canControlUnit(u)) {
  if (u.spec.kind === 'infantry' && u.smokeGrenades >0) throwGrenade(u, u.x + Math.cos(u.angle) * 70, u.y + Math.sin(u.angle) * 70, 'smoke');
- else if (u.ammo && (u.ammo.SMOKE || 0) >0) { u.ammo.SMOKE--; G.smokes.push({ x: u.x, y: u.y, r: 78, life: 16, maxLife: 16 }); }
+ else if (u.ammo && (u.ammo.SMOKE || 0) >0) {
+  if (G.mpActive && !G.mpIsHost && window.WFMPSync) window.WFMPSync.sendCommand({ cmd: 'veh_smoke', ids: [u.id] });
+  else { u.ammo.SMOKE--; G.smokes.push({ x: u.x, y: u.y, r: 78, life: 16, maxLife: 16 }); }
+ }
  }
  });
  SFX.playClick();
@@ -18859,6 +18994,138 @@ if (document.readyState === 'loading') {
         });
       } else if (p.cmd === 'callin') {
         executeCallin(p.kind, p.wx, p.wy, senderSide);
+      } else if (p.cmd === 'shell') {
+        const valid = validateIdsForSender(p.ids, senderId, senderSide);
+        for (const uid of valid) {
+          const u = G.units.find(x => x.id === uid);
+          if (u && p.shell) u.selectShell(p.shell);
+        }
+      } else if (p.cmd === 'grenade') {
+        const valid = validateIdsForSender([p.unitId], senderId, senderSide);
+        if (valid.length > 0) {
+          const u = G.units.find(x => x.id === valid[0]);
+          if (u) throwGrenade(u, p.tx, p.ty, p.kind || 'frag', true);
+        }
+      } else if (p.cmd === 'veh_smoke') {
+        const valid = validateIdsForSender(p.ids, senderId, senderSide);
+        for (const uid of valid) {
+          const u = G.units.find(x => x.id === uid);
+          if (u && u.ammo && (u.ammo.SMOKE || 0) > 0) { u.ammo.SMOKE--; G.smokes.push({ x: u.x, y: u.y, r: 78, life: 16, maxLife: 16 }); }
+        }
+      } else if (p.cmd === 'firearc') {
+        const valid = validateIdsForSender(p.ids, senderId, senderSide);
+        for (const uid of valid) {
+          const u = G.units.find(x => x.id === uid);
+          if (!u || u.spec.isSupply) continue;
+          if (p.clear) u.fireArc = null;
+          else if (typeof p.wx === 'number' && typeof p.wy === 'number') u.fireArc = { angle: Math.atan2(p.wy - u.y, p.wx - u.x), halfWidth: 0.52 };
+        }
+      } else if (p.cmd === 'board') {
+        const valid = validateIdsForSender(p.ids, senderId, senderSide);
+        const veh = G.units.find(x => x.id === p.vehicleId && x.alive && !x.abandoned && x.side === senderSide && x.cargoCapacity > 0);
+        if (veh) {
+          for (const uid of valid) {
+            const u = G.units.find(x => x.id === uid && x.spec.kind === 'infantry');
+            if (u) u.pendingBoardId = veh.id;
+          }
+        }
+      } else if (p.cmd === 'garrison') {
+        const valid = validateIdsForSender(p.ids, senderId, senderSide);
+        const bld = G.map && G.map.buildings ? G.map.buildings.find(x => x.id === p.buildingId && x.hp > 0) : null;
+        if (bld) {
+          for (const uid of valid) {
+            const u = G.units.find(x => x.id === uid && x.spec.kind === 'infantry');
+            if (!u || u.garrisonBldId === bld.id) continue;
+            if (u.garrisonBldId != null) {
+              const oldB = G.map.buildings.find(x => x.id === u.garrisonBldId);
+              if (oldB) oldB.garrisonIds = oldB.garrisonIds.filter(id => id !== u.id);
+              u.garrisonBldId = null;
+            }
+            u.pendingGarrisonId = bld.id;
+          }
+        }
+      } else if (p.cmd === 'unload') {
+        const valid = validateIdsForSender(p.ids, senderId, senderSide);
+        const targetUnits = valid.map(uid => G.units.find(x => x.id === uid)).filter(Boolean);
+        const gar = targetUnits.filter(u => u.garrisonBldId != null);
+        if (gar.length > 0) {
+          gar.forEach((u, idx) => {
+            const b = G.map.buildings.find(x => x.id === u.garrisonBldId);
+            if (b) {
+              b.garrisonIds = b.garrisonIds.filter(id => id !== u.id);
+              u.x = clamp(b.x + b.w / 2 + (idx - (gar.length - 1) / 2) * 16, 35, WORLD_W - 35);
+              u.y = clamp(b.y + b.h + 20, 35, WORLD_H - 35);
+              if (pointInBuilding(u.x, u.y, 4)) u.y = clamp(b.y - 20, 35, WORLD_H - 35);
+            }
+            u.garrisonBldId = null; u.moveTarget = null; u.path = [];
+          });
+        } else {
+          for (const u of targetUnits) {
+            if (u.passengerIds && u.passengerIds.length > 0) {
+              u.passengerIds.forEach((pid, idx) => {
+                const pu = G.units.find(x => x.id === pid && x.alive);
+                if (pu) {
+                  pu.inVehicleId = null;
+                  const a = u.angle + Math.PI + (idx - 1.5) * 0.45;
+                  pu.x = clamp(u.x + Math.cos(a) * (u.radius + 18), 35, WORLD_W - 35);
+                  pu.y = clamp(u.y + Math.sin(a) * (u.radius + 18), 35, WORLD_H - 35);
+                }
+              });
+              u.passengerIds = [];
+            }
+          }
+        }
+      } else if (p.cmd === 'tow') {
+        const valid = validateIdsForSender([p.tractorId, p.gunId], senderId, senderSide);
+        if (valid.length === 2) {
+          const tr = G.units.find(x => x.id === p.tractorId && x.canTow && !x.towingId);
+          const gun = G.units.find(x => x.id === p.gunId && x.isTowable && !x.towedById);
+          if (tr && gun) tr.pendingTowGunId = gun.id;
+        }
+      } else if (p.cmd === 'untow') {
+        const valid = validateIdsForSender(p.ids, senderId, senderSide);
+        for (const uid of valid) {
+          const u = G.units.find(x => x.id === uid);
+          if (!u) continue;
+          if (u.towingId != null) {
+            const gun = G.units.find(x => x.id === u.towingId);
+            if (gun) { gun.towedById = null; gun.deployState = 'deploying'; gun.deployTimer = gun.deployDuration; }
+            u.towingId = null;
+          } else if (u.towedById != null) {
+            const tr = G.units.find(x => x.id === u.towedById);
+            if (tr) tr.towingId = null;
+            u.towedById = null; u.deployState = 'deploying'; u.deployTimer = u.deployDuration;
+          }
+        }
+      } else if (p.cmd === 'recrew') {
+        const valid = validateIdsForSender([p.unitId], senderId, senderSide);
+        const ab = G.units.find(x => x.id === p.targetId && x.alive && x.abandoned);
+        if (valid.length > 0 && ab) {
+          const u = G.units.find(x => x.id === valid[0] && x.spec.kind === 'infantry');
+          if (u) u.recrewTargetId = ab.id;
+        }
+      } else if (p.cmd === 'eng') {
+        const valid = validateIdsForSender([p.unitId], senderId, senderSide);
+        if (valid.length > 0 && ['trench', 'atmine', 'apmine'].includes(p.type)) {
+          const eng = G.units.find(x => x.id === valid[0] && x.spec.isEngineer);
+          if (eng && typeof p.wx === 'number' && typeof p.wy === 'number') {
+            const ang = Math.atan2(p.wy - eng.y, p.wx - eng.x);
+            const dur = p.type === 'trench' ? 3.5 : 2.0;
+            eng.engTask = { type: p.type, x: p.wx, y: p.wy, angle: ang, progress: 0, duration: dur };
+          }
+        }
+      } else if (p.cmd === 'hatch') {
+        const valid = validateIdsForSender(p.ids, senderId, senderSide);
+        for (const uid of valid) {
+          const u = G.units.find(x => x.id === uid && x.spec.kind === 'tank');
+          if (u) u.hatchOpen = !u.hatchOpen;
+        }
+      } else if (p.cmd === 'bail') {
+        const valid = validateIdsForSender(p.ids, senderId, senderSide);
+        if (valid.length > 0) bailOutSelected(valid);
+      } else if (p.cmd === 'selfaid') {
+        const valid = validateIdsForSender(p.ids, senderId, senderSide);
+        if (valid.length > 0) triggerLootOrSelfAid(valid);
       } else if (p.cmd === 'transfer') {
         const valid = validateIdsForSender(p.ids, senderId, senderSide);
         const targetPl = getPlayerById(p.toPlayerId);
@@ -18901,7 +19168,8 @@ if (document.readyState === 'loading') {
         | (u.spottedByP2 ? 16 : 0)
         | (u.hullDown ? 32 : 0)
         | (u.fireTimer > 0 ? 64 : 0)
-        | (u.downed ? 128 : 0);
+        | (u.downed ? 128 : 0)
+        | (u.hatchOpen ? 256 : 0);
     }
 
     function packFullRow(u) {
@@ -18989,6 +19257,21 @@ if (document.readyState === 'loading') {
       if (prArr.length > 0 || isKeyframe) pkt.pr = prArr;
       if (smArr.length > 0 || isKeyframe) pkt.sm = smArr;
       if (evBatch) pkt.ev = evBatch;
+      const grArr = (G.map && G.map.buildings ? G.map.buildings : []).filter(b => b.garrisonIds && b.garrisonIds.length > 0).map(b => [b.id, b.garrisonIds]);
+      if (grArr.length > 0 || isKeyframe) pkt.gr = grArr;
+      const trArr = G.units.filter(u => u.alive && u.passengerIds && u.passengerIds.length > 0).map(u => [u.id, u.passengerIds]);
+      if (trArr.length > 0 || isKeyframe) pkt.tr = trArr;
+      const twArr = G.units.filter(u => u.alive && u.towingId != null).map(u => [u.id, u.towingId]);
+      if (twArr.length > 0 || isKeyframe) pkt.tw = twArr;
+      const mnArr = (G.mines || []).filter(m => m.alive).map(m => [Math.round(m.x), Math.round(m.y), m.side === 'p2' ? 1 : 0, m.kind === 'AT' ? 1 : 0, (m.spottedByP1 ? 1 : 0) | (m.spottedByP2 ? 2 : 0)]);
+      if (mnArr.length > 0 || isKeyframe) pkt.mn = mnArr;
+      const cds = G.callinCDBySide || { p1: G.callinCD, p2: { recon: 0, smoke: 0, arty: 0 } };
+      const cdArr = [Math.ceil(cds.p1.recon || 0), Math.ceil(cds.p1.smoke || 0), Math.ceil(cds.p1.arty || 0), Math.ceil(cds.p2.recon || 0), Math.ceil(cds.p2.smoke || 0), Math.ceil(cds.p2.arty || 0)];
+      if (isKeyframe || cdArr.some(v => v > 0)) pkt.cd = cdArr;
+      if (isKeyframe && G.map && G.map.trenches) {
+        const ptArr = G.map.trenches.filter(t => t.playerBuilt).map(t => [Math.round(t.x1), Math.round(t.y1), Math.round(t.x2), Math.round(t.y2), Math.round((t.facing || 0) * 100) / 100]);
+        if (ptArr.length > 0) pkt.pt = ptArr;
+      }
       return pkt;
     }
 
@@ -19001,6 +19284,7 @@ if (document.readyState === 'loading') {
       u.hullDown = !!(fl & 32);
       u.fireTimer = (fl & 64) ? 2.0 : 0;
       u.downed = !!(fl & 128);
+      u.hatchOpen = !!(fl & 256);
       if (!u.alive && G.selectedIds.has(u.id)) G.selectedIds.delete(u.id);
     }
 
@@ -19028,7 +19312,23 @@ if (document.readyState === 'loading') {
       if (Array.isArray(s.sm)) {
         G.smokes = s.sm.map(sm => ({ x: sm[0], y: sm[1], r: sm[2], life: sm[3] / 10, maxLife: 18 }));
       }
+      if (Array.isArray(s.cd)) {
+        const off = getLocalSide() === 'p2' ? 3 : 0;
+        G.callinCD.recon = s.cd[off] || 0; G.callinCD.smoke = s.cd[off + 1] || 0; G.callinCD.arty = s.cd[off + 2] || 0;
+      }
+      if (Array.isArray(s.mn)) {
+        G.mines = s.mn.map(m => ({ x: m[0], y: m[1], side: m[2] === 1 ? 'p2' : 'p1', kind: m[3] === 1 ? 'AT' : 'AP', spottedByP1: !!(m[4] & 1), spottedByP2: !!(m[4] & 2), alive: true }));
+      }
+      if (Array.isArray(s.pt) && G.map && G.map.trenches) {
+        const existingPB = G.map.trenches.filter(t => t.playerBuilt);
+        if (existingPB.length !== s.pt.length) {
+          G.map.trenches = G.map.trenches.filter(t => !t.playerBuilt);
+          for (const t of s.pt) G.map.trenches.push({ x1: t[0], y1: t[1], x2: t[2], y2: t[3], facing: t[4], playerBuilt: true });
+        }
+      }
       if (Array.isArray(s.pr)) {
+        const _nowPr = performance.now();
+        const _keepPred = G.projectiles.filter(p => p && p._localPredVfx && p.alive && (_nowPr - (p._predTs || 0)) < 750);
         G.projectiles = s.pr.map(pr => {
           const ang = pr[4] / 50;
           const pFlags = pr[7] || 0;
@@ -19040,6 +19340,16 @@ if (document.readyState === 'loading') {
             shell: { splash: 0 }, alive: true, _isRemoteVfx: true
           };
         });
+        if (_keepPred.length > 0) {
+          for (const lp of _keepPred) {
+            const matchedHost = (_nowPr - (lp._predTs || 0)) > 110 && G.projectiles.some(hp =>
+              !hp._localPredVfx && hp.side === lp.side && !!hp.isMG === !!lp.isMG &&
+              Math.abs((hp.caliber || 0) - (lp.caliber || 0)) < 5 &&
+              Math.hypot((hp.startX || 0) - (lp.startX || 0), (hp.startY || 0) - (lp.startY || 0)) < 56
+            );
+            if (!matchedHost) G.projectiles.push(lp);
+          }
+        }
       }
 
       // Sync persistent clientUnitMap with G.units
@@ -19067,8 +19377,8 @@ if (document.readyState === 'loading') {
           if (!u) continue;
           u.side = side;
           u.ownerId = ownerId;
-          u._netX = x; u._netY = y; u._netAngle = ang; u._netTurretAngle = tang;
-          if (Math.hypot(u.x - x, u.y - y) > 180) { u.x = x; u.y = y; u.angle = ang; u.turretAngle = tang; }
+          u._netX = x; u._netY = y; u._netAngle = ang; u._netTurretAngle = tang; u._netAge = 0;
+          if (Math.hypot(u.x - x, u.y - y) > 180) { u.x = x; u.y = y; if (u.id !== G.dcUnitId) { u.angle = ang; u.turretAngle = tang; } }
           u.hp = row[8];
           applyUnitFlags(u, row[9]);
           u.crew = row[10];
@@ -19086,8 +19396,8 @@ if (document.readyState === 'loading') {
           const u = clientUnitMap.get(row[0]);
           if (!u) continue;
           const x = row[1], y = row[2], ang = row[3] / 50, tang = row[4] / 50;
-          u._netX = x; u._netY = y; u._netAngle = ang; u._netTurretAngle = tang;
-          if (Math.hypot(u.x - x, u.y - y) > 180) { u.x = x; u.y = y; u.angle = ang; u.turretAngle = tang; }
+          u._netX = x; u._netY = y; u._netAngle = ang; u._netTurretAngle = tang; u._netAge = 0;
+          if (Math.hypot(u.x - x, u.y - y) > 180) { u.x = x; u.y = y; if (u.id !== G.dcUnitId) { u.angle = ang; u.turretAngle = tang; } }
           u.hp = row[5];
           applyUnitFlags(u, row[6]);
           u.crew = row[7];
@@ -19122,13 +19432,132 @@ if (document.readyState === 'loading') {
       }
 
       // Process batched combat events attached to snapshot
+      if (Array.isArray(s.gr) && G.map && G.map.buildings) {
+        for (const b of G.map.buildings) b.garrisonIds = [];
+        for (const u of G.units) u.garrisonBldId = null;
+        for (const row of s.gr) {
+          const b = G.map.buildings.find(x => x.id === row[0]);
+          if (b && Array.isArray(row[1])) {
+            b.garrisonIds = row[1].slice();
+            for (const uid of row[1]) { const u = clientUnitMap.get(uid); if (u) u.garrisonBldId = b.id; }
+          }
+        }
+      }
+      if (Array.isArray(s.tr)) {
+        for (const u of G.units) { u.passengerIds = []; u.inVehicleId = null; }
+        for (const row of s.tr) {
+          const veh = clientUnitMap.get(row[0]);
+          if (veh && Array.isArray(row[1])) {
+            veh.passengerIds = row[1].slice();
+            for (const pid of row[1]) { const pu = clientUnitMap.get(pid); if (pu) pu.inVehicleId = veh.id; }
+          }
+        }
+      }
+      if (Array.isArray(s.tw)) {
+        for (const u of G.units) { u.towingId = null; u.towedById = null; }
+        for (const row of s.tw) {
+          const tr = clientUnitMap.get(row[0]), gun = clientUnitMap.get(row[1]);
+          if (tr && gun) { tr.towingId = gun.id; gun.towedById = tr.id; }
+        }
+      }
       if (Array.isArray(s.ev)) {
         for (const ev of s.ev) applyEvent(ev);
       }
     }
 
+    function isLocalDCFireEcho(ev, consume) {
+      if (!ev || !G.mpActive || G.mpIsHost || !G.dcUnitId) return false;
+      const kind = String(ev.ev || ev.type || ev.kind || '').toLowerCase();
+      if (kind !== 'fire' && kind !== 'shot' && kind !== 'muzzle') return false;
+      const uid = ev.uid != null ? ev.uid : (ev.shooterId != null ? ev.shooterId : ev.unitId);
+      if (uid !== G.dcUnitId) return false;
+      const dcU = clientUnitMap.get(G.dcUnitId) || G.units.find(u => u.id === G.dcUnitId);
+      if (!dcU) return false;
+      const now = performance.now();
+      const cal = Number(ev.cal != null ? ev.cal : (ev.caliber != null ? ev.caliber : 0));
+      const isSmall = !!ev.isMG || (cal > 0 && cal < 20);
+      if (isSmall) {
+        const dtMg = now - (dcU._localMgPredTs || 0);
+        const dtMain = now - (dcU._localFirePredTs || 0);
+        return (dtMg >= 0 && dtMg < 380) || (dtMain >= 0 && dtMain < 380);
+      }
+      const dtMain = now - (dcU._localFirePredTs || 0);
+      if (dtMain >= 0 && dtMain < 650 && (dcU._localFirePredPending || 0) > 0) {
+        if (consume) dcU._localFirePredPending--;
+        return true;
+      }
+      return false;
+    }
+    window.__wfIsLocalDCFireEcho = isLocalDCFireEcho;
+
+    function getSafeTerrainY(px, py) {
+      try {
+        if (typeof ENGINE3D !== 'undefined' && ENGINE3D.isReady && ENGINE3D.isReady() && typeof ENGINE3D.getTerrainY === 'function') {
+          const y3 = ENGINE3D.getTerrainY(px, py);
+          if (Number.isFinite(y3)) return y3;
+        }
+      } catch (_) {}
+      return (typeof getWorldTerrainHeight === 'function') ? getWorldTerrainHeight(px, py) : 0;
+    }
+
+    function triggerClientDCFirePred(dcU, isCoax) {
+      if (!dcU || !dcU.alive || dcU.abandoned) return false;
+      if (dcU.isTowable && dcU.deployState !== 'deployed') return false;
+      if (dcU.mods && dcU.mods.gun <= 0 && !isCoax) return false;
+      const w = dcU.weapon;
+      if (!w) return false;
+      const now = performance.now();
+      const cd = isCoax ? (dcU._predMgTimer || 0) : Math.max(dcU._predReloadTimer || 0, (dcU.reloadTimer || 0) * 0.6);
+      if (cd > 0) return false;
+      const cal = isCoax ? 7.92 : (w.caliber || 7.92);
+      const isMG = isCoax || cal < 14;
+      const rld = isCoax ? 0.11 : Math.max(0.12, (w.reload || 3.2) * (isMG ? 1 : 0.92));
+      if (isCoax) { dcU._predMgTimer = rld; dcU._localMgPredTs = now; }
+      else {
+        dcU._predReloadTimer = rld;
+        dcU._localFirePredTs = now;
+        dcU._localFirePredPending = (dcU._localFirePredPending || 0) + 1;
+      }
+      const ang = dcU.turretAngle != null ? dcU.turretAngle : (G.dcAimYaw || dcU.angle || 0);
+      const distOff = dcU.spec && dcU.spec.kind === 'infantry' ? 12 : 22;
+      const mx = dcU.x + Math.cos(ang) * distOff;
+      const my = dcU.y + Math.sin(ang) * distOff;
+      const maxDist = Math.max(120, Math.min(900, (w.rangeM || 180) * PIXELS_PER_METER));
+      const spd = isMG ? 780 : 640;
+      const startY3 = getSafeTerrainY(mx, my) + (isMG ? 9 : 13);
+      const endY3 = getSafeTerrainY(mx + Math.cos(ang) * maxDist, my + Math.sin(ang) * maxDist) + (w.indirect ? 2 : 6);
+      G.projectiles.push({
+        startX: mx, startY: my, x: mx, y: my,
+        vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+        startY3, endY3, directPeakH: w.indirect ? Math.max(28, maxDist * 0.22) : Math.min(4.5, Math.max(0.3, maxDist * 0.004)),
+        targetDist: maxDist, angle: ang, maxDist,
+        side: dcU.side, shooterId: dcU.id, caliber: cal,
+        isMG, indirect: !!w.indirect, rocket: !!w.rocket,
+        shell: { splash: 0 }, alive: true, _isRemoteVfx: true, _localPredVfx: true, _predTs: now
+      });
+      if (typeof window.__wfW4PreviewFeedback === 'function') window.__wfW4PreviewFeedback('muzzle', mx, my, { caliber: cal, isMG });
+      if (typeof SFX !== 'undefined') {
+        if (w.rocket && !isCoax && SFX.playRocket) SFX.playRocket(0.24);
+        else if (w.indirect && !isCoax && SFX.playMortar) SFX.playMortar(0.24);
+        else if (!isMG && SFX.playCannon) SFX.playCannon(cal, 0.26);
+        else if (SFX.playMG) SFX.playMG(false, 0.09);
+      }
+      if (!isMG && typeof ENGINE3D !== 'undefined' && ENGINE3D.isReady && ENGINE3D.isReady() && typeof ENGINE3D.shake === 'function') {
+        ENGINE3D.shake(clamp(cal / 30, 1.0, 3.6), 0.14);
+      }
+      return true;
+    }
+
+    function notifyDCExit(unitId) {
+      if (!window.WFNet || !G.mpActive || G.mpIsHost || !unitId) return;
+      const ws = getWs();
+      if (!ws || ws.readyState !== 1) return;
+      window.WFNet.sendRelay('dc', { fromId: G.localPlayerId, fromSide: getLocalSide(), unitId, exit: true });
+    }
+
     function applyEvent(ev) {
       if (!ev || !G.running) return;
+      if (isLocalDCFireEcho(ev, true)) return;
       if (typeof window.__wfW4HandleMPEvent === 'function' && (ev.ev === 'kill' || (ev.ev === 'fire' && (ev.cal || 0) >= 20))) window.__wfW4HandleMPEvent(ev);
       if (ev.ev === 'fire') {
         if (ev.rkt) SFX.playRocket(0.22);
@@ -19150,6 +19579,9 @@ if (document.readyState === 'loading') {
       } else if (ev.ev === 'transfer') {
         addLog(`${ev.fromName} 向 ${ev.toName} 移交了 ${ev.count} 支部队`, 'good');
         if (ev.toId === G.localPlayerId) spawnFloatText(G.cam.x, G.cam.y - 30, `收到队友移交的 ${ev.count} 支部队`, '#8be07b', 13);
+      } else if (ev.ev === 'trench' && G.map && G.map.trenches) {
+        G.map.trenches.push({ x1: ev.x1, y1: ev.y1, x2: ev.x2, y2: ev.y2, facing: ev.facing || 0, playerBuilt: true });
+        spawnFloatText((ev.x1 + ev.x2) / 2, (ev.y1 + ev.y2) / 2 - 20, '方向性战壕完工!', '#8be07b', 11);
       } else if (ev.ev === 'gameover') {
         finishClientGameOver(ev.winner, ev.reason || '');
       }
@@ -19216,15 +19648,50 @@ if (document.readyState === 'loading') {
         for (const ev of evs) applyEvent(ev);
       }
 
-      // 2. Smooth 60fps unit interpolation + client-side visual tracer glide
-      const k = Math.min(1, rawDt * 12);
+      // 2. Dead Reckoning (capped 0.16s) + smooth convergence + DC turret priority + local order preview reconciliation
+      const k = clamp(rawDt * 14, 0.16, 0.55);
+      const nowMs = performance.now();
+      const MAX_DR_LEAD = 0.16;
       for (const u of G.units) {
+        const _isLocalDC = (u.id === G.dcUnitId);
+        if (u._predReloadTimer > 0) u._predReloadTimer = Math.max(0, u._predReloadTimer - rawDt);
+        if (u._predMgTimer > 0) u._predMgTimer = Math.max(0, u._predMgTimer - rawDt);
         if (u._netX != null) {
-          u.x += (u._netX - u.x) * k;
-          u.y += (u._netY - u.y) * k;
+          u._netAge = Math.min(MAX_DR_LEAD, (u._netAge || 0) + rawDt);
+          let tx = u._netX, ty = u._netY;
+          if (u.alive && !u.abandoned && u.garrisonBldId == null && u.inVehicleId == null && Math.abs(u.speedCur || 0) > 1.5 && u._netAngle != null) {
+            const leadDt = Math.min(MAX_DR_LEAD, u._netAge);
+            const candX = clamp(u._netX + Math.cos(u._netAngle) * u.speedCur * leadDt, 24, WORLD_W - 24);
+            const candY = clamp(u._netY + Math.sin(u._netAngle) * u.speedCur * leadDt, 24, WORLD_H - 24);
+            if (typeof pointInBuilding !== 'function' || !pointInBuilding(candX, candY, (u.radius || 12) * 0.55)) {
+              tx = candX;
+              ty = candY;
+            }
+          }
+          if (Math.hypot(tx - u.x, ty - u.y) > 220) { u.x = tx; u.y = ty; }
+          else { u.x += (tx - u.x) * k; u.y += (ty - u.y) * k; }
         }
-        if (u._netAngle != null) u.angle = lerpAngle(u.angle, u._netAngle, k);
-        if (u._netTurretAngle != null) u.turretAngle = lerpAngle(u.turretAngle, u._netTurretAngle, k);
+        if (u._netAngle != null && !(_isLocalDC && u.spec && u.spec.kind === 'infantry')) {
+          u.angle = lerpAngle(u.angle, u._netAngle, k);
+        }
+        if (u._netTurretAngle != null && !_isLocalDC) {
+          u.turretAngle = lerpAngle(u.turretAngle, u._netTurretAngle, k);
+        }
+        if (!u.alive || u.abandoned) {
+          u.moveTarget = null; u.waypointQueue = []; u.priorityTargetId = null; u.attackGround = null;
+        } else {
+          if (u.moveTarget) {
+            const md = Math.hypot(u.moveTarget.x - u.x, u.moveTarget.y - u.y);
+            if (md <= 26 || (u._mpPreviewTs && (nowMs - u._mpPreviewTs) > 1200 && Math.abs(u.speedCur || 0) < 1)) {
+              u.moveTarget = (Array.isArray(u.waypointQueue) && u.waypointQueue.length > 0) ? u.waypointQueue.shift() : null;
+              if (u.moveTarget) u._mpPreviewTs = nowMs;
+            }
+          }
+          if (u.priorityTargetId != null) {
+            const pt = clientUnitMap.get(u.priorityTargetId) || G.units.find(x => x.id === u.priorityTargetId);
+            if (!pt || !pt.alive || !isSpottedByLocal(pt)) u.priorityTargetId = null;
+          }
+        }
       }
       for (const p of G.projectiles) {
         if (!p.alive) continue;
@@ -19246,9 +19713,33 @@ if (document.readyState === 'loading') {
             G.dcCamYaw = G.dcAimYaw;
             window.__wfComputeDCAimRay(dcU, _maxR);
           }
+          // 60fps local turret/infantry facing prediction (zero pullback stutter)
+          if (dcU.spec && dcU.spec.kind === 'infantry') {
+            G.dcSight = false;
+            dcU.angle = G.dcAimYaw;
+            dcU.turretAngle = G.dcAimYaw;
+          } else if (Number.isFinite(G.dcAimYaw)) {
+            const turrRad = (((dcU.spec && dcU.spec.turretRate ? dcU.spec.turretRate : 40) * Math.PI) / 180) * rawDt
+              * ((dcU.mods && dcU.mods.turret <= 15) ? 0 : ((dcU.mods && dcU.mods.turret < 60) ? 0.4 : 1));
+            if (turrRad <= 0) {
+              if (dcU._netTurretAngle != null) dcU.turretAngle = lerpAngle(dcU.turretAngle, dcU._netTurretAngle, k);
+            } else if ((dcU.spec && (dcU.spec.casemate || dcU.spec.kind === 'atgun')) && !(dcU.spec.gunArc >= 180)) {
+              const arcRad = ((dcU.spec.gunArc || 14) * Math.PI) / 180;
+              const diff = normAngle(G.dcAimYaw - dcU.angle);
+              if (Math.abs(diff) <= arcRad) dcU.turretAngle = lerpAngle(dcU.turretAngle, G.dcAimYaw, turrRad);
+              else dcU.turretAngle = normAngle(dcU.angle + clamp(diff, -arcRad, arcRad));
+            } else {
+              dcU.turretAngle = lerpAngle(dcU.turretAngle, G.dcAimYaw, turrRad);
+            }
+          }
+          const fireNow = Boolean(G.mouse.leftDown || G.touchFire);
+          const coaxNow = Boolean(G.touchCoax || G.keys.Space);
+          let predFired = false;
+          if (fireNow && triggerClientDCFirePred(dcU, false)) predFired = true;
+          if (coaxNow && dcU.spec && dcU.spec.hasMG && triggerClientDCFirePred(dcU, true)) predFired = true;
           dcAcc += rawDt;
           dcKeepaliveAcc += rawDt;
-          if (dcAcc >= 0.10 && window.WFNet) {
+          if ((dcAcc >= 0.10 || predFired) && window.WFNet) {
             dcAcc = 0;
             const ws = getWs();
             if (!ws || ws.readyState !== 1 || (ws.bufferedAmount || 0) > 16384) return;
@@ -19326,7 +19817,7 @@ if (document.readyState === 'loading') {
       });
     }
 
-    return { hostStep, clientStep, sendCommand, broadcastEvent, transferSelectedToAlly, bindRelay, resetSyncState };
+    return { hostStep, clientStep, sendCommand, broadcastEvent, transferSelectedToAlly, bindRelay, resetSyncState, notifyDCExit };
   })();
 
   // Quick Co-op unit handover shortcut (Alt+T)
@@ -19376,6 +19867,7 @@ if (document.readyState === 'loading') {
       const mm = document.getElementById('menu-modal');
       if (mm) mm.classList.remove('show');
       startBattle(p1F, finalP2F, mapId, aiDiff, false);
+      G.paused = false; G._menuAutoPaused = false; setSpeed(1.0); syncPauseBtnUI(false);
       if (typeof syncMpBattleUI === 'function') syncMpBattleUI();
       if (typeof syncMenuResumeButtons === 'function') syncMenuResumeButtons();
       // Assign initial unit ownership (Co-op splits p1 starter forces evenly among teammates)
@@ -19460,10 +19952,20 @@ if (document.readyState === 'loading') {
   // 3. Barrage (Attack Ground) order helper
   window.issueBarrageOrder = function(wx, wy, unitIdsOverride = null) {
     if (!unitIdsOverride && G.mpActive && !G.mpIsHost && window.WFMPSync) {
-      const ids = G.units.filter(u => canControlUnit(u) && G.selectedIds.has(u.id) && !u.spec.isSupply).map(u => u.id);
-      if (ids.length > 0) {
+      const cUnits = G.units.filter(u => canControlUnit(u) && G.selectedIds.has(u.id) && !u.spec.isSupply);
+      if (cUnits.length > 0) {
+        const nowTs = performance.now();
+        cUnits.forEach(u => {
+          u.attackGround = { x: wx, y: wy };
+          u.priorityTargetId = null;
+          u.moveTarget = null;
+          u.waypointQueue = [];
+          u._mpPreviewTs = nowTs;
+        });
         spawnFloatText(wx, wy - 20, '锁定轰击坐标!', '#ff9b6a', 12);
-        window.WFMPSync.sendCommand({ cmd: 'barrage', ids, wx, wy });
+        if (typeof window.__wfW4PreviewFeedback === 'function') window.__wfW4PreviewFeedback('barrage', wx, wy);
+        if (typeof SFX !== 'undefined' && SFX.playClick) SFX.playClick();
+        window.WFMPSync.sendCommand({ cmd: 'barrage', ids: cUnits.map(u => u.id), wx, wy });
       }
       return;
     }
@@ -20422,7 +20924,7 @@ if (document.readyState === 'loading') {
     state.lastRooms = rooms || [];
     const wrap = el('mp-room-list'); if (!wrap) return;
     const onlyJoin = !!el('mp-filter-joinable')?.checked;
-    const filtered = state.lastRooms.filter(r => !onlyJoin || (r.status === 'lobby' && r.playerCount < r.maxPlayers));
+    const filtered = state.lastRooms.filter(r => (r.playerCount || 0) > 0 && (!Array.isArray(r.players) || r.players.some(p => !p.offline)) && (!onlyJoin || (r.status === 'lobby' && r.playerCount < r.maxPlayers)));
     wrap.innerHTML = '';
     if (filtered.length === 0) {
       wrap.innerHTML = '<div style="font-size:12px;color:#938d7c;padding:8px;">当前暂无符合条件的公开房间，你可以新建一个作战室并把房间码发给好友。</div>';
@@ -20703,6 +21205,7 @@ if (document.readyState === 'loading') {
    if (dedupKey && markSeen(String(dedupKey))) return;
    const kind = String(ev.ev || ev.type || ev.kind || '').toLowerCase();
    if (kind === 'muzzle' || kind === 'shot' || kind === 'fire') {
+    if (typeof window.__wfIsLocalDCFireEcho === 'function' && window.__wfIsLocalDCFireEcho(ev, false)) return;
     spawnRemoteShot(ev);
    } else if (kind === 'impact' || kind === 'hit') {
     if (typeof spawnImpactVFX === 'function' && Number.isFinite(Number(ev.x)) && Number.isFinite(Number(ev.y))) {
@@ -20714,6 +21217,27 @@ if (document.readyState === 'loading') {
   } catch (_) {}
  }
  window.__wfW4HandleMPEvent = handleMPEvent;
+ window.__wfW4PreviewFeedback = function(kind, x, y, opts) {
+  try {
+   if (!Number.isFinite(Number(x)) || !Number.isFinite(Number(y))) return;
+   const px = Number(x), py = Number(y), o = opts || {};
+   if (kind === 'move' || kind === 'attack' || kind === 'barrage') {
+    const col = kind === 'attack' ? '#ff5e57' : (kind === 'barrage' ? '#ff9f43' : '#6eeb7d');
+    if (typeof spawnClickRipple === 'function') spawnClickRipple(px, py, col);
+    if (kind === 'barrage' && typeof ENGINE3D !== 'undefined' && ENGINE3D.isReady && ENGINE3D.isReady()) {
+     ENGINE3D.flash(px, py, 0xff9f43, 2.2, 90, 0.10);
+    }
+   } else if (kind === 'muzzle') {
+    const cal = Number(o.caliber || 75), isMG = !!o.isMG || cal < 14;
+    if (typeof ENGINE3D !== 'undefined' && ENGINE3D.isReady && ENGINE3D.isReady()) {
+     ENGINE3D.flash(px, py, isMG ? 0xffdd88 : 0xffaa44, isMG ? 1.2 : Math.min(4.8, Math.max(2.2, cal / 20)), isMG ? 70 : 145, isMG ? 0.05 : 0.11);
+    }
+    if (G && Array.isArray(G.particles) && G.particles.length < 48) {
+     G.particles.push({ x: px, y: py, vx: 0, vy: -4, color: 'rgba(205,196,178,0.52)', size: isMG ? 1.8 : 4.0, life: isMG ? 0.18 : 0.34, maxLife: isMG ? 0.18 : 0.34, vfxKind: 'dust', riseH: isMG ? 5 : 14, baseH: isMG ? 8 : 12 });
+    }
+   }
+  } catch (_) {}
+ };
  window.WFNet.onRelay((msg) => {
   if (!msg || msg.channel !== 'event' || !msg.payload) return;
   handleMPEvent(msg.payload);
