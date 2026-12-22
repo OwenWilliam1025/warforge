@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <link rel="preload" as="image" href="bg.webp" type="image/webp">
+<link rel="preload" as="script" href="./three.min.js">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -12,6 +13,77 @@
 <link rel="manifest" href="manifest.json">
 <meta name="format-detection" content="telephone=no">
 <title>战争工坊 | WAR FORGE · 电脑版</title>
+<style>
+html,body{margin:0;padding:0;width:100%;height:100%;background:#14130f;overflow:hidden;}
+@keyframes wfBootShimmer{0%{background-position:200% 0;}100%{background-position:-200% 0;}}
+@keyframes wfBootPulse{0%,100%{opacity:.58;}50%{opacity:1;}}
+</style>
+
+<!-- Three.js 改由底部本地优先异步加载，避免外链阻塞首屏 -->
+</head>
+<body>
+<div id="wf-boot-screen" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="5" style="position:fixed;inset:0;z-index:99999;background:#14130f;color:#e6dcc6;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;font-family:'Songti SC','STSong','PingFang SC','Microsoft YaHei',serif;transition:opacity .42s ease;">
+ <div style="width:min(360px,88vw);background:#1c1a15;border:1px solid #6b614b;border-radius:4px;padding:26px 22px 22px;text-align:center;box-shadow:0 16px 46px rgba(0,0,0,.78);">
+  <div style="font-family:ui-monospace,'Courier New',monospace;font-size:10.5px;letter-spacing:1.6px;color:#9e947e;border-bottom:1px solid rgba(171,160,138,.25);padding-bottom:7px;margin-bottom:16px;">FILE NO. 1944-WF · 正在展开作战档案</div>
+  <div style="display:inline-block;color:#a8251d;border:3px double #a8251d;padding:5px 18px 6px 22px;transform:rotate(-3.5deg);font-size:28px;font-weight:900;letter-spacing:6px;margin-bottom:20px;background:rgba(168,37,29,.07);">战争工坊</div>
+  <div style="width:100%;height:11px;background:#0e0d0a;border:1px solid #59503d;border-radius:999px;overflow:hidden;margin-bottom:11px;">
+   <div id="wf-boot-bar" style="width:5%;height:100%;background:linear-gradient(90deg,#8c241c 0%,#c99a3e 45%,#f0d28a 55%,#c99a3e 65%,#8c241c 100%);background-size:200% 100%;animation:wfBootShimmer 2.2s linear infinite;transition:width .28s ease;"></div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:#d6ccb5;">
+   <span id="wf-boot-msg">正在连接作战司令部…</span>
+   <span id="wf-boot-pct" style="font-family:ui-monospace,'Courier New',monospace;font-weight:700;color:#e8d39e;">5%</span>
+  </div>
+  <div id="wf-boot-hint" style="margin-top:9px;font-size:11px;color:#8e8470;animation:wfBootPulse 2.4s ease-in-out infinite;">首次加载需下载战场引擎，请耐心等候</div>
+  <div id="wf-boot-fallback" style="display:none;margin-top:14px;padding-top:12px;border-top:1px solid rgba(171,160,138,.22);">
+   <button type="button" id="wf-btn-force-2d" style="width:100%;padding:9px 10px;background:#dbcfb4;color:#221d16;border:none;border-left:4px solid #a8251d;border-radius:2px;font-weight:700;font-size:12.5px;cursor:pointer;">网络较慢？直接以极速 2D 模式进入</button>
+  </div>
+ </div>
+</div>
+<script>
+(function(){
+  var pct=5, done=false, t0=Date.now();
+  var bar=document.getElementById('wf-boot-bar'), txt=document.getElementById('wf-boot-msg'), num=document.getElementById('wf-boot-pct'), scr=document.getElementById('wf-boot-screen'), hint=document.getElementById('wf-boot-hint');
+  var fbWrap=document.getElementById('wf-boot-fallback'), fbBtn=document.getElementById('wf-btn-force-2d');
+  function setP(p, msg){
+    if(done) return;
+    if(p>pct) pct=Math.min(99, p);
+    if(bar) bar.style.width=pct.toFixed(1)+'%';
+    if(num) num.textContent=Math.round(pct)+'%';
+    if(scr) scr.setAttribute('aria-valuenow', String(Math.round(pct)));
+    if(msg && txt) txt.textContent=msg;
+  }
+  window.__WF_BOOT_SET__=setP;
+  window.__WF_BOOT_FINISH__=function(){
+    if(done) return;
+    done=true;
+    pct=100;
+    if(bar){ bar.style.width='100%'; bar.style.animation='none'; }
+    if(num) num.textContent='100%';
+    if(scr) scr.setAttribute('aria-valuenow', '100');
+    if(txt) txt.textContent='作战司令部已就绪！';
+    if(hint) hint.style.display='none';
+    setTimeout(function(){
+      if(scr){ scr.style.opacity='0'; scr.style.pointerEvents='none'; setTimeout(function(){ scr.style.display='none'; }, 440); }
+    }, 180);
+  };
+  if(fbBtn){
+    fbBtn.addEventListener('click', function(){
+      if(typeof window.__WF_ENTER_2D_FALLBACK__==='function') window.__WF_ENTER_2D_FALLBACK__();
+      else window.__WF_BOOT_FINISH__();
+    });
+  }
+  var tick=setInterval(function(){
+    if(done){ clearInterval(tick); return; }
+    var elapsed=(Date.now()-t0)/1000;
+    if(pct<28) setP(pct+2.2, elapsed>2 ? '正在下载作战档案与样式…' : '正在连接作战司令部…');
+    else if(pct<55) setP(pct+1.2, '正在解析战术核心引擎…');
+    else if(pct<82) setP(pct+0.65, '正在载入 3D 渲染组件…');
+    else if(pct<94) setP(pct+0.2, '正在等待战场资源就绪…');
+    if(elapsed>5 && hint && !done) hint.textContent='正在全力加载中，请勿关闭页面…';
+    if(elapsed>12 && fbWrap && !done) fbWrap.style.display='block';
+  }, 220);
+})();
+</script>
 <style>
 :root {
 --bg-dark: #0e110d;
@@ -2440,7 +2512,7 @@ body.touch-ui #page-home .tw-menu-btn {
 #menu-modal .conq-panel *:not(.btn):not(.kbd),
 #menu-modal .conq-stat-strip *:not(.btn):not(.kbd),
 #menu-modal .help-grid > div *:not(.btn):not(.kbd),
-#unit-detail-modal .udm-card *:not(.btn):not(.kbd):not(.udm-close):not(.udm-art-box):not(.udm-art-box *),
+#unit-detail-modal .udm-card *:not(.btn):not(.kbd):not(.udm-close):not(.udm-art-box):not(.udm-art-box *):not(.udm-sec):not(.udm-sec *),
 #donate-modal .donate-card *:not(.btn):not(#btn-close-donate) {
   color: #1f1811 !important;
   text-shadow: none !important;
@@ -3456,6 +3528,8 @@ body.mp-spectator #mob-reinf-btn { display:none !important; }
 #page-multiplayer .mp-tag { display:inline-block; padding:1px 6px; font-size:10px; border:1px solid rgba(190,174,132,0.4); color:#e6dcbe; letter-spacing:0.06em; }
 
 /* High-Contrast Fix: Dark inner panels inside Unit Detail Modal & Encyclopedia */
+#unit-detail-modal .udm-card .udm-sec,
+#unit-detail-modal .udm-card .udm-sec *,
 #unit-detail-modal .udm-sec,
 #unit-detail-modal .udm-armor-cell,
 #unit-detail-modal .udm-live-bar,
@@ -3520,63 +3594,7 @@ body.mp-spectator #mob-reinf-btn { display:none !important; }
 }
 
 </style>
-
-<!-- Three.js 改由底部本地优先异步加载，避免外链阻塞首屏 -->
-</head>
-<body>
-<div id="wf-boot-screen" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="12" style="position:fixed;inset:0;z-index:20000;background:#14130f;color:#e6dcc6;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;font-family:'Songti SC','STSong','PingFang SC','Microsoft YaHei',serif;transition:opacity .38s ease;">
- <div style="width:min(360px,88vw);background:#1c1a15;border:1px solid #6b614b;border-radius:4px;padding:24px 22px;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.72);">
-  <div style="font-family:ui-monospace,'Courier New',monospace;font-size:10.5px;letter-spacing:1.6px;color:#9e947e;border-bottom:1px solid rgba(171,160,138,.25);padding-bottom:6px;margin-bottom:14px;">FILE NO. 1944-WF · 正在展开作战档案</div>
-  <div style="display:inline-block;color:#a8251d;border:3px double #a8251d;padding:5px 18px 6px 22px;transform:rotate(-3.5deg);font-size:28px;font-weight:900;letter-spacing:6px;margin-bottom:18px;background:rgba(168,37,29,.07);">战争工坊</div>
-  <div style="width:100%;height:10px;background:#0e0d0a;border:1px solid #59503d;border-radius:999px;overflow:hidden;margin-bottom:10px;">
-   <div id="wf-boot-bar" style="width:12%;height:100%;background:linear-gradient(90deg,#8c241c,#c99a3e);transition:width .24s ease;"></div>
-  </div>
-  <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#c9bfa8;">
-   <span id="wf-boot-msg">正在连接作战司令部…</span>
-   <span id="wf-boot-pct" style="font-family:ui-monospace,'Courier New',monospace;font-weight:700;color:#e8d39e;">12%</span>
-  </div>
-  <div id="wf-boot-fallback" style="display:none;margin-top:14px;padding-top:12px;border-top:1px solid rgba(171,160,138,.22);">
-   <button type="button" id="wf-btn-force-2d" style="width:100%;padding:8px 10px;background:#dbcfb4;color:#221d16;border:none;border-left:4px solid #a8251d;border-radius:2px;font-weight:700;font-size:12.5px;cursor:pointer;">网络较慢？直接以极速 2D 模式进入</button>
-  </div>
- </div>
-</div>
-<script>
-(function(){
-  var pct=12, done=false;
-  var bar=document.getElementById('wf-boot-bar'), txt=document.getElementById('wf-boot-msg'), num=document.getElementById('wf-boot-pct'), scr=document.getElementById('wf-boot-screen');
-  var fbWrap=document.getElementById('wf-boot-fallback'), fbBtn=document.getElementById('wf-btn-force-2d');
-  function setP(p, msg){
-    if(done) return;
-    if(p>pct) pct=Math.min(100, p);
-    if(bar) bar.style.width=pct+'%';
-    if(num) num.textContent=Math.round(pct)+'%';
-    if(scr) scr.setAttribute('aria-valuenow', String(Math.round(pct)));
-    if(msg && txt) txt.textContent=msg;
-  }
-  window.__WF_BOOT_SET__=setP;
-  window.__WF_BOOT_FINISH__=function(){
-    if(done) return;
-    setP(100, '作战司令部已就绪！');
-    done=true;
-    setTimeout(function(){
-      if(scr){ scr.style.opacity='0'; scr.style.pointerEvents='none'; setTimeout(function(){ scr.style.display='none'; }, 400); }
-    }, 220);
-  };
-  if(fbBtn){
-    fbBtn.addEventListener('click', function(){
-      if(typeof window.__WF_ENTER_2D_FALLBACK__==='function') window.__WF_ENTER_2D_FALLBACK__();
-      else window.__WF_BOOT_FINISH__();
-    });
-  }
-  var tick=setInterval(function(){
-    if(done){ clearInterval(tick); return; }
-    if(pct<38) setP(pct+3, '正在解析战术核心引擎…');
-    else if(pct<82) setP(pct+1.5);
-  }, 180);
-  setTimeout(function(){ if(!done && fbWrap) fbWrap.style.display='block'; }, 3500);
-  setTimeout(function(){ if(!done) window.__WF_BOOT_FINISH__(); }, 6000);
-})();
-</script>
+<script>if(window.__WF_BOOT_SET__)window.__WF_BOOT_SET__(18,'正在装载作战界面样式…');</script>
 <div id="wf-loading-mask" aria-live="polite"><div class="wf-spinner"></div><div id="wf-loading-text">正在加载…</div></div>
 <div id="game-wrap">
 <div id="mp-conn-banner" aria-live="polite"></div>
@@ -7702,7 +7720,7 @@ const G = {
  cam: { x: 1100, y: 1300, zoom: 0.78, yaw: 0, pitch: 0.90 }, is3D: true,
  mouse: { sx: 0, sy: 0, wx: 1100, wy: 1300, leftDown: false, rightDown: false, midDown: false, midLastS: null, dragStartS: null, rightDragW: null, rightCanceledOrder: false, miniDrag: false },
  keys: {}, aiTimer: 0,
- stats: { kills: 0, losses: 0, shotsFired: 0, pens: 0, ricos: 0 },
+ stats: { kills: 0, losses: 0, shotsFired: 0, pens: 0, ricos: 0, p2ShotsFired: 0, p2Pens: 0, p2Ricos: 0 },
  gameOver: false, time: 0,
  mpActive: false, mpIsHost: true, mpMode: null, localSide: 'p1', localPlayerId: null, mpSession: null
 };
@@ -8769,7 +8787,7 @@ function fireMainWeapon(u, targetX, targetY) {
  shell, isAPCR: u.activeShell === 'APCR', isMG: false, isDC: (u.id === G.dcUnitId), indirect: !!u.weapon.indirect, rocket: !!u.weapon.rocket, alive: true
  });
  u.bloom = Math.min(4.0, u.bloom + (u.spec.kind === 'infantry' ? 0.45 : (u.weapon.magSize ? 0.35 : 1.5)));
- if (u.side === getLocalSide()) G.stats.shotsFired++;
+ if (u.side === getLocalSide()) G.stats.shotsFired++; else if (G.mpActive && G.mpIsHost && u.side === 'p2') G.stats.p2ShotsFired = (G.stats.p2ShotsFired || 0) + 1;
  if (G.mpActive && G.mpIsHost && window.WFMPSync) {
   window.WFMPSync.broadcastEvent({ ev: 'fire', x: Math.round(mx), y: Math.round(my), cal: u.weapon.caliber, side: u.side, ind: !!u.weapon.indirect, rkt: !!u.weapon.rocket, uid: u.id });
  }
@@ -9245,9 +9263,9 @@ function handleProjectileImpact(p, hitUnit) {
  }
  if (p.caliber < 12 && impact.effArmor >= 10) { spawnParticles(p.x, p.y, 2, '#ffd97d', 20, 60, 1, 2, 0.14); showDCHitFeedback(p, '口径不足 · 无法击穿', '#b5bfae', `${impact.zoneCn} ${impact.effArmor}mm`); return; }
  if (impact.ricochet) {
- if (p.side === 'p1') G.stats.ricos++;
+ if (p.side === 'p1') G.stats.ricos++; else if (p.side === 'p2') G.stats.p2Ricos = (G.stats.p2Ricos || 0) + 1;
  SFX.playRicochet(); spawnDefiladeParticles(p.x, p.y, 12, '#fff4c4', 85, 240, 1.4, 3.2, 0.34, 'spark', 18, 4); spawnDefiladeParticles(p.x, p.y, 4, 'rgba(218,214,204,0.40)', 20, 65, 2.5, 5.0, 0.35, 'dust', 10, 3);
- spawnFloatText(hitUnit.x, hitUnit.y - 24, `跳弹! ${impact.zoneCn}(${impact.effAngleDeg}°)`, '#7ec8e3', 11); showDCHitFeedback(p, '跳弹 · 未击穿', '#7ec8e3', `${impact.zoneCn} · 入射角 ${impact.effAngleDeg}°`); return;
+ const _rTxt = `跳弹! ${impact.zoneCn}(${impact.effAngleDeg}°)`; spawnFloatText(hitUnit.x, hitUnit.y - 24, _rTxt, '#7ec8e3', 11); if (G.mpActive && G.mpIsHost && window.WFMPSync) window.WFMPSync.broadcastEvent({ ev: 'hit', kind: 'rico', x: Math.round(hitUnit.x), y: Math.round(hitUnit.y), txt: _rTxt, color: '#7ec8e3' }); showDCHitFeedback(p, '跳弹 · 未击穿', '#7ec8e3', `${impact.zoneCn} · 入射角 ${impact.effAngleDeg}°`); return;
  }
  if (pen < impact.effArmor) {
  // GoH Partial Penetration / Internal Armor Spall when pen is within 92%..100% of effective armor!
@@ -9256,20 +9274,20 @@ function handleProjectileImpact(p, hitUnit) {
  if (impact.subZone === 'turretFront') hitUnit.mods.turret = Math.max(0, hitUnit.mods.turret - 40);
  else hitUnit.mods.engine = Math.max(0, hitUnit.mods.engine - 28);
  if (Math.random() < 0.42) { hitUnit.crew = Math.max(0, hitUnit.crew - 1); if (hitUnit.crew <= 0) { abandonUnit(hitUnit, p.side, '装甲崩落致车组全灭'); return; } }
- spawnFloatText(hitUnit.x, hitUnit.y - 24, `部分击穿/崩落! (${Math.round(pen)}/${impact.effArmor}mm)`, '#ffd166', 11); showDCHitFeedback(p, '部分击穿 · 装甲崩落', '#ffd166', `${impact.zoneCn} · 穿深 ${Math.round(pen)} / ${impact.effArmor}mm`);
+ const _ppTxt = `部分击穿/崩落! (${Math.round(pen)}/${impact.effArmor}mm)`; spawnFloatText(hitUnit.x, hitUnit.y - 24, _ppTxt, '#ffd166', 11); if (G.mpActive && G.mpIsHost && window.WFMPSync) window.WFMPSync.broadcastEvent({ ev: 'hit', kind: 'pen', x: Math.round(hitUnit.x), y: Math.round(hitUnit.y), txt: _ppTxt, color: '#ffd166' }); showDCHitFeedback(p, '部分击穿 · 装甲崩落', '#ffd166', `${impact.zoneCn} · 穿深 ${Math.round(pen)} / ${impact.effArmor}mm`);
  return;
  }
  SFX.playRicochet(0.2); spawnDefiladeParticles(p.x, p.y, 9, '#ffd166', 55, 165, 1.4, 2.8, 0.26, 'spark', 14, 3); spawnDefiladeParticles(p.x, p.y, 4, 'rgba(212,206,194,0.44)', 15, 50, 2.5, 4.8, 0.38, 'dust', 10, 3);
  if ((impact.subZone === 'tracks' || impact.zone === 'side') && p.caliber >= 37 && Math.random() < 0.36) {
  hitUnit.mods.tracks = Math.max(0, hitUnit.mods.tracks - 60);
- spawnFloatText(hitUnit.x, hitUnit.y - 24, '未击穿，履带受损!', '#f7c768', 11); showDCHitFeedback(p, '未击穿 · 履带受损', '#f7c768', `${impact.zoneCn} · 穿深 ${Math.round(pen)} / ${impact.effArmor}mm`);
+ spawnFloatText(hitUnit.x, hitUnit.y - 24, '未击穿，履带受损!', '#f7c768', 11); if (G.mpActive && G.mpIsHost && window.WFMPSync) window.WFMPSync.broadcastEvent({ ev: 'hit', kind: 'nopen', x: Math.round(hitUnit.x), y: Math.round(hitUnit.y), txt: '未击穿，履带受损!', color: '#f7c768' }); showDCHitFeedback(p, '未击穿 · 履带受损', '#f7c768', `${impact.zoneCn} · 穿深 ${Math.round(pen)} / ${impact.effArmor}mm`);
  } else if (p.caliber >= 37) {
- spawnFloatText(hitUnit.x, hitUnit.y - 24, `未击穿${impact.zoneCn}(${Math.round(pen)}/${impact.effArmor}mm)`, '#b5bfae', 10); showDCHitFeedback(p, '未击穿', '#b5bfae', `${impact.zoneCn} · 穿深 ${Math.round(pen)} / ${impact.effArmor}mm`);
+ const _npTxt = `未击穿${impact.zoneCn}(${Math.round(pen)}/${impact.effArmor}mm)`; spawnFloatText(hitUnit.x, hitUnit.y - 24, _npTxt, '#b5bfae', 10); if (G.mpActive && G.mpIsHost && window.WFMPSync) window.WFMPSync.broadcastEvent({ ev: 'hit', kind: 'nopen', x: Math.round(hitUnit.x), y: Math.round(hitUnit.y), txt: _npTxt, color: '#b5bfae' }); showDCHitFeedback(p, '未击穿', '#b5bfae', `${impact.zoneCn} · 穿深 ${Math.round(pen)} / ${impact.effArmor}mm`);
  }
  return;
  }
  // === PENETRATION! True GoH HP-less Internal Module & Spalling Model ===
- if (p.side === 'p1') G.stats.pens++;
+ if (p.side === 'p1') G.stats.pens++; else if (p.side === 'p2') G.stats.p2Pens = (G.stats.p2Pens || 0) + 1;
  const _apSc = clamp(p.caliber / 75, 0.55, 1.6); SFX.playPenetration(); spawnDefiladeParticles(p.x, p.y, 6, '#fff3c4', 40, 110, 2.4 * _apSc, 5.2 * _apSc, 0.18, 'fire', 14, 4); spawnDefiladeParticles(p.x, p.y, 16, '#ff9e2c', 70, 220, 1.6, 3.8, 0.44, 'spark', 20, 4); spawnDefiladeParticles(p.x, p.y, 6, 'rgba(192,182,164,0.38)', 18, 60, 3.8 * _apSc, 7.5 * _apSc, 0.52, 'dust', 18, 3);
  // Supply truck catastrophic ammo detonation on penetration!
  if (hitUnit.spec.isSupply && p.caliber >= 20) {
@@ -9356,7 +9374,7 @@ function handleProjectileImpact(p, hitUnit) {
  return;
  }
  awardXP(p.shooterId, 18, false);
- if (p.caliber >= 20) spawnFloatText(hitUnit.x, hitUnit.y - 26, note, color, 11); showDCHitFeedback(p, note, color, `穿深 ${Math.round(pen)} / ${impact.effArmor}mm`);
+ if (p.caliber >= 20) { spawnFloatText(hitUnit.x, hitUnit.y - 26, note, color, 11); if (G.mpActive && G.mpIsHost && window.WFMPSync) window.WFMPSync.broadcastEvent({ ev: 'hit', kind: 'pen', x: Math.round(hitUnit.x), y: Math.round(hitUnit.y), txt: note, color }); } showDCHitFeedback(p, note, color, `穿深 ${Math.round(pen)} / ${impact.effArmor}mm`);
 }
 function killUnit(u, killerSide, reason) {
  if (!u.alive) return;
@@ -9930,18 +9948,7 @@ function updateUnit(u, dt) {
  const _maxR = Math.max(120, ((u.weapon && u.weapon.rangeM) || 180) * PIXELS_PER_METER);
  const _isIndSight = !!(G.dcSight && u.weapon && u.weapon.indirect);
  if (_isIndSight) {
-  // Overhead mortar/artillery mode: camera-relative WASD/Arrow/Joystick pan + Q/E orbit rotation
-  if (G.keys['KeyQ']) G.dcIndirectCamYaw = (G.dcIndirectCamYaw || 0) + 1.65 * dt;
-  if (G.keys['KeyE']) G.dcIndirectCamYaw = (G.dcIndirectCamYaw || 0) - 1.65 * dt;
-  const panSpd = 720 * dt;
-  const inX = clamp(((G.keys['KeyD'] || G.keys['ArrowRight'] ? 1 : 0) - (G.keys['KeyA'] || G.keys['ArrowLeft'] ? 1 : 0)) + jx, -1, 1);
-  const inY = clamp(((G.keys['KeyS'] || G.keys['ArrowDown'] ? 1 : 0) - (G.keys['KeyW'] || G.keys['ArrowUp'] ? 1 : 0)) + jy, -1, 1);
-  const cYaw = G.dcIndirectCamYaw || 0;
-  const cy = Math.cos(cYaw), sy = Math.sin(cYaw);
-  const pX = (inX * cy + inY * sy) * panSpd;
-  const pY = (-inX * sy + inY * cy) * panSpd;
-  G.dcIndirectPanX = clamp((G.dcIndirectPanX || 0) + pX, -WORLD_W, WORLD_W);
-  G.dcIndirectPanY = clamp((G.dcIndirectPanY || 0) + pY, -WORLD_H, WORLD_H);
+  // Overhead mortar/artillery camera pan/orbit now runs every frame before render() (works for MP client & pause too)
   G.dcAimDist = clamp(dist(u.x, u.y, G.mouse.wx, G.mouse.wy), (u.weapon.minRangeM || 20) * PIXELS_PER_METER, _maxR);
   G.dcAimYaw = Math.atan2(G.mouse.wy - u.y, G.mouse.wx - u.x);
  } else {
@@ -11112,8 +11119,8 @@ function updateFlagsAndEconomy(dt) {
  if (G.time > 1.5 && !G.gameOver) {
  const p1Alive = G.units.some(u =>u.alive && !u.abandoned && u.side === 'p1');
  const p2Alive = G.units.some(u =>u.alive && !u.abandoned && u.side === 'p2');
- if (!p2Alive) { G.gameOver = true; G.running = false; G._mpWinner = 'p1'; if (G.mpActive && G.mpIsHost && window.WFMPSync) window.WFMPSync.broadcastEvent({ ev: 'gameover', winner: 'p1', reason: 'annihilate' }); showEndModal(true, '敌方作战单位已全部歼灭！'); return; }
- if (!p1Alive) { G.gameOver = true; G.running = false; G._mpWinner = 'p2'; if (G.mpActive && G.mpIsHost && window.WFMPSync) window.WFMPSync.broadcastEvent({ ev: 'gameover', winner: 'p2', reason: 'annihilate' }); showEndModal(false, '我方作战单位已全部阵亡。'); return; }
+ if (!p2Alive) { G.gameOver = true; G.running = false; G._mpWinner = 'p1'; if (G.mpActive && G.mpIsHost && window.WFMPSync) window.WFMPSync.broadcastEvent({ ev: 'gameover', winner: 'p1', reason: 'annihilate', stats: { ...G.stats } }); showEndModal(true, '敌方作战单位已全部歼灭！'); return; }
+ if (!p1Alive) { G.gameOver = true; G.running = false; G._mpWinner = 'p2'; if (G.mpActive && G.mpIsHost && window.WFMPSync) window.WFMPSync.broadcastEvent({ ev: 'gameover', winner: 'p2', reason: 'annihilate', stats: { ...G.stats } }); showEndModal(false, '我方作战单位已全部阵亡。'); return; }
  }
  // Balanced, Lower Flag MP Income + Gradual Time/Phase Escalation!
  const baseMP = PHASE_BASE_MP[G.phase - 1];
@@ -11124,7 +11131,7 @@ function updateFlagsAndEconomy(dt) {
  if (!G.gameOver) {
  if (p1Owned >p2Owned) G.tickets.p2 = Math.max(0, G.tickets.p2 - (p1Owned - p2Owned) * 1.55 * dt);
  if (p2Owned >p1Owned) G.tickets.p1 = Math.max(0, G.tickets.p1 - (p2Owned - p1Owned) * 1.55 * dt);
- if (G.tickets.p1 <= 0 || G.tickets.p2 <= 0) { const _w = G.tickets.p2 <= 0 ? 'p1' : 'p2'; G.gameOver = true; G.running = false; G._mpWinner = _w; if (G.mpActive && G.mpIsHost && window.WFMPSync) window.WFMPSync.broadcastEvent({ ev: 'gameover', winner: _w, reason: 'tickets' }); showEndModal(_w === 'p1'); }
+ if (G.tickets.p1 <= 0 || G.tickets.p2 <= 0) { const _w = G.tickets.p2 <= 0 ? 'p1' : 'p2'; G.gameOver = true; G.running = false; G._mpWinner = _w; if (G.mpActive && G.mpIsHost && window.WFMPSync) window.WFMPSync.broadcastEvent({ ev: 'gameover', winner: _w, reason: 'tickets', stats: { ...G.stats } }); showEndModal(_w === 'p1'); }
  }
 }
 function updateVisibility() {
@@ -14781,7 +14788,9 @@ function render() {
  ctx.scale(G.cam.zoom, G.cam.zoom);
  ctx.translate(-G.cam.x, -G.cam.y);
  // Draw Pre-Rendered High-Detail Static Terrain Cache (60 FPS!)
- if (G.terrainCache) ctx.drawImage(G.terrainCache, 0, 0, WORLD_W, WORLD_H);
+ ctx.fillStyle = '#3b4433'; ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+ if (!G.terrainCache || !G.terrainCache.width) { try { if (typeof buildTerrainCache === 'function') buildTerrainCache(); } catch (_) {} }
+ if (G.terrainCache && G.terrainCache.width) ctx.drawImage(G.terrainCache, 0, 0, WORLD_W, WORLD_H);
  else { ctx.fillStyle = G.map.bg; ctx.fillRect(0, 0, WORLD_W, WORLD_H); }
  if (typeof updateFogOfWarCanvas === 'function') updateFogOfWarCanvas();
  if (G._fogCanvas) {
@@ -18577,8 +18586,9 @@ function evaluateBattleReport(win) {
  const timeSec = Math.max(1, Math.round(G.time || 0));
  const mapName = (G.map && G.map.name) ? G.map.name : '前线战区';
  const _fNames = { ussr: '苏军', ger: '德军', usa: '美军', uk: '英军' };
- const p1Fac = _fNames[G.p1Faction] || '我军';
- const p2Fac = _fNames[G.p2Faction] || '敌军';
+ const _localIsP2 = (G.mpActive && typeof getLocalSide === 'function' && getLocalSide() === 'p2');
+ const p1Fac = _localIsP2 ? (_fNames[G.p2Faction] || '我军') : (_fNames[G.p1Faction] || '我军');
+ const p2Fac = _localIsP2 ? (_fNames[G.p1Faction] || '敌军') : (_fNames[G.p2Faction] || '敌军');
  const modeTag = G.sandboxMode ? '沙盘模式' : (G.sandboxUnlock ? '沙盒全解' : (G.isConquestBattle ? '动态征服' : '标准战役'));
 
  let score = win ? 56 : 24;
@@ -18886,7 +18896,7 @@ function startBattle(p1F, p2F, mapId, aiDiff, sandbox, customRosters = null) {
  G.mp = { p1: startMP, p2: G.sandboxMode ? 99999 : (aiDiff === 'super' ? Math.round(startMP * 1.45) : startMP) };
  G.units = []; G.projectiles = []; G.particles = []; G.craters = []; G.smokes = []; G.tracks = []; G.floatTexts = []; G.mines = []; G.soundBlips = []; G.groundLoot = []; G.reconPlanes = []; G.pendingBarrages = []; G.callinCD = { recon: 0, smoke: 0, arty: 0 }; G.callinCDBySide = { p1: { recon: 0, smoke: 0, arty: 0 }, p2: { recon: 0, smoke: 0, arty: 0 } }; G._aiState = null; G._aiStateP1 = null; G.aiTimer = 1.2; G.fullVision = !!(G._pendingFullVision); G.p1AutoAI = !!(G._pendingP1AutoAI); G.p1AutoAIMode = G.p1AutoAI ? 'full' : 'off'; G.mpAutoAI = { p1: false, p2: false }; G.mpAutoAIMode = { p1: 'off', p2: 'off' }; G._pendingFullVision = false; G._pendingP1AutoAI = false; if (typeof syncAutoP1Buttons === 'function') syncAutoP1Buttons();
  G.selectedIds.clear(); exitDirectControl();
- G.stats = { kills: 0, losses: 0, shotsFired: 0, pens: 0, ricos: 0 };
+ G.stats = { kills: 0, losses: 0, shotsFired: 0, pens: 0, ricos: 0, p2ShotsFired: 0, p2Pens: 0, p2Ricos: 0 };
  document.getElementById('combat-log').innerHTML = '';
  const _skipStarter = (mapId === 'custom' && G.customMapConfig && G.customMapConfig.noStarterForce && (G.customMapConfig.placedUnits || []).length > 0);
  if (!_skipStarter) {
@@ -19004,6 +19014,24 @@ function loop(ts) {
  G.particles = G.particles.filter(pt =>pt.life >0);
  for (const ft of G.floatTexts) { ft.y -= 18 * dt; ft.life -= dt; }
  G.floatTexts = G.floatTexts.filter(ft =>ft.life >0);
+ }
+ if (G.dcUnitId && G.dcSight && !_loopMenuOpen) {
+  const _indU = G.units.find(u => u.id === G.dcUnitId && u.alive);
+  if (_indU && _indU.weapon && _indU.weapon.indirect) {
+   const _jx = (G.touchJoy && G.touchJoy.active) ? G.touchJoy.x : 0;
+   const _jy = (G.touchJoy && G.touchJoy.active) ? G.touchJoy.y : 0;
+   if (G.keys['KeyQ']) G.dcIndirectCamYaw = (G.dcIndirectCamYaw || 0) + 1.65 * rawDt;
+   if (G.keys['KeyE']) G.dcIndirectCamYaw = (G.dcIndirectCamYaw || 0) - 1.65 * rawDt;
+   const _panSpd = 720 * rawDt;
+   const _inX = clamp(((G.keys['KeyD'] || G.keys['ArrowRight'] ? 1 : 0) - (G.keys['KeyA'] || G.keys['ArrowLeft'] ? 1 : 0)) + _jx, -1, 1);
+   const _inY = clamp(((G.keys['KeyS'] || G.keys['ArrowDown'] ? 1 : 0) - (G.keys['KeyW'] || G.keys['ArrowUp'] ? 1 : 0)) + _jy, -1, 1);
+   if (Math.abs(_inX) > 0.001 || Math.abs(_inY) > 0.001) {
+    const _cYaw = G.dcIndirectCamYaw || 0;
+    const _cy = Math.cos(_cYaw), _sy = Math.sin(_cYaw);
+    G.dcIndirectPanX = clamp((G.dcIndirectPanX || 0) + (_inX * _cy + _inY * _sy) * _panSpd, -WORLD_W, WORLD_W);
+    G.dcIndirectPanY = clamp((G.dcIndirectPanY || 0) + (-_inX * _sy + _inY * _cy) * _panSpd, -WORLD_H, WORLD_H);
+   }
+  }
  }
  render();
  hudTimer += rawDt;
@@ -19809,7 +19837,7 @@ if (document.readyState === 'loading') {
   } else {
     bgEl.addEventListener('load', () => { _bgReady = true; if (window.__WF_BOOT_SET__) window.__WF_BOOT_SET__(74, '战场背景已就绪…'); _checkBootDone(); }, { once: true });
     bgEl.addEventListener('error', () => { _bgReady = true; _checkBootDone(); }, { once: true });
-    setTimeout(() => { _bgReady = true; _checkBootDone(); }, 2500);
+    setTimeout(() => { _bgReady = true; _checkBootDone(); }, 4000);
   }
   window.__WF_ON_MAIN_READY__ = function() {
     _mainReady = true;
@@ -20041,8 +20069,6 @@ if (document.readyState === 'loading') {
     const urls = [
       './three.min.js',
       './lib/three.min.js',
-      'https://cdn.staticfile.net/three.js/r128/three.min.js',
-      'https://cdn.bootcdn.net/ajax/libs/three.js/r128/three.min.js',
       'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js',
       'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'
     ];
@@ -20052,7 +20078,7 @@ if (document.readyState === 'loading') {
         if (window.__WF_BOOT_SET__) window.__WF_BOOT_SET__(96, '3D 引擎超时，已自动切入极速 2D 模式…');
         window.__WF_ENTER_2D_FALLBACK__();
       }
-    }, 5500);
+    }, 18000);
     function tryNext() {
       if (done || window.THREE || idx >= urls.length) {
         if (window.THREE) { activate3DEngine(); _threeReady = true; _checkBootDone(); }
@@ -20060,7 +20086,7 @@ if (document.readyState === 'loading') {
         return;
       }
       const s = document.createElement('script'); s.src = urls[idx++]; s.async = true;
-      const timer = setTimeout(() => { if (!window.THREE && !done) { s.onload = s.onerror = null; tryNext(); } }, 2200);
+      const timer = setTimeout(() => { if (!window.THREE && !done) { s.onload = s.onerror = null; tryNext(); } }, 4500);
       s.onload = () => {
         clearTimeout(timer); done = true;
         activate3DEngine();
@@ -20840,6 +20866,18 @@ if (document.readyState === 'loading') {
         } else {
           SFX.playMG(false, 0.08);
         }
+      } else if (ev.ev === 'hit') {
+        if (ev.kind === 'rico') {
+          SFX.playRicochet();
+          spawnParticles(ev.x, ev.y, 8, '#fff4c4', 65, 190, 1.4, 3.0, 0.28);
+        } else if (ev.kind === 'pen') {
+          SFX.playPenetration();
+          spawnParticles(ev.x, ev.y, 10, '#ff9e2c', 55, 175, 1.8, 3.8, 0.34);
+        } else {
+          SFX.playRicochet(0.2);
+          spawnParticles(ev.x, ev.y, 6, '#ffd166', 40, 130, 1.4, 2.6, 0.22);
+        }
+        if (ev.txt) spawnFloatText(ev.x, ev.y - 24, ev.txt, ev.color || '#ffd166', 11);
       } else if (ev.ev === 'kill') {
         SFX.playExplosion(true, 0.38);
         spawnParticles(ev.x, ev.y, 20, '#ff8c2b', 30, 170, 3, 9, 0.65);
@@ -20852,16 +20890,33 @@ if (document.readyState === 'loading') {
         G.map.trenches.push({ x1: ev.x1, y1: ev.y1, x2: ev.x2, y2: ev.y2, facing: ev.facing || 0, playerBuilt: true });
         spawnFloatText((ev.x1 + ev.x2) / 2, (ev.y1 + ev.y2) / 2 - 20, '方向性战壕完工!', '#8be07b', 11);
       } else if (ev.ev === 'gameover') {
-        finishClientGameOver(ev.winner, ev.reason || '');
+        finishClientGameOver(ev.winner, ev.reason || '', ev.stats || null);
       }
     }
 
-    function finishClientGameOver(winnerSide, reasonCode) {
+    function finishClientGameOver(winnerSide, reasonCode, hostStats) {
       if (G.gameOver) return;
       G.gameOver = true;
       G.running = false;
       const wSide = winnerSide || (G.tickets.p2 <= 0 ? 'p1' : 'p2');
       const isSpec = !!(G.mpSession && G.mpSession.role === 'spectator');
+      if (hostStats) {
+        const mySide = isSpec ? 'p1' : getLocalSide();
+        if (mySide === 'p2') {
+          G.stats = {
+            kills: hostStats.losses || 0,
+            losses: hostStats.kills || 0,
+            shotsFired: hostStats.p2ShotsFired || 0,
+            pens: hostStats.p2Pens || 0,
+            ricos: hostStats.p2Ricos || 0,
+            p2ShotsFired: hostStats.shotsFired || 0,
+            p2Pens: hostStats.pens || 0,
+            p2Ricos: hostStats.ricos || 0
+          };
+        } else {
+          G.stats = { ...hostStats };
+        }
+      }
       const localWin = isSpec ? (wSide === 'p1') : (wSide === getLocalSide());
       let desc = '';
       if (isSpec) {
@@ -21191,16 +21246,7 @@ if (document.readyState === 'loading') {
     }
     return res;
   };
-  // 51.LA V6 Analytics
-  function load51LA() {
-    if (document.getElementById('LA_COLLECT')) return;
-    const s = document.createElement('script');
-    s.id = 'LA_COLLECT'; s.charset = 'UTF-8'; s.async = true;
-    s.src = 'https://sdk.51.la/js-sdk-pro.min.js';
-    s.onload = () => { try { if (window.LA && typeof window.LA.init === 'function') window.LA.init({ id: '3SBRyMUV8HNAWomW', ck: '3SBRyMUV8HNAWomW' }); } catch (_) {} };
-    document.head.appendChild(s);
-  }
-  if ('requestIdleCallback' in window) requestIdleCallback(load51LA, { timeout: 1500 }); else setTimeout(load51LA, 400);
+  // (Removed 51.LA analytics script to eliminate third-party mobile hijack risk)
 })();
 
 // === WARFORGE 8-UPGRADE CLEAN RUNTIME ===
