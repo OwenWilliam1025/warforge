@@ -990,8 +990,11 @@ top: calc(max(6px, env(safe-area-inset-top)) + 70px);
 right: max(10px, env(safe-area-inset-right));
 gap: 8px; z-index: 47;
 }
-body.touch-ui #btn-dc-touch-sight, body.touch-ui #btn-dc-touch-exit, body.touch-ui .dc-shell-pill {
-min-width: 48px; min-height: 44px;
+body.touch-ui #btn-dc-touch-sight, body.touch-ui #btn-dc-touch-exit {
+min-width: 0; min-height: 30px; height: 30px; padding: 2px 9px; font-size: 11px;
+}
+body.touch-ui .dc-shell-pill {
+min-width: 0; min-height: 28px; height: 28px; padding: 2px 7px; font-size: 10.5px; line-height: 1.1; white-space: nowrap;
 }
 body.touch-ui .msq-chip { min-height: 36px; min-width: 48px; }
 body.touch-ui #btn-dismiss-portrait { min-height: 48px; padding: 0 22px; }
@@ -1210,13 +1213,13 @@ font-size: 11px; font-weight: 800; color: #ffe08a; white-space: nowrap;
 text-shadow: 0 1px 4px #000;
 }
 #dc-gun-cluster {
-position: fixed; right: 16px; bottom: 16px; z-index: 46;
-display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+position: fixed; right: 12px; bottom: 12px; z-index: 46;
+display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
 pointer-events: none;
 }
-#dc-shell-strip { display: flex; gap: 5px; pointer-events: auto; }
+#dc-shell-strip { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; max-width: min(58vw, 290px); pointer-events: auto; }
 .dc-shell-pill {
-padding: 6px 9px; border-radius: 8px; font-size: 11px; font-weight: 800;
+padding: 2px 7px; border-radius: 5px; font-size: 10.5px; font-weight: 800; line-height: 1.1; min-height: 28px;
 background: rgba(20, 26, 21, 0.88); color: #cfd8c9;
 border: 1px solid rgba(115, 138, 108, 0.55); cursor: pointer;
 touch-action: manipulation;
@@ -3326,6 +3329,11 @@ body.touch-ui #inspector-panel {
   border-radius: 3px !important;
   color: #e6dac0 !important;
   font-family: 'WFTypewriter', monospace;
+  padding: 2px 7px !important;
+  min-height: 28px !important;
+  height: 28px !important;
+  font-size: 10.5px !important;
+  line-height: 1.1 !important;
 }
 .dc-shell-pill.active {
   background: linear-gradient(180deg, #6b4e24, #483316) !important;
@@ -4697,11 +4705,14 @@ body.mp-spectator #mob-reinf-btn { display:none !important; }
  <h1 id="end-title">战役胜利！</h1>
  <p id="end-desc"></p>
  <div id="end-stats" style="background:#1b221a;border:1px solid #323c2f;border-radius:6px;padding:10px;margin:12px 0;font-size:12px;line-height:1.8;text-align:left;"></div>
- <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:14px;">
- <button class="btn" id="btn-end-continue" style="min-height:44px;">继续自由交战</button>
- <button class="btn gold" id="btn-end-conquest" style="display:none;min-height:44px;">返回征服指挥部（保存老兵与缴获）</button>
- <button class="btn gold" id="btn-end-restart" style="min-height:44px;">返回战役选择</button>
- <button class="btn" id="btn-end-donate" style="min-height:44px;border-color:rgba(212,168,79,0.55);color:#f0d89a;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true" style="flex-shrink:0"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg> 支持开发者</button>
+ <div id="end-share-preview" style="display:none;margin:8px auto 0;max-width:280px;border:1px solid rgba(212,167,72,0.55);border-radius:4px;overflow:hidden;background:#11140f;"></div>
+ <div id="end-share-toast" style="font-size:11.5px;color:#8be297;min-height:16px;margin-top:4px;"></div>
+ <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px;">
+ <button class="btn gold" id="btn-end-share-img" style="min-height:42px;">生成战报图分享</button>
+ <button class="btn" id="btn-end-share-copy" style="min-height:42px;border-color:rgba(212,168,79,0.55);color:#f0d89a;">复制战报文字</button>
+ <button class="btn" id="btn-end-continue" style="min-height:42px;">继续自由交战</button>
+ <button class="btn gold" id="btn-end-conquest" style="display:none;min-height:42px;">返回征服指挥部（保存老兵与缴获）</button>
+ <button class="btn" id="btn-end-restart" style="min-height:42px;">返回战役选择</button>
  </div>
  </div>
  </div>
@@ -4755,6 +4766,8 @@ class AudioManager {
  this.lastT = {};
  this.bgmTimer = null;
  this.bgmStep = 0;
+ this.bgmAudio = null;
+ this._bgmAudioFailed = false;
  this.combatHeat = 0; // 0..1 rises during combat for dramatic percussion/brass
  }
  init() {
@@ -4803,6 +4816,7 @@ class AudioManager {
  if (!this.ctx) return;
  const t = this.ctx.currentTime;
  if (this.bgmGain) { this.bgmGain.gain.cancelScheduledValues(t); this.bgmGain.gain.setTargetAtTime(this.bgmMuted ? 0.0001 : Math.max(0.0001, this.bgmVol), t, 0.04); }
+ if (this.bgmAudio) { this.bgmAudio.muted = !!this.bgmMuted; this.bgmAudio.volume = Math.max(0, Math.min(1, (this.bgmVol || 0.8) * 0.65)); if (!this.bgmMuted && this.bgmAudio.paused && !this._bgmAudioFailed) { this.bgmAudio.play().catch(() => {}); } else if (this.bgmMuted && !this.bgmAudio.paused) { this.bgmAudio.pause(); } }
  if (this.sfxGain) { this.sfxGain.gain.cancelScheduledValues(t); this.sfxGain.gain.setTargetAtTime(this.sfxMuted ? 0.0001 : Math.max(0.0001, this.sfxVol), t, 0.04); }
  }
  addHeat(v) { this.combatHeat = Math.min(1, this.combatHeat + v); }
@@ -4810,6 +4824,21 @@ class AudioManager {
  // Dynamic 4-Movement Epic WWII Orchestral War Score (Heroic Brass, Key Modulation, Tense Phrygian Suspense, Choir Finale & Adaptive Percussion)
  startBGM() {
  if (this.ctx && this.ctx.state === "suspended") this.ctx.resume().catch(() =>{});
+ if (!this._bgmAudioFailed) {
+  if (!this.bgmAudio) {
+   const _a = new Audio('./The_High_Ground.mp3');
+   _a.loop = true;
+   _a.preload = 'auto';
+   _a.volume = Math.max(0, Math.min(1, (this.bgmVol || 0.8) * 0.65));
+   _a.muted = !!this.bgmMuted;
+   _a.addEventListener('error', () => { this._bgmAudioFailed = true; this.bgmAudio = null; this.startBGM(); }, { once: true });
+   this.bgmAudio = _a;
+  }
+  if (!this.bgmMuted && this.bgmAudio.paused) {
+   this.bgmAudio.play().catch(() => {});
+  }
+  return;
+ }
  if (this.bgmTimer) return;
  const STEP_MS = 215; // ~139.5 BPM urgent martial eighth-note drive
  const STEP_S = STEP_MS / 1000;
@@ -8570,6 +8599,26 @@ function updateFogOfWarCanvas() {
    mctx.fill();
   }
  }
+ // Punch out Recon Plane flight sweep & target-area beacon from Fog of War
+ if (G.reconPlanes && G.reconPlanes.length) {
+  mctx.fillStyle = '#ffffff';
+  for (let ri = 0; ri < G.reconPlanes.length; ri++) {
+   const rp = G.reconPlanes[ri];
+   if (!rp || (rp.side || 'p1') !== localSide) continue;
+   if (rp.tx != null && rp.ty != null) {
+    const _br = rp.radius || 640;
+    mctx.beginPath();
+    mctx.ellipse(rp.tx * sx, rp.ty * sy, _br * sx, _br * sy, 0, 0, Math.PI * 2);
+    mctx.fill();
+   }
+   if (rp.x >= -200 && rp.x <= WORLD_W + 280) {
+    const _pr = rp.spotRadius || 740;
+    mctx.beginPath();
+    mctx.ellipse(rp.x * sx, rp.y * sy, _pr * sx, _pr * sy, 0, 0, Math.PI * 2);
+    mctx.fill();
+   }
+  }
+ }
  fctx.globalCompositeOperation = 'destination-out';
  fctx.save();
  try { fctx.filter = (G.touchUI || window.__WF_EDITION__ === 'mobile') ? 'blur(2.8px)' : 'blur(3.6px)'; } catch (e) {}
@@ -10962,7 +11011,7 @@ function executeCallin(kind, wx, wy, sideOverride = null) {
  sideCD[kind] = cfg.cd;
  if (side === getLocalSide()) G.callinCD[kind] = cfg.cd;
  if (kind === 'recon') {
- G.reconPlanes.push({ side, x: -120, y: clamp(wy, 220, WORLD_H - 220), tx: clamp(wx, 180, WORLD_W - 180), ty: clamp(wy, 180, WORLD_H - 180), vx: 340, vy: 0, life: 22, maxLife: 22, radius: 640, spotRadius: 740 }); if (typeof updateVisibility === 'function') updateVisibility();
+ G.reconPlanes.push({ side, x: -120, y: clamp(wy, 220, WORLD_H - 220), tx: clamp(wx, 180, WORLD_W - 180), ty: clamp(wy, 180, WORLD_H - 180), vx: 340, vy: 0, life: 22, maxLife: 22, radius: 640, spotRadius: 740 }); G._fogLastUpdate = 0; if (typeof updateVisibility === 'function') updateVisibility();
  spawnFloatText(wx, wy - 20, ' 侦察机已起飞!', '#7ef085', 13);
  addLog(' 呼叫侦察机飞掠目标航线，沿途迷雾已点亮', 'good');
  Radio.call('侦察机已进入战区上空，正在实时传回敌军坐标！', 'good', true);
@@ -17921,6 +17970,7 @@ function applyGameSettings(showNotice = true) {
  SFX.bgmMuted = !st.bgm;
  if (SFX.bgmGain && SFX.ctx) {
  try { SFX.bgmGain.gain.setTargetAtTime(SFX.bgmMuted ? 0.0001 : Math.max(0.0001, SFX.bgmVol || 0.34), SFX.ctx.currentTime, 0.08); } catch (e) {}
+ if (typeof SFX.applyVolumes === 'function') SFX.applyVolumes();
  }
  const bgmBtn = document.getElementById('btn-bgm');
  if (bgmBtn) bgmBtn.classList.toggle('active', !SFX.bgmMuted);
@@ -18562,18 +18612,263 @@ function finalizeConquestBattle(win) {
  </div>`;
  }
 }
+let _lastBattleReport = null;
+function evaluateBattleReport(win) {
+ const st = G.stats || { kills: 0, losses: 0, shotsFired: 0, pens: 0, ricos: 0 };
+ const kills = st.kills || 0;
+ const losses = st.losses || 0;
+ const shots = st.shotsFired || 0;
+ const pens = st.pens || 0;
+ const ricos = st.ricos || 0;
+ const hits = pens + ricos;
+ const penRate = hits > 0 ? Math.round((pens / hits) * 100) : 0;
+ const ricoRate = hits > 0 ? Math.round((ricos / hits) * 100) : 0;
+ const kd = losses > 0 ? (kills / losses) : kills;
+ const kdTxt = losses > 0 ? `${kills}:${losses} (${kd.toFixed(1)})` : (kills > 0 ? `${kills}:0 (无损)` : '0:0');
+ const timeSec = Math.max(1, Math.round(G.time || 0));
+ const mapName = (G.map && G.map.name) ? G.map.name : '前线战区';
+ const _fNames = { ussr: '苏军', ger: '德军', usa: '美军', uk: '英军' };
+ const p1Fac = _fNames[G.p1Faction] || '我军';
+ const p2Fac = _fNames[G.p2Faction] || '敌军';
+ const modeTag = G.sandboxMode ? '沙盘模式' : (G.sandboxUnlock ? '沙盒全解' : (G.isConquestBattle ? '动态征服' : '标准战役'));
+
+ let score = win ? 56 : 24;
+ score += Math.min(26, Math.round(kd * 7.5));
+ score += Math.min(10, Math.round(kills * 1.1));
+ score += Math.min(10, Math.round(penRate * 0.12));
+ if (win && timeSec <= 240) score += 6;
+ if (win && losses === 0 && kills >= 3) score += 8;
+ if (!win && losses > kills * 2) score -= 8;
+ if (ricoRate >= 55 && hits >= 6) score -= 6;
+ score = Math.max(12, Math.min(100, score));
+
+ let grade = 'C', gradeColor = '#e2b857', title = '合格连长', comment = '';
+ if (score >= 88) {
+  grade = 'S'; gradeColor = '#ffcf56';
+  title = win ? (losses === 0 && kills >= 3 ? '铁血零损指挥官' : '参谋部通令嘉奖') : '绝境死战名将';
+  comment = win
+   ? `这一仗打得像教科书一样干净。在${mapName}打出${kdTxt}交换比，有效击穿率${penRate}%，敌军连夜改写了装甲手册。`
+   : `虽然战线最终失守，但你硬是打出了${kdTxt}的惊人交换比，敌军赢下这场战斗也得脱层皮。`;
+ } else if (score >= 74) {
+  grade = 'A'; gradeColor = '#8be07b';
+  title = win ? '前沿精锐指挥官' : '顽强阻击营长';
+  comment = win
+   ? `稳扎稳打啃下了${mapName}。伤亡控制到位，火力衔接流畅，参谋部已经把这份战报抄送全军。`
+   : `防线撑到了最后一刻，歼敌${kills}个单位，打出了老兵部队应有的韧性。`;
+ } else if (score >= 58) {
+  grade = 'B'; gradeColor = '#9bd1f2';
+  title = win ? '惨胜也是赢' : '火力尚需磨合';
+  comment = win
+   ? `红旗确实插上了${mapName}，就是损失略高（战损${losses}）。下次试试多绕侧翼，别和对面重坦硬碰硬。`
+   : `交换比来到${kdTxt}，离翻盘就差一口气。注意多用侦察机点亮迷雾再上炮火。`;
+ } else if (score >= 42) {
+  grade = 'C'; gradeColor = '#f0a663';
+  title = ricoRate >= 50 && hits >= 5 ? '对面钢板抛光工' : '补给线正在哀嚎';
+  comment = ricoRate >= 50 && hits >= 5
+   ? `全场跳弹${ricos}次，超过一半炮弹都在给敌军车体做抛光。记得切换穿甲弹或者摸到侧面打。`
+   : `后方卡车拉来的弹药和增援快跟不上了，本场发射${shots}发换取歼敌${kills}，建议多利用掩体与协同推进。`;
+ } else {
+  grade = 'D'; gradeColor = '#ff7b72';
+  title = '参谋部正在写检讨';
+  comment = `在${mapName}交出了一份沉痛的学费，战损${losses}、歼敌${kills}。别急，切到自设沙盘模式练练手，下次再找回场子。`;
+ }
+
+ const tags = [];
+ if (win && losses === 0 && kills >= 3) tags.push('零战损奇迹');
+ if (win && timeSec <= 240) tags.push('闪电速推');
+ if (pens >= 8 && penRate >= 60) tags.push('精确开罐专家');
+ if (ricos >= 6 && ricoRate >= 45) tags.push('跳弹重灾区');
+ if (shots >= 100 && kills <= 2) tags.push('弹药倾泻狂魔');
+ if (!win && kills >= losses && kills >= 4) tags.push('虽败犹荣');
+ if (G.sandboxMode) tags.push('沙盘演练');
+ if (tags.length === 0) tags.push(win ? '稳健推进' : '再接再厉');
+
+ const hook = win
+  ? (losses > 0 && kd >= 2.2 ? `我以 ${losses} 换 ${kills} 拿下了${mapName}，你行吗？` : `我在${mapName}打赢了一场硬仗，敢来比比评分吗？`)
+  : `我在${mapName}顶了 ${fmtClock(timeSec)}，谁能帮我报仇？`;
+
+ const shareText = `【战争工坊战报】${p1Fac} 对阵 ${p2Fac}（${mapName} · ${modeTag}）\n评级：${grade} 级（${score} 分）· ${title}\n战绩：歼敌 ${kills} / 战损 ${losses}（${kdTxt}） | 击穿 ${pens}（${penRate}%） | 跳弹 ${ricos} | 用时 ${fmtClock(timeSec)}\n战术标签：${tags.join('、')}\n${hook}\n网页免下载 · 电脑手机双端互通`;
+
+ return { win, score, grade, gradeColor, title, comment, tags, mapName, p1Fac, p2Fac, modeTag, kills, losses, shots, pens, ricos, penRate, ricoRate, kdTxt, timeStr: fmtClock(timeSec), hook, shareText };
+}
+
+function renderBattleReportCardCanvas(r) {
+ const cw = 720, ch = 960;
+ const c = document.createElement('canvas');
+ c.width = cw; c.height = ch;
+ const ctx = c.getContext('2d');
+
+ // Background archival olive-parchment gradient
+ const bg = ctx.createLinearGradient(0, 0, 0, ch);
+ bg.addColorStop(0, '#1e2019');
+ bg.addColorStop(0.5, '#171913');
+ bg.addColorStop(1, '#10120e');
+ ctx.fillStyle = bg; ctx.fillRect(0, 0, cw, ch);
+
+ // Subtle paper grain dots
+ ctx.fillStyle = 'rgba(218, 200, 160, 0.03)';
+ for (let i = 0; i < 420; i++) {
+  ctx.fillRect((i * 173) % cw, (i * 257) % ch, 2, 2);
+ }
+
+ // Outer brass dossier borders
+ ctx.strokeStyle = 'rgba(212, 167, 72, 0.78)'; ctx.lineWidth = 3;
+ ctx.strokeRect(24, 24, cw - 48, ch - 48);
+ ctx.strokeStyle = 'rgba(180, 154, 102, 0.35)'; ctx.lineWidth = 1;
+ ctx.strokeRect(34, 34, cw - 68, ch - 68);
+
+ // Top classification bar
+ ctx.fillStyle = 'rgba(212, 167, 72, 0.14)';
+ ctx.fillRect(36, 36, cw - 72, 46);
+ ctx.fillStyle = '#d4a748'; ctx.font = 'bold 17px FangSong, STFangsong, SimSun, serif';
+ ctx.textAlign = 'left'; ctx.fillText('战争工坊 · 前线战区作战档案', 54, 65);
+ ctx.textAlign = 'right'; ctx.fillStyle = '#aebaa5';
+ ctx.font = 'bold 14px ui-monospace, monospace'; ctx.fillText('WAR FORGE DOSSIER', cw - 54, 64);
+
+ // Result banner & map
+ ctx.textAlign = 'left';
+ ctx.fillStyle = r.win ? '#8be07b' : '#ff7b72';
+ ctx.font = 'bold 42px FangSong, STFangsong, SimSun, serif';
+ ctx.fillText(r.win ? '战役胜利' : '战区失守', 56, 146);
+
+ ctx.fillStyle = '#e8dfc6'; ctx.font = 'bold 21px FangSong, STFangsong, SimSun, serif';
+ ctx.fillText(`${r.mapName}  ·  ${r.p1Fac} 对 ${r.p2Fac}`, 56, 186);
+ ctx.fillStyle = '#aebaa5'; ctx.font = '15px sans-serif';
+ ctx.fillText(`模式：${r.modeTag}    用时：${r.timeStr}    阶段：${G.phase}/4`, 56, 214);
+
+ // Stamp circle with grade
+ ctx.save();
+ ctx.translate(cw - 140, 162);
+ ctx.rotate(-0.14);
+ ctx.strokeStyle = r.gradeColor; ctx.lineWidth = 5;
+ ctx.beginPath(); ctx.arc(0, 0, 64, 0, Math.PI * 2); ctx.stroke();
+ ctx.lineWidth = 2;
+ ctx.beginPath(); ctx.arc(0, 0, 54, 0, Math.PI * 2); ctx.stroke();
+ ctx.fillStyle = r.gradeColor;
+ ctx.textAlign = 'center';
+ ctx.font = 'bold 62px Georgia, serif'; ctx.fillText(r.grade, 0, 18);
+ ctx.font = 'bold 16px sans-serif'; ctx.fillText(`${r.score} 分`, 0, 42);
+ ctx.restore();
+
+ // Divider
+ ctx.strokeStyle = 'rgba(212, 167, 72, 0.45)'; ctx.lineWidth = 1.5;
+ ctx.beginPath(); ctx.moveTo(56, 248); ctx.lineTo(cw - 56, 248); ctx.stroke();
+
+ // Big title & hook quote
+ ctx.textAlign = 'center';
+ ctx.fillStyle = '#f3d280'; ctx.font = 'bold 34px FangSong, STFangsong, SimSun, serif';
+ ctx.fillText(`“${r.title}”`, cw / 2, 304);
+
+ ctx.fillStyle = '#f0ead8'; ctx.font = 'bold 21px sans-serif';
+ const hookLines = [];
+ let cur = '';
+ for (const ch of r.hook) {
+  cur += ch;
+  if (ctx.measureText(cur).width > cw - 140) { hookLines.push(cur); cur = ''; }
+ }
+ if (cur) hookLines.push(cur);
+ hookLines.slice(0, 2).forEach((ln, idx) => ctx.fillText(ln, cw / 2, 348 + idx * 30));
+
+ // KPI 2x2 Grid
+ const gx = 56, gy = 418, gw = (cw - 112 - 18) / 2, gh = 112;
+ const kpis = [
+  ['歼灭敌军 / 我方战损', `${r.kills} / ${r.losses}`, `交换比 ${r.kdTxt}`, '#8be07b'],
+  ['有效击穿 / 跳弹次数', `${r.pens} / ${r.ricos}`, `击穿率 ${r.penRate}%`, '#ffd166'],
+  ['炮弹与火力倾泻', `${r.shots} 发`, `跳弹率 ${r.ricoRate}%`, '#d6e2cd'],
+  ['综合战术评分', `${r.score} / 100`, `${r.grade} 级指挥评定`, r.gradeColor],
+ ];
+ kpis.forEach(([lbl, val, sub, col], i) => {
+  const bx = gx + (i % 2) * (gw + 18);
+  const by = gy + Math.floor(i / 2) * (gh + 16);
+  ctx.fillStyle = 'rgba(28, 33, 25, 0.92)';
+  ctx.fillRect(bx, by, gw, gh);
+  ctx.strokeStyle = 'rgba(180, 154, 102, 0.42)'; ctx.lineWidth = 1.5;
+  ctx.strokeRect(bx, by, gw, gh);
+  ctx.fillStyle = col; ctx.fillRect(bx, by, 5, gh);
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#aebaa5'; ctx.font = '15px sans-serif'; ctx.fillText(lbl, bx + 18, by + 28);
+  ctx.fillStyle = col; ctx.font = 'bold 31px ui-monospace, monospace'; ctx.fillText(val, bx + 18, by + 70);
+  ctx.fillStyle = '#d6cbb2'; ctx.font = '14px sans-serif'; ctx.fillText(sub, bx + 18, by + 95);
+ });
+
+ // Tags row
+ const tagY = 696;
+ ctx.textAlign = 'center';
+ let tagX = 56;
+ ctx.font = 'bold 16px sans-serif';
+ r.tags.slice(0, 4).forEach(tg => {
+  const tw = ctx.measureText(tg).width + 26;
+  if (tagX + tw > cw - 56) return;
+  ctx.fillStyle = 'rgba(212, 167, 72, 0.16)';
+  ctx.fillRect(tagX, tagY, tw, 34);
+  ctx.strokeStyle = 'rgba(212, 167, 72, 0.65)'; ctx.lineWidth = 1;
+  ctx.strokeRect(tagX, tagY, tw, 34);
+  ctx.fillStyle = '#f3d280';
+  ctx.textAlign = 'left';
+  ctx.fillText(tg, tagX + 13, tagY + 23);
+  tagX += tw + 12;
+ });
+
+ // Commentary paragraph box
+ ctx.fillStyle = 'rgba(18, 22, 16, 0.9)';
+ ctx.fillRect(56, 750, cw - 112, 108);
+ ctx.strokeStyle = 'rgba(120, 145, 110, 0.4)'; ctx.lineWidth = 1;
+ ctx.strokeRect(56, 750, cw - 112, 108);
+ ctx.fillStyle = '#e6dec8'; ctx.font = '17px sans-serif'; ctx.textAlign = 'left';
+ let line = '', ly = 782;
+ for (const ch of r.comment) {
+  line += ch;
+  if (ctx.measureText(line).width > cw - 150) {
+   ctx.fillText(line, 76, ly); ly += 28; line = '';
+   if (ly > 844) break;
+  }
+ }
+ if (line && ly <= 844) ctx.fillText(line, 76, ly);
+
+ // Footer
+ ctx.textAlign = 'center';
+ ctx.fillStyle = '#d4a748'; ctx.font = 'bold 17px FangSong, STFangsong, SimSun, serif';
+ ctx.fillText('战争工坊 · 网页免下载 · 电脑手机双端互通', cw / 2, 898);
+ ctx.fillStyle = '#8d9b85'; ctx.font = '13px ui-monospace, monospace';
+ ctx.fillText('打开浏览器搜索《战争工坊》即可开战', cw / 2, 922);
+ return c;
+}
+
 function showEndModal(win, customDesc) {
  exitDirectControl();
  const resumeBtn = document.getElementById('btn-close-menu');
  if (resumeBtn) resumeBtn.style.display = 'none';
- document.getElementById('end-title').textContent = win ? ' 战役胜利！' : ' 战区失守';
+ const r = evaluateBattleReport(win);
+ _lastBattleReport = r;
+ document.getElementById('end-title').textContent = win ? '战役胜利' : '战区失守';
  document.getElementById('end-title').style.color = win ? '#8be07b' : '#ff6b6b';
- document.getElementById('end-desc').textContent = customDesc || (win ? '我军成功掌控战略纵深要点，彻底击溃敌军集群。' : '敌军夺取了战区主导权，我军兵力票数耗尽。');
+ document.getElementById('end-desc').textContent = customDesc || r.hook;
+ const tagsHtml = r.tags.map(t => `<span style="display:inline-block;padding:1px 7px;margin:2px 4px 0 0;border:1px solid rgba(212,167,72,0.55);background:rgba(212,167,72,0.14);color:#f3d280;border-radius:3px;font-size:11px;">${t}</span>`).join('');
  document.getElementById('end-stats').innerHTML = `
- <div>战役用时：<strong>${fmtClock(G.time)}</strong>(阶段 ${G.phase})</div>
- <div>歼灭敌方单位：<strong>${G.stats.kills}</strong>· 我方损失：<strong>${G.stats.losses}</strong></div>
- <div>发射炮弹/火力：<strong>${G.stats.shotsFired}</strong></div>
- <div>装甲有效击穿：<strong>${G.stats.pens}</strong>· 跳弹次数：<strong>${G.stats.ricos}</strong></div>` + finalizeConquestBattle(win);
+ <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid rgba(212,167,72,0.28);">
+  <div>
+   <div style="font-size:11px;color:#aebaa5;">${r.mapName} · ${r.p1Fac} 对 ${r.p2Fac} · ${r.modeTag}</div>
+   <div style="font-size:16px;font-weight:800;color:${r.gradeColor};margin-top:2px;">${r.title}</div>
+  </div>
+  <div style="text-align:center;min-width:60px;padding:4px 8px;border:2px solid ${r.gradeColor};border-radius:4px;background:rgba(0,0,0,0.25);">
+   <div style="font-size:24px;font-weight:900;line-height:1;color:${r.gradeColor};">${r.grade}</div>
+   <div style="font-size:11px;color:#e6dec8;margin-top:2px;">${r.score} 分</div>
+  </div>
+ </div>
+ <div style="font-size:12px;color:#e6dec8;line-height:1.55;margin-bottom:8px;">${r.comment}</div>
+ <div style="margin-bottom:8px;">${tagsHtml}</div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:11.5px;color:#d6cbb2;">
+  <div>用时：<strong>${r.timeStr}</strong>（阶段 ${G.phase}）</div>
+  <div>交换比：<strong>${r.kdTxt}</strong></div>
+  <div>歼灭：<strong>${r.kills}</strong> · 战损：<strong>${r.losses}</strong></div>
+  <div>击穿率：<strong>${r.penRate}%</strong>（${r.pens}/${r.pens + r.ricos}）</div>
+  <div>发射火力：<strong>${r.shots}</strong> 发</div>
+  <div>跳弹次数：<strong>${r.ricos}</strong>（${r.ricoRate}%）</div>
+ </div>` + finalizeConquestBattle(win);
+ const prevEl = document.getElementById('end-share-preview');
+ if (prevEl) { prevEl.style.display = 'none'; prevEl.innerHTML = ''; }
+ const toastEl = document.getElementById('end-share-toast');
+ if (toastEl) toastEl.textContent = '';
  const bc = document.getElementById('btn-end-conquest');
  if (bc) bc.style.display = G.isConquestBattle ? 'inline-flex' : 'none';
  document.getElementById('end-modal').classList.add('show');
@@ -19319,7 +19614,59 @@ function __wfInitApp() {
  const donateModal = document.getElementById('donate-modal');
  const donateCard = document.getElementById('donate-card');
  const btnHomeDonate = document.getElementById('btn-home-donate');
- const btnEndDonate = document.getElementById('btn-end-donate');
+ const btnEndShareImg = document.getElementById('btn-end-share-img');
+ if (btnEndShareImg) btnEndShareImg.addEventListener('click', async () => {
+  SFX.init(); SFX.playClick();
+  const r = _lastBattleReport || evaluateBattleReport(true);
+  const toastEl = document.getElementById('end-share-toast');
+  const prevEl = document.getElementById('end-share-preview');
+  try {
+   const cvs = renderBattleReportCardCanvas(r);
+   const dataUrl = cvs.toDataURL('image/png');
+   if (prevEl) {
+    prevEl.innerHTML = `<img src="${dataUrl}" alt="战争工坊战报图" style="width:100%;display:block;">`;
+    prevEl.style.display = 'block';
+   }
+   const blob = await new Promise(res => cvs.toBlob(res, 'image/png'));
+   const fname = `战争工坊战报_${r.grade}级_${r.score}分.png`;
+   if (blob && navigator.canShare && typeof File !== 'undefined') {
+    const file = new File([blob], fname, { type: 'image/png' });
+    if (navigator.canShare({ files: [file] })) {
+     try {
+      await navigator.share({ files: [file], title: '战争工坊战报', text: r.shareText });
+      if (toastEl) toastEl.textContent = '已呼出系统分享面板';
+      return;
+     } catch (e) {}
+    }
+   }
+   const a = document.createElement('a');
+   a.href = dataUrl; a.download = fname;
+   document.body.appendChild(a); a.click(); a.remove();
+   if (toastEl) toastEl.textContent = '战报图片已生成并下载，可直接发到微信或QQ群';
+  } catch (err) {
+   if (toastEl) toastEl.textContent = '生成战报图失败，请改用复制战报文字';
+  }
+ });
+ const btnEndShareCopy = document.getElementById('btn-end-share-copy');
+ if (btnEndShareCopy) btnEndShareCopy.addEventListener('click', async () => {
+  SFX.init(); SFX.playClick();
+  const r = _lastBattleReport || evaluateBattleReport(true);
+  const toastEl = document.getElementById('end-share-toast');
+  try {
+   if (navigator.clipboard && navigator.clipboard.writeText) {
+    await navigator.clipboard.writeText(r.shareText);
+   } else {
+    const ta = document.createElement('textarea');
+    ta.value = r.shareText; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); ta.remove();
+   }
+   btnEndShareCopy.textContent = '已复制战报';
+   if (toastEl) toastEl.textContent = '战报文字已复制，可直接粘贴发送';
+   setTimeout(() => { btnEndShareCopy.textContent = '复制战报文字'; }, 2000);
+  } catch (err) {
+   if (toastEl) toastEl.textContent = '复制失败，请手动截图分享';
+  }
+ });
  const btnCloseDonate = document.getElementById('btn-close-donate');
  let _donatePrevPaused = false;
  function openDonateModal(ev) {
@@ -19344,7 +19691,6 @@ function __wfInitApp() {
  }
  }
  if (btnHomeDonate) btnHomeDonate.addEventListener('click', openDonateModal);
- if (btnEndDonate) btnEndDonate.addEventListener('click', openDonateModal);
  if (btnCloseDonate) btnCloseDonate.addEventListener('click', closeDonateModal);
  if (donateModal) {
  donateModal.addEventListener('pointerdown', ev => ev.stopPropagation());
