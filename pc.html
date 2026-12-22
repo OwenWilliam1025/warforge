@@ -3422,7 +3422,6 @@ body.mp-spectator #mob-reinf-btn { display:none !important; }
 #mp-hud-badge .mp-dot { width:7px; height:7px; border-radius:50%; background:#68c97a; display:inline-block; }
 #mp-hud-badge .mp-dot.warn { background:#e2b857; }
 #mp-hud-badge .mp-dot.bad { background:#d65c53; }
-#btn-mp-leave-battle { display:none; border-color:rgba(214,92,83,0.55) !important; color:#f0b5ae !important; }
 #page-multiplayer .mp-slot.ai { border-color:rgba(148,176,130,0.42); background:rgba(20,26,20,0.72); }
 #page-multiplayer .mp-slot.offline { border-style:dashed; border-color:rgba(226,184,87,0.6); opacity:0.86; }
 #page-multiplayer .mp-spec-box { padding:7px 10px; border:1px dashed rgba(190,174,132,0.3); background:rgba(12,15,12,0.6); font-size:12px; color:#b8b29f; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; }
@@ -3581,7 +3580,7 @@ body.mp-spectator #mob-reinf-btn { display:none !important; }
  <div class="hud-pill">
  <div class="ticket-box" id="p1-ticket-box">
  <span id="p1-name-tag">[苏] 苏军</span>
- <span id="p1-tickets">600</span>
+ <span id="p1-tickets">1200</span>
  <div class="ticket-bar-wrap"><div id="p1-bar" class="ticket-bar" style="width:100%;background:#68b85a;"></div></div>
  </div>
  <div class="flag-badges">
@@ -3593,7 +3592,7 @@ body.mp-spectator #mob-reinf-btn { display:none !important; }
  </div>
  <div class="ticket-box" id="p2-ticket-box">
  <div class="ticket-bar-wrap"><div id="p2-bar" class="ticket-bar" style="width:100%;background:#d9534f;"></div></div>
- <span id="p2-tickets">600</span>
+ <span id="p2-tickets">1200</span>
  <span id="p2-name-tag">德军 [德]</span>
  </div>
  </div>
@@ -3931,14 +3930,12 @@ body.mp-spectator #mob-reinf-btn { display:none !important; }
  </div>
  <nav class="tw-menu-list" aria-label="主菜单">
  <button type="button" class="tw-menu-btn primary-resume" id="btn-close-menu" style="display:none;"><span class="wf-btn-main"><svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg><span>继续当前战斗</span></span><span class="wf-btn-stamp">ACTIVE</span></button>
- <button type="button" class="tw-menu-btn" id="btn-mp-leave-battle" style="display:none;"><span class="wf-btn-main"><svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>退出联机房间</span></span><span class="wf-btn-stamp">LEAVE</span></button>
  <button type="button" class="tw-menu-btn" data-nav-page="page-tutorial"><span class="wf-btn-main"><svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg><span>新手教学</span></span><span class="wf-btn-stamp">TRAINING</span></button>
  <button type="button" class="tw-menu-btn" data-nav-page="page-campaign"><span class="wf-btn-main"><svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l6-6M14 4l6 6-10 10H4v-6L14 4z"/></svg><span>单人战役</span></span><span class="wf-btn-stamp">CLASSIFIED</span></button>
  <button type="button" class="tw-menu-btn" data-nav-page="page-map-editor"><span class="wf-btn-main"><svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg><span>自设战场</span></span><span class="wf-btn-stamp">FIELD OPS</span></button>
  <button type="button" class="tw-menu-btn" data-nav-page="page-multiplayer"><span class="wf-btn-main"><svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5"/><path d="M14.5 14.5c2.6.2 4.5 1.9 4.5 4.5"/></svg><span>联机作战</span></span><span class="wf-btn-stamp">ONLINE</span></button>
  <button type="button" class="tw-menu-btn" data-nav-page="page-settings"><span class="wf-btn-main"><svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg><span>游戏设置</span></span><span class="wf-btn-stamp">TM-12</span></button>
  <button type="button" class="tw-menu-btn" data-nav-page="page-encyclopedia"><span class="wf-btn-main"><svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>游戏百科</span></span><span class="wf-btn-stamp">REFERENCE</span></button>
- <a class="tw-menu-btn wf-switch-mode-btn" href="mobile.html?ui=mobile"><span class="wf-btn-main"><svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg><span>切换至触屏版</span></span><span class="wf-btn-stamp">MOBILE</span></a>
  </nav>
  </div>
  <div class="wf-home-classified" aria-hidden="true">
@@ -4893,6 +4890,128 @@ class AudioManager {
  choir: true, stab: true, suspense: false
  }
  ];
+ const TRACKS = [
+ { name: '铁流推进', stepMs: 215, movements: MOVEMENTS },
+ { name: '冻土挽歌', stepMs: 246, movements: [
+  { // T1-M0: C Minor Heavy Steppe March
+   bass: [65.41, 65.41, 51.91, 58.27, 65.41, 87.31, 51.91, 49.00],
+   chordThird: [1.189, 1.189, 1.260, 1.260, 1.189, 1.189, 1.260, 1.260],
+   ost: [130.81, 155.56, 196.00, 155.56, 130.81, 196.00, 207.65, 196.00,
+    103.83, 130.81, 155.56, 130.81, 116.54, 146.83, 174.61, 196.00],
+   mel: [
+    261.63, 0, 311.13, 392.00, 349.23, 0, 311.13, 293.66,
+    261.63, 0, 233.08, 261.63, 311.13, 293.66, 261.63, 0,
+    523.25, 0, 466.16, 392.00, 415.30, 392.00, 349.23, 311.13,
+    293.66, 311.13, 349.23, 392.00, 311.13, 0, 261.63, 0
+   ],
+   counter: [523.25, 0, 466.16, 0, 415.30, 0, 392.00, 0, 349.23, 0, 311.13, 0, 293.66, 311.13, 392.00, 0],
+   choir: true, stab: false, suspense: false
+  },
+  { // T1-M1: Eb Minor Iron Blizzard
+   bass: [77.78, 77.78, 61.74, 69.30, 77.78, 103.83, 61.74, 58.27],
+   chordThird: [1.189, 1.189, 1.260, 1.260, 1.189, 1.189, 1.260, 1.260],
+   ost: [155.56, 185.00, 233.08, 185.00, 155.56, 233.08, 246.94, 233.08,
+    123.47, 155.56, 185.00, 155.56, 138.59, 174.61, 207.65, 233.08],
+   mel: [
+    311.13, 0, 369.99, 466.16, 0, 493.88, 466.16, 415.30,
+    369.99, 0, 349.23, 311.13, 369.99, 415.30, 466.16, 0,
+    622.25, 0, 554.37, 466.16, 493.88, 466.16, 415.30, 369.99,
+    349.23, 369.99, 415.30, 466.16, 554.37, 466.16, 369.99, 0
+   ],
+   counter: [622.25, 0, 554.37, 0, 493.88, 466.16, 415.30, 0, 369.99, 0, 415.30, 0, 466.16, 415.30, 369.99, 0],
+   choir: false, stab: true, suspense: false
+  },
+  { // T1-M2: G Phrygian Frozen Siege
+   bass: [98.00, 103.83, 98.00, 73.42, 98.00, 103.83, 116.54, 73.42],
+   chordThird: [1.189, 1.260, 1.189, 1.260, 1.189, 1.260, 1.189, 1.260],
+   ost: [196.00, 207.65, 196.00, 293.66, 196.00, 207.65, 233.08, 207.65,
+    196.00, 207.65, 196.00, 293.66, 220.00, 233.08, 261.63, 293.66],
+   mel: [
+    392.00, 0, 415.30, 392.00, 0, 293.66, 311.13, 293.66,
+    261.63, 0, 233.08, 207.65, 196.00, 0, 293.66, 0,
+    392.00, 415.30, 466.16, 415.30, 392.00, 349.23, 311.13, 293.66,
+    311.13, 349.23, 392.00, 440.00, 466.16, 440.00, 392.00, 293.66
+   ],
+   counter: [196.00, 0, 207.65, 0, 196.00, 0, 293.66, 0, 233.08, 261.63, 293.66, 311.13, 349.23, 392.00, 415.30, 392.00],
+   choir: true, stab: true, suspense: true
+  },
+  { // T1-M3: C Minor Counter-Offensive Finale
+   bass: [65.41, 51.91, 58.27, 65.41, 87.31, 51.91, 49.00, 65.41],
+   chordThird: [1.189, 1.260, 1.260, 1.189, 1.189, 1.260, 1.260, 1.189],
+   ost: [261.63, 196.00, 233.08, 196.00, 207.65, 155.56, 196.00, 155.56,
+    174.61, 196.00, 233.08, 261.63, 293.66, 261.63, 233.08, 196.00],
+   mel: [
+    523.25, 0, 523.25, 622.25, 783.99, 0, 698.46, 622.25,
+    587.33, 622.25, 698.46, 622.25, 587.33, 0, 523.25, 466.16,
+    523.25, 0, 622.25, 698.46, 783.99, 0, 830.61, 783.99,
+    698.46, 622.25, 587.33, 523.25, 587.33, 0, 493.88, 523.25
+   ],
+   counter: [261.63, 311.13, 392.00, 523.25, 415.30, 392.00, 349.23, 311.13,
+    293.66, 349.23, 392.00, 466.16, 523.25, 466.16, 392.00, 293.66],
+   choir: true, stab: true, suspense: false
+  }
+ ]},
+ { name: '破晓登陆', stepMs: 197, movements: [
+  { // T2-M0: A Minor Urgent Assault Cadence
+   bass: [55.00, 55.00, 43.65, 49.00, 55.00, 73.42, 43.65, 41.20],
+   chordThird: [1.189, 1.189, 1.260, 1.260, 1.189, 1.189, 1.260, 1.260],
+   ost: [220.00, 261.63, 329.63, 261.63, 220.00, 329.63, 349.23, 329.63,
+    174.61, 220.00, 261.63, 220.00, 196.00, 246.94, 293.66, 329.63],
+   mel: [
+    440.00, 0, 440.00, 523.25, 659.25, 0, 587.33, 523.25,
+    493.88, 0, 440.00, 392.00, 440.00, 493.88, 523.25, 0,
+    659.25, 0, 587.33, 523.25, 587.33, 659.25, 783.99, 659.25,
+    587.33, 523.25, 493.88, 440.00, 493.88, 0, 329.63, 440.00
+   ],
+   counter: [659.25, 0, 587.33, 0, 523.25, 0, 493.88, 0, 440.00, 493.88, 523.25, 587.33, 659.25, 587.33, 523.25, 0],
+   choir: false, stab: true, suspense: false
+  },
+  { // T2-M1: E Minor Beachhead Push
+   bass: [82.41, 82.41, 65.41, 73.42, 82.41, 110.00, 65.41, 61.74],
+   chordThird: [1.189, 1.189, 1.260, 1.260, 1.189, 1.189, 1.260, 1.260],
+   ost: [164.81, 196.00, 246.94, 196.00, 164.81, 246.94, 261.63, 246.94,
+    130.81, 164.81, 196.00, 164.81, 146.83, 185.00, 220.00, 246.94],
+   mel: [
+    329.63, 392.00, 493.88, 0, 493.88, 440.00, 392.00, 329.63,
+    369.99, 392.00, 440.00, 392.00, 329.63, 0, 493.88, 0,
+    659.25, 0, 587.33, 493.88, 523.25, 493.88, 440.00, 392.00,
+    369.99, 392.00, 440.00, 493.88, 587.33, 493.88, 440.00, 493.88
+   ],
+   counter: [493.88, 0, 523.25, 0, 493.88, 440.00, 392.00, 0, 329.63, 0, 392.00, 0, 440.00, 493.88, 523.25, 0],
+   choir: false, stab: true, suspense: false
+  },
+  { // T2-M2: G Major Heroic Turnaround
+   bass: [98.00, 98.00, 73.42, 82.41, 98.00, 110.00, 73.42, 65.41],
+   chordThird: [1.260, 1.260, 1.260, 1.189, 1.260, 1.189, 1.260, 1.260],
+   ost: [196.00, 246.94, 293.66, 246.94, 196.00, 293.66, 329.63, 293.66,
+    146.83, 196.00, 246.94, 196.00, 164.81, 220.00, 261.63, 293.66],
+   mel: [
+    392.00, 0, 493.88, 587.33, 659.25, 0, 587.33, 493.88,
+    523.25, 0, 493.88, 440.00, 392.00, 440.00, 493.88, 0,
+    783.99, 0, 739.99, 659.25, 587.33, 659.25, 739.99, 783.99,
+    659.25, 587.33, 493.88, 440.00, 493.88, 0, 587.33, 659.25
+   ],
+   counter: [392.00, 493.88, 587.33, 0, 659.25, 587.33, 493.88, 0, 440.00, 493.88, 523.25, 587.33, 659.25, 587.33, 493.88, 392.00],
+   choir: true, stab: false, suspense: true
+  },
+  { // T2-M3: A Minor Victory Surge
+   bass: [55.00, 43.65, 49.00, 55.00, 73.42, 43.65, 41.20, 55.00],
+   chordThird: [1.189, 1.260, 1.260, 1.189, 1.189, 1.260, 1.260, 1.189],
+   ost: [220.00, 164.81, 196.00, 164.81, 174.61, 130.81, 164.81, 130.81,
+    146.83, 164.81, 196.00, 220.00, 246.94, 220.00, 196.00, 164.81],
+   mel: [
+    440.00, 0, 523.25, 587.33, 659.25, 0, 783.99, 659.25,
+    587.33, 659.25, 783.99, 659.25, 587.33, 0, 523.25, 493.88,
+    440.00, 0, 523.25, 659.25, 880.00, 0, 783.99, 659.25,
+    587.33, 523.25, 493.88, 440.00, 493.88, 0, 415.30, 440.00
+   ],
+   counter: [220.00, 261.63, 329.63, 440.00, 349.23, 329.63, 293.66, 261.63,
+    246.94, 293.66, 329.63, 392.00, 440.00, 392.00, 329.63, 246.94],
+   choir: true, stab: true, suspense: false
+  }
+ ]}
+ ];
+ if (typeof this.bgmTrackIdx !== 'number') this.bgmTrackIdx = 0;
  const playSnare = (tOff, vol, bright = 1900) =>{
  const src = this.ctx.createBufferSource(); src.buffer = this.noiseBuf;
  const flt = this.ctx.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.value = bright; flt.Q.value = 0.9;
@@ -4957,17 +5076,35 @@ class AudioManager {
  osc.start(tOff); osc.stop(tOff + dur + 0.05);
  });
  };
- this.bgmTimer = setInterval(() =>{
+ const bgmTick = () =>{
+ const curTrack = TRACKS[this.bgmTrackIdx % TRACKS.length] || TRACKS[0];
+ const curMovs = curTrack.movements;
+ const _stepS = curTrack.stepMs / 1000;
+ this.bgmTimer = setTimeout(bgmTick, curTrack.stepMs);
  if (this.bgmMuted || !this.ctx || this.ctx.state !== 'running' || !this.bgmBus) return;
  const ctx = this.ctx, t = ctx.currentTime;
+ const _bgmMenuOpen = (typeof G === 'undefined' || G.sessionType !== 'multiplayer') && document.getElementById('menu-modal')?.classList.contains('show');
+ const _inBattleBool = !!(typeof G !== 'undefined' && G && G.running && !G.paused && !_bgmMenuOpen);
+ const inBattle = _inBattleBool ? 1.0 : 0.62;
  const step = this.bgmStep++;
- const movIdx = Math.floor(step / 64) % MOVEMENTS.length;
+ const cycleLen = curMovs.length * 64;
+ if (step > 0 && step % cycleLen === 0) {
+  if (_inBattleBool) {
+   this.bgmTrackIdx = (this.bgmTrackIdx + 1) % TRACKS.length;
+   this.bgmTrackName = TRACKS[this.bgmTrackIdx].name;
+   if (typeof spawnFloatText === 'function' && G && G.cam) {
+    try { spawnFloatText(G.cam.x, G.cam.y - 40, '♪ 战场乐章：' + this.bgmTrackName, '#d7b878', 11); } catch (_) {}
+   }
+  }
+ }
+ const _activeTrack = TRACKS[this.bgmTrackIdx % TRACKS.length] || TRACKS[0];
+ const _activeMovs = _activeTrack.movements;
+ const STEP_S = _activeTrack.stepMs / 1000;
+ const movIdx = Math.floor(step / 64) % _activeMovs.length;
  const localStep = step % 64;
  const barIdx = Math.floor(localStep / 8); // 0..7 bars per movement
  const beatInBar = localStep % 8; // 0..7 eighth-notes per bar
- const mov = MOVEMENTS[movIdx];
- const _bgmMenuOpen = (typeof G === 'undefined' || G.sessionType !== 'multiplayer') && document.getElementById('menu-modal')?.classList.contains('show');
- const inBattle = (typeof G !== 'undefined' && G && G.running && !G.paused && !_bgmMenuOpen) ? 1.0 : 0.62;
+ const mov = _activeMovs[movIdx];
  const heat = clamp(this.combatHeat * inBattle + (movIdx === 3 ? 0.22 : (movIdx === 1 ? 0.14 : 0)), 0, 1);
  const isBuildUp = mov.suspense && barIdx >= 6; // Dramatic 2-bar crescendo before Grand Finale!
  const buildMult = isBuildUp ? (1 + (localStep - 48) / 16 * 0.85) : 1.0;
@@ -5084,7 +5221,9 @@ class AudioManager {
  });
  }
  }
- }, STEP_MS);
+ };
+ this.bgmTrackName = TRACKS[this.bgmTrackIdx % TRACKS.length].name;
+ this.bgmTimer = setTimeout(bgmTick, TRACKS[this.bgmTrackIdx % TRACKS.length].stepMs);
  }
  can(k, minGap = 0.05) {
  if (this.sfxMuted || !this.ctx || this.ctx.state !== 'running') return false;
@@ -7520,7 +7659,7 @@ const G = {
  p1Faction: 'ussr', p2Faction: 'ger', mapId: 'kursk', activeCat: 'infantry',
  aiDiff: 'veteran', sandboxUnlock: false, phase: 1,
  map: null, terrainCache: null, canopyCache: null, navVeh: null, navInf: null,
- tickets: { p1: 600, p2: 600 },
+ tickets: { p1: 1200, p2: 1200 },
  mp: { p1: 260, p2: 260 },
  mpRate: { p1: 2.2, p2: 2.2 },
  units: [], projectiles: [], particles: [], craters: [], smokes: [], tracks: [], floatTexts: [], mines: [], soundBlips: [], groundLoot: [], reconPlanes: [], pendingBarrages: [], clickRipples: [],
@@ -8055,7 +8194,7 @@ function findPath(x1, y1, x2, y2, isVehicle) {
 }
 function pointInBuilding(x, y, pad = 0) {
  for (const b of G.map.buildings) {
- if (b.hp >0 && x >= b.x - pad && x <= b.x + b.w + pad && y >= b.y - pad && y <= b.y + b.h + pad) return b;
+ if (x >= b.x - pad && x <= b.x + b.w + pad && y >= b.y - pad && y <= b.y + b.h + pad) return b;
  }
  return null;
 }
@@ -8211,7 +8350,7 @@ function getDirectionalCoverEffect(u, incomingFromAngle) {
 }
 function hasLineOfSight(x1, y1, x2, y2, ignoreBld1 = null, ignoreBld2 = null, eyeH1 = 12, eyeH2 = 12) {
  for (const b of G.map.buildings) {
- if (b.hp >0 && b.id !== ignoreBld1 && b.id !== ignoreBld2 && segmentIntersectsRect(x1, y1, x2, y2, b.x, b.y, b.w, b.h)) return false;
+ if (b.id !== ignoreBld1 && b.id !== ignoreBld2 && segmentIntersectsRect(x1, y1, x2, y2, b.x, b.y, b.w, b.h)) return false;
  }
  // Large boulders / rock outcrops block direct sightlines (ignore rocks immediately beside peeking units)
  if (G.map.rocks && G.map.rocks.length > 0) {
@@ -8321,7 +8460,7 @@ function castFogRayDist(x1, y1, ang, maxDistPx, ignoreBld, eyeH) {
   if (blds) {
    for (let bi = 0; bi < blds.length; bi++) {
     const b = blds[bi];
-    if (b.hp > 0 && b.id !== ignoreBld && segmentIntersectsRect(x1, y1, px, py, b.x, b.y, b.w, b.h)) {
+    if (b.id !== ignoreBld && segmentIntersectsRect(x1, y1, px, py, b.x, b.y, b.w, b.h)) {
      return Math.max(12, distNow - stepLen * 0.5);
     }
    }
@@ -8895,8 +9034,9 @@ function handleProjectileImpact(p, hitUnit) {
  if (b.hp <= 0) continue;
  const cx = clamp(p.x, b.x, b.x + b.w), cy = clamp(p.y, b.y, b.y + b.h);
  if (dist(p.x, p.y, cx, cy) < s.splash) {
+ const _wasStanding = b.hp > 0;
  b.hp -= s.dmg * 0.72;
- if (b.hp <= 0) {
+ if (_wasStanding && b.hp <= 0) {
  spawnParticles(b.x + b.w / 2, b.y + b.h / 2, 26, '#8c8070', 20, 110, 5, 13, 1.3);
  if (b.garrisonIds && b.garrisonIds.length >0) {
  for (const gid of b.garrisonIds) {
@@ -8933,7 +9073,7 @@ function handleProjectileImpact(p, hitUnit) {
  if (u.inVehicleId != null) continue;
  const _heavyHE = (p.caliber >= 70 || s.dmg >= 80 || !!p.indirect);
  const _infFalloff = clamp(1 - d / (s.splash + u.radius), _heavyHE ? 0.30 : 0.18, 1);
- const cov = u.garrisonBldId != null ? { mult: s.incendiary ? 0.85 : (_heavyHE ? 0.42 : 0.22), flanked: false } : getDirectionalCoverEffect(u, blastFrom);
+ const cov = u.garrisonBldId != null ? { mult: s.incendiary ? 0.65 : (_heavyHE ? 0.26 : 0.14), flanked: false } : getDirectionalCoverEffect(u, blastFrom);
  const _proneMult = u.stance === 'prone' ? (_heavyHE ? 0.82 : 0.60) : 1;
  u.suppression = clamp(u.suppression + 85 * _infFalloff * (cov.flanked ? 1.15 : Math.max(0.55, cov.mult)), 0, 100);
  const _heInfDmg = s.dmg * _infFalloff * cov.mult * _proneMult;
@@ -9017,7 +9157,7 @@ function handleProjectileImpact(p, hitUnit) {
  }
  // Direct hit on Infantry (with Directional Cover!)
  if (hitUnit.spec.kind === 'infantry') {
- const cov = hitUnit.garrisonBldId != null ? { mult: 0.20, flanked: false } : getDirectionalCoverEffect(hitUnit, incomingFrom);
+ const cov = hitUnit.garrisonBldId != null ? { mult: 0.12, flanked: false } : getDirectionalCoverEffect(hitUnit, incomingFrom);
  let mult = cov.mult * (hitUnit.stance === 'prone' ? 0.5 : (hitUnit.stance === 'crouch' ? 0.75 : 1));
  hitUnit.suppression = clamp(hitUnit.suppression + (s.suppress || 12) * (cov.flanked ? 1.25 : 1), 0, 100);
  hitUnit.hp -= s.dmg * mult;
@@ -9410,7 +9550,7 @@ function updateUnit(u, dt) {
  }
  // Pending Garrison Building Order (防卡死：最近可行走门廊点 + 路径缓存 + 超时强进兜底)
  if (u.pendingGarrisonId != null && u.spec.kind === 'infantry') {
- const b = G.map.buildings.find(x =>x.id === u.pendingGarrisonId && x.hp >0);
+ const b = G.map.buildings.find(x =>x.id === u.pendingGarrisonId);
  if (!b || b.garrisonIds.length >= 6) {
   u.pendingGarrisonId = null; u._garTargetBldId = null; u._garStuckTimer = 0; u._garLastDist = null;
  } else {
@@ -9575,7 +9715,7 @@ function updateUnit(u, dt) {
   else if (u.suppression > 20 && u.stance === 'stand') u.stance = 'crouch';
   // 智能寻掩体：野外空闲步兵受压制/遭火力时，主动抢进附近建筑掩体
   if (!u.moveTarget && !u.pendingGarrisonId && !u.inCover && u.suppression >= 18) {
-   const nearSafeBld = G.map.buildings.find(b => b.hp > 0 && b.garrisonIds.length < 6 && dist(u.x, u.y, b.x + b.w * 0.5, b.y + b.h * 0.5) < 165);
+   const nearSafeBld = G.map.buildings.find(b => b.garrisonIds.length < 6 && dist(u.x, u.y, b.x + b.w * 0.5, b.y + b.h * 0.5) < 165);
    if (nearSafeBld) u.pendingGarrisonId = nearSafeBld.id;
   }
   // GoH 死角反装甲反应：敌方载具逼近至侧后盲区或贴脸时，自动投掷燃烧瓶/手雷
@@ -9755,12 +9895,18 @@ function updateUnit(u, dt) {
  const _maxR = Math.max(120, ((u.weapon && u.weapon.rangeM) || 180) * PIXELS_PER_METER);
  const _isIndSight = !!(G.dcSight && u.weapon && u.weapon.indirect);
  if (_isIndSight) {
-  // Overhead mortar/artillery mode: free-cursor targeting & WASD observer panning
-  const panSpd = 680 * dt;
-  const pX = ((G.keys['KeyD'] || G.keys['ArrowRight'] ? 1 : 0) - (G.keys['KeyA'] || G.keys['ArrowLeft'] ? 1 : 0)) * panSpd;
-  const pY = ((G.keys['KeyS'] || G.keys['ArrowDown'] ? 1 : 0) - (G.keys['KeyW'] || G.keys['ArrowUp'] ? 1 : 0)) * panSpd;
-  G.dcIndirectPanX = clamp((G.dcIndirectPanX || 0) + pX, -_maxR * 1.15, _maxR * 1.15);
-  G.dcIndirectPanY = clamp((G.dcIndirectPanY || 0) + pY, -_maxR * 1.15, _maxR * 1.15);
+  // Overhead mortar/artillery mode: camera-relative WASD/Arrow/Joystick pan + Q/E orbit rotation
+  if (G.keys['KeyQ']) G.dcIndirectCamYaw = (G.dcIndirectCamYaw || 0) + 1.65 * dt;
+  if (G.keys['KeyE']) G.dcIndirectCamYaw = (G.dcIndirectCamYaw || 0) - 1.65 * dt;
+  const panSpd = 720 * dt;
+  const inX = clamp(((G.keys['KeyD'] || G.keys['ArrowRight'] ? 1 : 0) - (G.keys['KeyA'] || G.keys['ArrowLeft'] ? 1 : 0)) + jx, -1, 1);
+  const inY = clamp(((G.keys['KeyS'] || G.keys['ArrowDown'] ? 1 : 0) - (G.keys['KeyW'] || G.keys['ArrowUp'] ? 1 : 0)) + jy, -1, 1);
+  const cYaw = G.dcIndirectCamYaw || 0;
+  const cy = Math.cos(cYaw), sy = Math.sin(cYaw);
+  const pX = (inX * cy + inY * sy) * panSpd;
+  const pY = (-inX * sy + inY * cy) * panSpd;
+  G.dcIndirectPanX = clamp((G.dcIndirectPanX || 0) + pX, -WORLD_W, WORLD_W);
+  G.dcIndirectPanY = clamp((G.dcIndirectPanY || 0) + pY, -WORLD_H, WORLD_H);
   G.dcAimDist = clamp(dist(u.x, u.y, G.mouse.wx, G.mouse.wy), (u.weapon.minRangeM || 20) * PIXELS_PER_METER, _maxR);
   G.dcAimYaw = Math.atan2(G.mouse.wy - u.y, G.mouse.wx - u.x);
  } else {
@@ -10451,7 +10597,7 @@ function runSideAI(side, dt) {
      throwGrenade(u, u.x + Math.cos(sAng) * 70, u.y + Math.sin(sAng) * 70, 'smoke');
     }
     if (threatMGD <= 285 && !u.inCover) {
-     const safeBld = G.map.buildings.find(b => b.hp > 0 && b.garrisonIds.length < 6 && dist(u.x, u.y, b.x + b.w * 0.5, b.y + b.h * 0.5) < 250);
+     const safeBld = G.map.buildings.find(b => b.garrisonIds.length < 6 && dist(u.x, u.y, b.x + b.w * 0.5, b.y + b.h * 0.5) < 250);
      if (safeBld) { u.pendingGarrisonId = safeBld.id; continue; }
      const toTh = Math.atan2(threatMG.y - u.y, threatMG.x - u.x);
      const sideSign = (u._aiLane || (u.id % 2 === 0 ? 1 : -1)) >= 0 ? 1 : -1;
@@ -10486,7 +10632,7 @@ function runSideAI(side, dt) {
       const sAng = Math.atan2(threatVeh.y - u.y, threatVeh.x - u.x);
       throwGrenade(u, u.x + Math.cos(sAng) * 68, u.y + Math.sin(sAng) * 68, 'smoke');
      }
-     const safeBld = G.map.buildings.find(b => b.hp > 0 && b.garrisonIds.length < 6 && dist(u.x, u.y, b.x + b.w * 0.5, b.y + b.h * 0.5) < 280);
+     const safeBld = G.map.buildings.find(b => b.garrisonIds.length < 6 && dist(u.x, u.y, b.x + b.w * 0.5, b.y + b.h * 0.5) < 280);
      if (safeBld) {
       u.pendingGarrisonId = safeBld.id;
       continue;
@@ -10506,7 +10652,7 @@ function runSideAI(side, dt) {
    if (!u.inCover && !u.pendingGarrisonId) {
     const anyThreat = enemyUnits.find(e => dist(u.x, u.y, e.x, e.y) < 380);
     if (anyThreat) {
-     const nearBld = G.map.buildings.find(b => b.hp > 0 && b.garrisonIds.length < 6 && dist(u.x, u.y, b.x + b.w * 0.5, b.y + b.h * 0.5) < 240 && dist(anyThreat.x, anyThreat.y, b.x + b.w * 0.5, b.y + b.h * 0.5) > 95);
+     const nearBld = G.map.buildings.find(b => b.garrisonIds.length < 6 && dist(u.x, u.y, b.x + b.w * 0.5, b.y + b.h * 0.5) < 240 && dist(anyThreat.x, anyThreat.y, b.x + b.w * 0.5, b.y + b.h * 0.5) > 95);
      if (nearBld) {
       u.pendingGarrisonId = nearBld.id;
       continue;
@@ -10597,7 +10743,7 @@ function runSideAI(side, dt) {
   }
 
   if (u.spec.kind === 'infantry' && u.garrisonBldId == null) {
-   const nearBld = G.map.buildings.find(b => b.hp > 60 && (b.garrisonIds?.length || 0) < 3 && dist(b.x + b.w / 2, b.y + b.h / 2, tf.x, tf.y) < (prof.isUrban ? 380 : 260));
+   const nearBld = G.map.buildings.find(b => (b.garrisonIds?.length || 0) < 3 && dist(b.x + b.w / 2, b.y + b.h / 2, tf.x, tf.y) < (prof.isUrban ? 380 : 260));
    if (nearBld && Math.random() < (prof.isUrban ? 0.65 : 0.38)) {
     u.pendingGarrisonId = nearBld.id;
     u.moveTarget = { x: nearBld.x + nearBld.w / 2, y: nearBld.y + nearBld.h / 2, faceAngle: faceA };
@@ -10689,7 +10835,7 @@ function runSideAI(side, dt) {
     }
    }
    // [步兵模版 — 侦察开路/占点/掩体驻守] 优先占领旗点旁完好建筑，其次弹坑/树林，为坦克提供前出视野与反坦保护
-   const nearbyBld = (G.map && G.map.buildings) ? G.map.buildings.find(b => b.hp > 0 && dist(b.x + b.w / 2, b.y + b.h / 2, tf.x, tf.y) < 280 && (!b.garrisonIds || b.garrisonIds.length < 3)) : null;
+   const nearbyBld = (G.map && G.map.buildings) ? G.map.buildings.find(b => dist(b.x + b.w / 2, b.y + b.h / 2, tf.x, tf.y) < 280 && (!b.garrisonIds || b.garrisonIds.length < 3)) : null;
    const coverCrater = G.craters.find(c => c.r >= 14 && dist(c.x, c.y, tf.x, tf.y) < 260);
    if (nearbyBld && Math.random() < 0.55) {
     destX = clamp(nearbyBld.x + nearbyBld.w / 2, 180, WORLD_W - 180);
@@ -13311,17 +13457,18 @@ const ENGINE3D = (() =>{
   return { x: cx, y: cy, z: cz };
  };
  if (G.dcSight && dcUnit.weapon && dcUnit.weapon.indirect) {
- // Stable elevated artillery observer camera: avoids mouse-to-ground feedback jitter so player can click/drag exact impact points!
- const rngPx = Math.max(450, (dcUnit.weapon.rangeM || 450) * PIXELS_PER_METER);
- const sectorA = (typeof G.dcIndirectSectorYaw === 'number' && !isNaN(G.dcIndirectSectorYaw)) ? G.dcIndirectSectorYaw : dcUnit.angle;
- const focusX = clamp(dcUnit.x + Math.cos(sectorA) * Math.min(rngPx * 0.42, 620) + (G.dcIndirectPanX || 0), 80, WORLD_W - 80);
- const focusZ = clamp(dcUnit.y + Math.sin(sectorA) * Math.min(rngPx * 0.42, 620) + (G.dcIndirectPanY || 0), 80, WORLD_H - 80);
+ // Free-orbit elevated artillery observer camera: Q/E or middle/Alt drag orbits, WASD/Arrows/Joystick pans relative to camera!
+ const focusX = clamp(dcUnit.x + (G.dcIndirectPanX || 0), 80, WORLD_W - 80);
+ const focusZ = clamp(dcUnit.y + (G.dcIndirectPanY || 0), 80, WORLD_H - 80);
  const focusY = getTerrainY(focusX, focusZ);
  const obsH = clamp(G.dcIndirectCamH || 740, 360, 1380);
- const backZ = obsH * 0.62;
- const camX = clamp(focusX - Math.cos(sectorA) * backZ * 0.35 + shX, 10, WORLD_W - 10);
- const camZ = clamp(focusZ + backZ, 10, WORLD_H - 10);
- const camY = Math.max(ty, focusY) + obsH + shY;
+ const iYaw = (typeof G.dcIndirectCamYaw === 'number' && !isNaN(G.dcIndirectCamYaw)) ? G.dcIndirectCamYaw : 0;
+ const iPitch = clamp((typeof G.dcIndirectCamPitch === 'number' && !isNaN(G.dcIndirectCamPitch)) ? G.dcIndirectCamPitch : 0.96, 0.42, 1.42);
+ const orbitDist = obsH / Math.max(0.35, Math.sin(iPitch));
+ const horizDist = Math.cos(iPitch) * orbitDist;
+ const camX = clamp(focusX + Math.sin(iYaw) * horizDist + shX, 10, WORLD_W - 10);
+ const camZ = clamp(focusZ + Math.cos(iYaw) * horizDist, 10, WORLD_H - 10);
+ const camY = Math.max(getTerrainY(camX, camZ) + 40, focusY + Math.sin(iPitch) * orbitDist) + shY;
  camera.fov = 48; camera.updateProjectionMatrix();
  camera.position.set(camX, camY, camZ);
  camera.lookAt(focusX, focusY + 4, focusZ);
@@ -13971,7 +14118,7 @@ function render3DOverlay(cw, ch) {
  // 3. Building Garrison Badges
  if (G.map && G.map.buildings) {
  for (const b of G.map.buildings) {
- if (b.hp <= 0 || !b.garrisonIds || b.garrisonIds.length === 0) continue;
+ if (!b.garrisonIds || b.garrisonIds.length === 0) continue;
  const p1G = b.garrisonIds.filter(gid =>G.units.some(x =>x.id === gid && x.alive && x.side === getLocalSide())).length;
  const p2G = b.garrisonIds.filter(gid =>G.units.some(x =>x.id === gid && x.alive && x.side !== getLocalSide() && isSpottedByLocal(x))).length;
  if (p1G >0 || p2G >0) {
@@ -14413,7 +14560,7 @@ function render3DOverlay(cw, ch) {
  // 9a. Building Garrison Badges (shows friendly/spotted enemy garrison count right on the roof!)
  if (G.map && G.map.buildings) {
  for (const b of G.map.buildings) {
- if (b.hp <= 0 || !b.garrisonIds || b.garrisonIds.length === 0) continue;
+ if (!b.garrisonIds || b.garrisonIds.length === 0) continue;
  const p1In = b.garrisonIds.filter(id =>{ const u = G.units.find(x =>x.id === id && canControlUnit(x)); return !!u; });
  const p2In = b.garrisonIds.filter(id =>{ const u = G.units.find(x =>x.id === id && x.alive && x.side !== getLocalSide() && isSpottedByLocal(x)); return !!u; });
  if (p1In.length === 0 && p2In.length === 0) continue;
@@ -14738,7 +14885,7 @@ function render() {
  ctx.strokeStyle = '#2b2520'; ctx.lineWidth = 3; ctx.setLineDash([12, 6]); ctx.strokeRect(b.x, b.y, b.w, b.h); ctx.setLineDash([]);
  }
  // Garrisoned Infantry Badge on Building!
- if (b.hp >0 && b.garrisonIds && b.garrisonIds.length >0) {
+ if (b.garrisonIds && b.garrisonIds.length >0) {
  const aliveG = b.garrisonIds.map(id =>G.units.find(x =>x.id === id && x.alive)).filter(Boolean);
  b.garrisonIds = aliveG.map(x =>x.id);
  if (aliveG.length >0 && (aliveG[0].side === getLocalSide() || aliveG.some(x =>isSpottedByLocal(x)))) {
@@ -15206,7 +15353,7 @@ function renderMinimap() {
  mctx.fillStyle = '#293d24';
  for (const f of G.map.forests) { mctx.beginPath(); mctx.arc(f.x * sx, f.y * sy, f.r * sx, 0, Math.PI * 2); mctx.fill(); }
  mctx.fillStyle = '#5c544b';
- for (const b of G.map.buildings) if (b.hp >0) mctx.fillRect(b.x * sx, b.y * sy, Math.max(2, b.w * sx), Math.max(2, b.h * sy));
+ for (const b of G.map.buildings) mctx.fillRect(b.x * sx, b.y * sy, Math.max(2, b.w * sx), Math.max(2, b.h * sy));
  for (const f of G.map.flags) {
  const _mf = getMPFlagIsFriendly(f.owner); mctx.fillStyle = _mf === true ? '#68b85a' : (_mf === false ? '#d9534f' : '#d4d0be');
  mctx.beginPath(); mctx.arc(f.x * sx, f.y * sy, 3.6, 0, Math.PI * 2); mctx.fill();
@@ -15250,8 +15397,8 @@ function updateHUD() {
  document.getElementById('p2-name-tag').style.color = f2.color;
  document.getElementById('p1-tickets').textContent = Math.ceil(G.tickets.p1);
  document.getElementById('p2-tickets').textContent = Math.ceil(G.tickets.p2);
- document.getElementById('p1-bar').style.width = `${clamp(G.tickets.p1 / 6, 0, 100)}%`;
- document.getElementById('p2-bar').style.width = `${clamp(G.tickets.p2 / 6, 0, 100)}%`;
+ document.getElementById('p1-bar').style.width = `${clamp(G.tickets.p1 / 12, 0, 100)}%`;
+ document.getElementById('p2-bar').style.width = `${clamp(G.tickets.p2 / 12, 0, 100)}%`;
  if (G.map) {
  G.map.flags.forEach((f, idx) =>{ const el = document.getElementById('flag-' + idx); if (el) el.className = 'flag-badge' + (f.owner ? ' ' + f.owner : ''); });
  document.getElementById('map-label').textContent = G.map.name;
@@ -15552,8 +15699,11 @@ function toggleDCSight() {
   if (G.dcSight) {
    if (document.pointerLockElement && document.exitPointerLock) { try { document.exitPointerLock(); } catch (_) {} }
    G.dcIndirectSectorYaw = Number.isFinite(G.dcAimYaw) ? G.dcAimYaw : dc.angle;
-   G.dcIndirectPanX = 0; G.dcIndirectPanY = 0; G.dcIndirectCamH = 740;
    const initR = clamp((dc.weapon.rangeM || 450) * PIXELS_PER_METER * 0.50, (dc.weapon.minRangeM || 45) * PIXELS_PER_METER + 80, (dc.weapon.rangeM || 450) * PIXELS_PER_METER * 0.85);
+   const _initPan = Math.min(initR, 620);
+   G.dcIndirectPanX = Math.cos(G.dcIndirectSectorYaw) * _initPan;
+   G.dcIndirectPanY = Math.sin(G.dcIndirectSectorYaw) * _initPan;
+   G.dcIndirectCamYaw = 0; G.dcIndirectCamPitch = 0.96; G.dcIndirectCamH = 740;
    G.mouse.wx = clamp(dc.x + Math.cos(G.dcIndirectSectorYaw) * initR, 30, WORLD_W - 30);
    G.mouse.wy = clamp(dc.y + Math.sin(G.dcIndirectSectorYaw) * initR, 30, WORLD_H - 30);
    G.dcAimDist = initR;
@@ -15779,8 +15929,14 @@ canvas.addEventListener('pointermove', e =>{
  if (_orbitDrag) {
  const dx = e.clientX - _orbitX, dy = e.clientY - _orbitY;
  _orbitX = e.clientX; _orbitY = e.clientY;
- G.cam.yaw -= dx * 0.0065;
- G.cam.pitch = clamp(G.cam.pitch + dy * 0.0055, 0.42, 1.42);
+ const _odc = G.dcUnitId ? G.units.find(u => u.id === G.dcUnitId && u.alive) : null;
+ if (_odc && G.dcSight && _odc.weapon && _odc.weapon.indirect) {
+  G.dcIndirectCamYaw = (G.dcIndirectCamYaw || 0) - dx * 0.0065;
+  G.dcIndirectCamPitch = clamp((typeof G.dcIndirectCamPitch === 'number' ? G.dcIndirectCamPitch : 0.96) + dy * 0.0055, 0.42, 1.42);
+ } else {
+  G.cam.yaw -= dx * 0.0065;
+  G.cam.pitch = clamp(G.cam.pitch + dy * 0.0055, 0.42, 1.42);
+ }
  }
  const rect = canvas.getBoundingClientRect();
  const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
@@ -15800,8 +15956,7 @@ canvas.addEventListener('pointermove', e =>{
    G.mouse.wy = clamp(wInd.y, 30, WORLD_H - 30);
    G.dcAimYaw = Math.atan2(G.mouse.wy - dc.y, G.mouse.wx - dc.x);
    G.dcAimDist = dist(dc.x, dc.y, G.mouse.wx, G.mouse.wy);
-   if (typeof G.dcIndirectSectorYaw !== 'number' || isNaN(G.dcIndirectSectorYaw)) G.dcIndirectSectorYaw = G.dcAimYaw;
-   else G.dcIndirectSectorYaw = lerpAngle(G.dcIndirectSectorYaw, G.dcAimYaw, 0.08);
+   // Keep observer camera stationary while moving cursor to aim (orbit via Q/E or middle/Alt drag)
   }
   return;
  }
@@ -15993,7 +16148,7 @@ const _handleCanvasPointerUp = e =>{
  } else {
  spawnFloatText(hitAbandoned.x, hitAbandoned.y - 22, '只有工兵可以接管白车', '#ffd166', 11);
  }
- } else if (hitBld && hitBld.hp > 0 && selInfsT.length > 0 && selInfsT.some(inf => inf.garrisonBldId !== hitBld.id)) {
+ } else if (hitBld && selInfsT.length > 0 && selInfsT.some(inf => inf.garrisonBldId !== hitBld.id)) {
  const _tgIds = [];
  selInfsT.forEach(inf => {
   if (inf.garrisonBldId === hitBld.id) return;
@@ -16144,7 +16299,7 @@ const _handleCanvasPointerUp = e =>{
  } else {
  spawnFloatText(ab.x, ab.y - 22, '只有工兵可以接管白车', '#ffd166', 11);
  }
- } else if (bld && bld.hp >0 && selInfs.length >0 && selInfs.some(inf =>inf.garrisonBldId !== bld.id)) {
+ } else if (bld && selInfs.length >0 && selInfs.some(inf =>inf.garrisonBldId !== bld.id)) {
  const _gIds = [];
  selInfs.forEach(inf =>{
  if (inf.garrisonBldId === bld.id) return;
@@ -16562,7 +16717,6 @@ function syncMenuResumeButtons() {
  const isMP = (G.sessionType === 'multiplayer' && G.mpSession && G.mpSession.active);
  const active = !!(G.running && !G.gameOver);
  const resumeBtn = document.getElementById('btn-close-menu');
- const leaveMpBtn = document.getElementById('btn-mp-leave-battle');
  if (resumeBtn) {
   resumeBtn.style.display = active ? 'inline-flex' : 'none';
   const lbl = resumeBtn.querySelector('.wf-btn-main span');
@@ -16570,7 +16724,6 @@ function syncMenuResumeButtons() {
   if (lbl) lbl.textContent = isMP ? '返回联机战场' : '继续当前战斗';
   if (stp) stp.textContent = isMP ? 'ONLINE' : 'ACTIVE';
  }
- if (leaveMpBtn) leaveMpBtn.style.display = (active && isMP) ? 'inline-flex' : 'none';
  const hudBadge = document.getElementById('mp-hud-badge');
  if (hudBadge) hudBadge.classList.toggle('show', active && isMP);
 }
@@ -16598,32 +16751,6 @@ document.getElementById('btn-close-menu').addEventListener('click', () =>{
   G.paused = false;
   syncPauseBtnUI(false);
  }
-});
-const _btnLeaveMpBattle = document.getElementById('btn-mp-leave-battle');
-let _leaveMpConfirmTimer = null;
-if (_btnLeaveMpBattle) _btnLeaveMpBattle.addEventListener('click', () =>{
- if (!_leaveMpConfirmTimer) {
-  const origText = _btnLeaveMpBattle.textContent;
-  _btnLeaveMpBattle.textContent = '再点一次确认退出';
-  _btnLeaveMpBattle.dataset.origText = origText;
-  _leaveMpConfirmTimer = setTimeout(() =>{
-   _leaveMpConfirmTimer = null;
-   if (_btnLeaveMpBattle.dataset.origText) _btnLeaveMpBattle.textContent = _btnLeaveMpBattle.dataset.origText;
-  }, 4000);
-  return;
- }
- clearTimeout(_leaveMpConfirmTimer);
- _leaveMpConfirmTimer = null;
- if (_btnLeaveMpBattle.dataset.origText) _btnLeaveMpBattle.textContent = _btnLeaveMpBattle.dataset.origText;
- if (window.WFNet && window.WFNet.leaveRoom) window.WFNet.leaveRoom();
- if (window.WFNet) window.WFNet.session = null;
- G.sessionType = 'solo'; G.mpSession = null; if (typeof syncMpBattleUI === 'function') syncMpBattleUI();
- G.running = false; G.paused = false; G._menuAutoPaused = false;
- exitDirectControl();
- if (typeof clearAllHeldInputs === 'function') clearAllHeldInputs();
- syncPauseBtnUI(false);
- syncMenuResumeButtons();
- showMenuPage('page-multiplayer');
 });
 document.getElementById('btn-dc').addEventListener('click', () =>{
  if (G.dcUnitId) exitDirectControl(); else { const sel = G.units.find(u =>u.alive && G.selectedIds.has(u.id)); if (sel) enterDirectControl(sel); }
@@ -18420,7 +18547,7 @@ function startBattle(p1F, p2F, mapId, aiDiff, sandbox, customRosters = null) {
  buildTerrainCache();
  buildNavGrid();
  if (G.is3D) ENGINE3D.buildMap();
- G.tickets = { p1: 600, p2: 600 };
+ G.tickets = { p1: 1200, p2: 1200 };
  const startMP = sandbox ? 1000 : 260;
  G.mp = { p1: startMP, p2: aiDiff === 'super' ? Math.round(startMP * 1.45) : startMP };
  G.units = []; G.projectiles = []; G.particles = []; G.craters = []; G.smokes = []; G.tracks = []; G.floatTexts = []; G.mines = []; G.soundBlips = []; G.groundLoot = []; G.reconPlanes = []; G.pendingBarrages = []; G.callinCD = { recon: 0, smoke: 0, arty: 0 }; G.callinCDBySide = { p1: { recon: 0, smoke: 0, arty: 0 }, p2: { recon: 0, smoke: 0, arty: 0 } }; G._aiState = null; G._aiStateP1 = null; G.aiTimer = 1.2; G.fullVision = !!(G._pendingFullVision); G.p1AutoAI = !!(G._pendingP1AutoAI); G.p1AutoAIMode = G.p1AutoAI ? 'full' : 'off'; G.mpAutoAI = { p1: false, p2: false }; G.mpAutoAIMode = { p1: 'off', p2: 'off' }; G._pendingFullVision = false; G._pendingP1AutoAI = false; if (typeof syncAutoP1Buttons === 'function') syncAutoP1Buttons();
@@ -21050,7 +21177,7 @@ if (document.readyState === 'loading') {
         kbdHint.textContent = isInf
           ? '[WASD]全向移动 · [鼠标]过肩瞄准 · [右键]举枪瞄准 · [Shift]疾跑 · [C/Z]蹲趴 · [Tab]切换 · [Esc]退出'
           : (isIndirect
-            ? '[WASD]移动/平移 · [Shift]曲射视角 · [滚轮]调高 · [U]架设 · [Tab]切换 · [Esc]退出'
+            ? '[WASD/摇杆]平移 · [Q/E/中键拖拽]转视角 · [Shift]曲射视角 · [滚轮]调高 · [U]架设 · [Esc]退出'
             : '[WASD]驾驶(倒车反打) · [鼠标]环绕瞄准 · [滚轮]视距/倍率 · [Shift]炮镜 · [Space]同轴机枪 · [1-5]切弹 · [Esc]退出');
       }
       const showDep = !!dcU.isTowable;
