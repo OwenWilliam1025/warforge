@@ -1435,6 +1435,7 @@ body.dc-active #mobile-side-tools, body.dc-active #mobile-cmd-bar,
 body.dc-active #mobile-reinf-toggle, body.dc-active #mobile-log-toggle, body.dc-active #combat-log,
 body.dc-active #callin-bar, body.dc-active #radio-ticker, body.dc-active #mobile-speed-pop,
 body.dc-active #mobile-skill-pop, body.dc-active #inspector-panel { display: none !important; }
+body.dc-active:not(.touch-ui) #game-canvas, body.dc-active:not(.touch-ui) #gunner-sight-overlay { cursor: none !important; }
 .wf-mobile-pop {
 display: none; position: fixed; z-index: 60;
 background: rgba(18, 22, 17, 0.96); border: 1px solid #8a7f64; border-radius: 6px;
@@ -3831,7 +3832,7 @@ body.mp-spectator #mob-reinf-btn { display:none !important; }
  <span id="unit-count-label">己方: 0 | 视野敌军: 0</span>
  </div>
  </div>
- <div class="dock-panel" id="inspector-panel">
+ <div class="dock-panel" id="inspector-panel" style="display:none;">
  <div class="insp-header">
  <div class="insp-head-left">
  <button type="button" class="insp-portrait-btn" id="insp-portrait-btn" disabled title="点击查看单位详细参数">
@@ -15509,7 +15510,9 @@ function updateHUD() {
  const inspPortBtn = document.getElementById('insp-portrait-btn');
  const inspPortImg = document.getElementById('insp-portrait-img');
  const btnDetail = document.getElementById('btn-insp-detail');
+ const _inspPanel = document.getElementById('inspector-panel');
  if (!primary) {
+ if (_inspPanel) _inspPanel.style.display = 'none';
  if (inspPortBtn) { inspPortBtn.disabled = true; inspPortBtn.dataset.uid = ''; }
  if (inspPortImg) { inspPortImg.removeAttribute('src'); inspPortImg.dataset.tid = ''; inspPortImg.style.visibility = 'hidden'; }
  if (btnDetail) { btnDetail.disabled = true; btnDetail.dataset.uid = ''; }
@@ -15522,6 +15525,7 @@ function updateHUD() {
  ['ord-attack','ord-reverse','ord-stop','ord-repair','ord-grenade','ord-stance','ord-holdfire','ord-hatch','ord-tow','ord-deploy','ord-trench','ord-atmine','ord-apmine','ord-smoke','ord-molotov','ord-board','ord-firearc','ord-loot','ord-bail'].forEach(id =>{ const el = document.getElementById(id); if (el) el.disabled = true; });
  return;
  }
+ if (_inspPanel) _inspPanel.style.display = '';
  if (inspPortBtn && inspPortImg) {
  inspPortBtn.disabled = false;
  inspPortBtn.dataset.uid = primary.id;
@@ -16045,12 +16049,13 @@ canvas.addEventListener('pointermove', e =>{
   return;
  }
  if (locked) {
-  if (Math.abs(e.movementX || 0) < 110 && Math.abs(e.movementY || 0) < 110) {
-   dx = e.movementX || 0; dy = e.movementY || 0;
+  const mx = e.movementX || 0, my = e.movementY || 0;
+  if (Math.abs(mx) < 320 && Math.abs(my) < 320) {
+   dx = mx; dy = my;
   }
  } else if (G.dcLastPtr) {
   const rx = e.clientX - G.dcLastPtr.x, ry = e.clientY - G.dcLastPtr.y;
-  if (Math.abs(rx) < 75 && Math.abs(ry) < 75) { dx = rx; dy = ry; }
+  if (Math.abs(rx) < 240 && Math.abs(ry) < 240) { dx = rx; dy = ry; }
  }
  G.dcLastPtr = { x: e.clientX, y: e.clientY };
  const sMult = (G.settings && G.settings.dcSens) || 1.0;
@@ -16058,14 +16063,14 @@ canvas.addEventListener('pointermove', e =>{
  let yawSens, pitchSens, minP, maxP;
  if (G.dcSight && !isInf) {
   const zDiv = Math.max(1, G.dcSightZoom || 1);
-  yawSens = (0.0012 / zDiv) * sMult; pitchSens = (0.0010 / zDiv) * sMult;
+  yawSens = (0.0016 / zDiv) * sMult; pitchSens = (0.0013 / zDiv) * sMult;
   minP = -0.24; maxP = 0.36;
  } else if (isInf) {
   const adsDiv = G.dcADS ? 0.58 : 1.0;
-  yawSens = 0.0028 * adsDiv * sMult; pitchSens = 0.0022 * adsDiv * sMult;
+  yawSens = 0.0034 * adsDiv * sMult; pitchSens = 0.0026 * adsDiv * sMult;
   minP = -0.42; maxP = 0.38;
  } else {
-  yawSens = 0.0026 * sMult; pitchSens = 0.0020 * sMult;
+  yawSens = 0.0032 * sMult; pitchSens = 0.0025 * sMult;
   minP = -0.36; maxP = 0.34;
  }
  G.dcAimYaw = normAngle((typeof G.dcAimYaw === 'number' ? G.dcAimYaw : dc.turretAngle) + dx * yawSens);
