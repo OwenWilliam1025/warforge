@@ -11264,8 +11264,63 @@ function updateProjectiles(dt) {
  for (const p of G.projectiles) {
  if (!p.alive) continue;
  if (p._isRemoteVfx) {
-  p.x += p.vx * dt; p.y += p.vy * dt;
-  if (Math.hypot(p.x - p.startX, p.y - p.startY) >= p.maxDist) p.alive = false;
+  const _rx0 = p.x, _ry0 = p.y;
+  const _rx1 = _rx0 + p.vx * dt, _ry1 = _ry0 + p.vy * dt;
+  if (p.indirect) {
+   p.x = _rx1; p.y = _ry1;
+   if (_rx1 < 0 || _rx1 > WORLD_W || _ry1 < 0 || _ry1 > WORLD_H || Math.hypot(_rx1 - p.startX, _ry1 - p.startY) >= p.maxDist) {
+    p.alive = false;
+   }
+   continue;
+  }
+  const _rDist = Math.hypot(_rx1 - _rx0, _ry1 - _ry0);
+  const _rSteps = clamp(Math.ceil(_rDist / 16), 1, 6);
+  const _rShooter = p.shooterId != null ? G.units.find(x => x.id === p.shooterId) : null;
+  let _rHit = false;
+  for (let _ri = 1; _ri <= _rSteps; _ri++) {
+   const _rf = _ri / _rSteps;
+   const _sx = _rx0 + (_rx1 - _rx0) * _rf;
+   const _sy = _ry0 + (_ry1 - _ry0) * _rf;
+   p.x = _sx; p.y = _sy;
+   const _sFl = Math.hypot(_sx - p.startX, _sy - p.startY);
+   if (_sx < 0 || _sx > WORLD_W || _sy < 0 || _sy > WORLD_H || _sFl >= p.maxDist) {
+    p.alive = false; _rHit = true; break;
+   }
+   if (_sFl > 18) {
+    const _rb = (typeof pointInBuilding === 'function') ? pointInBuilding(_sx, _sy, 0) : null;
+    if (_rb && (!_rShooter || _rShooter.garrisonBldId !== _rb.id)) {
+     p.alive = false; _rHit = true;
+     if (typeof spawnImpactVFX === 'function') spawnImpactVFX(p, 'building');
+     break;
+    }
+    const _rr = (typeof pointInRock === 'function') ? pointInRock(_sx, _sy, 0) : null;
+    if (_rr && dist(p.startX, p.startY, _rr.x, _rr.y) > _rr.r + 12) {
+     p.alive = false; _rHit = true;
+     if (typeof spawnImpactVFX === 'function') spawnImpactVFX(p, 'building');
+     break;
+    }
+   }
+   for (const _u of G.units) {
+    if (_u.id === p.shooterId) continue;
+    if (!_u.alive && _u.wreck) {
+     if (_sFl > _u.radius + 16 && dist(_sx, _sy, _u.x, _u.y) <= _u.radius * 0.9) {
+      p.alive = false; _rHit = true;
+      if (typeof spawnImpactVFX === 'function') spawnImpactVFX(p, 'metal');
+      break;
+     }
+     continue;
+    }
+    if (!_u.alive || _u.inVehicleId != null || _u.garrisonBldId != null) continue;
+    if (!_u.abandoned && _u.side === p.side) continue;
+    if (_u.abandoned && _sFl < 22) continue;
+    if (dist(_sx, _sy, _u.x, _u.y) <= _u.radius + 3) {
+     p.alive = false; _rHit = true;
+     if (typeof spawnImpactVFX === 'function') spawnImpactVFX(p, (_u.spec && _u.spec.kind === 'infantry') ? 'ground' : 'metal');
+     break;
+    }
+   }
+   if (_rHit) break;
+  }
   continue;
  }
  const prevX = p.x, prevY = p.y;
@@ -20641,7 +20696,9 @@ if (document.readyState === 'loading') {
         Math.round(p.x), Math.round(p.y),
         Math.round(p.angle * 50), p.caliber || 7.92,
         p.side === 'p2' ? 1 : 0, (p.indirect ? 1 : 0) | (p.isMG ? 2 : 0),
-        Math.round(p.maxDist || 400)
+        Math.round(p.maxDist || 400),
+        Math.round(Math.hypot(p.vx || 0, p.vy || 0) || 600),
+        (p.shooterId != null ? p.shooterId : -1)
       ]);
       const flArr = (G.map && G.map.flags ? G.map.flags : []).map(f => [f.owner || null, Math.round(f.capProg || 0)]);
       const smArr = G.smokes.length > 0 ? G.smokes.map(s => [Math.round(s.x), Math.round(s.y), Math.round(s.r), Math.round(s.life * 10)]) : [];
@@ -20675,6 +20732,16 @@ if (document.readyState === 'loading') {
       const cds = G.callinCDBySide || { p1: G.callinCD, p2: { recon: 0, smoke: 0, arty: 0 } };
       const cdArr = [Math.ceil(cds.p1.recon || 0), Math.ceil(cds.p1.smoke || 0), Math.ceil(cds.p1.arty || 0), Math.ceil(cds.p2.recon || 0), Math.ceil(cds.p2.smoke || 0), Math.ceil(cds.p2.arty || 0)];
       if (isKeyframe || cdArr.some(v => v > 0)) pkt.cd = cdArr;
+      if (G.gameOver && G.stats) pkt.st = { ...G.stats };
+      const rpArr = (G.reconPlanes || []).filter(r => r && (r.life || 0) > 0).map(r => [
+        Math.round(r.x || 0), Math.round(r.y || 0),
+        Math.round(r.tx || 0), Math.round(r.ty || 0),
+        r.side === 'p2' ? 1 : 0,
+        Math.round(r.radius || 640), Math.round(r.spotRadius || 740),
+        Math.round((r.life || 0) * 10),
+        Math.round(r.vx || 0), Math.round(r.vy || 0)
+      ]);
+      if (rpArr.length > 0 || isKeyframe) pkt.rp = rpArr;
       if (isKeyframe && G.map && G.map.trenches) {
         const ptArr = G.map.trenches.filter(t => t.playerBuilt).map(t => [Math.round(t.x1), Math.round(t.y1), Math.round(t.x2), Math.round(t.y2), Math.round((t.facing || 0) * 100) / 100]);
         if (ptArr.length > 0) pkt.pt = ptArr;
@@ -20708,7 +20775,7 @@ if (document.readyState === 'loading') {
       if (s.mp) { G.mp.p1 = s.mp[0]; G.mp.p2 = s.mp[1]; }
       if (s.mr) { G.mpRate.p1 = s.mr[0]; G.mpRate.p2 = s.mr[1]; }
       if (s.go && !G.gameOver) {
-        finishClientGameOver(s.gw || (G.tickets.p2 <= 0 ? 'p1' : 'p2'), '');
+        finishClientGameOver(s.gw || (G.tickets.p2 <= 0 ? 'p1' : 'p2'), '', s.st || null);
       }
       if (s.fl && G.map && G.map.flags) {
         for (let i = 0; i < Math.min(s.fl.length, G.map.flags.length); i++) {
@@ -20718,6 +20785,16 @@ if (document.readyState === 'loading') {
       }
       if (Array.isArray(s.sm)) {
         G.smokes = s.sm.map(sm => ({ x: sm[0], y: sm[1], r: sm[2], life: sm[3] / 10, maxLife: 18 }));
+      }
+      if (Array.isArray(s.rp)) {
+        G.reconPlanes = s.rp.map(r => ({
+          x: r[0], y: r[1], tx: r[2], ty: r[3],
+          side: r[4] === 1 ? 'p2' : 'p1',
+          radius: r[5] || 640, spotRadius: r[6] || 740,
+          life: (r[7] || 0) / 10, maxLife: 22,
+          vx: r[8] || 0, vy: r[9] || 0
+        }));
+        G._fogLastUpdate = 0;
       }
       if (Array.isArray(s.cd)) {
         const off = getLocalSide() === 'p2' ? 3 : 0;
@@ -20735,24 +20812,27 @@ if (document.readyState === 'loading') {
       }
       if (Array.isArray(s.pr)) {
         const _nowPr = performance.now();
-        const _keepPred = G.projectiles.filter(p => p && p._localPredVfx && p.alive && (_nowPr - (p._predTs || 0)) < 750);
+        const _keepPred = G.projectiles.filter(p => p && p._localPredVfx && p.alive && (_nowPr - (p._predTs || 0)) < 520);
         G.projectiles = s.pr.map(pr => {
           const ang = pr[4] / 50;
           const pFlags = pr[7] || 0;
+          const spd = (pr[9] && pr[9] > 40) ? pr[9] : 600;
+          const shooterId = (pr[10] != null && pr[10] >= 0) ? pr[10] : null;
           return {
             startX: pr[0], startY: pr[1], x: pr[2], y: pr[3],
             angle: ang, caliber: pr[5], side: pr[6] === 1 ? 'p2' : 'p1',
             indirect: !!(pFlags & 1), isMG: !!(pFlags & 2), maxDist: pr[8],
-            vx: Math.cos(ang) * 600, vy: Math.sin(ang) * 600,
+            shooterId,
+            vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
             shell: { splash: 0 }, alive: true, _isRemoteVfx: true
           };
         });
         if (_keepPred.length > 0) {
           for (const lp of _keepPred) {
-            const matchedHost = (_nowPr - (lp._predTs || 0)) > 110 && G.projectiles.some(hp =>
+            const matchedHost = (_nowPr - (lp._predTs || 0)) > 40 && G.projectiles.some(hp =>
               !hp._localPredVfx && hp.side === lp.side && !!hp.isMG === !!lp.isMG &&
               Math.abs((hp.caliber || 0) - (lp.caliber || 0)) < 5 &&
-              Math.hypot((hp.startX || 0) - (lp.startX || 0), (hp.startY || 0) - (lp.startY || 0)) < 56
+              Math.hypot((hp.startX || 0) - (lp.startX || 0), (hp.startY || 0) - (lp.startY || 0)) < 96
             );
             if (!matchedHost) G.projectiles.push(lp);
           }
@@ -20930,7 +21010,9 @@ if (document.readyState === 'loading') {
       const mx = dcU.x + Math.cos(ang) * distOff;
       const my = dcU.y + Math.sin(ang) * distOff;
       const maxDist = Math.max(120, Math.min(900, (w.rangeM || 180) * PIXELS_PER_METER));
-      const spd = isMG ? 780 : 640;
+      const _predSh = (!isMG && w.shells && w.shells[dcU.activeShell]) ? w.shells[dcU.activeShell] : null;
+      const _predVel = (_predSh && _predSh.vel) ? _predSh.vel : (isMG ? 820 : 680);
+      const spd = w.indirect ? clamp(_predVel * 1.38, 290, 450) : clamp(_predVel * 0.95, 220, 920);
       const startY3 = getSafeTerrainY(mx, my) + (isMG ? 9 : 13);
       const endY3 = getSafeTerrainY(mx + Math.cos(ang) * maxDist, my + Math.sin(ang) * maxDist) + (w.indirect ? 2 : 6);
       G.projectiles.push({
