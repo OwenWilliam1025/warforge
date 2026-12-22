@@ -3446,6 +3446,71 @@ body.mp-spectator #mob-reinf-btn { display:none !important; }
 #page-multiplayer .mp-slot.ready { border-color:rgba(104,201,122,0.55); }
 #page-multiplayer .mp-chat-log { height:120px; overflow-y:auto; padding:8px; border:1px solid rgba(190,174,132,0.22); background:rgba(10,12,10,0.82); font-size:12px; color:#cfc9b8; display:flex; flex-direction:column; gap:4px; }
 #page-multiplayer .mp-tag { display:inline-block; padding:1px 6px; font-size:10px; border:1px solid rgba(190,174,132,0.4); color:#e6dcbe; letter-spacing:0.06em; }
+
+/* High-Contrast Fix: Dark inner panels inside Unit Detail Modal & Encyclopedia */
+#unit-detail-modal .udm-sec,
+#unit-detail-modal .udm-armor-cell,
+#unit-detail-modal .udm-live-bar,
+#unit-detail-modal .udm-table th,
+#unit-detail-modal .udm-table td,
+#unit-detail-modal .udm-badge {
+  color: #eef2e6 !important;
+  text-shadow: none !important;
+}
+#unit-detail-modal .udm-sec-title,
+#unit-detail-modal .udm-armor-sub,
+#unit-detail-modal .udm-badge.gold {
+  color: #ffd166 !important;
+}
+#unit-detail-modal .udm-armor-lbl,
+#unit-detail-modal .udm-kv span:first-child,
+#unit-detail-modal .udm-table th {
+  color: #c6d0ba !important;
+}
+#unit-detail-modal .udm-armor-val,
+#unit-detail-modal .udm-kv span:last-child,
+#unit-detail-modal .udm-table td {
+  color: #f6f4e8 !important;
+}
+#unit-detail-modal .udm-live-tag {
+  color: #96e888 !important;
+}
+#menu-modal .armory-card,
+#menu-modal .armory-card .armory-meta,
+#menu-modal .armory-card .armory-stats,
+#menu-modal .armory-card div,
+#menu-modal .armory-card span {
+  color: #271f16 !important;
+  text-shadow: none !important;
+}
+#menu-modal .armory-card .armory-name {
+  color: #7d1b16 !important;
+}
+#menu-modal .armory-card [style*="background:#1"],
+#menu-modal .armory-card [style*="background: #1"],
+#menu-modal .armory-card [style*="background:#2"],
+#menu-modal .armory-card [style*="background: #2"],
+#menu-modal .armory-card [style*="background:rgba(0"],
+#menu-modal .armory-card [style*="background:rgba(1"],
+#menu-modal .armory-card [style*="background:rgba(2"],
+#menu-modal .armory-card .udm-badge {
+  color: #f2ead6 !important;
+}
+#page-encyclopedia .armory-desc,
+#page-encyclopedia p,
+#page-encyclopedia small {
+  color: #362c20 !important;
+}
+#page-encyclopedia .armory-title,
+#page-encyclopedia h3,
+#page-encyclopedia h4 {
+  color: #e8dfc8 !important;
+}
+#page-encyclopedia .armory-card h3,
+#page-encyclopedia .armory-card h4 {
+  color: #7d1b16 !important;
+}
+
 </style>
 
 <!-- Three.js 改由底部本地优先异步加载，避免外链阻塞首屏 -->
@@ -5189,6 +5254,7 @@ const WEAPONS = {
  maxim_mg: { name: '马克沁 M1910 重机枪', caliber: 7.62, reload: 0.10, rangeM: 210, dispDeg: 2.05, shells: { AP: { name: '7.62mm 弹链', shellType: 'AP', pen10: 11, pen100: 7, pen200: 4, vel: 840, dmg: 18, suppress: 20 } } },
  kar98_mg34: { name: 'Kar98k & MG-34', caliber: 7.92, reload: 0.33, rangeM: 108, dispDeg: 1.90, shells: { AP: { name: '7.92mm Mauser', shellType: 'AP', pen10: 11, pen100: 7, pen200: 3, vel: 760, dmg: 22, suppress: 12 } } },
  kar98_mg42: { name: 'Kar98k & MG-42', caliber: 7.92, reload: 0.28, rangeM: 110, dispDeg: 2.20, shells: { AP: { name: '7.92mm SmK', shellType: 'AP', pen10: 12, pen100: 8, pen200: 4, vel: 785, dmg: 17, suppress: 13 } } },
+ mp40: { name: 'MP-40 冲锋枪', caliber: 9, reload: 0.14, rangeM: 64, dispDeg: 3.6, shells: { AP: { name: '9×19mm', shellType: 'AP', pen10: 5, pen100: 2, pen200: 1, vel: 400, dmg: 16, suppress: 14 } } },
  stg44: { name: 'StG-44 突击步枪', caliber: 7.92, reload: 0.23, rangeM: 76, dispDeg: 3.1, shells: { AP: { name: '7.92 Kurz', shellType: 'AP', pen10: 7, pen100: 4, pen200: 2, vel: 685, dmg: 16, suppress: 9 } } },
  lafette_mg42: { name: 'Lafette MG-42 重机枪', caliber: 7.92, reload: 0.065, rangeM: 220, dispDeg: 1.95, shells: { AP: { name: '7.92mm 重机弹链', shellType: 'AP', pen10: 12, pen100: 8, pen200: 4, vel: 785, dmg: 16, suppress: 24 } } },
  garand_bar: { name: 'M1 加兰德 & BAR', caliber: 7.62, reload: 0.24, rangeM: 112, dispDeg: 1.65, shells: { AP: { name: '.30-06 M2', shellType: 'AP', pen10: 12, pen100: 8, pen200: 4, vel: 853, dmg: 25, suppress: 14 } } },
@@ -5253,17 +5319,16 @@ const WEAPONS = {
 // ============================================================================
 const UNIT_TYPES = {
  // ---------------- USSR (23) ----------------
- ussr_rifle: { id:'ussr_rifle', faction:'ussr', cat:'infantry', phase:1, kind:'infantry', name:'红军步枪班 (4人)', short:'步枪班', cost:65, hp:100, crew:1, squadSize:4, len:10, wid:10, speed:34, revSpeed:22, turnRate:240, turretRate:240, gunDep:-40, gunElev:45, weapon:'mosin_dp', ammo:{AP:240}, grenades:2, visionM:168, stealth:1.7, desc:'莫辛纳甘+DP-27轻机枪+反坦雷' },
- ussr_smg: { id:'ussr_smg', faction:'ussr', cat:'infantry', phase:1, kind:'infantry', name:'近卫冲锋枪班 (4人)', short:'波波沙班', cost:85, hp:110, crew:1, squadSize:4, len:10, wid:10, speed:38, revSpeed:24, turnRate:260, turretRate:260, gunDep:-40, gunElev:45, weapon:'ppsh41', ammo:{AP:420}, grenades:3, visionM:155, stealth:1.75, desc:'PPSh-41 极速近战泼水' },
- ussr_sniper: { id:'ussr_sniper', faction:'ussr', cat:'infantry', phase:2, kind:'infantry', name:'苏军狙击手 (1人)', short:'狙击手', cost:95, hp:90, crew:1, squadSize:1, len:10, wid:10, speed:36, revSpeed:24, turnRate:260, turretRate:260, gunDep:-40, gunElev:45, weapon:'sniper_std', ammo:{AP:40}, grenades:1, visionM:240, stealth:2.55, desc:'165m高隐蔽精准点杀炮班' },
- ussr_at: { id:'ussr_at', faction:'ussr', cat:'infantry', phase:1, kind:'infantry', name:'反坦克枪小组 (2人)', short:'反坦枪组', cost:70, hp:95, crew:1, squadSize:2, len:10, wid:10, speed:33, revSpeed:22, turnRate:230, turretRate:230, gunDep:-30, gunElev:35, weapon:'ptrs41', ammo:{AP:60}, grenades:4, visionM:168, stealth:1.85, desc:'14.5mm PTRS-41 + 4枚RPG-43' },
- ussr_sapper: { id:'ussr_sapper', faction:'ussr', cat:'infantry', phase:1, kind:'infantry', name:'突击工兵班 (3人)', short:'突击工兵', cost:80, hp:115, crew:1, squadSize:3, len:10, wid:10, speed:36, revSpeed:24, turnRate:250, turretRate:250, gunDep:-40, gunElev:45, weapon:'ppsh41', ammo:{AP:260}, grenades:5, visionM:158, stealth:1.7, isEngineer:true, desc:'5枚炸药包 + 维修友军坦克' },
+ ussr_rifle: { id:'ussr_rifle', faction:'ussr', cat:'infantry', phase:1, kind:'infantry', name:'红军步枪班 (9人)', short:'步枪班', cost:65, hp:100, crew:1, squadSize:9, len:10, wid:10, speed:34, revSpeed:22, turnRate:240, turretRate:240, gunDep:-40, gunElev:45, weapon:'mosin_dp', ammo:{AP:240}, grenades:1, visionM:168, stealth:1.7, desc:'莫辛纳甘+DP-27轻机枪+反坦雷' },
+ ussr_smg: { id:'ussr_smg', faction:'ussr', cat:'infantry', phase:1, kind:'infantry', name:'近卫冲锋枪班 (4人)', short:'波波沙班', cost:85, hp:110, crew:1, squadSize:4, len:10, wid:10, speed:38, revSpeed:24, turnRate:260, turretRate:260, gunDep:-40, gunElev:45, weapon:'ppsh41', ammo:{AP:420}, grenades:2, visionM:155, stealth:1.75, desc:'PPSh-41 极速近战泼水' },
+ ussr_at: { id:'ussr_at', faction:'ussr', cat:'infantry', phase:1, kind:'infantry', name:'反坦克枪小组 (2人)', short:'反坦枪组', cost:70, hp:95, crew:1, squadSize:2, len:10, wid:10, speed:33, revSpeed:22, turnRate:230, turretRate:230, gunDep:-30, gunElev:35, weapon:'ptrs41', ammo:{AP:60}, grenades:2, visionM:168, stealth:1.85, desc:'14.5mm PTRS-41 + 4枚RPG-43' },
+ ussr_sapper: { id:'ussr_sapper', faction:'ussr', cat:'infantry', phase:1, kind:'infantry', name:'突击工兵班 (3人)', short:'突击工兵', cost:80, hp:115, crew:1, squadSize:3, len:10, wid:10, speed:36, revSpeed:24, turnRate:250, turretRate:250, gunDep:-40, gunElev:45, weapon:'ppsh41', ammo:{AP:260}, grenades:3, visionM:158, stealth:1.7, isEngineer:true, desc:'5枚炸药包 + 维修友军坦克' },
  ussr_maxim: { id:'ussr_maxim', faction:'ussr', cat:'support', phase:1, kind:'atgun', shape:'mg', name:'马克沁 M1910 重机枪', short:'马克沁', cost:75, hp:115, crew:2, len:18, wid:14, speed:15, revSpeed:12, turnRate:48, turretRate:45, gunDep:-15, gunElev:30, gunArc:22, armor:{front:8,frontSlope:15,side:2,sideSlope:0,rear:2,turretFront:8,turretSide:2,top:0,openTop:true}, weapon:'maxim_mg', ammo:{AP:1000}, visionM:210, stealth:1.65, desc:'防盾持续压制步兵冲锋' },
  ussr_61k: { id:'ussr_61k', faction:'ussr', cat:'support', phase:1, kind:'atgun', shape:'aa', name:'37mm 61-K 自动高炮', short:'61-K高炮', cost:135, hp:140, crew:3, len:24, wid:20, speed:15, revSpeed:11, turnRate:45, turretRate:52, gunDep:-5, gunElev:85, gunArc:180, armor:{front:8,frontSlope:15,side:2,sideSlope:0,rear:2,turretFront:8,turretSide:2,top:0,openTop:true}, weapon:'aa_37_ussr', ammo:{AP:80,HE:100}, visionM:235, stealth:1.35, desc:'360°底座+37mm 5连发撕碎步兵与轻甲' },
  ussr_zis3: { id:'ussr_zis3', faction:'ussr', cat:'support', phase:2, kind:'atgun', name:'76mm ZiS-3 野战炮', short:'ZiS-3 76炮', cost:125, hp:150, crew:3, len:25, wid:18, speed:16, revSpeed:12, turnRate:42, turretRate:36, gunDep:-5, gunElev:37, gunArc:27, armor:{front:10,frontSlope:20,side:4,sideSlope:0,rear:2,turretFront:10,turretSide:4,top:0,openTop:true}, weapon:'zis3_76', ammo:{AP:30,APCR:8,HEAT:8,HE:30,SMOKE:4}, visionM:245, stealth:1.6, desc:'±27°射界，全能战防/步兵支援神炮' },
  ussr_zis2: { id:'ussr_zis2', faction:'ussr', cat:'support', phase:3, kind:'atgun', name:'57mm ZiS-2 高穿战防炮', short:'ZiS-2 57炮', cost:150, hp:145, crew:3, len:26, wid:18, speed:15, revSpeed:11, turnRate:40, turretRate:36, gunDep:-5, gunElev:25, gunArc:27, armor:{front:10,frontSlope:20,side:3,sideSlope:0,rear:2,turretFront:10,turretSide:3,top:0,openTop:true}, weapon:'zis2_57', ammo:{AP:36,APCR:10,HE:20}, visionM:255, stealth:1.65, desc:'±27°射界+194mm APCR专打重坦' },
- ussr_pm38: { id:'ussr_pm38', faction:'ussr', cat:'support', phase:2, kind:'atgun', shape:'mortar', name:'120mm PM-38 重迫击炮', short:'120迫击炮', cost:185, hp:110, crew:2, len:16, wid:16, speed:14, revSpeed:11, turnRate:60, turretRate:40, gunDep:-5, gunElev:85, gunArc:30, armor:{front:2,frontSlope:0,side:2,sideSlope:0,rear:2,turretFront:2,turretSide:2,top:0,openTop:true}, weapon:'mortar_120', ammo:{HE:24,SMOKE:8}, visionM:170, stealth:1.7, desc:'远程曲射无视建筑拔除阵地' },
- ussr_katyusha:{ id:'ussr_katyusha', faction:'ussr', cat:'support', phase:4, kind:'tank', shape:'katyusha', name:'BM-13 卡秋莎火箭炮', short:'BM-13卡秋莎', cost:350, hp:160, crew:2, len:42, wid:20, speed:56, revSpeed:16, turnRate:52, turretRate:18, casemate:true, gunDep:-2, gunElev:45, gunArc:10, hasHullMG:false, armor:{front:4,frontSlope:0,lowerFront:4,lowerSlope:0,side:3,sideSlope:0,rear:2,rearSlope:0,turretFront:4,turretFrontSlope:0,turretSide:3,turretSideSlope:0,turretRear:2,top:2,openTop:true}, weapon:'katyusha_132', ammo:{HE:32}, visionM:165, stealth:0.75, desc:'720m 16发火箭齐射区域覆盖' },
+ ussr_pm38: { id:'ussr_pm38', faction:'ussr', cat:'support', phase:2, kind:'atgun', shape:'mortar', name:'120mm PM-38 重迫击炮', short:'120迫击炮', cost:185, hp:110, crew:2, len:16, wid:16, speed:18, revSpeed:13, turnRate:85, turretRate:65, gunDep:-5, gunElev:85, gunArc:180, armor:{front:2,frontSlope:0,side:2,sideSlope:0,rear:2,turretFront:2,turretSide:2,top:0,openTop:true}, weapon:'mortar_120', ammo:{HE:24,SMOKE:8}, visionM:170, stealth:1.7, desc:'远程曲射无视建筑拔除阵地' },
+ ussr_katyusha:{ id:'ussr_katyusha', faction:'ussr', cat:'support', phase:4, kind:'tank', shape:'katyusha', name:'BM-13 卡秋莎火箭炮', short:'BM-13卡秋莎', cost:315, hp:160, crew:2, len:42, wid:20, speed:56, revSpeed:16, turnRate:52, turretRate:18, casemate:true, gunDep:-2, gunElev:45, gunArc:10, hasHullMG:false, armor:{front:4,frontSlope:0,lowerFront:4,lowerSlope:0,side:3,sideSlope:0,rear:2,rearSlope:0,turretFront:4,turretFrontSlope:0,turretSide:3,turretSideSlope:0,turretRear:2,top:2,openTop:true}, weapon:'katyusha_132', ammo:{HE:32}, visionM:165, stealth:0.75, desc:'720m 16发火箭齐射区域覆盖' },
  ussr_supply: { id:'ussr_supply', faction:'ussr', cat:'light', phase:1, kind:'tank', shape:'truck', name:'GAZ-AAA 补给卡车', short:'补给卡车', cost:85, hp:140, crew:2, len:38, wid:18, speed:62, revSpeed:18, turnRate:65, turretRate:0, isSupply:true, hasHullMG:false, armor:{front:3,frontSlope:0,lowerFront:3,lowerSlope:0,side:2,sideSlope:0,rear:2,rearSlope:0,turretFront:3,turretFrontSlope:0,turretSide:2,turretSideSlope:0,turretRear:2,top:2,openTop:true}, weapon:'none_supply', ammo:{}, visionM:165, stealth:0.85, desc:'45m自动补充弹药与维修' },
  ussr_ba10: { id:'ussr_ba10', faction:'ussr', cat:'light', phase:1, kind:'tank', shape:'armoredcar', name:'BA-10 轮式装甲车', short:'BA-10', cost:95, hp:190, crew:4, len:34, wid:18, speed:65, revSpeed:20, turnRate:68, turretRate:22, gunDep:-6, gunElev:25, hasMG:true, hasHullMG:true, armor:{front:12,frontSlope:25,lowerFront:10,lowerSlope:20,side:10,sideSlope:10,rear:10,rearSlope:10,turretFront:12,turretFrontSlope:10,turretSide:10,turretSideSlope:10,turretRear:10,top:6}, weapon:'gun_45_20k', ammo:{AP:30,APCR:6,HE:20}, visionM:250, stealth:1.05, desc:'高速45mm侦察火力车' },
  ussr_m3a1: { id:'ussr_m3a1', faction:'ussr', cat:'light', phase:1, kind:'tank', shape:'armoredcar', name:'M3A1 侦察车', short:'M3A1侦察', cost:90, hp:180, crew:3, len:34, wid:18, speed:74, revSpeed:24, turnRate:72, turretRate:55, gunDep:-10, gunElev:60, hasHullMG:false, armor:{front:13,frontSlope:20,lowerFront:10,lowerSlope:15,side:7,sideSlope:0,rear:7,rearSlope:0,turretFront:10,turretFrontSlope:10,turretSide:7,turretSideSlope:0,turretRear:7,top:0,openTop:true}, weapon:'m2hb_50', ammo:{AP:400}, visionM:295, stealth:1.15, desc:'295m超远侦察视野+12.7重机' },
@@ -5277,21 +5342,21 @@ const UNIT_TYPES = {
  ussr_su100: { id:'ussr_su100', faction:'ussr', cat:'td', phase:3, kind:'td', name:'SU-100 重型坦歼', short:'SU-100', cost:330, hp:430, crew:4, len:45, wid:25, speed:54, revSpeed:12, turnRate:50, turretRate:15, casemate:true, gunDep:-3, gunElev:20, gunArc:8, hasHullMG:false, armor:{front:75,frontSlope:50,lowerFront:45,lowerSlope:53,side:45,sideSlope:20,rear:45,rearSlope:45,turretFront:75,turretFrontSlope:50,turretSide:45,turretSideSlope:20,turretRear:45,top:20}, weapon:'d10s_100', ammo:{AP:20,HE:13}, visionM:250, stealth:1.15, desc:'±8°射界/俯角-3°，100mm D-10S重炮' },
  ussr_isu152: { id:'ussr_isu152', faction:'ussr', cat:'td', phase:4, kind:'td', shape:'heavy_td', name:'ISU-152 "猛兽杀手"', short:'ISU-152', cost:405, hp:580, crew:5, len:48, wid:28, speed:40, revSpeed:14, turnRate:38, turretRate:12, casemate:true, gunDep:-3, gunElev:20, gunArc:7, hasMG:true, hasHullMG:false, armor:{front:90,frontSlope:30,lowerFront:90,lowerSlope:30,side:75,sideSlope:15,rear:60,rearSlope:40,turretFront:90,turretFrontSlope:30,turretSide:75,turretSideSlope:15,turretRear:60,top:30}, weapon:'ml20s_152', ammo:{HE:14,AP:6}, visionM:235, stealth:0.9, desc:'±7°窄射界/俯角-3°，152mm ML-20S巨炮' },
  // ---------------- GERMANY (22) ----------------
- ger_grenadier:{ id:'ger_grenadier', faction:'ger', cat:'infantry', phase:1, kind:'infantry', name:'国防军掷弹兵班 (4人)', short:'掷弹兵', cost:80, hp:98, crew:1, squadSize:4, len:10, wid:10, speed:34, revSpeed:22, turnRate:240, turretRate:240, gunDep:-40, gunElev:45, weapon:'kar98_mg34', ammo:{AP:260}, grenades:2, visionM:172, stealth:1.7, desc:'Kar98k + MG-34 稳健战线步兵' },
+ ger_grenadier:{ id:'ger_grenadier', faction:'ger', cat:'infantry', phase:1, kind:'infantry', name:'国防军掷弹兵班 (7人)', short:'掷弹兵', cost:80, hp:98, crew:1, squadSize:7, len:10, wid:10, speed:34, revSpeed:22, turnRate:240, turretRate:240, gunDep:-40, gunElev:45, weapon:'kar98_mg34', ammo:{AP:260}, grenades:1, visionM:172, stealth:1.7, desc:'Kar98k + MG-34 稳健战线步兵' },
+ ger_pionier: { id:'ger_pionier', faction:'ger', cat:'infantry', phase:1, kind:'infantry', name:'德军先锋工兵班 (3人)', short:'先锋工兵', cost:85, hp:115, crew:1, squadSize:3, len:10, wid:10, speed:36, revSpeed:24, turnRate:250, turretRate:250, gunDep:-40, gunElev:45, weapon:'mp40', ammo:{AP:260}, grenades:5, visionM:158, stealth:1.7, isEngineer:true, desc:'5枚炸药包 + 5秒维修友军 + 接管白车' },
  ger_pgren: { id:'ger_pgren', faction:'ger', cat:'infantry', phase:2, kind:'infantry', name:'装甲掷弹兵班 (4人)', short:'装掷兵', cost:95, hp:108, crew:1, squadSize:4, len:10, wid:10, speed:35, revSpeed:22, turnRate:245, turretRate:245, gunDep:-40, gunElev:45, weapon:'kar98_mg42', ammo:{AP:320}, grenades:3, visionM:176, stealth:1.7, desc:'MG-42 高速压制+反坦克手雷' },
- ger_sturm: { id:'ger_sturm', faction:'ger', cat:'infantry', phase:2, kind:'infantry', name:'突击步枪班 (4人)', short:'StG44班', cost:125, hp:106, crew:1, squadSize:4, len:10, wid:10, speed:37, revSpeed:24, turnRate:255, turretRate:255, gunDep:-40, gunElev:45, weapon:'stg44', ammo:{AP:360}, grenades:3, visionM:166, stealth:1.75, desc:'全员 StG-44 中近距离收割' },
- ger_sniper: { id:'ger_sniper', faction:'ger', cat:'infantry', phase:2, kind:'infantry', name:'德军狙击手 (1人)', short:'狙击手', cost:95, hp:90, crew:1, squadSize:1, len:10, wid:10, speed:36, revSpeed:24, turnRate:260, turretRate:260, gunDep:-40, gunElev:45, weapon:'sniper_std', ammo:{AP:40}, grenades:1, visionM:240, stealth:2.55, desc:'165m隐蔽点杀炮班与重机枪' },
- ger_at: { id:'ger_at', faction:'ger', cat:'infantry', phase:2, kind:'infantry', name:'坦克杀手反坦组 (2人)', short:'坦克杀手', cost:95, hp:95, crew:1, squadSize:2, len:10, wid:10, speed:32, revSpeed:20, turnRate:230, turretRate:230, gunDep:-30, gunElev:35, weapon:'panzerschreck', ammo:{HEAT:6}, grenades:2, visionM:166, stealth:1.85, desc:'88mm 200mm穿深破甲火箭' },
+ ger_sturm: { id:'ger_sturm', faction:'ger', cat:'infantry', phase:2, kind:'infantry', name:'突击步枪班 (4人)', short:'StG44班', cost:125, hp:106, crew:1, squadSize:4, len:10, wid:10, speed:37, revSpeed:24, turnRate:255, turretRate:255, gunDep:-40, gunElev:45, weapon:'stg44', ammo:{AP:360}, grenades:4, visionM:166, stealth:1.75, desc:'全员 StG-44 中近距离收割' },
+ ger_at: { id:'ger_at', faction:'ger', cat:'infantry', phase:2, kind:'infantry', name:'坦克杀手反坦组 (2人)', short:'坦克杀手', cost:115, hp:95, crew:1, squadSize:2, len:10, wid:10, speed:32, revSpeed:20, turnRate:230, turretRate:230, gunDep:-30, gunElev:35, weapon:'panzerschreck', ammo:{HEAT:6}, grenades:2, visionM:166, stealth:1.85, desc:'88mm 200mm穿深破甲火箭' },
  ger_mg42: { id:'ger_mg42', faction:'ger', cat:'support', phase:1, kind:'atgun', shape:'mg', name:'Lafette MG-42 重机枪', short:'MG42重机', cost:85, hp:110, crew:2, len:18, wid:14, speed:15, revSpeed:12, turnRate:50, turretRate:48, gunDep:-15, gunElev:30, gunArc:18, armor:{front:4,frontSlope:0,side:2,sideSlope:0,rear:2,turretFront:4,turretSide:2,top:0,openTop:true}, weapon:'lafette_mg42', ammo:{AP:1200}, visionM:215, stealth:1.7, desc:'1200发/分恐怖步兵压制力' },
  ger_flak37: { id:'ger_flak37', faction:'ger', cat:'support', phase:1, kind:'atgun', shape:'aa', name:'3.7cm FlaK 37 高炮', short:'FlaK 37', cost:140, hp:145, crew:3, len:24, wid:20, speed:15, revSpeed:11, turnRate:45, turretRate:52, gunDep:-8, gunElev:85, gunArc:180, armor:{front:10,frontSlope:15,side:2,sideSlope:0,rear:2,turretFront:10,turretSide:2,top:0,openTop:true}, weapon:'flak_37_ger', ammo:{AP:84,HE:108}, visionM:240, stealth:1.35, desc:'360°底座+37mm 6连发反步兵与轻甲' },
  ger_pak40: { id:'ger_pak40', faction:'ger', cat:'support', phase:2, kind:'atgun', name:'7.5cm PaK 40 战防炮', short:'PaK 40', cost:145, hp:150, crew:3, len:26, wid:18, speed:14, revSpeed:11, turnRate:40, turretRate:34, gunDep:-5, gunElev:22, gunArc:32.5, armor:{front:12,frontSlope:25,side:4,sideSlope:0,rear:2,turretFront:12,turretSide:4,top:0,openTop:true}, weapon:'pak40_75', ammo:{AP:32,APCR:8,HEAT:6,HE:22,SMOKE:4}, visionM:260, stealth:1.65, desc:'±32.5°宽射界+5s装填+152mm穿深' },
  ger_flak36: { id:'ger_flak36', faction:'ger', cat:'support', phase:3, kind:'atgun', shape:'aa', name:'8.8cm FlaK 36 88炮', short:'FlaK 88炮', cost:240, hp:175, crew:4, len:30, wid:22, speed:12, revSpeed:9, turnRate:32, turretRate:36, gunDep:-3, gunElev:85, gunArc:180, armor:{front:12,frontSlope:15,side:3,sideSlope:0,rear:2,turretFront:12,turretSide:3,top:0,openTop:true}, weapon:'flak36_88', ammo:{AP:32,HE:26}, visionM:280, stealth:1.15, desc:'360°十字炮架+5.6s快射传奇88炮' },
- ger_sgrw42: { id:'ger_sgrw42', faction:'ger', cat:'support', phase:2, kind:'atgun', shape:'mortar', name:'12cm sGrW 42 重迫击炮', short:'12cm迫炮', cost:190, hp:110, crew:2, len:16, wid:16, speed:14, revSpeed:11, turnRate:60, turretRate:40, gunDep:-5, gunElev:85, gunArc:30, armor:{front:2,frontSlope:0,side:2,sideSlope:0,rear:2,turretFront:2,turretSide:2,top:0,openTop:true}, weapon:'mortar_120', ammo:{HE:24,SMOKE:8}, visionM:170, stealth:1.7, desc:'远程曲射重迫击炮拔除阵地' },
- ger_nebel: { id:'ger_nebel', faction:'ger', cat:'support', phase:4, kind:'atgun', shape:'nebel', name:'15cm Nebelwerfer 六管', short:'六管火箭', cost:295, hp:130, crew:3, len:22, wid:18, speed:14, revSpeed:10, turnRate:38, turretRate:28, gunDep:-5, gunElev:45, gunArc:12, armor:{front:4,frontSlope:0,side:2,sideSlope:0,rear:2,turretFront:4,turretSide:2,top:0,openTop:true}, weapon:'nebel_150', ammo:{HE:18}, visionM:170, stealth:1.4, desc:'760m 6发150mm重型火箭齐射' },
+ ger_sgrw42: { id:'ger_sgrw42', faction:'ger', cat:'support', phase:2, kind:'atgun', shape:'mortar', name:'12cm sGrW 42 重迫击炮', short:'12cm迫炮', cost:190, hp:110, crew:2, len:16, wid:16, speed:18, revSpeed:13, turnRate:85, turretRate:65, gunDep:-5, gunElev:85, gunArc:180, armor:{front:2,frontSlope:0,side:2,sideSlope:0,rear:2,turretFront:2,turretSide:2,top:0,openTop:true}, weapon:'mortar_120', ammo:{HE:24,SMOKE:8}, visionM:170, stealth:1.7, desc:'远程曲射重迫击炮拔除阵地' },
+ ger_nebel: { id:'ger_nebel', faction:'ger', cat:'support', phase:4, kind:'atgun', shape:'nebel', name:'15cm Nebelwerfer 六管', short:'六管火箭', cost:295, hp:130, crew:3, len:22, wid:18, speed:24, revSpeed:16, turnRate:56, turretRate:42, gunDep:-5, gunElev:45, gunArc:35, armor:{front:4,frontSlope:0,side:2,sideSlope:0,rear:2,turretFront:4,turretSide:2,top:0,openTop:true}, weapon:'nebel_150', ammo:{HE:18}, visionM:170, stealth:1.4, desc:'760m 6发150mm重型火箭齐射' },
  ger_supply: { id:'ger_supply', faction:'ger', cat:'light', phase:1, kind:'tank', shape:'truck', name:'Opel Blitz 补给卡车', short:'欧宝补给车', cost:85, hp:140, crew:2, len:38, wid:18, speed:62, revSpeed:18, turnRate:65, turretRate:0, isSupply:true, hasHullMG:false, armor:{front:3,frontSlope:0,lowerFront:3,lowerSlope:0,side:2,sideSlope:0,rear:2,rearSlope:0,turretFront:3,turretFrontSlope:0,turretSide:2,turretSideSlope:0,turretRear:2,top:2,openTop:true}, weapon:'none_supply', ammo:{}, visionM:165, stealth:0.85, desc:'45m自动补弹与维修光环' },
  ger_222: { id:'ger_222', faction:'ger', cat:'light', phase:1, kind:'tank', shape:'armoredcar', name:'Sd.Kfz. 222 侦察装甲车', short:'222装甲车', cost:105, hp:185, crew:3, len:32, wid:18, speed:74, revSpeed:26, turnRate:74, turretRate:40, gunDep:-7, gunElev:70, hasMG:true, mgFast:true, hasHullMG:false, armor:{front:15,frontSlope:35,lowerFront:15,lowerSlope:35,side:8,sideSlope:30,rear:8,rearSlope:30,turretFront:14,turretFrontSlope:20,turretSide:8,turretSideSlope:20,turretRear:8,top:0,openTop:true}, weapon:'flak_20', ammo:{AP:100,HE:100}, visionM:290, stealth:1.15, desc:'290m视野+70°高仰角20mm连射炮' },
  ger_luchs: { id:'ger_luchs', faction:'ger', cat:'light', phase:1, kind:'tank', name:'二号 L型 "山猫" (Luchs)', short:'山猫轻坦', cost:130, hp:245, crew:4, len:34, wid:21, speed:68, revSpeed:18, turnRate:72, turretRate:34, gunDep:-10, gunElev:20, hasMG:true, mgFast:true, hasHullMG:false, armor:{front:30,frontSlope:15,lowerFront:30,lowerSlope:20,side:20,sideSlope:0,rear:20,rearSlope:10,turretFront:30,turretFrontSlope:10,turretSide:20,turretSideSlope:10,turretRear:20,top:10}, weapon:'flak_20', ammo:{AP:120,HE:120}, visionM:275, stealth:1.12, desc:'高速侦察+20mm扫荡敌方炮兵' },
- ger_pz3l: { id:'ger_pz3l', faction:'ger', cat:'light', phase:1, kind:'tank', name:'三号坦克 L型 (Pz.III L)', short:'三号 L', cost:160, hp:320, crew:5, len:40, wid:23, speed:50, revSpeed:12, turnRate:58, turretRate:22, gunDep:-10, gunElev:20, hasMG:true, mgFast:true, hasHullMG:true, armor:{front:70,frontSlope:10,lowerFront:50,lowerSlope:21,side:30,sideSlope:0,rear:50,rearSlope:10,turretFront:57,turretFrontSlope:10,turretSide:30,turretSideSlope:25,turretRear:30,top:16}, weapon:'gun_50_l60', ammo:{AP:42,APCR:10,HE:32}, visionM:230, stealth:0.9, desc:'70mm前甲+5cm长管快射炮，俯角-10°' },
+ ger_pz3l: { id:'ger_pz3l', faction:'ger', cat:'light', phase:2, kind:'tank', name:'三号坦克 L型 (Pz.III L)', short:'三号 L', cost:180, hp:320, crew:5, len:40, wid:23, speed:50, revSpeed:12, turnRate:58, turretRate:22, gunDep:-10, gunElev:20, hasMG:true, mgFast:true, hasHullMG:true, armor:{front:70,frontSlope:10,lowerFront:50,lowerSlope:21,side:30,sideSlope:0,rear:50,rearSlope:10,turretFront:57,turretFrontSlope:10,turretSide:30,turretSideSlope:25,turretRear:30,top:16}, weapon:'gun_50_l60', ammo:{AP:42,APCR:10,HE:32}, visionM:230, stealth:0.9, desc:'70mm前甲+5cm长管快射炮，俯角-10°' },
  ger_pz4h: { id:'ger_pz4h', faction:'ger', cat:'tank', phase:2, kind:'tank', name:'四号坦克 H型 (侧裙甲)', short:'四号 H', cost:230, hp:390, crew:5, len:43, wid:25, speed:48, revSpeed:12, turnRate:54, turretRate:20, gunDep:-10, gunElev:20, hasMG:true, mgFast:true, hasHullMG:true, armor:{front:80,frontSlope:10,lowerFront:80,lowerSlope:12,side:35,sideSlope:0,rear:20,rearSlope:10,turretFront:50,turretFrontSlope:11,turretSide:35,turretSideSlope:25,turretRear:30,top:12,skirts:true}, weapon:'kwk40_75', ammo:{AP:40,APCR:8,HEAT:8,HE:30,SMOKE:4}, visionM:245, stealth:0.85, desc:'长75mm KwK 40+侧裙甲抗破甲弹，俯角-10°' },
  ger_panther: { id:'ger_panther', faction:'ger', cat:'tank', phase:3, kind:'tank', shape:'panther', name:'豹式坦克 A型 (Panther A)', short:'豹式 A', cost:365, hp:530, crew:5, len:48, wid:28, speed:56, revSpeed:6, turnRate:48, turretRate:20, gunDep:-8, gunElev:18, hasMG:true, mgFast:true, hasHullMG:true, armor:{front:80,frontSlope:55,lowerFront:60,lowerSlope:55,side:40,sideSlope:40,rear:40,rearSlope:30,turretFront:110,turretFrontSlope:25,turretSide:45,turretSideSlope:25,turretRear:45,top:16,skirts:true}, weapon:'kwk42_75', ammo:{AP:38,APCR:8,HE:30,SMOKE:4}, visionM:260, stealth:0.78, desc:'80mm@55°首上+75mm L/70，倒车极慢' },
  ger_tiger1: { id:'ger_tiger1', faction:'ger', cat:'tank', phase:3, kind:'tank', name:'虎式重型坦克 (Tiger I)', short:'虎式 I', cost:395, hp:610, crew:5, len:49, wid:30, speed:44, revSpeed:12, turnRate:42, turretRate:12, gunDep:-8, gunElev:15, hasMG:true, mgFast:true, hasHullMG:true, armor:{front:100,frontSlope:9,lowerFront:100,lowerSlope:24,side:80,sideSlope:0,rear:80,rearSlope:8,turretFront:120,turretFrontSlope:8,turretSide:80,turretSideSlope:0,turretRear:80,top:26}, weapon:'kwk36_88', ammo:{AP:42,APCR:8,HE:34,SMOKE:5}, visionM:260, stealth:0.72, desc:'全向厚甲+88mm神炮，摆角无敌' },
@@ -5300,16 +5365,15 @@ const UNIT_TYPES = {
  ger_jagdpanther:{ id:'ger_jagdpanther', faction:'ger', cat:'td', phase:4, kind:'td', shape:'heavy_td', name:'猎豹坦克歼击车', short:'猎豹', cost:435, hp:560, crew:5, len:50, wid:28, speed:52, revSpeed:6, turnRate:44, turretRate:14, casemate:true, gunDep:-8, gunElev:14, gunArc:11, hasMG:true, mgFast:true, hasHullMG:true, armor:{front:80,frontSlope:55,lowerFront:60,lowerSlope:55,side:50,sideSlope:30,rear:40,rearSlope:30,turretFront:80,turretFrontSlope:55,turretSide:50,turretSideSlope:30,turretRear:40,top:16}, weapon:'kwk43_88', ammo:{AP:30,APCR:6,HE:20}, visionM:270, stealth:1.05, desc:'±11°射界/俯角-8°，豹式车体+88mm L/71' },
  ger_brummbar: { id:'ger_brummbar', faction:'ger', cat:'td', phase:3, kind:'td', shape:'heavy_td', name:'灰熊突击炮 (150mm)', short:'灰熊150', cost:340, hp:510, crew:5, len:44, wid:26, speed:42, revSpeed:10, turnRate:44, turretRate:14, casemate:true, gunDep:-8, gunElev:30, gunArc:15, hasMG:true, mgFast:true, hasHullMG:true, armor:{front:100,frontSlope:40,lowerFront:80,lowerSlope:12,side:50,sideSlope:15,rear:30,rearSlope:10,turretFront:100,turretFrontSlope:40,turretSide:50,turretSideSlope:15,turretRear:30,top:20,skirts:true}, weapon:'stuh_150', ammo:{HE:24,HEAT:10}, visionM:220, stealth:0.9, desc:'±15°射界+100mm@40°重甲+侧裙甲' },
  // ---------------- USA (22 - GoH Liberation) ----------------
- usa_rifle: { id:'usa_rifle', faction:'usa', cat:'infantry', phase:1, kind:'infantry', name:'美军步枪班 (M1加兰德/BAR)', short:'美军步枪班', cost:70, hp:104, crew:1, squadSize:4, len:10, wid:10, speed:35, revSpeed:22, turnRate:245, turretRate:245, gunDep:-40, gunElev:45, weapon:'garand_bar', ammo:{AP:280}, grenades:2, visionM:174, stealth:1.7, desc:'M1加兰德半自动+BAR火力猛' },
- usa_ranger: { id:'usa_ranger', faction:'usa', cat:'infantry', phase:2, kind:'infantry', name:'游骑兵突击班 (汤姆逊)', short:'游骑兵班', cost:95, hp:115, crew:1, squadSize:4, len:10, wid:10, speed:38, revSpeed:24, turnRate:260, turretRate:260, gunDep:-40, gunElev:45, weapon:'thompson', ammo:{AP:380}, grenades:3, visionM:165, stealth:1.75, desc:'汤姆逊冲锋枪近战精锐突击' },
- usa_sniper: { id:'usa_sniper', faction:'usa', cat:'infantry', phase:2, kind:'infantry', name:'美军狙击手 (M1903A4)', short:'美军狙击', cost:95, hp:90, crew:1, squadSize:1, len:10, wid:10, speed:36, revSpeed:24, turnRate:260, turretRate:260, gunDep:-40, gunElev:45, weapon:'sniper_std', ammo:{AP:40}, grenades:1, visionM:240, stealth:2.55, desc:'165m高隐蔽狙击敌方炮班' },
+ usa_rifle: { id:'usa_rifle', faction:'usa', cat:'infantry', phase:1, kind:'infantry', name:'美军步枪班 (7人·M1加兰德/BAR)', short:'美军步枪班', cost:70, hp:104, crew:1, squadSize:7, len:10, wid:10, speed:35, revSpeed:22, turnRate:245, turretRate:245, gunDep:-40, gunElev:45, weapon:'garand_bar', ammo:{AP:280}, grenades:1, visionM:174, stealth:1.7, desc:'M1加兰德半自动+BAR火力猛' },
+ usa_ranger: { id:'usa_ranger', faction:'usa', cat:'infantry', phase:2, kind:'infantry', name:'游骑兵突击班 (汤姆逊)', short:'游骑兵班', cost:95, hp:115, crew:1, squadSize:4, len:10, wid:10, speed:38, revSpeed:24, turnRate:260, turretRate:260, gunDep:-40, gunElev:45, weapon:'thompson', ammo:{AP:380}, grenades:4, visionM:165, stealth:1.75, desc:'汤姆逊冲锋枪近战精锐突击' },
  usa_bazooka: { id:'usa_bazooka', faction:'usa', cat:'infantry', phase:1, kind:'infantry', name:'M9 巴祖卡反坦组 (2人)', short:'巴祖卡组', cost:80, hp:95, crew:1, squadSize:2, len:10, wid:10, speed:34, revSpeed:22, turnRate:235, turretRate:235, gunDep:-30, gunElev:35, weapon:'bazooka_m9', ammo:{HEAT:7}, grenades:2, visionM:166, stealth:1.85, desc:'127mm HEAT破甲火箭，早期即可反坦' },
- usa_eng: { id:'usa_eng', faction:'usa', cat:'infantry', phase:1, kind:'infantry', name:'美军战斗工兵 (3人)', short:'战斗工兵', cost:80, hp:115, crew:1, squadSize:3, len:10, wid:10, speed:36, revSpeed:24, turnRate:250, turretRate:250, gunDep:-40, gunElev:45, weapon:'thompson', ammo:{AP:260}, grenades:5, visionM:158, stealth:1.7, isEngineer:true, desc:'携带爆破筒 + 快速维修友军载具' },
+ usa_eng: { id:'usa_eng', faction:'usa', cat:'infantry', phase:1, kind:'infantry', name:'美军战斗工兵 (3人)', short:'战斗工兵', cost:80, hp:115, crew:1, squadSize:3, len:10, wid:10, speed:36, revSpeed:24, turnRate:250, turretRate:250, gunDep:-40, gunElev:45, weapon:'thompson', ammo:{AP:260}, grenades:4, visionM:158, stealth:1.7, isEngineer:true, desc:'携带爆破筒 + 快速维修友军载具' },
  usa_m2hb: { id:'usa_m2hb', faction:'usa', cat:'support', phase:1, kind:'atgun', shape:'mg', name:'M2HB .50 勃朗宁重机枪', short:'.50重机枪', cost:95, hp:120, crew:2, len:19, wid:15, speed:14, revSpeed:11, turnRate:48, turretRate:46, gunDep:-15, gunElev:60, gunArc:30, armor:{front:5,frontSlope:0,side:2,sideSlope:0,rear:2,turretFront:5,turretSide:2,top:0,openTop:true}, weapon:'m2hb_50_tow', ammo:{AP:900}, visionM:220, stealth:1.6, desc:'12.7mm穿甲重机枪，步兵与轻甲杀手' },
  usa_bofors: { id:'usa_bofors', faction:'usa', cat:'support', phase:1, kind:'atgun', shape:'aa', name:'40mm M1 波佛斯高炮', short:'波佛斯40', cost:145, hp:145, crew:3, len:25, wid:20, speed:14, revSpeed:11, turnRate:45, turretRate:52, gunDep:-5, gunElev:90, gunArc:180, armor:{front:8,frontSlope:15,side:2,sideSlope:0,rear:2,turretFront:8,turretSide:2,top:0,openTop:true}, weapon:'bofors_40', ammo:{AP:72,HE:96}, visionM:240, stealth:1.35, desc:'360°底座+40mm 4连发高炮，压制力极强' },
  usa_m1_57: { id:'usa_m1_57', faction:'usa', cat:'support', phase:2, kind:'atgun', name:'57mm M1 战防炮', short:'57mm M1', cost:125, hp:140, crew:3, len:24, wid:17, speed:16, revSpeed:12, turnRate:44, turretRate:38, gunDep:-5, gunElev:15, gunArc:45, armor:{front:10,frontSlope:20,side:3,sideSlope:0,rear:2,turretFront:10,turretSide:3,top:0,openTop:true}, weapon:'qf_6pdr_tow', ammo:{AP:36,APCR:8,HE:24}, visionM:245, stealth:1.7, desc:'±45°超宽射界+168mm APDS伏击四号' },
  usa_m5_76: { id:'usa_m5_76', faction:'usa', cat:'support', phase:2, kind:'atgun', name:'76mm M5 反坦克炮', short:'76mm M5', cost:155, hp:150, crew:3, len:27, wid:18, speed:13, revSpeed:10, turnRate:38, turretRate:34, gunDep:-5, gunElev:30, gunArc:22.5, armor:{front:12,frontSlope:20,side:3,sideSlope:0,rear:2,turretFront:12,turretSide:3,top:0,openTop:true}, weapon:'us_76_m1_tow', ammo:{AP:32,APCR:8,HE:22,SMOKE:4}, visionM:260, stealth:1.55, desc:'±22.5°射界+198mm HVAP正面击穿虎豹' },
- usa_m2_107: { id:'usa_m2_107', faction:'usa', cat:'support', phase:2, kind:'atgun', shape:'mortar', name:'107mm M2 重迫击炮', short:'107迫击炮', cost:185, hp:110, crew:2, len:16, wid:16, speed:14, revSpeed:11, turnRate:60, turretRate:40, gunDep:-5, gunElev:85, gunArc:30, armor:{front:2,frontSlope:0,side:2,sideSlope:0,rear:2,turretFront:2,turretSide:2,top:0,openTop:true}, weapon:'mortar_120', ammo:{HE:24,SMOKE:10}, visionM:170, stealth:1.7, desc:'远程曲射重迫击炮+烟雾覆盖' },
+ usa_m2_107: { id:'usa_m2_107', faction:'usa', cat:'support', phase:2, kind:'atgun', shape:'mortar', name:'107mm M2 重迫击炮', short:'107迫击炮', cost:185, hp:110, crew:2, len:16, wid:16, speed:18, revSpeed:13, turnRate:85, turretRate:65, gunDep:-5, gunElev:85, gunArc:180, armor:{front:2,frontSlope:0,side:2,sideSlope:0,rear:2,turretFront:2,turretSide:2,top:0,openTop:true}, weapon:'mortar_120', ammo:{HE:24,SMOKE:10}, visionM:170, stealth:1.7, desc:'远程曲射重迫击炮+烟雾覆盖' },
  usa_calliope: { id:'usa_calliope', faction:'usa', cat:'support', phase:4, kind:'tank', shape:'katyusha', name:'M4A3 Calliope 管风琴', short:'管风琴火箭', cost:380, hp:380, crew:5, len:44, wid:25, speed:46, revSpeed:12, turnRate:52, turretRate:20, gunDep:-10, gunElev:45, hasMG:true, hasHullMG:true, armor:{front:63,frontSlope:47,lowerFront:51,lowerSlope:56,side:38,sideSlope:0,rear:38,rearSlope:10,turretFront:76,turretFrontSlope:15,turretSide:51,turretSideSlope:5,turretRear:51,top:25}, weapon:'calliope_114', ammo:{HE:40}, visionM:220, stealth:0.75, desc:'装甲底盘+680m 20发114mm火箭齐射' },
  usa_supply: { id:'usa_supply', faction:'usa', cat:'light', phase:1, kind:'tank', shape:'truck', name:'CCKW 2.5吨补给卡车', short:'美军补给车', cost:85, hp:145, crew:2, len:38, wid:18, speed:62, revSpeed:18, turnRate:65, turretRate:0, isSupply:true, hasHullMG:false, armor:{front:3,frontSlope:0,lowerFront:3,lowerSlope:0,side:2,sideSlope:0,rear:2,rearSlope:0,turretFront:3,turretFrontSlope:0,turretSide:2,turretSideSlope:0,turretRear:2,top:2,openTop:true}, weapon:'none_supply', ammo:{}, visionM:165, stealth:0.85, desc:'45m自动补弹与维修光环' },
  usa_m8: { id:'usa_m8', faction:'usa', cat:'light', phase:1, kind:'tank', shape:'armoredcar', name:'M8 灰狗侦察装甲车', short:'M8 灰狗', cost:105, hp:195, crew:4, len:34, wid:18, speed:76, revSpeed:26, turnRate:74, turretRate:24, gunDep:-10, gunElev:20, hasMG:true, hasHullMG:false, armor:{front:19,frontSlope:35,lowerFront:16,lowerSlope:45,side:10,sideSlope:22,rear:10,rearSlope:10,turretFront:19,turretFrontSlope:15,turretSide:19,turretSideSlope:15,turretRear:19,top:0,openTop:true}, weapon:'gun_37_m6', ammo:{AP:45,HE:35}, visionM:290, stealth:1.15, desc:'290m侦察视野+37mm快射炮，敞篷炮塔' },
@@ -5323,21 +5387,20 @@ const UNIT_TYPES = {
  usa_m36: { id:'usa_m36', faction:'usa', cat:'td', phase:3, kind:'tank', name:'M36 杰克逊 (90mm)', short:'M36杰克逊', cost:335, hp:370, crew:5, len:44, wid:25, speed:48, revSpeed:14, turnRate:52, turretRate:16, gunDep:-10, gunElev:20, hasMG:true, hasHullMG:false, armor:{front:38,frontSlope:55,lowerFront:51,lowerSlope:45,side:19,sideSlope:38,rear:19,rearSlope:10,turretFront:57,turretFrontSlope:15,turretSide:32,turretSideSlope:25,turretRear:127,top:0,openTop:true}, weapon:'us_90_m3', ammo:{AP:28,APCR:8,HE:14}, visionM:258, stealth:1.05, desc:'-10°俯角敞篷旋转炮塔90mm M3，专猎虎豹' },
  usa_priest: { id:'usa_priest', faction:'usa', cat:'td', phase:4, kind:'td', shape:'heavy_td', name:'M7 牧师 105mm自行榴弹', short:'M7 牧师', cost:310, hp:340, crew:5, len:43, wid:25, speed:44, revSpeed:12, turnRate:48, turretRate:18, casemate:true, gunDep:-5, gunElev:35, gunArc:22, hasHullMG:false, armor:{front:51,frontSlope:45,lowerFront:51,lowerSlope:45,side:13,sideSlope:0,rear:13,rearSlope:0,turretFront:13,turretFrontSlope:10,turretSide:13,turretSideSlope:0,turretRear:13,top:0,openTop:true}, weapon:'howitzer_105', ammo:{HE:36,SMOKE:8}, visionM:190, stealth:0.85, desc:'±22°射界，远程曲射105mm敞篷自行榴弹炮' },
  // ---------------- UK (23 - GoH Finest Hour) ----------------
- uk_rifle: { id:'uk_rifle', faction:'uk', cat:'infantry', phase:1, kind:'infantry', name:'英军步枪班 (恩菲尔德/布伦)', short:'英军步枪班', cost:70, hp:104, crew:1, squadSize:4, len:10, wid:10, speed:34, revSpeed:22, turnRate:240, turretRate:240, gunDep:-40, gunElev:45, weapon:'enfield_bren', ammo:{AP:280}, grenades:2, visionM:174, stealth:1.7, desc:'精准步枪+布伦轻机枪稳守阵地' },
- uk_commando: { id:'uk_commando', faction:'uk', cat:'infantry', phase:2, kind:'infantry', name:'皇家突击队 (Commandos)', short:'英军突击队', cost:100, hp:118, crew:1, squadSize:4, len:10, wid:10, speed:39, revSpeed:25, turnRate:265, turretRate:265, gunDep:-40, gunElev:45, weapon:'thompson', ammo:{AP:380}, grenades:4, visionM:182, stealth:1.9, desc:'高隐蔽高速近战精锐+4枚反坦雷' },
- uk_sniper: { id:'uk_sniper', faction:'uk', cat:'infantry', phase:2, kind:'infantry', name:'英军狙击手 (No.4 Mk.I T)', short:'英军狙击', cost:95, hp:90, crew:1, squadSize:1, len:10, wid:10, speed:36, revSpeed:24, turnRate:260, turretRate:260, gunDep:-40, gunElev:45, weapon:'sniper_std', ammo:{AP:40}, grenades:1, visionM:240, stealth:2.55, desc:'165m隐蔽精准狙击' },
+ uk_rifle: { id:'uk_rifle', faction:'uk', cat:'infantry', phase:1, kind:'infantry', name:'英军步枪班 (7人·恩菲尔德/布伦)', short:'英军步枪班', cost:70, hp:104, crew:1, squadSize:7, len:10, wid:10, speed:34, revSpeed:22, turnRate:240, turretRate:240, gunDep:-40, gunElev:45, weapon:'enfield_bren', ammo:{AP:280}, grenades:1, visionM:174, stealth:1.7, desc:'精准步枪+布伦轻机枪稳守阵地' },
+ uk_commando: { id:'uk_commando', faction:'uk', cat:'infantry', phase:2, kind:'infantry', name:'皇家突击队 (Commandos)', short:'英军突击队', cost:100, hp:118, crew:1, squadSize:4, len:10, wid:10, speed:39, revSpeed:25, turnRate:265, turretRate:265, gunDep:-40, gunElev:45, weapon:'thompson', ammo:{AP:380}, grenades:3, visionM:182, stealth:1.9, desc:'高隐蔽高速近战精锐+4枚反坦雷' },
  uk_piat: { id:'uk_piat', faction:'uk', cat:'infantry', phase:1, kind:'infantry', name:'PIAT 反坦克小组 (2人)', short:'PIAT反坦', cost:78, hp:95, crew:1, squadSize:2, len:10, wid:10, speed:33, revSpeed:22, turnRate:235, turretRate:235, gunDep:-30, gunElev:35, weapon:'piat_uk', ammo:{HEAT:7}, grenades:2, visionM:166, stealth:1.95, desc:'无尾焰高隐蔽115mm破甲伏击' },
- uk_sapper: { id:'uk_sapper', faction:'uk', cat:'infantry', phase:1, kind:'infantry', name:'皇家工兵班 (3人)', short:'皇家工兵', cost:80, hp:115, crew:1, squadSize:3, len:10, wid:10, speed:36, revSpeed:24, turnRate:250, turretRate:250, gunDep:-40, gunElev:45, weapon:'thompson', ammo:{AP:260}, grenades:5, visionM:158, stealth:1.7, isEngineer:true, desc:'5枚炸药包 + 维修友军重坦' },
+ uk_sapper: { id:'uk_sapper', faction:'uk', cat:'infantry', phase:1, kind:'infantry', name:'皇家工兵班 (3人)', short:'皇家工兵', cost:80, hp:115, crew:1, squadSize:3, len:10, wid:10, speed:36, revSpeed:24, turnRate:250, turretRate:250, gunDep:-40, gunElev:45, weapon:'thompson', ammo:{AP:260}, grenades:4, visionM:158, stealth:1.7, isEngineer:true, desc:'5枚炸药包 + 维修友军重坦' },
  uk_vickers: { id:'uk_vickers', faction:'uk', cat:'support', phase:1, kind:'atgun', shape:'mg', name:'维克斯 Mk.I 重机枪', short:'维克斯重机', cost:80, hp:115, crew:2, len:18, wid:14, speed:15, revSpeed:12, turnRate:48, turretRate:46, gunDep:-15, gunElev:30, gunArc:30, armor:{front:5,frontSlope:0,side:2,sideSlope:0,rear:2,turretFront:5,turretSide:2,top:0,openTop:true}, weapon:'vickers_mg_tow', ammo:{AP:1200}, visionM:215, stealth:1.65, desc:'水冷持续稳定压制火力' },
  uk_bofors: { id:'uk_bofors', faction:'uk', cat:'support', phase:1, kind:'atgun', shape:'aa', name:'QF 40mm 波佛斯高炮', short:'英军波佛斯', cost:145, hp:145, crew:3, len:25, wid:20, speed:14, revSpeed:11, turnRate:45, turretRate:52, gunDep:-5, gunElev:90, gunArc:180, armor:{front:8,frontSlope:15,side:2,sideSlope:0,rear:2,turretFront:8,turretSide:2,top:0,openTop:true}, weapon:'bofors_40', ammo:{AP:72,HE:96}, visionM:240, stealth:1.35, desc:'360°底座+40mm 4连发高射防空反步兵' },
  uk_6pdr: { id:'uk_6pdr', faction:'uk', cat:'support', phase:2, kind:'atgun', name:'QF 6磅炮 (57mm)', short:'6磅炮', cost:125, hp:140, crew:3, len:24, wid:17, speed:16, revSpeed:12, turnRate:44, turretRate:38, gunDep:-5, gunElev:15, gunArc:45, armor:{front:10,frontSlope:20,side:3,sideSlope:0,rear:2,turretFront:10,turretSide:3,top:0,openTop:true}, weapon:'qf_6pdr_tow', ammo:{AP:36,APCR:10,HE:24}, visionM:245, stealth:1.75, desc:'±45°宽射界+168mm APDS脱壳穿甲' },
  uk_17pdr: { id:'uk_17pdr', faction:'uk', cat:'support', phase:3, kind:'atgun', name:'QF 17磅重型战防炮', short:'17磅炮', cost:195, hp:160, crew:4, len:29, wid:19, speed:12, revSpeed:9, turnRate:34, turretRate:32, gunDep:-6, gunElev:16.5, gunArc:30, armor:{front:12,frontSlope:20,side:3,sideSlope:0,rear:2,turretFront:12,turretSide:3,top:0,openTop:true}, weapon:'qf_17pdr_tow', ammo:{AP:32,APCR:10,HE:20}, visionM:275, stealth:1.45, desc:'±30°射界+256mm APDS正面击穿虎王' },
- uk_mortar: { id:'uk_mortar', faction:'uk', cat:'support', phase:2, kind:'atgun', shape:'mortar', name:'ML 4.2英寸重迫击炮', short:'4.2寸迫炮', cost:185, hp:110, crew:2, len:16, wid:16, speed:14, revSpeed:11, turnRate:60, turretRate:40, gunDep:-5, gunElev:85, gunArc:30, armor:{front:2,frontSlope:0,side:2,sideSlope:0,rear:2,turretFront:2,turretSide:2,top:0,openTop:true}, weapon:'mortar_120', ammo:{HE:24,SMOKE:10}, visionM:170, stealth:1.7, desc:'远程曲射重迫击炮支援' },
+ uk_mortar: { id:'uk_mortar', faction:'uk', cat:'support', phase:2, kind:'atgun', shape:'mortar', name:'ML 4.2英寸重迫击炮', short:'4.2寸迫炮', cost:185, hp:110, crew:2, len:16, wid:16, speed:18, revSpeed:13, turnRate:85, turretRate:65, gunDep:-5, gunElev:85, gunArc:180, armor:{front:2,frontSlope:0,side:2,sideSlope:0,rear:2,turretFront:2,turretSide:2,top:0,openTop:true}, weapon:'mortar_120', ammo:{HE:24,SMOKE:10}, visionM:170, stealth:1.7, desc:'远程曲射重迫击炮支援' },
  uk_25pdr: { id:'uk_25pdr', faction:'uk', cat:'support', phase:3, kind:'atgun', name:'QF 25磅榴弹炮', short:'25磅榴弹炮', cost:235, hp:150, crew:4, len:26, wid:19, speed:14, revSpeed:10, turnRate:42, turretRate:40, gunDep:-5, gunElev:40, gunArc:180, armor:{front:10,frontSlope:15,side:3,sideSlope:0,rear:2,turretFront:10,turretSide:3,top:0,openTop:true}, weapon:'howitzer_105', ammo:{HE:36,SMOKE:10}, visionM:215, stealth:1.35, desc:'360°旋转底座+远程精准曲射，英军炮兵灵魂' },
  uk_supply: { id:'uk_supply', faction:'uk', cat:'light', phase:1, kind:'tank', shape:'truck', name:'Bedford 补给卡车', short:'英军补给车', cost:85, hp:145, crew:2, len:38, wid:18, speed:62, revSpeed:18, turnRate:65, turretRate:0, isSupply:true, hasHullMG:false, armor:{front:3,frontSlope:0,lowerFront:3,lowerSlope:0,side:2,sideSlope:0,rear:2,rearSlope:0,turretFront:3,turretFrontSlope:0,turretSide:2,turretSideSlope:0,turretRear:2,top:2,openTop:true}, weapon:'none_supply', ammo:{}, visionM:165, stealth:0.85, desc:'45m自动补弹与维修光环' },
  uk_daimler: { id:'uk_daimler', faction:'uk', cat:'light', phase:1, kind:'tank', shape:'armoredcar', name:'戴姆勒装甲车 (2磅炮)', short:'戴姆勒', cost:100, hp:195, crew:3, len:32, wid:18, speed:76, revSpeed:56, turnRate:74, turretRate:28, gunDep:-15, gunElev:20, hasMG:true, hasHullMG:false, armor:{front:16,frontSlope:35,lowerFront:16,lowerSlope:35,side:14,sideSlope:10,rear:14,rearSlope:10,turretFront:16,turretFrontSlope:20,turretSide:14,turretSideSlope:15,turretRear:14,top:7}, weapon:'qf_2pdr', ammo:{AP:45,HE:25}, visionM:290, stealth:1.18, desc:'290m视野+-15°超强俯角+双向高速倒车' },
  uk_bren: { id:'uk_bren', faction:'uk', cat:'light', phase:1, kind:'tank', shape:'halftrack', name:'通用布伦运载车', short:'布伦运载车', cost:80, hp:175, crew:2, len:30, wid:17, speed:60, revSpeed:20, turnRate:70, turretRate:55, gunDep:-15, gunElev:35, hasHullMG:false, armor:{front:10,frontSlope:20,lowerFront:10,lowerSlope:20,side:7,sideSlope:0,rear:7,rearSlope:0,turretFront:10,turretFrontSlope:10,turretSide:7,turretSideSlope:0,turretRear:7,top:0,openTop:true}, weapon:'vickers_mg', ammo:{AP:900}, visionM:255, stealth:1.2, desc:'廉价高速敞篷侦察与机枪袭扰车' },
- uk_crusader: { id:'uk_crusader', faction:'uk', cat:'light', phase:1, kind:'tank', name:'十字军 Mk.III 巡洋坦克', short:'十字军III', cost:145, hp:285, crew:3, len:42, wid:22, speed:62, revSpeed:12, turnRate:62, turretRate:26, gunDep:-15, gunElev:20, hasMG:true, hasHullMG:false, armor:{front:40,frontSlope:25,lowerFront:32,lowerSlope:30,side:28,sideSlope:0,rear:24,rearSlope:10,turretFront:51,turretFrontSlope:20,turretSide:30,turretSideSlope:20,turretRear:30,top:12}, weapon:'qf_6pdr', ammo:{AP:45,APCR:8,HE:25}, visionM:240, stealth:1.05, desc:'-15°极佳俯角+早期6磅炮高速巡洋坦' },
+ uk_crusader: { id:'uk_crusader', faction:'uk', cat:'light', phase:2, kind:'tank', name:'十字军 Mk.III 巡洋坦克', short:'十字军III', cost:170, hp:285, crew:3, len:42, wid:22, speed:62, revSpeed:12, turnRate:62, turretRate:26, gunDep:-15, gunElev:20, hasMG:true, hasHullMG:false, armor:{front:40,frontSlope:25,lowerFront:32,lowerSlope:30,side:28,sideSlope:0,rear:24,rearSlope:10,turretFront:51,turretFrontSlope:20,turretSide:30,turretSideSlope:20,turretRear:30,top:12}, weapon:'qf_6pdr', ammo:{AP:45,APCR:8,HE:25}, visionM:240, stealth:1.05, desc:'-15°极佳俯角+早期6磅炮高速巡洋坦' },
  uk_cromwell: { id:'uk_cromwell', faction:'uk', cat:'tank', phase:2, kind:'tank', name:'克伦威尔 Mk.IV', short:'克伦威尔', cost:210, hp:375, crew:5, len:43, wid:25, speed:68, revSpeed:6, turnRate:60, turretRate:24, gunDep:-13, gunElev:20, hasMG:true, hasHullMG:true, armor:{front:76,frontSlope:0,lowerFront:57,lowerSlope:25,side:43,sideSlope:0,rear:32,rearSlope:0,turretFront:76,turretFrontSlope:0,turretSide:63,turretSideSlope:0,turretRear:57,top:20}, weapon:'us_75_m3', ammo:{AP:42,HE:40,SMOKE:6}, visionM:248, stealth:0.88, desc:'68km/h极速+-13°俯角，但倒车极慢' },
  uk_churchill3:{ id:'uk_churchill3', faction:'uk', cat:'tank', phase:2, kind:'tank', name:'丘吉尔 Mk.III (6磅炮)', short:'丘吉尔III', cost:255, hp:530, crew:5, len:48, wid:27, speed:28, revSpeed:8, turnRate:38, turretRate:18, gunDep:-12.5, gunElev:20, hasMG:true, hasHullMG:true, armor:{front:102,frontSlope:0,lowerFront:76,lowerSlope:20,side:76,sideSlope:0,rear:51,rearSlope:0,turretFront:89,turretFrontSlope:0,turretSide:76,turretSideSlope:0,turretRear:76,top:19}, weapon:'qf_6pdr', ammo:{AP:55,APCR:10,HE:40}, visionM:228, stealth:0.78, desc:'102mm重步兵坦+-12.5°俯角+6磅APDS' },
  uk_churchill7:{ id:'uk_churchill7', faction:'uk', cat:'tank', phase:3, kind:'tank', name:'丘吉尔 Mk.VII (152mm铁壁)', short:'丘吉尔VII', cost:360, hp:650, crew:5, len:48, wid:28, speed:25, revSpeed:7, turnRate:35, turretRate:18, gunDep:-12.5, gunElev:20, hasMG:true, hasHullMG:true, armor:{front:152,frontSlope:0,lowerFront:140,lowerSlope:15,side:95,sideSlope:0,rear:51,rearSlope:0,turretFront:152,turretFrontSlope:0,turretSide:95,turretSideSlope:0,turretRear:95,top:25}, weapon:'us_75_m3', ammo:{AP:45,HE:45,SMOKE:6}, visionM:232, stealth:0.74, desc:'152mm正面与炮塔铁壁+-12.5°俯角扛线' },
@@ -6053,6 +6116,20 @@ function closeUnitDetailModal() {
       if (!w || !w.rangeM) continue;
       if (w.indirect || w.rocket || /mortar|howitzer|arty|katyusha|nebel|priest|sexton|wespe|hummel|bishop|isu152|su152/i.test(wk)) {
         w.rangeM = Math.round(w.rangeM * 1.30);
+      }
+    }
+  }
+  // 反坦克炮（kind === 'atgun'且非曲射火炮）只保留穿甲弹 AP，移除其他弹种并禁止切弹
+  if (typeof UNIT_TYPES === 'object' && UNIT_TYPES && typeof WEAPONS === 'object' && WEAPONS) {
+    for (const k in UNIT_TYPES) {
+      const s = UNIT_TYPES[k];
+      if (!s || s.kind !== 'atgun') continue;
+      const w = WEAPONS[s.weapon];
+      if (!w || w.indirect || !w.shells) continue;
+      if (w.shells.AP) {
+        w.shells = { AP: w.shells.AP };
+        const totalAmmo = s.ammo ? Object.values(s.ammo).reduce((a, b) => a + (Number(b) || 0), 0) : 40;
+        s.ammo = { AP: Math.max(24, totalAmmo) };
       }
     }
   }
@@ -7469,7 +7546,7 @@ function canControlUnit(u) {
 function isSpottedByLocal(u) {
  if (!u) return false;
  if (G.mpActive && G.mpSession && G.mpSession.role === 'spectator') return true;
- if (G.fullVision || u.side === getLocalSide() || u.abandoned) return true;
+ if (G.fullVision || u.side === getLocalSide()) return true;
  return getLocalSide() === 'p2' ? !!u.spottedByP2 : !!u.spottedByP1;
 }
 const SHELL_CN = {
@@ -7509,14 +7586,19 @@ class Unit {
  this.canTow = !!(spec.isSupply || spec.shape === 'halftrack' || spec.shape === 'truck' || spec.shape === 'armoredcar');
  this.deployState = this.isTowable ? 'deployed' : 'ready'; // deployed | packing | limbered | deploying | towed
  this.deployTimer = 0;
- this.deployDuration = !this.isTowable ? 0 : (this.weapon.caliber >= 85 ? 5.5 : (this.weapon.caliber >= 50 ? 3.8 : 2.2));
+ this.deployDuration = !this.isTowable ? 0 : (spec.shape === 'nebel' ? 2.4 : (this.weapon.caliber >= 85 ? 5.5 : (this.weapon.caliber >= 50 ? 3.8 : 2.2)));
  this.towingId = null; this.towedById = null; this.pendingTowGunId = null;
  this.atMines = spec.isEngineer ? 4 : 0; this.apMines = spec.isEngineer ? 4 : 0;
  this.engTask = null;
  this.recrewTargetId = null;
  // v3 GoH Features: Diverse Grenades, Garrisoning, Transport, Fuel, Finite Supply, Shift Queue, Fire Arc
- this.smokeGrenades = spec.kind === 'infantry' ? 2 : 0;
- this.molotovs = spec.kind === 'infantry' ? (spec.isEngineer || spec.id.includes('at') || spec.id.includes('smg') ? 2 : 1) : 0;
+ this.maxGrenades = spec.grenades || 0;
+ const _isElite = ['ussr_smg','ger_pgren','ger_sturm','usa_ranger','uk_commando'].includes(spec.id);
+ this.isEliteInf = _isElite;
+ this.smokeGrenades = (spec.kind === 'infantry' && (spec.isEngineer || _isElite)) ? 1 : 0;
+ this.maxSmokeGrenades = this.smokeGrenades;
+ this.molotovs = spec.kind === 'infantry' ? (spec.isEngineer ? 2 : ((spec.id.includes('at') || spec.id.includes('bazooka') || spec.id.includes('piat')) ? 1 : (spec.faction === 'ger' || spec.faction === 'usa' ? (spec.phase >= 2 ? 1 : 0) : 0))) : 0;
+ this.maxMolotovs = this.molotovs;
  this.garrisonBldId = null; this.pendingGarrisonId = null;
  this.cargoCapacity = (spec.isSupply || spec.shape === 'halftrack' || spec.shape === 'truck') ? 6 : (spec.kind === 'tank' && !spec.casemate ? 4 : 0);
  this.passengerIds = []; this.inVehicleId = null; this.pendingBoardId = null;
@@ -7598,21 +7680,28 @@ function spawnUnit(typeId, side, x, y, angle, vetOverride = 0) {
  if (!spec) return [];
  if (spec.kind === 'infantry' && spec.squadSize >1) {
  const sq = [];
+ const _sqId = (window._nextSquadId = (window._nextSquadId || 1) + 1);
  const isRifleSq = typeId.includes('rifle') || typeId.includes('grenadier');
  const isSmgSq = typeId.includes('smg') || typeId.includes('para') || typeId.includes('commando') || typeId.includes('assault');
  for (let i = 0; i < spec.squadSize; i++) {
  const ox = (i % 2 - 0.5) * 22 + (Math.random() - 0.5) * 8;
  const oy = (Math.floor(i / 2) - 0.5) * 22 + (Math.random() - 0.5) * 8;
  const u = new Unit(typeId, side, clamp(x + ox, 45, WORLD_W - 45), clamp(y + oy, 45, WORLD_H - 45), angle);
+ u.squadId = _sqId;
  if (isRifleSq) {
  if (i === 0) {
  u.role = 'leader'; u.roleLabel = '班长';
  const wk = getFactionRoleWeapon(spec.faction, 'leader');
  if (wk) { u.weapon = WEAPONS[wk]; u.ammo = { AP: 320 }; u.maxAmmo = { AP: 320 }; u.activeShell = Object.keys(u.weapon.shells)[0]; }
- u.smokeGrenades = 3;
+ if (spec.faction === 'ger') { u.smokeGrenades = 1; u.maxSmokeGrenades = 1; }
  } else if (i === 1) {
+ if (spec.faction === 'usa' && WEAPONS.thompson) {
+ u.role = 'assault'; u.roleLabel = '冲锋手';
+ u.weapon = WEAPONS.thompson; u.ammo = { AP: 340 }; u.maxAmmo = { AP: 340 }; u.activeShell = 'AP';
+ } else {
  u.role = 'lmg'; u.roleLabel = '机枪手';
  u.ammo = { AP: 420 }; u.maxAmmo = { AP: 420 };
+ }
  } else if (i === 2) {
  u.role = 'at'; u.roleLabel = '反坦手';
  const wk = getFactionRoleWeapon(spec.faction, 'at');
@@ -7621,12 +7710,14 @@ function spawnUnit(typeId, side, x, y, angle, vetOverride = 0) {
  const firstSh = Object.keys(u.weapon.shells)[0];
  u.ammo = { [firstSh]: firstSh === 'HEAT' ? 5 : 35 }; u.maxAmmo = { ...u.ammo }; u.activeShell = firstSh;
  }
- u.grenades = Math.max(u.grenades, 3);
+ u.grenades = Math.max(u.grenades, 2); u.maxGrenades = Math.max(u.maxGrenades || 0, u.grenades);
+ } else if (i === 3) {
+ u.role = 'medic'; u.roleLabel = '卫生兵'; u.isMedic = true; u.bandages = 5;
  } else {
- u.role = 'medic'; u.roleLabel = '卫生兵'; u.isMedic = true; u.bandages = 5; u.smokeGrenades = 3;
+ u.role = 'rifleman'; u.roleLabel = '步枪兵';
  }
  } else if (isSmgSq) {
- if (i === 0) { u.role = 'leader'; u.roleLabel = '突击班长'; u.smokeGrenades = 3; }
+ if (i === 0) { u.role = 'leader'; u.roleLabel = '突击班长'; }
  else if (i === spec.squadSize - 1) { u.role = 'medic'; u.roleLabel = '战地卫生兵'; u.isMedic = true; u.bandages = 5; }
  else { u.role = 'assault'; u.roleLabel = '冲锋手'; }
  } else if (spec.isEngineer) {
@@ -8142,7 +8233,7 @@ function hasLineOfSight(x1, y1, x2, y2, ignoreBld1 = null, ignoreBld2 = null, ey
  if (d > 26) {
  const y3_1 = getWorldTerrainHeight(x1, y1) + eyeH1;
  const y3_2 = getWorldTerrainHeight(x2, y2) + eyeH2;
- const steps = Math.min(32, Math.max(6, Math.ceil(d / 28)));
+ const steps = Math.min(48, Math.max(8, Math.ceil(d / 20)));
  const stepLen = d / steps;
  const hasForests = !!(G.map.forests && G.map.forests.length > 0);
  let forestDepth = 0;
@@ -8151,14 +8242,15 @@ function hasLineOfSight(x1, y1, x2, y2, ignoreBld1 = null, ignoreBld2 = null, ey
   const px = x1 + (x2 - x1) * t;
   const py = y1 + (y2 - y1) * t;
   const rayY = y3_1 + (y3_2 - y3_1) * t;
-  if (getWorldTerrainHeight(px, py) > rayY + 0.8) return false;
+  // Hills & contour slopes strictly block sightlines
+  if (getWorldTerrainHeight(px, py) > rayY + 0.25) return false;
   if (hasForests) {
    const distFromStart = t * d;
    const distFromEnd = (1 - t) * d;
-   // Units within 34px of forest edge can see outward cleanly (WoT bush rule); deep interior foliage blocks vision
-   if (distFromStart > 34 && distFromEnd > 34 && pointInForest(px, py)) {
+   // Dense forest sharply cuts vision (only 18px edge peek, max 42px interior depth)
+   if (distFromStart > 18 && distFromEnd > 18 && pointInForest(px, py)) {
     forestDepth += stepLen;
-    if (forestDepth > 112) return false;
+    if (forestDepth > 42) return false;
    }
   }
  }
@@ -8171,17 +8263,180 @@ function getUnitVisionRangePx(obs, angleToTgt) {
  const obsElev = getElevation(obs.x, obs.y);
  if (obsElev >0.25) basePx *= (1 + Math.min(0.18, obsElev * 0.09));
  if (obs.crewRoles && obs.maxCrew >= 3 && !obs.crewRoles.commander) basePx *= 0.80;
- if (obs.spec.kind === 'tank' || obs.spec.kind === 'spg') {
- const diff = Math.abs(normAngle(angleToTgt - (obs.turretAngle ?? obs.angle)));
- if (obs.hatchOpen) {
-  // 开舱仅扩大正前方扇区（±55°），左右后方依然完全盲区
-  return diff <= 0.96 ? basePx * 1.18 : 0;
- } else {
-  // 闭舱仅正前方窄扇区（±38°），左右后方完全看不到
-  return diff <= 0.66 ? basePx : 0;
+ // 牵引炮/直射炮/高炮：仅架设后拥有高视野，未架设时极低视野
+ if (obs.spec.kind === 'atgun' || obs.isTowable) {
+  if (obs.deployState === 'deployed') return basePx * 1.15;
+  return basePx * 0.28;
  }
+ // 坦克（含轻坦）、突击炮及最强重型装甲车（front >= 25）：无开舱/闭舱之分，固定正前方 50°（±25°）扇区视野
+ const _isHeavyRecon = (obs.spec.kind === 'recon' && (obs.spec.armor && (obs.spec.armor.front || 0) >= 25));
+ if (obs.spec.kind === 'tank' || obs.spec.kind === 'spg' || _isHeavyRecon) {
+  const diff = Math.abs(normAngle(angleToTgt - (obs.turretAngle ?? obs.angle)));
+  return diff <= 0.43633 ? basePx : 0;
  }
+ // 轻型装甲车（armor.front < 25）保留完整 360° 高侦察视野
+ if (obs.spec.kind === 'recon') return basePx * 1.12;
  return basePx;
+}
+
+// ============================================================================
+// FOG OF WAR (战场迷雾 — 共享视野 + 坦克固定50° + 山坡/建筑/树林实时遮挡)
+// ============================================================================
+function ensureFogCanvas() {
+ if (!G._fogCanvas) {
+  const isMob = !!(G.touchUI || window.__WF_EDITION__ === 'mobile');
+  const cv = document.createElement('canvas');
+  cv.width = isMob ? 184 : 230;
+  cv.height = isMob ? 104 : 130;
+  const mv = document.createElement('canvas');
+  mv.width = cv.width;
+  mv.height = cv.height;
+  G._fogCanvas = cv;
+  G._fogCtx = cv.getContext('2d');
+  G._fogMaskCanvas = mv;
+  G._fogMaskCtx = mv.getContext('2d');
+  G._fogLastUpdate = 0;
+ }
+ return G._fogCanvas;
+}
+function castFogRayDist(x1, y1, ang, maxDistPx, ignoreBld, eyeH) {
+ const cos = Math.cos(ang), sin = Math.sin(ang);
+ const x2 = x1 + cos * maxDistPx, y2 = y1 + sin * maxDistPx;
+ const d = maxDistPx;
+ const steps = Math.min(28, Math.max(6, Math.ceil(d / 32)));
+ const stepLen = d / steps;
+ const y3_1 = getWorldTerrainHeight(x1, y1) + eyeH;
+ const y3_2 = getWorldTerrainHeight(x2, y2) + 10;
+ const hasForests = !!(G.map && G.map.forests && G.map.forests.length > 0);
+ const blds = (G.map && G.map.buildings) ? G.map.buildings : null;
+ const smokes = G.smokes || null;
+ let forestDepth = 0;
+ for (let i = 1; i <= steps; i++) {
+  const t = i / steps;
+  const distNow = t * d;
+  const px = x1 + cos * distNow;
+  const py = y1 + sin * distNow;
+  if (px < 0 || px > WORLD_W || py < 0 || py > WORLD_H) return distNow;
+  // Buildings strictly block vision
+  if (blds) {
+   for (let bi = 0; bi < blds.length; bi++) {
+    const b = blds[bi];
+    if (b.hp > 0 && b.id !== ignoreBld && segmentIntersectsRect(x1, y1, px, py, b.x, b.y, b.w, b.h)) {
+     return Math.max(12, distNow - stepLen * 0.5);
+    }
+   }
+  }
+  // Smoke clouds block vision
+  if (smokes && smokes.length > 0) {
+   for (let si = 0; si < smokes.length; si++) {
+    const sm = smokes[si];
+    const dx = px - sm.x, dy = py - sm.y;
+    if (dx * dx + dy * dy < sm.r * sm.r * 0.72) return Math.max(14, distNow);
+   }
+  }
+  // Slopes & contour hills block sightline
+  const rayY = y3_1 + (y3_2 - y3_1) * t;
+  if (getWorldTerrainHeight(px, py) > rayY + 0.25) return Math.max(12, distNow);
+  // Dense forest sharply cuts vision (18px edge peek, max 42px interior depth)
+  if (hasForests && distNow > 18 && pointInForest(px, py)) {
+   forestDepth += stepLen;
+   if (forestDepth > 42) return Math.max(18, distNow);
+  }
+ }
+ return maxDistPx;
+}
+function updateFogOfWarCanvas() {
+ if (!G || !G.map || !G.units) return false;
+ const now = performance.now();
+ const interval = (G.touchUI || window.__WF_EDITION__ === 'mobile') ? 240 : 165;
+ if (G._fogLastUpdate && (now - G._fogLastUpdate) < interval) return false;
+ G._fogLastUpdate = now;
+ const cv = ensureFogCanvas();
+ const fctx = G._fogCtx;
+ const fw = cv.width, fh = cv.height;
+ const sx = fw / WORLD_W, sy = fh / WORLD_H;
+ const isSpec = !!(G.sessionType === 'multiplayer' && G.mpSession && G.mpSession.role === 'spectator');
+ fctx.globalCompositeOperation = 'source-over';
+ fctx.clearRect(0, 0, fw, fh);
+ if (isSpec || G.fullVision) return true;
+ // WWII tactical dark olive-slate fog of war
+ fctx.fillStyle = 'rgba(10, 14, 10, 0.54)';
+ fctx.fillRect(0, 0, fw, fh);
+ const mcv = G._fogMaskCanvas || cv;
+ const mctx = G._fogMaskCtx || fctx;
+ mctx.globalCompositeOperation = 'source-over';
+ mctx.clearRect(0, 0, fw, fh);
+ const localSide = getLocalSide();
+ for (let ui = 0; ui < G.units.length; ui++) {
+  const obs = G.units[ui];
+  if (!obs.alive || obs.abandoned || obs.inVehicleId != null || obs.side !== localSide) continue;
+  let basePx = obs.spec.visionM * PIXELS_PER_METER;
+  if (obs.vetLevel > 0) basePx *= (1 + obs.vetLevel * 0.05);
+  const obsElev = getElevation(obs.x, obs.y);
+  if (obsElev > 0.25) basePx *= (1 + Math.min(0.18, obsElev * 0.09));
+  if (obs.crewRoles && obs.maxCrew >= 3 && !obs.crewRoles.commander) basePx *= 0.80;
+  if (obs.garrisonBldId != null) basePx *= 1.18;
+  if (obs.garrisonBldId == null && pointInForest(obs.x, obs.y)) {
+   basePx *= ((obs.spec.kind === 'infantry' || obs.spec.kind === 'atgun') && Math.abs(obs.speedCur) < 2) ? 0.72 : 0.58;
+  }
+  const _isGun = (obs.spec.kind === 'atgun' || obs.isTowable);
+  const _isHeavyRecon = (obs.spec.kind === 'recon' && obs.spec.armor && (obs.spec.armor.front || 0) >= 25);
+  const _isCone = (obs.spec.kind === 'tank' || obs.spec.kind === 'spg' || _isHeavyRecon);
+  let maxR = basePx;
+  if (_isGun) maxR = obs.deployState === 'deployed' ? basePx * 1.15 * 1.50 : basePx * 0.28;
+  else if (obs.spec.kind === 'recon' && !_isHeavyRecon) maxR = basePx * 1.12;
+  const eyeObs = obs.garrisonBldId != null ? 19 : (obs.spec.kind === 'infantry' ? (obs.stance === 'prone' ? 4.5 : 7.5) : (obs.spec.kind === 'atgun' ? 8.5 : 13));
+  const ox = obs.x * sx, oy = obs.y * sy;
+  const rGrid = maxR * sx;
+  const grad = mctx.createRadialGradient(ox, oy, rGrid * 0.06, ox, oy, Math.max(2, rGrid));
+  grad.addColorStop(0, 'rgba(0,0,0,1)');
+  grad.addColorStop(0.76, 'rgba(0,0,0,0.98)');
+  grad.addColorStop(0.92, 'rgba(0,0,0,0.58)');
+  grad.addColorStop(1, 'rgba(0,0,0,0)');
+  mctx.fillStyle = grad;
+  if (_isCone) {
+   // Small self-hull clearing so the tank itself isn't swallowed by fog
+   const selfR = Math.max(3.6, 14 * PIXELS_PER_METER * sx);
+   mctx.beginPath();
+   mctx.arc(ox, oy, selfR, 0, Math.PI * 2);
+   mctx.fill();
+   // Fixed 50° (±25°) smooth frontal vision cone with LOS raycasting
+   const dir = obs.turretAngle ?? obs.angle;
+   const half = 0.43633;
+   const rays = 20;
+   mctx.beginPath();
+   mctx.moveTo(ox, oy);
+   for (let ri = 0; ri <= rays; ri++) {
+    const a = dir - half + (half * 2 * ri) / rays;
+    const hitD = castFogRayDist(obs.x, obs.y, a, maxR, obs.garrisonBldId, eyeObs);
+    mctx.lineTo((obs.x + Math.cos(a) * hitD) * sx, (obs.y + Math.sin(a) * hitD) * sy);
+   }
+   mctx.closePath();
+   mctx.fill();
+  } else {
+   // Full 360° smooth raycasted visibility polygon
+   const rays = _isGun && obs.deployState !== 'deployed' ? 20 : 48;
+   mctx.beginPath();
+   for (let ri = 0; ri < rays; ri++) {
+    const a = (Math.PI * 2 * ri) / rays;
+    const hitD = castFogRayDist(obs.x, obs.y, a, maxR, obs.garrisonBldId, eyeObs);
+    const px = (obs.x + Math.cos(a) * hitD) * sx;
+    const py = (obs.y + Math.sin(a) * hitD) * sy;
+    if (ri === 0) mctx.moveTo(px, py);
+    else mctx.lineTo(px, py);
+   }
+   mctx.closePath();
+   mctx.fill();
+  }
+ }
+ // Soft blur punch-out so fog edges are organic and smooth with zero jagged corners
+ fctx.globalCompositeOperation = 'destination-out';
+ fctx.save();
+ try { fctx.filter = (G.touchUI || window.__WF_EDITION__ === 'mobile') ? 'blur(2.8px)' : 'blur(3.6px)'; } catch (e) {}
+ fctx.drawImage(mcv, 0, 0);
+ fctx.restore();
+ fctx.globalCompositeOperation = 'source-over';
+ return true;
 }
 function canSpot(obs, tgt) {
  if (obs.abandoned || obs.inVehicleId != null || tgt.inVehicleId != null) return false;
@@ -8190,6 +8445,7 @@ function canSpot(obs, tgt) {
  let maxSpotPx = getUnitVisionRangePx(obs, ang);
  if (obs.isTowable && obs.deployState === 'deployed') maxSpotPx *= 1.50;
  if (obs.garrisonBldId != null) maxSpotPx *= 1.18;
+ if (obs.garrisonBldId == null && pointInForest(obs.x, obs.y)) maxSpotPx *= ((obs.spec.kind === 'infantry' || obs.spec.kind === 'atgun') && Math.abs(obs.speedCur) < 2) ? 0.72 : 0.58;
  // High ground vision bonus (+16% per elevation tier)
  const elevDiff = getElevation(obs.x, obs.y) - getElevation(tgt.x, tgt.y);
  if (elevDiff >0) maxSpotPx *= (1 + 0.16 * elevDiff);
@@ -8214,8 +8470,10 @@ function canSpot(obs, tgt) {
  if (Math.abs(tgt.speedCur) > 5) stealth *= 0.72;
  if (tgt.spotTimer > 0) stealth *= 0.42;
  if (maxSpotPx <= 0) return false;
- // Proximity auto-detect inside 18m (WoT proximity spotting through cover/bushes)
- if (d > maxSpotPx / stealth && d > 18 * PIXELS_PER_METER) return false;
+ // Firing/moving cancels camouflage down to 1.0, never extending spotting past actual clear fog radius!
+ const effStealth = Math.max(1.0, stealth);
+ // Proximity auto-detect inside 12m
+ if (d > maxSpotPx / effStealth && d > 12 * PIXELS_PER_METER) return false;
  const eyeObs = obs.garrisonBldId != null ? 19 : (obs.spec.kind === 'infantry' ? (obs.stance === 'prone' ? 4.5 : 7.5) : (obs.spec.kind === 'atgun' ? 8.5 : 13));
  const eyeTgt = tgt.garrisonBldId != null ? 19 : (tgt.spec.kind === 'infantry' ? (tgt.stance === 'prone' ? 4.0 : 7.0) : (tgt.spec.kind === 'atgun' ? 8.0 : 12.5));
  return hasLineOfSight(obs.x, obs.y, tgt.x, tgt.y, obs.garrisonBldId, tgt.garrisonBldId, eyeObs, eyeTgt);
@@ -8316,7 +8574,7 @@ function fireMainWeapon(u, targetX, targetY) {
  SFX.playMortar(u.id === G.dcUnitId ? 0.34 : 0.22);
  } else if (u.weapon.caliber >= 20) {
  spawnParticles(mx, my, u.weapon.caliber >= 75 ? 10 : 5, '#ffcf6e', 30, 140, 2, 6, 0.32);
- if (u.weapon.caliber >= 75) spawnParticles(mx, my, 7, 'rgba(180,180,170,0.5)', 15, 70, 5, 11, 0.7);
+ if (u.weapon.caliber >= 105) { spawnDefiladeParticles(mx, my, 5, '#fff4cc', 35, 95, 4.5, 9, 0.16, 'fire', 12, 4); spawnDefiladeParticles(mx, my, 9, 'rgba(206,192,166,0.52)', 22, 88, 6, 13, 0.72, 'dust', 18, 3); } else if (u.weapon.caliber >= 50) { spawnDefiladeParticles(mx, my, 6, 'rgba(202,190,168,0.46)', 18, 70, 4.5, 9.5, 0.58, 'dust', 14, 3); }
  SFX.playCannon(u.weapon.caliber, u.id === G.dcUnitId ? 0.42 : 0.25);
  if (typeof ENGINE3D !== 'undefined' && ENGINE3D.isReady() && u.weapon.caliber >= 37) {
  ENGINE3D.flash(u.x + Math.cos(u.turretAngle) * 26, u.y + Math.sin(u.turretAngle) * 26, 0xffaa44, clamp(u.weapon.caliber / 16, 2.5, 7.5), 220, 0.16);
@@ -8386,7 +8644,7 @@ function throwGrenade(u, tx, ty, kind = 'frag', _fromHost = false) {
  if (kind === 'smoke') {
  u.smokeGrenades--;
  shell = { name: '烟雾手雷', pen10: 0, dmg: 0, smoke: true, splash: 115 };
- txt = ' 投掷烟雾雷!';
+ txt = '投掷烟雾弹!';
  } else if (kind === 'molotov') {
  u.molotovs--;
  shell = { name: '燃烧瓶/反坦集束雷', pen10: 90, pen100: 90, pen200: 90, dmg: 165, heat: true, incendiary: true, explosive: true, splash: 42 };
@@ -8442,14 +8700,9 @@ function dropGroundLoot(u) {
  const droppable = ['ppsh41', 'mp40', 'thompson', 'sten', 'ptrs41', 'panzerschreck', 'bazooka', 'piat', 'sniper_std', 'kar98_mg42', 'garand_bar', 'enfield_bren'];
  const wk = Object.keys(WEAPONS).find(k =>WEAPONS[k] === u.weapon);
  if (!wk || !droppable.includes(wk)) return;
- if (G.groundLoot.length >40) G.groundLoot.shift();
+ // [REMOVED] groundLoot disabled
  const firstSh = Object.keys(u.weapon.shells)[0] || 'AP';
- G.groundLoot.push({
- id: nextUnitId++, x: u.x + (Math.random() - 0.5) * 10, y: u.y + (Math.random() - 0.5) * 10,
- weaponKey: wk, label: u.weapon.name || wk,
- ammo: { [firstSh]: Math.max(firstSh === 'HEAT' ? 3 : 20, Math.round((u.ammo[firstSh] || 20) * 0.8)) },
- life: 160
- });
+ if (false) { /* ammo drop removed */ }
 }
 function bailOutSelected(idsOverride = null) {
  if (!idsOverride && G.mpActive && !G.mpIsHost && window.WFMPSync) {
@@ -8493,7 +8746,7 @@ function triggerLootOrSelfAid(idsOverride = null) {
  spawnFloatText(u.x, u.y - 22, ' 正在绷带自救...', '#8be07b', 11);
  acted = true; continue;
  }
- if (!u.downed && G.groundLoot.length >0) {
+ if (false && !u.downed && G.groundLoot.length >0) {
  let best = null, bestD = 55;
  for (const item of G.groundLoot) {
  const d = dist(u.x, u.y, item.x, item.y);
@@ -8534,6 +8787,84 @@ function abandonUnit(u, killerSide, reason) {
  addLog(`我军 ${u.spec.short} 车组阵亡 — 变为无主白车`, 'kill');
  }
 }
+
+function showDCHitFeedback(p, title, color = '#e8dfc8', sub = '') {
+ if (!p || (!p.isDC && p.shooterId !== G.dcUnitId) || G.dcUnitId == null) return;
+ let el = document.getElementById('dc-hit-toast');
+ if (!el) {
+  el = document.createElement('div');
+  el.id = 'dc-hit-toast';
+  el.style.cssText = 'position:fixed;left:50%;bottom:24%;transform:translateX(-50%);z-index:9990;pointer-events:none;text-align:center;font-family:"IBM Plex Mono","Noto Sans SC",monospace;background:rgba(18,20,16,0.88);border:1px solid rgba(208,184,120,0.45);padding:6px 14px;border-radius:2px;box-shadow:0 4px 16px rgba(0,0,0,0.55);opacity:0;transition:opacity 0.16s ease;';
+  document.body.appendChild(el);
+ }
+ el.innerHTML = `<div style="font-size:15px;font-weight:700;letter-spacing:1px;color:${color};text-shadow:0 1px 3px rgba(0,0,0,0.9);">${title}</div>` + (sub ? `<div style="font-size:11px;color:#d6ceb8;margin-top:2px;opacity:0.92;">${sub}</div>` : '');
+ el.style.borderColor = color;
+ el.style.opacity = '1';
+ clearTimeout(window._dcHitToastTimer);
+ window._dcHitToastTimer = setTimeout(() => { if (el) el.style.opacity = '0'; }, 1900);
+}
+
+// ============================================================================
+// DEFILADE-STYLE TIERED REALISTIC VFX (避免厚重黑烟，按真实口径与弹种分级)
+// ============================================================================
+function spawnDefiladeParticles(x, y, count, color, spMin, spMax, szMin, szMax, life, vfxKind = 'dust', riseH = 14, baseH = 2) {
+ const _turbo = !!(G.settings && (G.settings.renderMode === '3d_fast' || G.settings.renderTier === '3d_fast'));
+ const n = _turbo ? Math.max(1, Math.round(count * 0.62)) : count;
+ for (let i = 0; i < n; i++) {
+  const a = Math.random() * Math.PI * 2;
+  const sp = spMin + Math.random() * (spMax - spMin);
+  const lf = life * (0.68 + Math.random() * 0.52);
+  G.particles.push({
+   x: x + (Math.random() - 0.5) * 6,
+   y: y + (Math.random() - 0.5) * 6,
+   vx: Math.cos(a) * sp,
+   vy: Math.sin(a) * sp,
+   color,
+   size: szMin + Math.random() * (szMax - szMin),
+   life: lf, maxLife: lf,
+   vfxKind, riseH: riseH * (0.75 + Math.random() * 0.5), baseH
+  });
+ }
+}
+function spawnDefiladeBlast(x, y, p, splash) {
+ const cal = (p && p.caliber) || 75;
+ const isRocket = !!(p && p.rocket);
+ const isIndirect = !!(p && p.indirect);
+ const isSmall = cal < 50 && !isRocket && !isIndirect;
+ const isHeavy = (cal >= 105 || splash >= 75) && !isRocket;
+ const scale = clamp((splash || 40) / 70, 0.42, 1.85);
+ if (isRocket) {
+  // 6管火箭炮 / 卡秋莎：炽白金闪 + 密集火星雨 + 高耸暖浅灰尘柱（无黑烟）
+  spawnDefiladeParticles(x, y, 10, '#fff4c2', 35, 115, 5 * scale, 11 * scale, 0.24, 'fire', 22, 3);
+  spawnDefiladeParticles(x, y, 18, '#ff9e2b', 65, 220, 2.2, 5.2, 0.52, 'fire', 34, 4);
+  spawnDefiladeParticles(x, y, 16, 'rgba(222,208,184,0.58)', 22, 95, 7 * scale, 15 * scale, 1.05, 'dust', 66, 5);
+  spawnDefiladeParticles(x, y, 10, 'rgba(194,178,152,0.44)', 45, 145, 6 * scale, 13 * scale, 0.85, 'dust', 38, 3);
+  spawnDefiladeParticles(x, y, 8, 'rgba(128,108,82,0.65)', 55, 165, 2.0, 3.8, 0.62, 'spark', 46, 3);
+ } else if (isIndirect) {
+  // 火炮支援 / 曲射重炮：典型 Defilade 垂直土柱 + 阳光土黄冲击尘环（无厚黑烟）
+  spawnDefiladeParticles(x, y, 8, '#fff7d6', 24, 95, 4.5 * scale, 10 * scale, 0.22, 'fire', 24, 3);
+  spawnDefiladeParticles(x, y, 12, '#ffaa3b', 45, 150, 3.2 * scale, 8 * scale, 0.42, 'fire', 30, 3);
+  spawnDefiladeParticles(x, y, 18, 'rgba(208,192,162,0.62)', 18, 72, 6.5 * scale, 15 * scale, 1.15, 'dust', 62 * Math.max(0.85, scale * 0.8), 4);
+  spawnDefiladeParticles(x, y, 12, 'rgba(182,168,142,0.46)', 65, 165, 5.5 * scale, 12 * scale, 0.78, 'dust', 22, 2);
+  spawnDefiladeParticles(x, y, 10, 'rgba(118,96,70,0.68)', 50, 150, 1.8, 3.5, 0.68, 'spark', 48, 3);
+ } else if (isSmall) {
+  // 小口径炮 (14-49mm)：紧致白亮火光 + 少量清亮沙尘环
+  spawnDefiladeParticles(x, y, 5, '#fff1bf', 30, 95, 2.2, 4.8, 0.18, 'fire', 10, 2);
+  spawnDefiladeParticles(x, y, 7, '#ffbe55', 45, 125, 1.4, 3.0, 0.28, 'spark', 12, 2);
+  spawnDefiladeParticles(x, y, 6, 'rgba(202,186,156,0.50)', 16, 58, 4.0, 7.8, 0.56, 'dust', 16, 2);
+ } else if (isHeavy) {
+  // 大口径重型高爆 (>=105mm)
+  spawnDefiladeParticles(x, y, 8, '#fff5cc', 28, 110, 4.5 * scale, 10 * scale, 0.22, 'fire', 22, 3);
+  spawnDefiladeParticles(x, y, 14, '#ffae42', 45, 165, 3.0 * scale, 8 * scale, 0.44, 'fire', 32, 3);
+  spawnDefiladeParticles(x, y, 16, 'rgba(204,188,158,0.58)', 22, 85, 6 * scale, 14 * scale, 1.05, 'dust', 48, 4);
+  spawnDefiladeParticles(x, y, 8, 'rgba(128,108,82,0.62)', 48, 145, 1.8, 3.4, 0.58, 'spark', 34, 2);
+ } else {
+  // 常规大口径高爆 (50-104mm)
+  spawnDefiladeParticles(x, y, 6, '#fff4cc', 26, 98, 3.6 * scale, 7.8 * scale, 0.20, 'fire', 16, 2.5);
+  spawnDefiladeParticles(x, y, 10, '#ffae42', 38, 140, 2.6 * scale, 6.2 * scale, 0.36, 'fire', 22, 2.5);
+  spawnDefiladeParticles(x, y, 12, 'rgba(198,180,148,0.54)', 18, 72, 5.2 * scale, 11 * scale, 0.88, 'dust', 32, 3);
+ }
+}
 function handleProjectileImpact(p, hitUnit) {
  if (hitUnit && hitUnit.alive && p.startX != null) { hitUnit._lastHitFrom = Math.atan2(p.startY - hitUnit.y, p.startX - hitUnit.x); hitUnit._lastHitTime = G.time; }
  const s = p.shell;
@@ -8548,8 +8879,7 @@ function handleProjectileImpact(p, hitUnit) {
  const camD = dist(p.x, p.y, G.cam.x, G.cam.y);
  if (camD < (big ? 950 : 520)) ENGINE3D.shake((big ? 9.5 : 3.2) * (1 - camD / (big ? 1000 : 560)));
  }
- spawnParticles(p.x, p.y, big ? 32 : 16, '#ff9e3b', 30, big ? 210 : 150, 3, big ? 11 : 8, big ? 0.65 : 0.45);
- spawnParticles(p.x, p.y, big ? 18 : 10, 'rgba(65,60,55,0.72)', 15, 90, 6, big ? 20 : 14, 1.2);
+ spawnDefiladeBlast(p.x, p.y, p, s.splash);
  if (s.splash >= 38) { G.craters.push({ x: p.x, y: p.y, r: Math.min(34, s.splash * 0.34) }); if (G.craters.length >150) G.craters.shift(); }
  if (G.map.tankTraps && s.dmg >= 140) {
  let brokeTrap = false;
@@ -8601,10 +8931,14 @@ function handleProjectileImpact(p, hitUnit) {
  const blastFrom = Math.atan2(p.y - u.y, p.x - u.x);
  if (u.spec.kind === 'infantry') {
  if (u.inVehicleId != null) continue;
- const cov = u.garrisonBldId != null ? { mult: s.incendiary ? 0.85 : 0.20, flanked: false } : getDirectionalCoverEffect(u, blastFrom);
- u.suppression = clamp(u.suppression + 72 * falloff * (cov.flanked ? 1.15 : cov.mult), 0, 100);
- u.hp -= s.dmg * falloff * cov.mult * (u.stance === 'prone' ? 0.55 : 1);
- if (u.hp <= 0) tryDownOrKillInfantry(u, p.side, s.incendiary ? ' 燃烧瓶烧毙' : '高爆破片击杀', s.dmg >= 140 || !!s.incendiary, p.shooterId);
+ const _heavyHE = (p.caliber >= 70 || s.dmg >= 80 || !!p.indirect);
+ const _infFalloff = clamp(1 - d / (s.splash + u.radius), _heavyHE ? 0.30 : 0.18, 1);
+ const cov = u.garrisonBldId != null ? { mult: s.incendiary ? 0.85 : (_heavyHE ? 0.42 : 0.22), flanked: false } : getDirectionalCoverEffect(u, blastFrom);
+ const _proneMult = u.stance === 'prone' ? (_heavyHE ? 0.82 : 0.60) : 1;
+ u.suppression = clamp(u.suppression + 85 * _infFalloff * (cov.flanked ? 1.15 : Math.max(0.55, cov.mult)), 0, 100);
+ const _heInfDmg = s.dmg * _infFalloff * cov.mult * _proneMult;
+ u.hp -= _heInfDmg;
+ if (u.hp <= 0) { showDCHitFeedback(p, '高爆破片击杀步兵', '#ff7670', `伤害 ${Math.round(_heInfDmg)}`); tryDownOrKillInfantry(u, p.side, s.incendiary ? ' 燃烧瓶烧毙' : '高爆破片击杀', s.dmg >= 140 || !!s.incendiary, p.shooterId); } else if (_heInfDmg >= 8) { showDCHitFeedback(p, '高爆压制/杀伤步兵', '#ffd166', `伤害 ${Math.round(_heInfDmg)}`); }
  } else if (u.spec.kind === 'atgun') {
  const gunImp = evaluateArmorImpact(u, p.angle, p.caliber, false, false, false, p.x, p.y, false);
  const shieldMult = (gunImp.subZone === 'shield' && !p.indirect) ? 0.45 : 1.0;
@@ -8614,10 +8948,11 @@ function handleProjectileImpact(p, hitUnit) {
  }
  if (s.dmg >= 180 && d < u.radius + 16) killUnit(u, p.side, '重炮直接摧毁');
  } else if (u.spec.armor.front <= 18) {
- // Soft-skinned truck / halftrack / open armored car
- u.mods.tracks = Math.max(0, u.mods.tracks - 65 * falloff);
- u.mods.engine = Math.max(0, u.mods.engine - 65 * falloff);
- if (s.dmg * falloff >= 55) killUnit(u, p.side, u.spec.isSupply ? ' 补给车殉爆!' : '高爆摧毁轻甲');
+ // 基础装甲车 / 侦察车 / 半履带车遭高爆弹命中直接瘫痪或殉爆
+ u.mods.tracks = Math.max(0, u.mods.tracks - 90 * falloff);
+ u.mods.engine = Math.max(0, u.mods.engine - 90 * falloff);
+ u.hp -= Math.max(60, s.dmg * falloff * 1.25);
+ if (u.hp <= 0 || s.dmg * falloff >= 28 || (p.caliber >= 45 && d < s.splash * 0.85)) { showDCHitFeedback(p, u.spec.isSupply ? '击毁 · 补给车殉爆' : '击毁轻型装甲车', '#ff5e57', '高爆弹直接瘫痪/摧毁'); killUnit(u, p.side, u.spec.isSupply ? '补给车殉爆!' : '高爆摧毁轻甲'); }
  } else if (s.heat && d < u.radius + 18) {
  // AT Grenade / Panzerfaust splash on tank
  u.mods.tracks = Math.max(0, u.mods.tracks - 90);
@@ -8686,6 +9021,7 @@ function handleProjectileImpact(p, hitUnit) {
  let mult = cov.mult * (hitUnit.stance === 'prone' ? 0.5 : (hitUnit.stance === 'crouch' ? 0.75 : 1));
  hitUnit.suppression = clamp(hitUnit.suppression + (s.suppress || 12) * (cov.flanked ? 1.25 : 1), 0, 100);
  hitUnit.hp -= s.dmg * mult;
+ showDCHitFeedback(p, hitUnit.hp <= 0 ? '击毙敌方步兵' : '命中步兵', hitUnit.hp <= 0 ? '#ff7670' : '#ffd166', `造成 ${Math.round(s.dmg * mult)} 伤害`);
  if (cov.flanked && Math.random() < 0.22) spawnFloatText(hitUnit.x, hitUnit.y - 20, '侧翼破掩体!', '#ff9f43', 10);
  spawnParticles(p.x, p.y, 4, '#c94a3c', 15, 55, 1.5, 3, 0.25);
  if (hitUnit.hp <= 0) killUnit(hitUnit, p.side, cov.flanked ? '侧翼破掩体击毙' : '火力击毙');
@@ -8711,11 +9047,11 @@ function handleProjectileImpact(p, hitUnit) {
  }
  return;
  }
- if (p.caliber < 12 && impact.effArmor >= 10) { spawnParticles(p.x, p.y, 2, '#ffd97d', 20, 60, 1, 2, 0.14); return; }
+ if (p.caliber < 12 && impact.effArmor >= 10) { spawnParticles(p.x, p.y, 2, '#ffd97d', 20, 60, 1, 2, 0.14); showDCHitFeedback(p, '口径不足 · 无法击穿', '#b5bfae', `${impact.zoneCn} ${impact.effArmor}mm`); return; }
  if (impact.ricochet) {
  if (p.side === 'p1') G.stats.ricos++;
- SFX.playRicochet(); spawnParticles(p.x, p.y, 10, '#ffe88a', 60, 210, 1.5, 3.5, 0.3);
- spawnFloatText(hitUnit.x, hitUnit.y - 24, `跳弹! ${impact.zoneCn}(${impact.effAngleDeg}°)`, '#7ec8e3', 11); return;
+ SFX.playRicochet(); spawnDefiladeParticles(p.x, p.y, 12, '#fff4c4', 85, 240, 1.4, 3.2, 0.34, 'spark', 18, 4); spawnDefiladeParticles(p.x, p.y, 4, 'rgba(218,214,204,0.40)', 20, 65, 2.5, 5.0, 0.35, 'dust', 10, 3);
+ spawnFloatText(hitUnit.x, hitUnit.y - 24, `跳弹! ${impact.zoneCn}(${impact.effAngleDeg}°)`, '#7ec8e3', 11); showDCHitFeedback(p, '跳弹 · 未击穿', '#7ec8e3', `${impact.zoneCn} · 入射角 ${impact.effAngleDeg}°`); return;
  }
  if (pen < impact.effArmor) {
  // GoH Partial Penetration / Internal Armor Spall when pen is within 92%..100% of effective armor!
@@ -8724,24 +9060,24 @@ function handleProjectileImpact(p, hitUnit) {
  if (impact.subZone === 'turretFront') hitUnit.mods.turret = Math.max(0, hitUnit.mods.turret - 40);
  else hitUnit.mods.engine = Math.max(0, hitUnit.mods.engine - 28);
  if (Math.random() < 0.42) { hitUnit.crew = Math.max(0, hitUnit.crew - 1); if (hitUnit.crew <= 0) { abandonUnit(hitUnit, p.side, '装甲崩落致车组全灭'); return; } }
- spawnFloatText(hitUnit.x, hitUnit.y - 24, `MP 部分击穿/崩落! (${Math.round(pen)}/${impact.effArmor}mm)`, '#ffd166', 11);
+ spawnFloatText(hitUnit.x, hitUnit.y - 24, `部分击穿/崩落! (${Math.round(pen)}/${impact.effArmor}mm)`, '#ffd166', 11); showDCHitFeedback(p, '部分击穿 · 装甲崩落', '#ffd166', `${impact.zoneCn} · 穿深 ${Math.round(pen)} / ${impact.effArmor}mm`);
  return;
  }
- SFX.playRicochet(0.2); spawnParticles(p.x, p.y, 8, '#ffbe55', 40, 140, 1.5, 3, 0.25);
+ SFX.playRicochet(0.2); spawnDefiladeParticles(p.x, p.y, 9, '#ffd166', 55, 165, 1.4, 2.8, 0.26, 'spark', 14, 3); spawnDefiladeParticles(p.x, p.y, 4, 'rgba(212,206,194,0.44)', 15, 50, 2.5, 4.8, 0.38, 'dust', 10, 3);
  if ((impact.subZone === 'tracks' || impact.zone === 'side') && p.caliber >= 37 && Math.random() < 0.36) {
  hitUnit.mods.tracks = Math.max(0, hitUnit.mods.tracks - 60);
- spawnFloatText(hitUnit.x, hitUnit.y - 24, '未击穿，履带受损!', '#f7c768', 11);
+ spawnFloatText(hitUnit.x, hitUnit.y - 24, '未击穿，履带受损!', '#f7c768', 11); showDCHitFeedback(p, '未击穿 · 履带受损', '#f7c768', `${impact.zoneCn} · 穿深 ${Math.round(pen)} / ${impact.effArmor}mm`);
  } else if (p.caliber >= 37) {
- spawnFloatText(hitUnit.x, hitUnit.y - 24, `未击穿${impact.zoneCn}(${Math.round(pen)}/${impact.effArmor}mm)`, '#b5bfae', 10);
+ spawnFloatText(hitUnit.x, hitUnit.y - 24, `未击穿${impact.zoneCn}(${Math.round(pen)}/${impact.effArmor}mm)`, '#b5bfae', 10); showDCHitFeedback(p, '未击穿', '#b5bfae', `${impact.zoneCn} · 穿深 ${Math.round(pen)} / ${impact.effArmor}mm`);
  }
  return;
  }
  // === PENETRATION! True GoH HP-less Internal Module & Spalling Model ===
  if (p.side === 'p1') G.stats.pens++;
- SFX.playPenetration(); spawnParticles(p.x, p.y, 16, '#ff7b29', 45, 170, 2, 5, 0.42);
+ const _apSc = clamp(p.caliber / 75, 0.55, 1.6); SFX.playPenetration(); spawnDefiladeParticles(p.x, p.y, 6, '#fff3c4', 40, 110, 2.4 * _apSc, 5.2 * _apSc, 0.18, 'fire', 14, 4); spawnDefiladeParticles(p.x, p.y, 16, '#ff9e2c', 70, 220, 1.6, 3.8, 0.44, 'spark', 20, 4); spawnDefiladeParticles(p.x, p.y, 6, 'rgba(192,182,164,0.38)', 18, 60, 3.8 * _apSc, 7.5 * _apSc, 0.52, 'dust', 18, 3);
  // Supply truck catastrophic ammo detonation on penetration!
  if (hitUnit.spec.isSupply && p.caliber >= 20) {
- killUnit(hitUnit, p.side, ' 补给车弹药殉爆!'); return;
+ showDCHitFeedback(p, '击毁目标 · 补给车殉爆', '#ff5e57', `${impact.zoneCn} 击穿`); killUnit(hitUnit, p.side, ' 补给车弹药殉爆!'); return;
  }
  const isHEAT = !!s.heat;
  const isAPHE = !!s.explosive && !isHEAT;
@@ -8762,7 +9098,7 @@ function handleProjectileImpact(p, hitUnit) {
  hitUnit.mods.ammoRack = Math.max(0, hitUnit.mods.ammoRack - Math.round(60 * calScale * spallPower));
  if (impact.subZone.startsWith('turret')) hitUnit.mods.turret = Math.max(0, hitUnit.mods.turret - Math.round(70 * calScale));
  if (hitUnit.mods.ammoRack <= 0 || ((isAPHE || isHEAT) && p.caliber >= 50 && Math.random() < 0.34 * calScale)) {
- killUnit(hitUnit, p.side, ` 击穿${impact.zoneCn}·弹药架殉爆!`); return;
+ showDCHitFeedback(p, '击毁目标 · 弹药架殉爆', '#ff5e57', `${impact.zoneCn} · 穿深 ${Math.round(pen)} / ${impact.effArmor}mm`); killUnit(hitUnit, p.side, ` 击穿${impact.zoneCn}·弹药架殉爆!`); return;
  }
  note = `击穿${impact.zoneCn}! 内部破片重创`;
  } else if (impact.subZone === 'turretFront') {
@@ -8824,7 +9160,7 @@ function handleProjectileImpact(p, hitUnit) {
  return;
  }
  awardXP(p.shooterId, 18, false);
- if (p.caliber >= 20) spawnFloatText(hitUnit.x, hitUnit.y - 26, note, color, 11);
+ if (p.caliber >= 20) spawnFloatText(hitUnit.x, hitUnit.y - 26, note, color, 11); showDCHitFeedback(p, note, color, `穿深 ${Math.round(pen)} / ${impact.effArmor}mm`);
 }
 function killUnit(u, killerSide, reason) {
  if (!u.alive) return;
@@ -8859,7 +9195,7 @@ function killUnit(u, killerSide, reason) {
  if (camD < 900) ENGINE3D.shake(8.5 * (1 - camD / 960));
  }
  spawnParticles(u.x, u.y, 32, '#ff6b2b', 40, 210, 4, 11, 0.8);
- spawnParticles(u.x, u.y, 18, 'rgba(40,38,36,0.85)', 15, 85, 8, 20, 1.7);
+ spawnDefiladeParticles(u.x, u.y, 14, 'rgba(182,166,140,0.52)', 18, 82, 7, 15, 1.15, 'dust', 38, 3);
  G.craters.push({ x: u.x, y: u.y, r: 22 });
  } else { dropGroundLoot(u); spawnParticles(u.x, u.y, 8, '#a63329', 15, 50, 2, 4, 0.35); }
  if (killerSide === 'p1') {
@@ -8915,9 +9251,12 @@ function updateUnit(u, dt) {
  if (ally.side === 'p1' && Math.random() < 0.4) spawnFloatText(ally.x, ally.y - 26, '+燃油补给', '#9ee087', 10);
  }
  if (ally.spec.kind === 'infantry' && u.supplyPoints >0) {
- if (ally.smokeGrenades < 2) { ally.smokeGrenades++; used += 5; }
- if (ally.molotovs < 2) { ally.molotovs++; used += 5; }
- if (ally.grenades < (ally.spec.grenades || 1)) { ally.grenades++; used += 5; }
+ const _maxSmk = ally.maxSmokeGrenades || 0;
+ const _maxMol = ally.maxMolotovs || 0;
+ const _maxGrn = ally.maxGrenades != null ? ally.maxGrenades : (ally.spec.grenades || 0);
+ if (ally.smokeGrenades < _maxSmk) { ally.smokeGrenades++; used += 5; }
+ if (ally.molotovs < _maxMol) { ally.molotovs++; used += 5; }
+ if (ally.grenades < _maxGrn) { ally.grenades++; used += 5; }
  }
  if (used >0) {
  u.supplyPoints = Math.max(0, u.supplyPoints - used);
@@ -9098,8 +9437,12 @@ function updateUnit(u, dt) {
   if (dWall <= 68 || (u._garStuckTimer >= 1.1 && dWall <= 105)) {
    const enemyInside = b.garrisonIds.map(id =>G.units.find(x =>x.id === id && x.alive)).find(x =>x && x.side !== u.side);
    if (enemyInside) {
-    enemyInside.hp -= 65; u.hp -= 40;
-    spawnFloatText(b.x + b.w / 2, b.y - 10, '屋内近战清楼', '#ff7670', 11);
+    const _atkElite = !!u.isEliteInf;
+    const _defElite = !!enemyInside.isEliteInf;
+    const _dmgToDef = _atkElite ? (_defElite ? 75 : 118) : (_defElite ? 28 : 65);
+    const _dmgToAtk = _defElite ? (_atkElite ? 45 : 78) : (_atkElite ? 14 : 40);
+    enemyInside.hp -= _dmgToDef; u.hp -= _dmgToAtk;
+    spawnFloatText(b.x + b.w / 2, b.y - 10, _atkElite ? '精锐突击清楼!' : (_defElite ? '精锐守楼反击!' : '屋内近战清楼'), _atkElite ? '#ffd166' : '#ff7670', 11);
     if (enemyInside.hp <= 0) killUnit(enemyInside, u.side, '屋内近战清除');
     if (u.hp <= 0) { killUnit(u, enemyInside.side, '攻楼阵亡'); return; }
    }
@@ -9134,14 +9477,15 @@ function updateUnit(u, dt) {
  }
  }
  // Infantry Re-crewing Abandoned Vehicle/Gun
- if (u.recrewTargetId != null && u.spec.kind === 'infantry') {
+ if (u.recrewTargetId != null && !u.spec.isEngineer) { u.recrewTargetId = null; }
+ if (u.recrewTargetId != null && u.spec.kind === 'infantry' && u.spec.isEngineer) {
  const ab = G.units.find(x =>x.id === u.recrewTargetId && x.alive && x.abandoned);
  if (!ab) { u.recrewTargetId = null; }
  else if (dist(u.x, u.y, ab.x, ab.y) <= ab.radius + 24) {
  ab.abandoned = false; ab.side = u.side; ab.crew = Math.min(ab.maxCrew, Math.max(2, ab.crew + 2));
  ab.mods.engine = Math.max(35, ab.mods.engine); ab.mods.tracks = Math.max(35, ab.mods.tracks);
  u.alive = false; G.selectedIds.delete(u.id);
- if (ab.side === 'p1') { G.selectedIds.add(ab.id); addLog(`我军步兵成功接管 ${ab.spec.short}!`, 'good'); }
+ if (ab.side === 'p1') { G.selectedIds.add(ab.id); addLog(`我军工兵成功接管 ${ab.spec.short}!`, 'good'); }
  spawnFloatText(ab.x, ab.y - 26, ` 已接管 ${ab.spec.short}!`, '#8be07b', 12);
  return;
  } else {
@@ -9270,12 +9614,19 @@ function updateUnit(u, dt) {
  const needsFix = (u.mods.tracks < 100 || u.mods.turret < 100 || u.mods.gun < 100 || u.mods.engine < 100 || u.mods.fuel < 100 || u.mods.ammoRack < 100 || u.fireTimer > 0);
  if (!needsFix) { u.repairing = false; }
  else {
- u.speedCur = 0; const rate = 22 * dt;
+ u.speedCur = 0;
+ const _engRad = 36 * PIXELS_PER_METER;
+ const _supRad = 45 * PIXELS_PER_METER;
+ const _hasEng = G.units.some(a => a.alive && !a.abandoned && a.side === u.side && a.spec.isEngineer && a.inVehicleId == null && dist(u.x, u.y, a.x, a.y) <= _engRad);
+ const _hasSup = G.units.some(a => a.alive && !a.abandoned && a.side === u.side && a.spec.isSupply && dist(u.x, u.y, a.x, a.y) <= _supRad);
+ const _baseRate = 100 / 30;
+ const rate = (_hasEng ? (100 / 5) : (_baseRate * (_hasSup ? 1.3 : 1.0))) * dt;
+ u._repairMode = _hasEng ? 'eng' : (_hasSup ? 'sup' : 'self');
  u.mods.tracks = Math.min(100, u.mods.tracks + rate); u.mods.turret = Math.min(100, u.mods.turret + rate);
  u.mods.gun = Math.min(100, u.mods.gun + rate); u.mods.engine = Math.min(100, u.mods.engine + rate);
- u.mods.fuel = Math.min(100, u.mods.fuel + rate); u.mods.ammoRack = Math.min(100, u.mods.ammoRack + rate * 0.6);
+ u.mods.fuel = Math.min(100, u.mods.fuel + rate); u.mods.ammoRack = Math.min(100, u.mods.ammoRack + rate);
  u.fireTimer = 0;
- if (u.mods.tracks >= 100 && u.mods.turret >= 100 && u.mods.gun >= 100 && u.mods.engine >= 100) {
+ if (u.mods.tracks >= 100 && u.mods.turret >= 100 && u.mods.gun >= 100 && u.mods.engine >= 100 && u.mods.fuel >= 100 && u.mods.ammoRack >= 100) {
  u.repairing = false;
  if (u.side === 'p1' || u.spottedByP1) spawnFloatText(u.x, u.y - 22, '抢修完成!', '#8be07b', 12);
  }
@@ -9397,7 +9748,7 @@ function updateUnit(u, dt) {
    const arcRad = ((u.spec.gunArc || 14) * Math.PI) / 180;
    const diff = normAngle(aimA - u.angle);
    if (Math.abs(diff) <= arcRad) u.turretAngle = lerpAngle(u.turretAngle, aimA, turrRad);
-   else { if (!u.isImmobilized() && !_isIndSightMove) { u.angle = lerpAngle(u.angle, aimA, turnRad * 0.85); _hullTurning = true; } u.turretAngle = normAngle(u.angle + clamp(normAngle(aimA - u.angle), -arcRad, arcRad)); }
+   else { if (!u.isImmobilized()) { u.angle = lerpAngle(u.angle, aimA, turnRad * (u.weapon && u.weapon.indirect ? 1.25 : 0.85)); _hullTurning = true; } u.turretAngle = normAngle(u.angle + clamp(normAngle(aimA - u.angle), -arcRad, arcRad)); }
   } else u.turretAngle = lerpAngle(u.turretAngle, aimA, turrRad);
   if (Math.abs(normAngle(u.turretAngle - prevTurr)) > 0.002) _turrTurning = true;
  }
@@ -9408,8 +9759,8 @@ function updateUnit(u, dt) {
   const panSpd = 680 * dt;
   const pX = ((G.keys['KeyD'] || G.keys['ArrowRight'] ? 1 : 0) - (G.keys['KeyA'] || G.keys['ArrowLeft'] ? 1 : 0)) * panSpd;
   const pY = ((G.keys['KeyS'] || G.keys['ArrowDown'] ? 1 : 0) - (G.keys['KeyW'] || G.keys['ArrowUp'] ? 1 : 0)) * panSpd;
-  G.dcIndirectPanX = clamp((G.dcIndirectPanX || 0) + pX, -_maxR * 0.85, _maxR * 0.85);
-  G.dcIndirectPanY = clamp((G.dcIndirectPanY || 0) + pY, -_maxR * 0.85, _maxR * 0.85);
+  G.dcIndirectPanX = clamp((G.dcIndirectPanX || 0) + pX, -_maxR * 1.15, _maxR * 1.15);
+  G.dcIndirectPanY = clamp((G.dcIndirectPanY || 0) + pY, -_maxR * 1.15, _maxR * 1.15);
   G.dcAimDist = clamp(dist(u.x, u.y, G.mouse.wx, G.mouse.wy), (u.weapon.minRangeM || 20) * PIXELS_PER_METER, _maxR);
   G.dcAimYaw = Math.atan2(G.mouse.wy - u.y, G.mouse.wx - u.x);
  } else {
@@ -9485,13 +9836,16 @@ function updateUnit(u, dt) {
  let target = null;
  if (!u.spec.isSupply) {
  if (u.priorityTargetId) {
- const pt = G.units.find(e =>e.id === u.priorityTargetId && e.alive);
- if (pt && pt.side !== u.side && (u.side === 'p2' || pt.spottedByP1)) target = pt;
- else u.priorityTargetId = null;
+ const pt = G.units.find(e => e.id === u.priorityTargetId && e.alive && !e.abandoned);
+ const _ptSpotted = pt && (u.side === 'p1' ? pt.spottedByP1 : pt.spottedByP2);
+ const _ptLOS = pt && (u.weapon.indirect || hasLineOfSight(u.x, u.y, pt.x, pt.y, u.garrisonBldId, pt.garrisonBldId));
+ if (pt && pt.side !== u.side && _ptSpotted && _ptLOS) { target = pt; u._ptNoLosTimer = 0; }
+ else if (!pt || !pt.alive || pt.abandoned || pt.side === u.side || !_ptSpotted) { u.priorityTargetId = null; u._ptNoLosTimer = 0; }
+ else { u._ptNoLosTimer = (u._ptNoLosTimer || 0) + dt; if (u._ptNoLosTimer > 3.2) { u.priorityTargetId = null; u._ptNoLosTimer = 0; } }
  }
  // Manual Barrage (attackGround) takes priority over automatic target acquisition!
  if (!target && !u.attackGround && !u.holdFire) target = findBestTarget(u);
- if (target && u.side === 'p1' && G.settings && G.settings.autoAmmo && u.weapon && u.weapon.shells && !u.weapon.indirect) {
+ if (target && u.id !== G.dcUnitId && !(G.remoteDcIds && G.remoteDcIds.has(u.id)) && u.spec.kind !== 'atgun' && u.side === 'p1' && G.settings && G.settings.autoAmmo && u.weapon && u.weapon.shells && !u.weapon.indirect) {
  const wantInf = (target.spec.kind === 'infantry' || target.garrisonBldId != null);
  if (wantInf) {
  if (u.weapon.shells.HE && (u.ammo.HE || 0) >0 && u.activeShell !== 'HE') u.activeShell = 'HE';
@@ -9555,7 +9909,24 @@ function updateUnit(u, dt) {
  const wantA = Math.atan2(dy, dx);
  if (u.spec.kind === 'infantry') {
  const mobInf = getTerrainMobility(u, Math.cos(wantA), Math.sin(wantA));
- let sp = u.spec.speed * mobInf.speedMult * (u.stance === 'prone' ? 0.35 : (u.stance === 'crouch' ? 0.65 : 1)) * (u.suppression >50 ? 0.45 : 1);
+ let _sqLeader = null, _sqCount = 0;
+ if (u.squadId) {
+  const _sqMates = G.units.filter(o => o.alive && o.squadId === u.squadId && o.inVehicleId == null && o.garrisonBldId == null);
+  _sqCount = _sqMates.length;
+  if (_sqCount > 0) {
+   _sqLeader = _sqMates.find(o => o.role === 'leader');
+   if (!_sqLeader) {
+    _sqMates.sort((a, b) => a.id - b.id);
+    _sqLeader = _sqMates[0];
+    _sqLeader.role = 'leader';
+    _sqLeader.roleLabel = '代理班长';
+   }
+  }
+ }
+ const _inSquad = !!(_sqLeader && _sqCount >= 2 && dist(u.x, u.y, _sqLeader.x, _sqLeader.y) <= 135);
+ u._inSquadFormation = _inSquad;
+ if (_inSquad && u.suppression > 0) u.suppression = Math.max(0, u.suppression - dt * 4.5);
+ let sp = u.spec.speed * (_inSquad ? 1.18 : 1.0) * mobInf.speedMult * (u.stance === 'prone' ? 0.35 : (u.stance === 'crouch' ? 0.65 : 1)) * (u.suppression >50 ? (_inSquad ? 0.62 : 0.45) : 1);
  u.angle = wantA; moveUnitWithCollision(u, Math.cos(wantA) * sp * dt, Math.sin(wantA) * sp * dt); u.speedCur = sp;
  } else {
  const moveSign = u.moveTarget.reverse ? -1 : 1;
@@ -9571,7 +9942,8 @@ function updateUnit(u, dt) {
   G.particles.push({ x: u.x + (Math.random()-0.5)*u.radius, y: u.y + (Math.random()-0.5)*u.radius, vx: (Math.random()-0.5)*20, vy: (Math.random()-0.5)*20, color: 'rgba(225,242,250,0.72)', size: 2.6, life: 0.40, maxLife: 0.40, vfxKind: 'water', riseH: 11, baseH: 1.5 });
  }
  if (u.maxFuel >0 && Math.abs(u.speedCur) >4) {
- const burn = mob.fuelMult * (Math.abs(u.speedCur) / Math.max(20, u.spec.speed)) * dt;
+ const _fScale = u.spec.isSupply ? 1.25 : ((u.spec.kind === 'tank' || u.spec.kind === 'td' || (u.spec.armor && u.spec.armor.front >= 50)) ? 2.4 : 1.8);
+ const burn = mob.fuelMult * _fScale * (Math.abs(u.speedCur) / Math.max(20, u.spec.speed)) * dt;
  u.fuel = Math.max(0, u.fuel - burn);
  if (u.fuel === 0 && u.side === 'p1') spawnFloatText(u.x, u.y - 26, ' 燃油耗尽! 需补给车加油', '#ff7670', 11);
  }
@@ -9608,10 +9980,10 @@ function updateUnit(u, dt) {
  } else if (u.spec.kind === 'infantry') { u.turretAngle = aimA; if (!u.moveTarget) u.angle = aimA; }
  else u.turretAngle = lerpAngle(u.turretAngle, aimA, turrRad);
  // 智能自动切弹（手操直控 u.id === G.dcUnitId 时严格禁止自动切换）
- if (u.id !== G.dcUnitId && u.spec.kind !== 'infantry' && u.weapon && !u.weapon.indirect && u.weapon.shells && u.ammo) {
+ if (u.id !== G.dcUnitId && !(G.remoteDcIds && G.remoteDcIds.has(u.id)) && u.spec.kind !== 'infantry' && u.spec.kind !== 'atgun' && u.weapon && !u.weapon.indirect && u.weapon.shells && u.ammo) {
   autoSelectBestShell(u, target, tDist);
  }
- if (inRange && Math.abs(normAngle(aimA - u.turretAngle)) < 0.1) {
+ if (inRange && Math.abs(normAngle(aimA - u.turretAngle)) < 0.1 && (u.weapon.indirect || hasLineOfSight(u.x, u.y, target.x, target.y, u.garrisonBldId, target.garrisonBldId))) {
  fireMainWeapon(u, target.x, target.y);
  if (u.spec.hasMG && target.spec.kind === 'infantry' && tDist < 125 * PIXELS_PER_METER) fireCoaxMG(u);
  }
@@ -9634,6 +10006,15 @@ function updateUnit(u, dt) {
  }
  } else if (u.attackGround) {
   const ag = u.attackGround;
+  let _agCleared = false;
+  if (ag.aiAuto) {
+   const _hasNearEn = G.units.some(e => e.alive && !e.abandoned && e.side !== u.side && (u.side === 'p1' ? e.spottedByP1 : e.spottedByP2) && dist(e.x, e.y, ag.x, ag.y) <= 170);
+   if (!_hasNearEn || (typeof ag.expiresAt === 'number' && G.time > ag.expiresAt)) {
+    u.attackGround = null;
+    _agCleared = true;
+   }
+  }
+  if (!_agCleared) {
   const agDist = dist(u.x, u.y, ag.x, ag.y);
   const agMax = u.weapon.rangeM * PIXELS_PER_METER;
   const agMin = (u.weapon.minRangeM || 0) * PIXELS_PER_METER;
@@ -9664,6 +10045,7 @@ function updateUnit(u, dt) {
     }
    }
   }
+ }
  } else if (u.spec.kind === 'tank' && u._lastHitFrom != null && (G.time - u._lastHitTime) < 4.0) {
  // Tank AI reaction to unseen flank/rear ambush: swing turret & front armor toward incoming fire!
  const turrRad = ((u.spec.turretRate * Math.PI) / 180) * dt * (u.mods.turret <= 15 ? 0 : 1);
@@ -9841,7 +10223,8 @@ function runSideAI(side, dt) {
  const capLimit = cfgAI.cap;
 
  // 1. Map-Aware Counter-Composition & Goal-Saving Economy
- if (!G.map.isMicro && !G.noReinforcements && aiUnits.length < capLimit && G.mp[side] >= 75) {
+ const _aiCanBuy = (side === 'p2') ? (!G.mpAutoAIMode || G.mpAutoAIMode.p2 !== 'half') : (G.mpActive ? (G.mpAutoAIMode && G.mpAutoAIMode.p1 === 'full') : (G.p1AutoAIMode === 'full'));
+ if (_aiCanBuy && !G.map.isMicro && !G.noReinforcements && aiUnits.length < capLimit && G.mp[side] >= 75) {
   const allIds = Object.values(ROSTER_MAP[fId]).flat().filter(id => UNIT_TYPES[id].phase <= aiPhase);
   const affordable = allIds.filter(id => UNIT_TYPES[id].cost <= G.mp[side]);
   const totalCnt = Math.max(1, aiUnits.length);
@@ -9857,6 +10240,15 @@ function runSideAI(side, dt) {
   const enStaticGuns = enemySpotted.filter(u => u.spec.kind === 'atgun' || u.weapon.indirect).length >= 2;
   const ownedFlagsCnt = G.map.flags.filter(f => f.owner === side).length;
   const emergency = (ownedFlagsCnt === 0 && aiUnits.length < 6) || infCnt < 2;
+  const reconCnt = aiUnits.filter(u => u.spec.kind === 'recon' && (u.spec.armor?.front || 0) < 25).length;
+  const aaCnt = aiUnits.filter(u => u.spec.shape === 'aa').length;
+  const hasReadyArty = aiUnits.some(u => u.weapon && u.weapon.indirect && u.reloadTimer <= 2.5);
+  const totalFlagsCnt = Math.max(1, G.map.flags.length);
+  // 二战合成营四阶段战术循环：RECON(侦察开眼) -> SUPPRESS(炮火压制) -> PUSH(步坦协同突破) -> HOLD(反坦/高炮巩固)
+  if (ownedFlagsCnt >= Math.ceil(totalFlagsCnt * 0.65) && enemySpotted.length <= 3) st.doctrinePhase = 'hold';
+  else if (enemySpotted.length < 2 && reconCnt > 0 && ownedFlagsCnt < totalFlagsCnt) st.doctrinePhase = 'recon';
+  else if (enStaticGuns && hasReadyArty && infCnt >= 2) st.doctrinePhase = 'suppress';
+  else st.doctrinePhase = 'push';
 
   let chosenId = null;
   if (st.saveId && UNIT_TYPES[st.saveId] && UNIT_TYPES[st.saveId].phase <= aiPhase) {
@@ -9873,9 +10265,14 @@ function runSideAI(side, dt) {
    let desiredPool = allIds.filter(id => !UNIT_TYPES[id].isSupply);
    if ((lowFuelOrAmmo || (WORLD_W >= 7000 && aiUnits.length >= 8)) && supCnt < 1 && allIds.some(id => UNIT_TYPES[id].isSupply)) {
     desiredPool = allIds.filter(id => UNIT_TYPES[id].isSupply);
-   } else if (infCnt / totalCnt < prof.infRatio || infCnt < (prof.isUrban ? 6 : 3)) {
+   } else if (reconCnt < 1 && aiUnits.length >= 2 && aiUnits.length <= 10 && desiredPool.some(id => UNIT_TYPES[id].kind === 'recon' && (UNIT_TYPES[id].armor?.front || 0) < 25)) {
+    desiredPool = desiredPool.filter(id => UNIT_TYPES[id].kind === 'recon' && (UNIT_TYPES[id].armor?.front || 0) < 25);
+   } else if (infCnt / totalCnt < Math.max(0.35, prof.infRatio) || infCnt < (prof.isUrban ? 6 : 3)) {
     const infPool = desiredPool.filter(id => UNIT_TYPES[id].cat === 'infantry');
     if (infPool.length) desiredPool = infPool;
+   } else if (artCnt >= (WORLD_W >= 6000 ? 3 : 2) || aaCnt >= 2) {
+    const frontPool = desiredPool.filter(id => !(WEAPONS[UNIT_TYPES[id].weapon]?.indirect) && UNIT_TYPES[id].shape !== 'aa');
+    if (frontPool.length) desiredPool = frontPool;
    } else if (enHeavyArmor >= 2 && tdCnt < 4 && Math.random() < 0.62) {
     const counterPool = desiredPool.filter(id => UNIT_TYPES[id].cat === 'td' || UNIT_TYPES[id].kind === 'atgun' || (UNIT_TYPES[id].cat === 'tank' && UNIT_TYPES[id].cost >= 220));
     if (counterPool.length) desiredPool = counterPool;
@@ -9999,7 +10396,7 @@ function runSideAI(side, dt) {
  const isCustomAttacking = (G.customBattleMode === 'p1_defend' && side === 'p2') || (G.customBattleMode === 'p1_attack' && side === 'p1');
  const ownedFlags = G.map.flags.filter(f => f.owner === side);
  for (const u of aiUnits) {
-  if (u.id === G.dcUnitId || u.immobile) continue;
+  if (u.id === G.dcUnitId || (G.remoteDcIds && G.remoteDcIds.has(u.id)) || u.immobile) continue;
   if (u._aiLane == null) u._aiLane = [-1, 0, 1][u.id % 3];
   if (u.alive && !u.abandoned && u.crew > 0 && u.spec.kind !== 'infantry' && !u.repairing && (u.mods.tracks < 60 || u.mods.engine < 50 || u.mods.gun < 50 || u.mods.turret < 50 || u.fireTimer > 0)) { u.repairing = true; continue; }
 
@@ -10020,7 +10417,7 @@ function runSideAI(side, dt) {
    }
   }
 
-  if (u.spec.kind === 'infantry' && !u.recrewTargetId && u.garrisonBldId == null && abandonedUnits.length > 0) {
+  if (u.spec.kind === 'infantry' && u.spec.isEngineer && !u.recrewTargetId && u.garrisonBldId == null && abandonedUnits.length > 0) {
    const ab = abandonedUnits.find(a => dist(u.x, u.y, a.x, a.y) < 230);
    if (ab) {
     u.recrewTargetId = ab.id;
@@ -10184,20 +10581,96 @@ function runSideAI(side, dt) {
   let destX = tf.x, destY = tf.y;
   let useFlankWp = false;
   if (u.weapon.indirect) {
-   destX = isP1
-    ? clamp(tf.x - Math.min(1150, WORLD_W * 0.25) - Math.random() * 240, 220, WORLD_W * 0.42)
-    : clamp(tf.x + Math.min(1150, WORLD_W * 0.25) + Math.random() * 240, WORLD_W * 0.58, WORLD_W - 220);
-   destY = clamp(tf.y + u._aiLane * 240 + (Math.random() - 0.5) * 200, 220, WORLD_H - 220);
+   // [火炮/迫击炮/火箭炮模版] 稳守后方火力支援带，优先曲射拔除反坦克炮、高炮与步兵集群；敌军逼近时撤退
+   const closeThreat = enemySpotted.find(e => dist(u.x, u.y, e.x, e.y) < 230);
+   if (closeThreat) {
+    destX = clamp(u.x - dir * 320, 280, WORLD_W - 280);
+    destY = clamp(u.y + (u._aiLane || 1) * 140, 280, WORLD_H - 280);
+   } else {
+    // 自动锁定高价值曲射目标（防炮/高炮 > 聚集步兵 > 旗点建筑驻军）
+    if (!u.attackGround && enemySpotted.length > 0) {
+     const artMaxR = (u.weapon.rangeM || 450) * PIXELS_PER_METER * 0.96;
+     const artMinR = (u.weapon.minRangeM || 45) * PIXELS_PER_METER;
+     let bestT = null, bestSc = 0;
+     for (const e of enemySpotted) {
+      const ed = dist(u.x, u.y, e.x, e.y);
+      if (ed > artMaxR || ed < artMinR) continue;
+      let sc = 0;
+      if (e.spec.kind === 'atgun' || e.weapon.indirect) sc = 120;
+      else if (e.garrisonBldId != null && dist(e.x, e.y, tf.x, tf.y) < 320) sc = 95;
+      else if (e.spec.kind === 'infantry') {
+       const cl = enemySpotted.filter(o => o.spec.kind === 'infantry' && dist(e.x, e.y, o.x, o.y) < 95).length;
+       if (cl >= 2) sc = 65 + cl * 18;
+      }
+      if (sc > bestSc) { bestSc = sc; bestT = e; }
+     }
+     if (bestT) {
+      u.attackGround = { x: bestT.x, y: bestT.y, aiAuto: true, expiresAt: G.time + 10.0 };
+      u.priorityTargetId = null;
+      u.moveTarget = null; u.path = [];
+      continue;
+     }
+    }
+    const artStandOff = clamp((u.weapon.rangeM || 450) * PIXELS_PER_METER * 0.45, 380, 620);
+    destX = clamp(tf.x - dir * artStandOff, 280, WORLD_W - 280);
+    destY = clamp(tf.y + u._aiLane * Math.min(180, (prof.flankOffset || 300) * 0.28) + (Math.random() - 0.5) * 120, 280, WORLD_H - 280);
+   }
+  } else if (u.spec.kind === 'recon' && (u.spec.armor?.front || 0) < 25) {
+   // [轻型侦察车模版 — Aufklärung] 沿侧翼林缘前出开眼；一旦遭遇重甲/反坦克炮逼近则立即后撤保持安全视野
+   const hardThreat = enemySpotted.find(e => (e.spec.kind === 'tank' || e.spec.kind === 'td' || e.spec.kind === 'atgun' || (e.spec.armor?.front || 0) >= 40) && dist(u.x, u.y, e.x, e.y) < 240);
+   if (hardThreat) {
+    const awayA = Math.atan2(u.y - hardThreat.y, u.x - hardThreat.x);
+    destX = clamp(u.x + Math.cos(awayA) * 200 - dir * 60, 240, WORLD_W - 240);
+    destY = clamp(u.y + Math.sin(awayA) * 180, 240, WORLD_H - 240);
+   } else {
+    destX = clamp(tf.x + dir * (st.doctrinePhase === 'recon' ? 190 : 95), 240, WORLD_W - 240);
+    destY = clamp(tf.y + (u._aiLane || (u.id % 2 === 0 ? 1 : -1)) * Math.min(340, (prof.flankOffset || 360) * 0.58), 240, WORLD_H - 240);
+   }
   } else if (u.spec.kind === 'td' || u.spec.kind === 'atgun') {
-   const standOff = clamp((u.weapon.rangeM || 140) * PIXELS_PER_METER * 0.62, 260, 520);
-   destX = clamp(tf.x - dir * standOff, 240, WORLD_W - 240);
-   destY = clamp(tf.y + u._aiLane * (prof.flankOffset * 0.65) + (Math.random() - 0.5) * 160, 200, WORLD_H - 200);
+   // [PaKfront 伏击与高炮锚点模版] 已架设且有目标时严禁收炮移走；布防紧凑留在主战区两侧
+   if (u.isTowable && u.deployState === 'deployed') {
+    const _hasLiveTarget = (u.priorityTargetId && G.units.some(e => e.id === u.priorityTargetId && e.alive && !e.abandoned)) || (typeof findBestTarget === 'function' && !!findBestTarget(u));
+    if (_hasLiveTarget) { u.moveTarget = null; u.path = []; continue; }
+   }
+   const isAA = (u.spec.shape === 'aa');
+   const standOff = isAA
+    ? clamp((u.weapon.rangeM || 280) * PIXELS_PER_METER * 0.36, 180, 320)
+    : clamp((u.weapon.rangeM || 140) * PIXELS_PER_METER * 0.50, 220, 420);
+   const laneSpread = isAA ? Math.min(140, (prof.flankOffset || 300) * 0.22) : Math.min(220, (prof.flankOffset || 300) * 0.32);
+   destX = clamp(tf.x - dir * standOff, 320, WORLD_W - 320);
+   destY = clamp(tf.y + u._aiLane * laneSpread + (Math.random() - 0.5) * 110, 320, WORLD_H - 320);
   } else if (u.spec.kind === 'infantry') {
+   // [步兵班组凝聚] 同班成员共享同一个集结目标点，严禁分散到地图两端
+   if (u.squadId && !u._sqAnchorUsed) {
+    if (!st._sqAnchors) st._sqAnchors = {};
+    const _sa = st._sqAnchors[u.squadId];
+    if (_sa && (G.time - _sa.t < 9.0)) {
+     destX = clamp(_sa.x + (Math.random() - 0.5) * 44, 180, WORLD_W - 180);
+     destY = clamp(_sa.y + (Math.random() - 0.5) * 44, 180, WORLD_H - 180);
+     u._sqAnchorUsed = true;
+    }
+   }
+   // [步兵模版 — 侦察开路/占点/掩体驻守] 优先占领旗点旁完好建筑，其次弹坑/树林，为坦克提供前出视野与反坦保护
+   const nearbyBld = (G.map && G.map.buildings) ? G.map.buildings.find(b => b.hp > 0 && dist(b.x + b.w / 2, b.y + b.h / 2, tf.x, tf.y) < 280 && (!b.garrisonIds || b.garrisonIds.length < 3)) : null;
    const coverCrater = G.craters.find(c => c.r >= 14 && dist(c.x, c.y, tf.x, tf.y) < 260);
-   if (coverCrater) { destX = coverCrater.x; destY = coverCrater.y; }
-   else {
-    destX = clamp(tf.x + (Math.random() - 0.5) * 260, 180, WORLD_W - 180);
-    destY = clamp(tf.y + u._aiLane * 140 + (Math.random() - 0.5) * 200, 180, WORLD_H - 180);
+   if (nearbyBld && Math.random() < 0.55) {
+    destX = clamp(nearbyBld.x + nearbyBld.w / 2, 180, WORLD_W - 180);
+    destY = clamp(nearbyBld.y + nearbyBld.h / 2, 180, WORLD_H - 180);
+   } else if (coverCrater) {
+    destX = coverCrater.x; destY = coverCrater.y;
+   } else {
+    destX = clamp(tf.x + (Math.random() - 0.5) * 240, 180, WORLD_W - 180);
+    destY = clamp(tf.y + u._aiLane * 140 + (Math.random() - 0.5) * 190, 180, WORLD_H - 180);
+   }
+   if (u.squadId) {
+    if (!st._sqAnchors) st._sqAnchors = {};
+    if (!u._sqAnchorUsed || !st._sqAnchors[u.squadId] || (G.time - st._sqAnchors[u.squadId].t >= 9.0)) {
+     st._sqAnchors[u.squadId] = { x: destX, y: destY, t: G.time };
+    } else {
+     destX = clamp(st._sqAnchors[u.squadId].x + (Math.random() - 0.5) * 44, 180, WORLD_W - 180);
+     destY = clamp(st._sqAnchors[u.squadId].y + (Math.random() - 0.5) * 44, 180, WORLD_H - 180);
+    }
+    u._sqAnchorUsed = false;
    }
   } else {
    const isFlanker = (u._aiLane !== 0) && (u.spec.cat === 'light' || (u.spec.armor?.front || 0) < 95 || Math.random() < cfgAI.flankChance);
@@ -10213,9 +10686,15 @@ function runSideAI(side, dt) {
     destX = clamp(tf.x - dir * defOff + (Math.random() - 0.5) * 110, 180, WORLD_W - 180);
     destY = clamp(tf.y + u._aiLane * 175 + (Math.random() - 0.5) * 120, 180, WORLD_H - 180);
    } else {
-    const tankStandOff = (u.spec.kind === 'tank' && !isCustomAttacking) ? clamp((u.weapon.rangeM || 180) * PIXELS_PER_METER * 0.34, 110, 260) : 65;
-    destX = clamp(tf.x - dir * tankStandOff + (Math.random() - 0.5) * 220, 180, WORLD_W - 180);
-    destY = clamp(tf.y + u._aiLane * 180 + (Math.random() - 0.5) * 180, 180, WORLD_H - 180);
+    // [坦克模版 — Panzerkeil 步坦协同] 侦察/压制阶段靠后火力支援，重坦顶中路抗线，中/轻坦突破阶段沿侧翼包抄
+    const isHeavy = ((u.spec.armor?.front || 0) >= 80);
+    const doctrineHold = (st.doctrinePhase === 'suppress' || st.doctrinePhase === 'recon' || st.doctrinePhase === 'hold');
+    const tankStandOff = (u.spec.kind === 'tank' && !isCustomAttacking)
+     ? (doctrineHold ? clamp((u.weapon.rangeM || 180) * PIXELS_PER_METER * 0.42, 180, 320) : (isHeavy ? 120 : 85))
+     : 65;
+    const laneMult = isHeavy ? 95 : 210;
+    destX = clamp(tf.x - dir * tankStandOff + (Math.random() - 0.5) * 160, 180, WORLD_W - 180);
+    destY = clamp(tf.y + u._aiLane * laneMult + (Math.random() - 0.5) * 140, 180, WORLD_H - 180);
    }
   }
 
@@ -10257,14 +10736,15 @@ function runSideAI(side, dt) {
  }
 }
 function autoSelectBestShell(u, target, tDistPx) {
- if (!u || u.id === G.dcUnitId || !target || !target.spec || !u.weapon || u.weapon.indirect || !u.weapon.shells || !u.ammo) return;
+ if (!u || u.id === G.dcUnitId || (G.remoteDcIds && G.remoteDcIds.has(u.id)) || !target || !target.spec || !u.weapon || u.weapon.indirect || !u.weapon.shells || !u.ammo) return;
+ if (u.spec && u.spec.kind === 'atgun') return;
  const shells = u.weapon.shells;
  const has = (k) => shells[k] && (u.ammo[k] || 0) > 0;
  const tKind = target.spec.kind;
  const effArmor = (target.spec.armor && target.spec.armor.front) ? target.spec.armor.front : 0;
- const isSoft = (tKind === 'infantry' || tKind === 'atgun' || effArmor <= 12);
+ const isTankOrHard = (tKind === 'tank' || tKind === 'spg' || tKind === 'td' || effArmor > 12);
  let pick = null;
- if (isSoft) {
+ if (!isTankOrHard) {
   if (has('HE')) pick = 'HE';
   else if (has('HEAT')) pick = 'HEAT';
   else if (has('AP')) pick = 'AP';
@@ -10274,28 +10754,26 @@ function autoSelectBestShell(u, target, tDistPx) {
   const getPen = (k) => {
    if (!has(k)) return -1;
    try {
-    if (typeof getPenetrationAtDist === 'function') return getPenetrationAtDist(u.weapon, k, distM);
+    if (typeof getPenetrationAtDist === 'function') {
+     const v = getPenetrationAtDist(u.weapon, k, distM);
+     if (Number.isFinite(v) && v > 0) return v;
+    }
    } catch (_) {}
-   return (shells[k] && shells[k].pen) || 0;
+   const sh = shells[k] || {};
+   if (distM <= 30) return sh.pen10 || sh.pen100 || sh.pen || 1;
+   if (distM <= 150) return sh.pen100 || sh.pen10 || sh.pen || 1;
+   return sh.pen200 || sh.pen100 || sh.pen10 || sh.pen || 1;
   };
   const apPen = getPen('AP');
   const apcrPen = getPen('APCR');
   const heatPen = getPen('HEAT');
-  if (apPen >= effArmor * 1.12) {
-   pick = 'AP';
-  } else if (apcrPen >= effArmor * 0.95 && apcrPen > apPen) {
-   pick = 'APCR';
-  } else if (heatPen >= effArmor * 0.85 && heatPen > apPen) {
-   pick = 'HEAT';
-  } else if (apcrPen > apPen && apcrPen > heatPen) {
-   pick = 'APCR';
-  } else if (heatPen > apPen) {
-   pick = 'HEAT';
-  } else if (apPen > 0) {
-   pick = 'AP';
-  } else if (has('HE')) {
-   pick = 'HE';
-  }
+  if (has('AP') && apPen >= effArmor * 1.1) pick = 'AP';
+  else if (has('APCR') && apcrPen > apPen) pick = 'APCR';
+  else if (has('HEAT') && heatPen > apPen) pick = 'HEAT';
+  else if (has('AP')) pick = 'AP';
+  else if (has('APCR')) pick = 'APCR';
+  else if (has('HEAT')) pick = 'HEAT';
+  else if (has('HE')) pick = 'HE';
  }
  if (pick && pick !== u.activeShell) {
   u.selectShell(pick);
@@ -10359,8 +10837,7 @@ function updateCallins(dt) {
  for (const k of ['recon', 'smoke', 'arty']) G.callinCD[k] = _locCD[k];
  for (const rp of G.reconPlanes) { rp.x += rp.vx * dt; rp.y += rp.vy * dt; rp.life -= dt; }
  G.reconPlanes = G.reconPlanes.filter(rp =>rp.life >0 && rp.x < WORLD_W + 250);
- for (const item of G.groundLoot) item.life -= dt;
- G.groundLoot = G.groundLoot.filter(item =>item.life >0);
+ G.groundLoot.length = 0;
  for (const b of G.pendingBarrages) {
  if (b.delay >0) {
  b.delay -= dt;
@@ -10484,7 +10961,7 @@ function spawnImpactVFX(p, surface = 'ground') {
  }
  if (surface === 'metal') {
   pushVfx(isCannon ? 8 : 4, '#ffc455', 36, isCannon ? 145 : 78, isCannon ? 2.4 : 1.7, isCannon ? 5.0 : 3.0, 0.28, 'fire', isCannon ? 26 : 12, 8);
-  pushVfx(isCannon ? 4 : 2, 'rgba(52,48,44,0.72)', 8, 36, isCannon ? 3.8 : 2.2, isCannon ? 7.5 : 3.8, isCannon ? 0.72 : 0.38, 'soot', isCannon ? 24 : 12, 7);
+  pushVfx(isCannon ? 4 : 2, 'rgba(196,180,150,0.50)', 10, 38, isCannon ? 3.6 : 2.0, isCannon ? 7.0 : 3.6, isCannon ? 0.68 : 0.38, 'soot', isCannon ? 24 : 12, 7);
   if (isCannon && typeof ENGINE3D !== 'undefined' && ENGINE3D.isReady()) {
    ENGINE3D.flash(p.x, p.y, 0xffbb55, clamp(cal / 22, 2.0, 5.0), 150, 0.15);
   }
@@ -10692,6 +11169,7 @@ const ENGINE3D = (() =>{
  let mapGroup = null, unitsGroup = null, fxGroup = null;
  let unitMeshes = new Map();
  let treeMeshes = [];
+ let fogMesh = null, fogTex = null;
  let bldMeshes = [];
  let waterRippleTex = null;
  let flagMeshes = [];
@@ -11372,6 +11850,25 @@ const ENGINE3D = (() =>{
  terrainMesh.position.set(WORLD_W / 2, 0, WORLD_H / 2);
  terrainMesh.receiveShadow = true;
  mapGroup.add(terrainMesh);
+ // Terrain-conforming 3D Fog of War sheet (战场迷雾)
+ if (typeof ensureFogCanvas === 'function') {
+  const fCv = ensureFogCanvas();
+  if (typeof updateFogOfWarCanvas === 'function') updateFogOfWarCanvas();
+  const fogGeo = tGeo.clone();
+  const fPos = fogGeo.attributes.position;
+  for (let i = 0; i < fPos.count; i++) fPos.setY(i, fPos.getY(i) + 4.4);
+  if (fogTex) { try { fogTex.dispose(); } catch (e) {} }
+  fogTex = new THREE.CanvasTexture(fCv);
+  fogTex.minFilter = THREE.LinearFilter;
+  fogTex.magFilter = THREE.LinearFilter;
+  fogTex.wrapS = THREE.ClampToEdgeWrapping;
+  fogTex.wrapT = THREE.ClampToEdgeWrapping;
+  const fogMat = new THREE.MeshBasicMaterial({ map: fogTex, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false });
+  fogMesh = new THREE.Mesh(fogGeo, fogMat);
+  fogMesh.position.set(WORLD_W / 2, 0, WORLD_H / 2);
+  fogMesh.renderOrder = 6;
+  mapGroup.add(fogMesh);
+ }
  // 2. Animated 3D Water Surface (Legacy Plane + Custom Creek Ribbons)
  if (G.map.rivers && G.map.rivers.length >0) {
  const legacyRivers = G.map.rivers.filter(rv => !Array.isArray(rv) && !(rv && Array.isArray(rv.pts)));
@@ -12272,12 +12769,12 @@ const ENGINE3D = (() =>{
  banner.position.set(14, 51, 0); banner.castShadow = true;
  grp.add(banner);
  // Dark outer contrast halo so the bright capture perimeter pops against light hill contours
- const haloMat = new THREE.MeshBasicMaterial({ color: 0x0b0f0a, transparent: true, opacity: 0.58, side: THREE.DoubleSide, depthWrite: false });
- const halo = new THREE.Mesh(makeTerrainRingGeo(fl.x, fl.y, gy, 132, 148, 64, 1.5), haloMat);
+ const haloMat = new THREE.MeshBasicMaterial({ color: 0x0b0f0a, transparent: true, opacity: 0.34, side: THREE.DoubleSide, depthWrite: false });
+ const halo = new THREE.Mesh(makeTerrainRingGeo(fl.x, fl.y, gy, 137.5, 145.5, 64, 1.5), haloMat);
  grp.add(halo);
  // Vivid high-visibility primary capture perimeter ring (matches actual capture radius ~145)
  const ringMat = new THREE.MeshBasicMaterial({ color: 0xffcc33, transparent: true, opacity: 0.92, side: THREE.DoubleSide, depthWrite: false });
- const ring = new THREE.Mesh(makeTerrainRingGeo(fl.x, fl.y, gy, 135, 145, 64, 1.85), ringMat);
+ const ring = new THREE.Mesh(makeTerrainRingGeo(fl.x, fl.y, gy, 139, 144, 64, 1.85), ringMat);
  grp.add(ring);
  // Translucent zone tint fill inside capture ring
  const fillMat = new THREE.MeshBasicMaterial({ color: 0xffcc33, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false });
@@ -12993,7 +13490,7 @@ const ENGINE3D = (() =>{
  for (const u of G.units) {
  const deadAge = u.alive ? 0 : Math.max(0, (G.time || 0) - (u.deathTime || 0));
  const infExpired = !u.alive && u.spec.kind === 'infantry' && deadAge > 14;
- const visible = !infExpired && u.inVehicleId == null && u.garrisonBldId == null && (isSpottedByLocal(u) || !u.alive);
+ const visible = !infExpired && u.inVehicleId == null && u.garrisonBldId == null && (isSpottedByLocal(u) || !u.alive || u.abandoned);
  activeIds.add(u.id);
  let mesh = unitMeshes.get(u.id);
  if (!mesh) {
@@ -13029,7 +13526,7 @@ const ENGINE3D = (() =>{
  if (u.alive && u.spec.kind !== 'infantry') {
  if (u.abandoned && !mesh.userData.abandonedApplied) {
  mesh.userData.abandonedApplied = true;
- const abMat = getMat(0x9ea39b, 0.88, 0.14);
+ const abMat = getMat(0xd4d8cf, 0.82, 0.12);
  mesh.traverse(ch => { if (ch.isMesh) { if (!ch.userData._origMat) ch.userData._origMat = ch.material; ch.material = abMat; } });
  } else if (!u.abandoned && mesh.userData.abandonedApplied) {
  mesh.userData.abandonedApplied = false;
@@ -13042,7 +13539,7 @@ const ENGINE3D = (() =>{
  if (u.spec.kind === 'infantry') {
  if (mesh.userData.bodyGrp) { mesh.userData.bodyGrp.scale.y = 1.0; mesh.userData.bodyGrp.rotation.z = -1.48; mesh.userData.bodyGrp.position.y = 1.6; }
  } else {
- const scorch = getMat(0x1f1d1b, 0.96, 0.12);
+ const scorch = getMat(0x3a3733, 0.92, 0.18);
  mesh.traverse(ch =>{ if (ch.isMesh) ch.material = scorch; });
  if (mesh.userData.turret) mesh.userData.turret.rotation.z = 0.22;
  const ember = new THREE.Mesh(new THREE.SphereGeometry(5.5, 6, 5), new THREE.MeshBasicMaterial({ color: 0xff5a14, transparent: true, opacity: 0.85 }));
@@ -13282,6 +13779,14 @@ const ENGINE3D = (() =>{
  ei++;
  }
  for (let i = ei; i < expPool.length; i++) expPool[i].visible = false;
+ if (typeof updateFogOfWarCanvas === 'function') {
+  const _fogUpd = updateFogOfWarCanvas();
+  if (_fogUpd && fogTex) fogTex.needsUpdate = true;
+  if (fogMesh) {
+   const _fSpec = !!(G && G.sessionType === 'multiplayer' && G.mpSession && G.mpSession.role === 'spectator');
+   fogMesh.visible = !_fSpec && !G.fullVision;
+  }
+ }
  renderer.render(scene, camera);
  }
  function pickBuilding3D(sx, sy) {
@@ -13504,12 +14009,20 @@ function render3DOverlay(cw, ch) {
  if (u.engTask && u.side === getLocalSide()) {
  const pt = ENGINE3D.worldToScreen3D(u.engTask.x, u.engTask.y, 4);
  if (pt) {
- ctx.strokeStyle = '#8be07b'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
- ctx.beginPath(); ctx.arc(pt.x, pt.y, 12, 0, Math.PI * 2); ctx.stroke();
+ const tk = u.engTask;
+ const tkCol = tk.type === 'trench' ? '#8be07b' : '#e6b84c';
+ ctx.strokeStyle = tkCol; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
+ ctx.beginPath(); ctx.arc(pt.x, pt.y, tk.type === 'trench' ? 14 : 11, 0, Math.PI * 2); ctx.stroke();
  ctx.setLineDash([]);
- const pct = clamp(u.engTask.progress / Math.max(0.1, u.engTask.duration), 0, 1);
- ctx.fillStyle = 'rgba(0,0,0,0.7)'; ctx.fillRect(pt.x - 18, pt.y - 22, 36, 5);
- ctx.fillStyle = '#8be07b'; ctx.fillRect(pt.x - 18, pt.y - 22, 36 * pct, 5);
+ const tkLbl = tk.type === 'trench' ? '掘壕' : (tk.type === 'atmine' ? '反坦雷' : '反步雷');
+ ctx.font = 'bold 10px FangSong, STFangsong, SimSun, serif'; ctx.textAlign = 'center';
+ ctx.fillStyle = 'rgba(12,16,12,0.78)'; ctx.fillText(tkLbl, pt.x + 1, pt.y - 16);
+ ctx.fillStyle = tkCol; ctx.fillText(tkLbl, pt.x, pt.y - 17);
+ if (tk.progress > 0.01) {
+ const pct = clamp(tk.progress / Math.max(0.1, tk.duration), 0, 1);
+ ctx.fillStyle = 'rgba(0,0,0,0.72)'; ctx.fillRect(pt.x - 18, pt.y - 27, 36, 4.5);
+ ctx.fillStyle = tkCol; ctx.fillRect(pt.x - 18, pt.y - 27, 36 * pct, 4.5);
+ }
  }
  }
  // Selection ring & Shift waypoint path
@@ -13884,7 +14397,7 @@ function render3DOverlay(cw, ch) {
  }
  }
  // 9b. v4 Tactical Overlays: Veterancy Stars, Downed Bleed Crosses, Ground Loot, Recon Planes, Barrage Flares
- for (const item of G.groundLoot) {
+ if (false) for (const item of G.groundLoot) {
  const p = ENGINE3D.worldToScreen3D(item.x, item.y, 4);
  if (!p) continue;
  ctx.save();
@@ -14008,6 +14521,11 @@ function render() {
  // Draw Pre-Rendered High-Detail Static Terrain Cache (60 FPS!)
  if (G.terrainCache) ctx.drawImage(G.terrainCache, 0, 0, WORLD_W, WORLD_H);
  else { ctx.fillStyle = G.map.bg; ctx.fillRect(0, 0, WORLD_W, WORLD_H); }
+ if (typeof updateFogOfWarCanvas === 'function') updateFogOfWarCanvas();
+ if (G._fogCanvas) {
+  const _f2Spec = !!(G.sessionType === 'multiplayer' && G.mpSession && G.mpSession.role === 'spectator');
+  if (!_f2Spec) ctx.drawImage(G._fogCanvas, 0, 0, WORLD_W, WORLD_H);
+ }
  const vl = G.cam.x - (cw / 2) / G.cam.zoom, vr = G.cam.x + (cw / 2) / G.cam.zoom;
  const vt = G.cam.y - (ch / 2) / G.cam.zoom, vb = G.cam.y + (ch / 2) / G.cam.zoom;
  // Anti-Tank Obstacles: Steel Czech Hedgehogs (铁三角桩) & Concrete Dragon's Teeth (龙牙)
@@ -14655,7 +15173,12 @@ function renderMinimap() {
  const _mf = getMPFlagIsFriendly(f.owner); mctx.fillStyle = _mf === true ? '#68b85a' : (_mf === false ? '#d9534f' : '#d4d0be');
  mctx.beginPath(); mctx.arc(f.x * sx, f.y * sy, 3.6, 0, Math.PI * 2); mctx.fill();
  }
- for (const m of G.mines) {
+  if (typeof updateFogOfWarCanvas === 'function') updateFogOfWarCanvas();
+ if (G._fogCanvas) {
+  const _mmSpec0 = !!(G.sessionType === 'multiplayer' && G.mpSession && G.mpSession.role === 'spectator');
+  if (!_mmSpec0 && !G.fullVision) { mctx.save(); mctx.globalAlpha = 0.78; mctx.drawImage(G._fogCanvas, 0, 0, mw, mh); mctx.restore(); }
+ }
+for (const m of G.mines) {
  if (!m.alive || (m.side !== getLocalSide() && !(getLocalSide() === 'p2' ? m.spottedByP2 : m.spottedByP1))) continue;
  mctx.fillStyle = m.side === getLocalSide() ? '#f5b942' : '#ff4d4d';
  mctx.fillRect(m.x * sx - 1.5, m.y * sy - 1.5, 3, 3);
@@ -14665,7 +15188,7 @@ function renderMinimap() {
  const _mmSpec = !!(_mmMP && _mmMP.role === 'spectator');
  const _mmSide = _mmMP ? (_mmMP.localSide || 'p1') : 'p1';
  const _mmSpot = isSpottedByLocal(u);
- if (!u.alive || u.wreck || u.inVehicleId != null || (!_mmSpec && u.side !== _mmSide && !u.abandoned && !_mmSpot)) continue;
+ if (!u.alive || u.wreck || u.inVehicleId != null || (!_mmSpec && u.side !== _mmSide && !_mmSpot)) continue;
  mctx.fillStyle = getMPUnitVisualMeta(u).mini;
  const sz = u.spec.kind === 'infantry' ? 2 : 3.2;
  mctx.fillRect(u.x * sx - sz / 2, u.y * sy - sz / 2, sz, sz);
@@ -14780,7 +15303,10 @@ function updateHUD() {
  const ammoBox = document.getElementById('insp-ammo');
  const keys = ['AP', 'APCR', 'HEAT', 'HE', 'SMOKE'];
  ammoBox.innerHTML = '';
- keys.forEach(k =>{
+ const _availShellCnt = keys.filter(k => primary.weapon && primary.weapon.shells && primary.weapon.shells[k]).length;
+ const _hideAmmoSwitch = (primary.spec && primary.spec.kind === 'atgun' && !(primary.weapon && primary.weapon.indirect)) || _availShellCnt <= 1;
+ ammoBox.style.display = _hideAmmoSwitch ? 'none' : '';
+ if (!_hideAmmoSwitch) keys.forEach(k =>{
  const s = primary.weapon.shells[k], cnt = primary.ammo[k] || 0;
  if (!s) return;
  const btn = document.createElement('button');
@@ -14805,8 +15331,7 @@ function updateHUD() {
  document.getElementById('ord-holdfire').disabled = false;
  document.getElementById('ord-holdfire').textContent = primary.holdFire ? ' 静默伏击 [T]' : ' 自由开火 [T]';
  const btnHatch = document.getElementById('ord-hatch');
- btnHatch.disabled = primary.spec.kind !== 'tank';
- btnHatch.textContent = primary.hatchOpen ? ' 开舱 [B]' : ' 闭舱 [B]';
+ if (btnHatch) { btnHatch.disabled = true; btnHatch.style.display = 'none'; }
  btnHatch.classList.toggle('active', !!primary.hatchOpen);
  const btnTow = document.getElementById('ord-tow');
  btnTow.disabled = !primary.canTow && !primary.towedById;
@@ -15237,6 +15762,8 @@ canvas.addEventListener('pointermove', e =>{
    G.mouse.wy = clamp(wInd.y, 30, WORLD_H - 30);
    G.dcAimYaw = Math.atan2(G.mouse.wy - dc.y, G.mouse.wx - dc.x);
    G.dcAimDist = dist(dc.x, dc.y, G.mouse.wx, G.mouse.wy);
+   if (typeof G.dcIndirectSectorYaw !== 'number' || isNaN(G.dcIndirectSectorYaw)) G.dcIndirectSectorYaw = G.dcAimYaw;
+   else G.dcIndirectSectorYaw = lerpAngle(G.dcIndirectSectorYaw, G.dcAimYaw, 0.08);
   }
   return;
  }
@@ -15418,11 +15945,16 @@ const _handleCanvasPointerUp = e =>{
  spawnClickRipple(hitEnemy.x, hitEnemy.y, '#ff5e57');
  SFX.playClick();
  } else if (hitAbandoned && selInfsT.length > 0) {
- selInfsT[0].recrewTargetId = hitAbandoned.id;
- if (G.mpActive && !G.mpIsHost && window.WFMPSync) window.WFMPSync.sendCommand({ cmd: 'recrew', unitId: selInfsT[0].id, targetId: hitAbandoned.id });
+ const _engT = selInfsT.find(inf => inf.spec.isEngineer);
+ if (_engT) {
+ _engT.recrewTargetId = hitAbandoned.id;
+ if (G.mpActive && !G.mpIsHost && window.WFMPSync) window.WFMPSync.sendCommand({ cmd: 'recrew', unitId: _engT.id, targetId: hitAbandoned.id });
  spawnClickRipple(hitAbandoned.x, hitAbandoned.y, '#8be07b');
- spawnFloatText(hitAbandoned.x, hitAbandoned.y - 22, '前往接管白车!', '#8be07b', 11);
+ spawnFloatText(hitAbandoned.x, hitAbandoned.y - 22, '工兵前往接管白车!', '#8be07b', 11);
  SFX.playClick();
+ } else {
+ spawnFloatText(hitAbandoned.x, hitAbandoned.y - 22, '只有工兵可以接管白车', '#ffd166', 11);
+ }
  } else if (hitBld && hitBld.hp > 0 && selInfsT.length > 0 && selInfsT.some(inf => inf.garrisonBldId !== hitBld.id)) {
  const _tgIds = [];
  selInfsT.forEach(inf => {
@@ -15566,9 +16098,14 @@ const _handleCanvasPointerUp = e =>{
  const bld = (G.is3D && ENGINE3D.isReady() ? ENGINE3D.pickBuilding3D(sx, sy) : null) || pointInBuilding(w.x, w.y, 0);
  const carrier = pickUnitAt(u =>canControlUnit(u) && u.cargoCapacity >0 && !G.selectedIds.has(u.id), 10, 16);
  if (ab && selInfs.length >0) {
- selInfs[0].recrewTargetId = ab.id;
- if (G.mpActive && !G.mpIsHost && window.WFMPSync) window.WFMPSync.sendCommand({ cmd: 'recrew', unitId: selInfs[0].id, targetId: ab.id });
- spawnFloatText(ab.x, ab.y - 22, ' 前往接管白车!', '#8be07b', 11);
+ const _engR = selInfs.find(inf => inf.spec.isEngineer);
+ if (_engR) {
+ _engR.recrewTargetId = ab.id;
+ if (G.mpActive && !G.mpIsHost && window.WFMPSync) window.WFMPSync.sendCommand({ cmd: 'recrew', unitId: _engR.id, targetId: ab.id });
+ spawnFloatText(ab.x, ab.y - 22, '工兵前往接管白车!', '#8be07b', 11);
+ } else {
+ spawnFloatText(ab.x, ab.y - 22, '只有工兵可以接管白车', '#ffd166', 11);
+ }
  } else if (bld && bld.hp >0 && selInfs.length >0 && selInfs.some(inf =>inf.garrisonBldId !== bld.id)) {
  const _gIds = [];
  selInfs.forEach(inf =>{
@@ -15944,7 +16481,7 @@ function repairSelected(unitIdsOverride = null) {
  }
  G.units.forEach(u =>{
  if (u.alive && (unitIdsOverride ? unitIdsOverride.includes(u.id) : (G.selectedIds.has(u.id) || u.id === G.dcUnitId)) && u.spec.kind !== 'infantry') {
- u.repairing = !u.repairing; if (u.repairing) { u.moveTarget = null; spawnFloatText(u.x, u.y - 22, '开始抢修...', '#ffd166', 11); }
+ u.repairing = !u.repairing; if (u.repairing) { u.moveTarget = null; const _hasE = G.units.some(a => a.alive && !a.abandoned && a.side === u.side && a.spec.isEngineer && a.inVehicleId == null && dist(u.x, u.y, a.x, a.y) <= 36 * PIXELS_PER_METER); const _hasS = G.units.some(a => a.alive && !a.abandoned && a.side === u.side && a.spec.isSupply && dist(u.x, u.y, a.x, a.y) <= 45 * PIXELS_PER_METER); const _rTxt = _hasE ? '工兵协同抢修 (5秒)' : (_hasS ? '补给加速抢修 (~23秒)' : '自行抢修 (30秒)'); spawnFloatText(u.x, u.y - 22, _rTxt, '#ffd166', 11); }
  }
  });
 }
@@ -16061,7 +16598,7 @@ document.getElementById('ord-repair').addEventListener('click', repairSelected);
 document.getElementById('ord-grenade').addEventListener('click', () =>{ G.orderMode = 'grenade'; });
 document.getElementById('ord-stance').addEventListener('click', cycleStanceSelected);
 document.getElementById('ord-holdfire').addEventListener('click', toggleHoldFireSelected);
-function toggleHatchSelected() {
+function toggleHatchSelected() { addLog('坦克已取消开舱/闭舱，固定正前方 50° 视野', 'info'); return;
  const _hIds = [];
  G.units.forEach(u =>{
  if (canControlUnit(u) && (G.selectedIds.has(u.id) || u.id === G.dcUnitId) && u.spec.kind === 'tank') {
@@ -16104,9 +16641,10 @@ function triggerDeployOrRecrewSelected() {
  let nearest = null, bestD = 260;
  for (const ab of G.units) if (ab.alive && ab.abandoned) { const d = dist(u.x, u.y, ab.x, ab.y); if (d < bestD) { bestD = d; nearest = ab; } }
  if (nearest) {
+  if (!u.spec.isEngineer) { spawnFloatText(nearest.x, nearest.y - 22, '只有工兵可以接管白车', '#ffd166', 11); continue; }
   u.recrewTargetId = nearest.id;
   if (G.mpActive && !G.mpIsHost && window.WFMPSync) window.WFMPSync.sendCommand({ cmd: 'recrew', unitId: u.id, targetId: nearest.id });
-  spawnFloatText(nearest.x, nearest.y - 22, ' 前往接管白车!', '#8be07b', 11); return;
+  spawnFloatText(nearest.x, nearest.y - 22, '工兵前往接管白车!', '#8be07b', 11); return;
  }
  }
  }
@@ -16190,10 +16728,10 @@ const MICRO_PRESETS = {
  uk: ['uk_firefly', 'uk_churchill7','uk_comet']
  },
  infantry: {
- ussr: ['ussr_smg', 'ussr_rifle', 'ussr_sapper', 'ussr_sniper', 'ussr_at'],
- ger: ['ger_sturm', 'ger_pgren', 'ger_grenadier','ger_sniper', 'ger_at'],
- usa: ['usa_ranger', 'usa_rifle', 'usa_eng', 'usa_sniper', 'usa_bazooka'],
- uk: ['uk_commando', 'uk_rifle', 'uk_sapper', 'uk_sniper', 'uk_piat']
+ ussr: ['ussr_smg', 'ussr_rifle', 'ussr_sapper', 'ussr_at'],
+ ger: ['ger_sturm', 'ger_pgren', 'ger_grenadier', 'ger_pionier', 'ger_at'],
+ usa: ['usa_ranger', 'usa_rifle', 'usa_eng', 'usa_bazooka'],
+ uk: ['uk_commando', 'uk_rifle', 'uk_sapper', 'uk_piat']
  }
 };
 const MICRO_MAX_UNITS = 8;
@@ -17847,7 +18385,7 @@ function startBattle(p1F, p2F, mapId, aiDiff, sandbox, customRosters = null) {
  G.tickets = { p1: 600, p2: 600 };
  const startMP = sandbox ? 1000 : 260;
  G.mp = { p1: startMP, p2: aiDiff === 'super' ? Math.round(startMP * 1.45) : startMP };
- G.units = []; G.projectiles = []; G.particles = []; G.craters = []; G.smokes = []; G.tracks = []; G.floatTexts = []; G.mines = []; G.soundBlips = []; G.groundLoot = []; G.reconPlanes = []; G.pendingBarrages = []; G.callinCD = { recon: 0, smoke: 0, arty: 0 }; G.callinCDBySide = { p1: { recon: 0, smoke: 0, arty: 0 }, p2: { recon: 0, smoke: 0, arty: 0 } }; G._aiState = null; G._aiStateP1 = null; G.aiTimer = 1.2; G.fullVision = !!(G._pendingFullVision); G.p1AutoAI = !!(G._pendingP1AutoAI); G.mpAutoAI = { p1: false, p2: false }; G._pendingFullVision = false; G._pendingP1AutoAI = false; if (typeof syncAutoP1Buttons === 'function') syncAutoP1Buttons();
+ G.units = []; G.projectiles = []; G.particles = []; G.craters = []; G.smokes = []; G.tracks = []; G.floatTexts = []; G.mines = []; G.soundBlips = []; G.groundLoot = []; G.reconPlanes = []; G.pendingBarrages = []; G.callinCD = { recon: 0, smoke: 0, arty: 0 }; G.callinCDBySide = { p1: { recon: 0, smoke: 0, arty: 0 }, p2: { recon: 0, smoke: 0, arty: 0 } }; G._aiState = null; G._aiStateP1 = null; G.aiTimer = 1.2; G.fullVision = !!(G._pendingFullVision); G.p1AutoAI = !!(G._pendingP1AutoAI); G.p1AutoAIMode = G.p1AutoAI ? 'full' : 'off'; G.mpAutoAI = { p1: false, p2: false }; G.mpAutoAIMode = { p1: 'off', p2: 'off' }; G._pendingFullVision = false; G._pendingP1AutoAI = false; if (typeof syncAutoP1Buttons === 'function') syncAutoP1Buttons();
  G.selectedIds.clear(); exitDirectControl();
  G.stats = { kills: 0, losses: 0, shotsFired: 0, pens: 0, ricos: 0 };
  document.getElementById('combat-log').innerHTML = '';
@@ -18246,29 +18784,40 @@ function initMobileAndTouchControls() {
  window.syncAutoP1Buttons = function() {
   const bPc = document.getElementById('btn-auto-p1');
   const bMob = document.getElementById('mtool-auto-p1');
-  const on = !!(G && G.p1AutoAI);
-  if (bPc) { bPc.classList.toggle('active', on); bPc.textContent = on ? '托管中' : '托管'; }
-  if (bMob) { bMob.classList.toggle('active', on); const sp = bMob.querySelector('span'); if (sp) sp.textContent = on ? '托管中' : '托管'; }
+  const mode = (G && G.p1AutoAIMode) ? G.p1AutoAIMode : (G && G.p1AutoAI ? 'full' : 'off');
+  const on = mode !== 'off';
+  const lbl = mode === 'full' ? '全托管' : (mode === 'half' ? '半托管' : '托管');
+  const tip = mode === 'full' ? '全托管（指挥部队并自动出兵，点击关闭）' : (mode === 'half' ? '半托管（仅指挥部队不出兵，点击切为全托管）' : '点击切换：半托管 / 全托管');
+  if (bPc) { bPc.classList.toggle('active', on); bPc.textContent = lbl; bPc.title = tip; }
+  if (bMob) { bMob.classList.toggle('active', on); const sp = bMob.querySelector('span'); if (sp) sp.textContent = lbl; }
  };
  function toggleP1AutoAI() {
   if (!G || !G.running) return;
-  G.p1AutoAI = !G.p1AutoAI;
+  const cur = G.p1AutoAIMode || (G.p1AutoAI ? 'full' : 'off');
+  const next = cur === 'off' ? 'half' : (cur === 'half' ? 'full' : 'off');
+  G.p1AutoAIMode = next;
+  G.p1AutoAI = (next !== 'off');
   if (!G.mpAutoAI) G.mpAutoAI = { p1: false, p2: false };
+  if (!G.mpAutoAIMode) G.mpAutoAIMode = { p1: 'off', p2: 'off' };
   if (G.mpActive) {
    const mySide = (typeof getLocalSide === 'function') ? getLocalSide() : 'p1';
    if (G.mpIsHost) {
-    G.mpAutoAI[mySide] = G.p1AutoAI;
+    G.mpAutoAIMode[mySide] = next;
+    G.mpAutoAI[mySide] = (next !== 'off');
    } else if (window.WFMPSync && typeof window.WFMPSync.sendCommand === 'function') {
-    window.WFMPSync.sendCommand({ cmd: 'autotakeover', on: G.p1AutoAI });
+    window.WFMPSync.sendCommand({ cmd: 'autotakeover', on: (next !== 'off'), mode: next });
    }
   }
   window.syncAutoP1Buttons();
   SFX.playClick();
-  if (G.p1AutoAI) {
-   addLog(' 我方部队已切换为 AI 托管代打（双击任意单位仍可亲自手操）', 'good');
-   Radio.call('指挥部已接管我方部队，进入 AI 托管作战模式！', 'good', true);
+  if (next === 'half') {
+   addLog('已切换为【半托管】：AI 自动指挥部队，但无权消耗军费出兵', 'good');
+   Radio.call('已进入半托管模式，副官仅接管战术指挥。', 'good', true);
+  } else if (next === 'full') {
+   addLog('已切换为【全托管】：AI 自动指挥部队并负责自动出兵', 'good');
+   Radio.call('已进入全托管模式，指挥部已全面接管作战与增援！', 'good', true);
   } else {
-   addLog(' 已关闭 AI 托管，指挥权交还玩家', 'info');
+   addLog('已关闭 AI 托管，指挥权交还玩家', 'info');
    Radio.call('已解除托管，指挥权已交还前线指挥官！', '', true);
   }
  }
@@ -19103,9 +19652,12 @@ if (document.readyState === 'loading') {
         if (valid.length > 0) issueMoveOrder(p.wx, p.wy, p.faceAngle, !!p.reverse, !!p.attackMove, !!p.queue, valid);
       } else if (p.cmd === 'autotakeover') {
         if (!G.mpAutoAI) G.mpAutoAI = { p1: false, p2: false };
+        if (!G.mpAutoAIMode) G.mpAutoAIMode = { p1: 'off', p2: 'off' };
         const tSide = (G.mpMode === 'coop') ? 'p1' : senderSide;
-        G.mpAutoAI[tSide] = !!p.on;
-        if (tSide === 'p1' && senderId === (G.mpSession && G.mpSession.localId)) G.p1AutoAI = !!p.on;
+        const m = (p.mode === 'half' || p.mode === 'full' || p.mode === 'off') ? p.mode : (p.on ? 'full' : 'off');
+        G.mpAutoAIMode[tSide] = m;
+        G.mpAutoAI[tSide] = (m !== 'off');
+        if (tSide === 'p1' && senderId === (G.mpSession && G.mpSession.localId)) { G.p1AutoAIMode = m; G.p1AutoAI = (m !== 'off'); }
       } else if (p.cmd === 'stop') {
         const valid = validateIdsForSender(p.ids, senderId, senderSide);
         if (valid.length > 0) stopSelected(valid);
@@ -19266,7 +19818,7 @@ if (document.readyState === 'loading') {
         const valid = validateIdsForSender([p.unitId], senderId, senderSide);
         const ab = G.units.find(x => x.id === p.targetId && x.alive && x.abandoned);
         if (valid.length > 0 && ab) {
-          const u = G.units.find(x => x.id === valid[0] && x.spec.kind === 'infantry');
+          const u = G.units.find(x => x.id === valid[0] && x.spec.kind === 'infantry' && x.spec.isEngineer);
           if (u) u.recrewTargetId = ab.id;
         }
       } else if (p.cmd === 'eng') {
@@ -19306,6 +19858,7 @@ if (document.readyState === 'loading') {
     }
 
     function handleHostDC(msg) {
+      if (msg && msg.payload && msg.payload.unitId != null) { if (!G.remoteDcIds) G.remoteDcIds = new Set(); if (msg.payload.exit) G.remoteDcIds.delete(msg.payload.unitId); else G.remoteDcIds.add(msg.payload.unitId); }
       const p = msg && msg.payload;
       if (!p || !p.unitId) return;
       const senderId = p.fromId || msg.from || null;
