@@ -1,0 +1,74 @@
+{
+  "version": "1.0.0",
+  "game": "WAR FORGE | 战争工坊",
+  "format": "webp",
+  "resolution": 1024,
+  "normalConvention": "OpenGL (Y+)",
+  "colorSpace": {
+    "albedo": "sRGB",
+    "normal": "NoColor / Linear",
+    "roughness": "NoColor / Linear",
+    "metalness": "NoColor / Linear"
+  },
+  "materials": {
+    "terrain/kursk_grass": {
+      "category": "terrain",
+      "albedo": "assets/textures/terrain/kursk_grass/albedo.webp",
+      "normal": "assets/textures/terrain/kursk_grass/normal.webp",
+      "roughness": "assets/textures/terrain/kursk_grass/roughness.webp",
+      "sizeBytes": {
+        "albedo": 484726,
+        "normal": 818730,
+        "roughness": 318578
+      }
+    },
+    "terrain/mud_road": {
+      "category": "terrain",
+      "albedo": "assets/textures/terrain/mud_road/albedo.webp",
+      "normal": "assets/textures/terrain/mud_road/normal.webp",
+      "roughness": "assets/textures/terrain/mud_road/roughness.webp",
+      "sizeBytes": {
+        "albedo": 263210,
+        "normal": 811178,
+        "roughness": 322918
+      }
+    },
+    "terrain/scorched_crater": {
+      "category": "terrain",
+      "albedo": "assets/textures/terrain/scorched_crater/albedo.webp",
+      "normal": "assets/textures/terrain/scorched_crater/normal.webp",
+      "roughness": "assets/textures/terrain/scorched_crater/roughness.webp",
+      "sizeBytes": {
+        "albedo": 290416,
+        "normal": 812524,
+        "roughness": 241632
+      }
+    },
+    "armor/ussr_4bo": {
+      "category": "armor",
+      "albedo": "assets/textures/armor/ussr_4bo/albedo.webp",
+      "normal": "assets/textures/armor/ussr_4bo/normal.webp",
+      "roughness": "assets/textures/armor/ussr_4bo/roughness.webp",
+      "sizeBytes": {
+        "albedo": 158760,
+        "normal": 790704,
+        "roughness": 9862,
+        "metalness": 37908
+      },
+      "metalness": "assets/textures/armor/ussr_4bo/metalness.webp"
+    },
+    "armor/ger_dunkelgelb": {
+      "category": "armor",
+      "albedo": "assets/textures/armor/ger_dunkelgelb/albedo.webp",
+      "normal": "assets/textures/armor/ger_dunkelgelb/normal.webp",
+      "roughness": "assets/textures/armor/ger_dunkelgelb/roughness.webp",
+      "sizeBytes": {
+        "albedo": 151414,
+        "normal": 794324,
+        "roughness": 6318,
+        "metalness": 3168
+      },
+      "metalness": "assets/textures/armor/ger_dunkelgelb/metalness.webp"
+    }
+  }
+}
