@@ -42,6 +42,27 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#14130f;overflow:
 <script>
 (function(){
   var pct=5, done=false, t0=Date.now();
+  try {
+    if (!window.__WF_BOOT_BGM__) {
+      var _ba = new Audio('./The_High_Ground.mp3');
+      _ba.loop = true;
+      _ba.preload = 'auto';
+      _ba.volume = 0.52;
+      _ba.addEventListener('error', function(){ _ba._wfErr = true; }, { once: true });
+      window.__WF_BOOT_BGM__ = _ba;
+      if (!document.hidden) { _ba.play().catch(function(){}); }
+      var _unlockBootBgm = function(){
+        try {
+          if (document.hidden || _ba._wfErr) return;
+          if (_ba.paused && !window.__WF_BGM_MUTED__) _ba.play().catch(function(){});
+        } catch (_) {}
+      };
+      ['pointerdown','touchstart','mousedown','click','keydown'].forEach(function(ev){
+        document.addEventListener(ev, _unlockBootBgm, { once: true, passive: true });
+      });
+    }
+  } catch (_) {}
+
   var bar=document.getElementById('wf-boot-bar'), txt=document.getElementById('wf-boot-msg'), num=document.getElementById('wf-boot-pct'), scr=document.getElementById('wf-boot-screen'), hint=document.getElementById('wf-boot-hint');
   var fbWrap=document.getElementById('wf-boot-fallback'), fbBtn=document.getElementById('wf-btn-force-2d');
   function setP(p, msg){
@@ -4851,28 +4872,53 @@ class AudioManager {
  if (!this.ctx) return;
  const t = this.ctx.currentTime;
  if (this.bgmGain) { this.bgmGain.gain.cancelScheduledValues(t); this.bgmGain.gain.setTargetAtTime(this.bgmMuted ? 0.0001 : Math.max(0.0001, this.bgmVol), t, 0.04); }
- if (this.bgmAudio) { this.bgmAudio.muted = !!this.bgmMuted; this.bgmAudio.volume = Math.max(0, Math.min(1, (this.bgmVol || 0.8) * 0.65)); if (!this.bgmMuted && this.bgmAudio.paused && !this._bgmAudioFailed) { this.bgmAudio.play().catch(() => {}); } else if (this.bgmMuted && !this.bgmAudio.paused) { this.bgmAudio.pause(); } }
+ if (this.bgmAudio) { this.bgmAudio.muted = !!this.bgmMuted; this.bgmAudio.volume = Math.max(0, Math.min(1, (this.bgmVol || 0.8) * 0.65)); window.__WF_BGM_MUTED__ = !!this.bgmMuted; if (!this.bgmMuted && !this._bgSuspended && !document.hidden && this.bgmAudio.paused && !this._bgmAudioFailed) { this.bgmAudio.play().catch(() => {}); } else if ((this.bgmMuted || this._bgSuspended || document.hidden) && !this.bgmAudio.paused) { this.bgmAudio.pause(); } }
  if (this.sfxGain) { this.sfxGain.gain.cancelScheduledValues(t); this.sfxGain.gain.setTargetAtTime(this.sfxMuted ? 0.0001 : Math.max(0.0001, this.sfxVol), t, 0.04); }
  }
  addHeat(v) { this.combatHeat = Math.min(1, this.combatHeat + v); }
  decayHeat(dt) { this.combatHeat = Math.max(0, this.combatHeat - dt * 0.08); }
  // Dynamic 4-Movement Epic WWII Orchestral War Score (Heroic Brass, Key Modulation, Tense Phrygian Suspense, Choir Finale & Adaptive Percussion)
+ suspendAll() {
+ this._bgSuspended = true;
+ try {
+  if (this.bgmTimer) { clearTimeout(this.bgmTimer); this.bgmTimer = null; }
+  if (this.bgmAudio && !this.bgmAudio.paused) this.bgmAudio.pause();
+  if (window.__WF_BOOT_BGM__ && !window.__WF_BOOT_BGM__.paused) window.__WF_BOOT_BGM__.pause();
+  if (this.ctx && this.ctx.state === 'running' && typeof this.ctx.suspend === 'function') {
+   this.ctx.suspend().catch(() => {});
+  }
+ } catch (_) {}
+ }
+ resumeAll() {
+ this._bgSuspended = false;
+ if (document.hidden) return;
+ try {
+  if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+  if (!this.bgmMuted && this._bgmStartedOnce) this.startBGM();
+ } catch (_) {}
+ }
  startBGM() {
+ this._bgmStartedOnce = true;
+ if (document.hidden || this._bgSuspended) return;
  if (this.ctx && this.ctx.state === "suspended") this.ctx.resume().catch(() =>{});
  if (!this._bgmAudioFailed) {
   if (!this.bgmAudio) {
-   const _a = new Audio('./The_High_Ground.mp3');
-   _a.loop = true;
-   _a.preload = 'auto';
-   _a.volume = Math.max(0, Math.min(1, (this.bgmVol || 0.8) * 0.65));
-   _a.muted = !!this.bgmMuted;
-   _a.addEventListener('error', () => { this._bgmAudioFailed = true; this.bgmAudio = null; this.startBGM(); }, { once: true });
-   this.bgmAudio = _a;
+   const _pre = window.__WF_BOOT_BGM__;
+   if (_pre && _pre._wfErr) { this._bgmAudioFailed = true; this.bgmAudio = null; }
+   else {
+    const _a = _pre || new Audio('./The_High_Ground.mp3');
+    _a.loop = true;
+    _a.preload = 'auto';
+    _a.volume = Math.max(0, Math.min(1, (this.bgmVol || 0.8) * 0.65));
+    _a.muted = !!this.bgmMuted;
+    if (!_pre) _a.addEventListener('error', () => { this._bgmAudioFailed = true; this.bgmAudio = null; this.startBGM(); }, { once: true });
+    this.bgmAudio = _a;
+   }
   }
-  if (!this.bgmMuted && this.bgmAudio.paused) {
+  if (this.bgmAudio && !this.bgmMuted && !document.hidden && !this._bgSuspended && this.bgmAudio.paused) {
    this.bgmAudio.play().catch(() => {});
   }
-  return;
+  if (!this._bgmAudioFailed) return;
  }
  if (this.bgmTimer) return;
  const STEP_MS = 215; // ~139.5 BPM urgent martial eighth-note drive
@@ -13706,7 +13752,7 @@ const ENGINE3D = (() =>{
  }
  let _mpFrame = 0, _mpShadowAutoOff = false, _mpPrevPR = 0;
  function renderFrame() {
- const _isMobMP = !!(G && G.mpActive && G.touchUI);
+ const _isMobMP = !!(G && G.touchUI && (G.mpActive || G.dcUnitId));
  _mpFrame++;
  const _doStatic = !_isMobMP || (_mpFrame % 3 === 1);
  if (renderer) {
@@ -14626,7 +14672,7 @@ function render3DOverlay(cw, ch) {
   const modeCn = G.dcADS ? ' · 瞄准' : (G.dcSprint ? ' · 疾跑' : '');
   const infBlk = (G.dcGunBlock && G.dcGunBlock.blocked && G.dcGunBlock.label) ? ` · ${G.dcGunBlock.label}` : '';
   const infLine = (b.hoverEnemy ? `${b.hoverEnemy.spec.name} ${b.dM}m` : (G.dcAimSky ? `>${dc.weapon ? dc.weapon.rangeM : 0}m` : `${b.dM}m`)) + ` | ${stCn}${modeCn}${infBlk}`;
-  const relStr = dc.reloadTimer > 0 ? `换弹 ${dc.reloadTimer.toFixed(1)}s` : (dc.weapon && dc.weapon.magSize ? `弹匣 ${dc.magLeft || 0}/${dc.weapon.magSize}` : '就绪');
+  const relStr = (dc.spec && dc.spec.kind === 'infantry') ? '' : (dc.reloadTimer > 0 ? `换弹 ${dc.reloadTimer.toFixed(1)}s` : (dc.weapon && dc.weapon.magSize ? `弹匣 ${dc.magLeft || 0}/${dc.weapon.magSize}` : '就绪'));
   ctx.font = 'bold 11px "Segoe UI", FangSong, STFangsong, SimSun, serif';
   const boxW = Math.max(ctx.measureText(infLine).width, ctx.measureText(relStr).width) + 16;
   const bx = clamp(pM.x + 26, 12, Math.max(12, cw - boxW - 12));
@@ -19250,33 +19296,49 @@ function updateDCTouchOverlay() {
  if (cLog && G.touchUI && G.dcUnitId) cLog.classList.add('collapsed');
  if (show) renderDCShellStrip();
 }
+let _dcStripKey = '';
 function renderDCShellStrip() {
  const strip = document.getElementById('dc-shell-strip');
  if (!strip || !G.dcUnitId) return;
  const dc = G.units.find(u =>u.id === G.dcUnitId && u.alive);
- if (!dc || !dc.weapon || !dc.weapon.shells) { strip.innerHTML = ''; return; }
- const b = computeDCBallistics(dc, G.mouse.wx, G.mouse.wy);
- const keys = ['AP', 'APCR', 'HEAT', 'HE', 'SMOKE'].filter(k =>dc.weapon.shells[k]);
- strip.innerHTML = keys.map(k =>{
- const cnt = dc.ammo[k] || 0;
- const act = dc.activeShell === k ? 'active' : '';
- const rec = b.recShell === k ? 'rec' : '';
- return `<button type="button" class="dc-shell-pill ${act} ${rec}" data-dc-shell="${k}" title="${getShellCn(k, 'tip')}">${getShellCn(k, 'mob')} (${cnt})</button>`;
- }).join('');
- strip.querySelectorAll('[data-dc-shell]').forEach(btn =>{
- btn.addEventListener('click', e =>{
- e.stopPropagation();
- const k = btn.dataset.dcShell;
- if (dc.weapon.shells[k] && (dc.ammo[k] || 0) >0) {
- dc.activeShell = k; SFX.playClick(); renderDCShellStrip(); updateHUD();
- }
- });
- });
+ if (!dc) { strip.innerHTML = ''; strip.style.display = 'none'; _dcStripKey = ''; return; }
+ const isInf = dc.spec && dc.spec.kind === 'infantry';
  const fireBtn = document.getElementById('btn-dc-fire');
  const fireSub = document.getElementById('dc-fire-sub');
+ if (isInf || !dc.weapon || !dc.weapon.shells) {
+  if (_dcStripKey !== 'NONE') { strip.innerHTML = ''; strip.style.display = 'none'; _dcStripKey = 'NONE'; }
+  if (fireBtn) fireBtn.classList.remove('reloading');
+  if (fireSub) { fireSub.style.display = isInf ? 'none' : ''; if (!isInf) fireSub.textContent = dc.reloadTimer > 0 ? `${dc.reloadTimer.toFixed(1)}s` : '就绪'; }
+  const sightBtn = document.getElementById('btn-dc-touch-sight');
+  if (sightBtn) sightBtn.classList.toggle('active', G.dcSight);
+  return;
+ }
+ strip.style.display = '';
+ const b = computeDCBallistics(dc, G.mouse.wx, G.mouse.wy);
+ const keys = ['AP', 'APCR', 'HEAT', 'HE', 'SMOKE'].filter(k =>dc.weapon.shells[k]);
+ const nextKey = `${dc.id}|${dc.activeShell}|${b.recShell || ''}|` + keys.map(k => `${k}:${dc.ammo[k] || 0}`).join(',');
+ if (nextKey !== _dcStripKey) {
+  _dcStripKey = nextKey;
+  strip.innerHTML = keys.map(k =>{
+   const cnt = dc.ammo[k] || 0;
+   const act = dc.activeShell === k ? 'active' : '';
+   const rec = b.recShell === k ? 'rec' : '';
+   return `<button type="button" class="dc-shell-pill ${act} ${rec}" data-dc-shell="${k}" title="${getShellCn(k, 'tip')}">${getShellCn(k, 'mob')} (${cnt})</button>`;
+  }).join('');
+  strip.querySelectorAll('[data-dc-shell]').forEach(btn =>{
+   btn.addEventListener('click', e =>{
+    e.stopPropagation();
+    const k = btn.dataset.dcShell;
+    if (dc.weapon.shells[k] && (dc.ammo[k] || 0) >0) {
+     dc.activeShell = k; SFX.playClick(); renderDCShellStrip(); updateHUD();
+    }
+   });
+  });
+ }
  if (fireBtn && fireSub) {
- fireBtn.classList.toggle('reloading', dc.reloadTimer >0);
- fireSub.textContent = dc.reloadTimer >0 ? `${dc.reloadTimer.toFixed(1)}s` : '就绪';
+  fireSub.style.display = '';
+  fireBtn.classList.toggle('reloading', dc.reloadTimer >0);
+  fireSub.textContent = dc.reloadTimer >0 ? `${dc.reloadTimer.toFixed(1)}s` : '就绪';
  }
  const sightBtn = document.getElementById('btn-dc-touch-sight');
  if (sightBtn) sightBtn.classList.toggle('active', G.dcSight);
@@ -20213,6 +20275,7 @@ if (document.readyState === 'loading') {
   document.addEventListener('visibilitychange', () => {
     try {
       if (document.hidden) {
+        if (typeof SFX !== 'undefined' && SFX.suspendAll) SFX.suspendAll();
         if (G && G.running && !G.paused) {
           G.paused = true;
           _wfBgAutoPaused = true;
@@ -20224,8 +20287,10 @@ if (document.readyState === 'loading') {
           const pt = document.getElementById('pause-toast');
           if (pt) pt.classList.add('show');
         }
-      } else if (_wfBgAutoPaused) {
-        _wfBgAutoPaused = false;
+      } else {
+        if (typeof SFX !== 'undefined' && SFX.resumeAll) SFX.resumeAll();
+        if (_wfBgAutoPaused) {
+          _wfBgAutoPaused = false;
         const _visMenuOpen = document.getElementById('menu-modal')?.classList.contains('show');
         if (G && G.running && G.paused) {
           if (_visMenuOpen) {
@@ -20235,9 +20300,13 @@ if (document.readyState === 'loading') {
             syncPauseBtnUI(false);
           }
         }
+        }
       }
     } catch (_) {}
   });
+  window.addEventListener('pagehide', () => { try { if (typeof SFX !== 'undefined' && SFX.suspendAll) SFX.suspendAll(); } catch (_) {} });
+  document.addEventListener('freeze', () => { try { if (typeof SFX !== 'undefined' && SFX.suspendAll) SFX.suspendAll(); } catch (_) {} });
+  window.addEventListener('pageshow', () => { try { if (!document.hidden && typeof SFX !== 'undefined' && SFX.resumeAll) SFX.resumeAll(); } catch (_) {} });
   // =========================================================================
   // WINDOW 2 MULTIPLAYER CORE SYNC ENGINE (20Hz Host Snapshot + Cmd + Coop)
   // =========================================================================
@@ -23242,6 +23311,150 @@ body,
   overflow: hidden !important;
   text-overflow: ellipsis !important;
 }
+
+/* 八、所有 HUD 栏紧贴屏幕外缘（消除四周悬浮空隙） */
+#top-bar {
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  margin: 0 !important;
+  padding: 2px 6px !important;
+  border-top: none !important;
+  border-left: none !important;
+  border-right: none !important;
+  clip-path: none !important;
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.55), 0 3px 0 rgba(0, 0, 0, 0.45) !important;
+}
+#squad-bar {
+  left: 0 !important;
+}
+#combat-log {
+  left: 0 !important;
+}
+#callin-bar {
+  right: 0 !important;
+  border-right: none !important;
+  clip-path: none !important;
+}
+#bottom-dock {
+  bottom: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  gap: 6px !important;
+  align-items: flex-end !important;
+  justify-content: space-between !important;
+}
+#minimap-panel {
+  margin: 0 !important;
+  border-left: none !important;
+  border-bottom: none !important;
+  clip-path: none !important;
+  box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.62) !important;
+}
+#inspector-panel {
+  margin: 0 !important;
+  border-bottom: none !important;
+  clip-path: none !important;
+  box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.62) !important;
+}
+#reinf-panel {
+  margin: 0 !important;
+  border-right: none !important;
+  border-bottom: none !important;
+  clip-path: none !important;
+  box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.62) !important;
+}
+
+
+/* 九、选中单位栏按钮紧凑化排版，确保所有指令整齐完整显示且不被裁切 */
+@media (min-width: 901px) {
+  #inspector-panel {
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    padding: 6px 8px !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+  }
+  #inspector-panel .insp-header {
+    margin-bottom: 3px !important;
+    padding-bottom: 3px !important;
+    gap: 6px !important;
+  }
+  #inspector-panel .insp-portrait-btn {
+    width: 36px !important;
+    height: 26px !important;
+    min-height: 26px !important;
+  }
+  #inspector-panel .insp-title {
+    font-size: 12.5px !important;
+    line-height: 1.15 !important;
+  }
+  #inspector-panel .insp-sub {
+    font-size: 10px !important;
+    line-height: 1.15 !important;
+  }
+  #inspector-panel .insp-head-actions {
+    gap: 4px !important;
+  }
+  #inspector-panel .insp-head-actions .btn {
+    padding: 2px 7px !important;
+    min-height: 22px !important;
+    font-size: 10.5px !important;
+    line-height: 1.2 !important;
+  }
+  #inspector-panel .insp-body {
+    gap: 6px !important;
+    margin-bottom: 3px !important;
+  }
+  #inspector-panel #insp-armor-line {
+    font-size: 10px !important;
+    margin-bottom: 2px !important;
+  }
+  #inspector-panel .mod-grid {
+    gap: 3px !important;
+  }
+  #inspector-panel .mod-chip {
+    padding: 1px 5px !important;
+    font-size: 10px !important;
+    line-height: 1.3 !important;
+  }
+  #inspector-panel .ammo-row {
+    gap: 3px !important;
+    margin-bottom: 3px !important;
+  }
+  #inspector-panel .ammo-btn {
+    padding: 2px 6px !important;
+    min-height: 20px !important;
+    font-size: 10px !important;
+    line-height: 1.2 !important;
+  }
+  #inspector-panel .reload-track {
+    height: 3px !important;
+  }
+  #inspector-panel #insp-gun-line {
+    font-size: 9.5px !important;
+    margin-top: 2px !important;
+    line-height: 1.15 !important;
+  }
+  #inspector-panel .orders-row {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 3px 4px !important;
+    margin-top: 2px !important;
+    align-items: center !important;
+  }
+  #inspector-panel .orders-row .btn {
+    padding: 2px 6px !important;
+    min-height: 21px !important;
+    font-size: 10.5px !important;
+    line-height: 1.2 !important;
+    letter-spacing: 0.2px !important;
+    box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.5) !important;
+  }
+}
+
 </style>
 
 </body>
