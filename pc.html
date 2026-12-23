@@ -11703,9 +11703,16 @@ const ENGINE3D = (() =>{
  hemiLight = new THREE.HemisphereLight(0x9fb5c8, 0x3b372e, 0.72);
  scene.add(hemiLight);
  sunLight = new THREE.DirectionalLight(0xf2e6d0, 1.44);
- sunLight.position.set(1100, 520, 740);
+ if (renderer) {
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 0.96;
+  if (renderer.domElement) renderer.domElement.style.filter = 'saturate(0.80) contrast(1.06)';
+ }
+ sunLight.position.set(1180, 470, 810);
  sunLight.castShadow = true;
- const shSz = ((window.__WF_EDITION__ === 'mobile') || Boolean(G && G.touchUI)) ? 1024 : 2048;
+ const shSz = ((window.__WF_EDITION__ === 'mobile') || Boolean(G && G.touchUI)) ? 1024 : 4096;
  sunLight.shadow.mapSize.width = shSz;
  sunLight.shadow.mapSize.height = shSz;
  sunLight.shadow.camera.near = 100;
@@ -11713,8 +11720,12 @@ const ENGINE3D = (() =>{
  const d = 820;
  sunLight.shadow.camera.left = -d; sunLight.shadow.camera.right = d;
  sunLight.shadow.camera.top = d; sunLight.shadow.camera.bottom = -d;
- sunLight.shadow.bias = -0.0004;
+ sunLight.shadow.bias = -0.00035;
+ if ('normalBias' in sunLight.shadow) sunLight.shadow.normalBias = 0.04;
  scene.add(sunLight);
+ const _wfRimLight = new THREE.DirectionalLight(0x7c96b8, 0.45);
+ _wfRimLight.position.set(-960, 520, -780);
+ scene.add(_wfRimLight);
  scene.add(sunLight.target);
  mapGroup = new THREE.Group();
  unitsGroup = new THREE.Group();
@@ -12241,21 +12252,28 @@ const ENGINE3D = (() =>{
  while (grp.children.length >0) grp.remove(grp.children[0]);
  }
 
+
+
  // =========================================================================
- // DEFILADE TA ARCHITECTURE (AssetLoader + ProceduralTextures + DecalBuffer + 4-Layer FX)
+ // DEFILADE HARDCORE TA ARCHITECTURE (ProceduralPBR + DecalBuffer + 4-Layer FX + AssetLoader)
  // =========================================================================
  let _wfDecalMesh = null, _wfDecalCv = null, _wfDecalCtx = null, _wfDecalTex = null, _wfDecalDirty = false;
  let _wfTrackPrev = new Map();
  let _wfDeadStamped = new Set();
- let _wfCraterStamped = 0;
  let _wfFxShrapnel = [];
  let _wfFxSmoke = [];
  let _wfFxFlashes = [];
+ let _wfFxStreaks = [];
  let _wfSmokeTex = null;
  let _wfCraterStamps = [];
  let _wfLastDecalUpload = 0;
 
- // 1. External .glb/.gltf AssetLoader scaffold (turret/barrel node separation + LOD hooks)
+ function _wfSeededRand(seed) {
+  let s = Math.floor(seed) % 2147483647;
+  if (s <= 0) s += 2147483646;
+  return () => (s = (s * 16807) % 2147483647) / 2147483647;
+ }
+
  const WF_AssetLoader = window.WF_AssetLoader = {
   cache: new Map(),
   loading: new Map(),
@@ -12271,7 +12289,12 @@ const ENGINE3D = (() =>{
     root.userData.hull = root.getObjectByName('Hull') || root.getObjectByName('hull') || null;
     root.userData.turret = root.getObjectByName('Turret') || root.getObjectByName('turret') || null;
     root.userData.barrel = root.getObjectByName('Barrel') || root.getObjectByName('barrel') || null;
-    root.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (o.material) { o.material.roughness = Math.max(0.75, o.material.roughness || 0.85); } } });
+    root.traverse(o => {
+     if (o.isMesh) {
+      o.castShadow = true; o.receiveShadow = true;
+      if (o.material) o.material.roughness = Math.max(0.78, o.material.roughness || 0.86);
+     }
+    });
     this.cache.set(key, root);
     const cbs = this.loading.get(key) || [];
     this.loading.delete(key);
@@ -12280,116 +12303,135 @@ const ENGINE3D = (() =>{
   }
  };
 
- // 2. Procedural 512x512 PBR Textures + 4 Crater Variants + Soft Noisy Smoke Sprite
  const WF_ProceduralTextures = window.WF_ProceduralTextures = {
-  makeNoise(x, y, s) {
-   const n = Math.sin(x * 127.1 + y * 311.7 + s * 74.7) * 43758.5453123;
-   return n - Math.floor(n);
+  wallCache: new Map(),
+  createWeatheredWallPBR(size = 512, seed = 101, options = {}) {
+   const key = size + '_' + seed + '_' + (options.baseColor || '');
+   if (this.wallCache.has(key)) return this.wallCache.get(key);
+   const {
+    baseColor = '#7d7568', stainColor = '#3f392f', mudColor = '#2e261d',
+    rows = 4, cols = 4, hasWindows = true
+   } = options;
+   const rand = _wfSeededRand(seed);
+   const aCv = document.createElement('canvas'), bCv = document.createElement('canvas'), rCv = document.createElement('canvas');
+   aCv.width = bCv.width = rCv.width = size;
+   aCv.height = bCv.height = rCv.height = size;
+   const aCtx = aCv.getContext('2d'), bCtx = bCv.getContext('2d'), rCtx = rCv.getContext('2d');
+   aCtx.fillStyle = baseColor; aCtx.fillRect(0, 0, size, size);
+   bCtx.fillStyle = '#808080'; bCtx.fillRect(0, 0, size, size);
+   rCtx.fillStyle = '#dcdcdc'; rCtx.fillRect(0, 0, size, size);
+   const grainCount = (G && G.touchUI) ? size * 10 : size * 24;
+   for (let i = 0; i < grainCount; i++) {
+    const x = rand() * size, y = rand() * size, r = rand() * 2.2 + 0.5;
+    const v = rand() > 0.5 ? 255 : 0;
+    aCtx.fillStyle = `rgba(${v},${v},${v},${rand() * 0.08})`;
+    aCtx.fillRect(x, y, r, r);
+    const bv = Math.floor(110 + rand() * 40);
+    bCtx.fillStyle = `rgb(${bv},${bv},${bv})`;
+    bCtx.fillRect(x, y, r, r);
+   }
+   const cellW = size / cols, cellH = size / rows;
+   aCtx.strokeStyle = 'rgba(25,22,18,0.45)'; aCtx.lineWidth = 2;
+   bCtx.strokeStyle = '#303030'; bCtx.lineWidth = 3;
+   for (let r = 0; r <= rows; r++) {
+    const y = r * cellH;
+    aCtx.beginPath(); aCtx.moveTo(0, y); aCtx.lineTo(size, y); aCtx.stroke();
+    bCtx.beginPath(); bCtx.moveTo(0, y); bCtx.lineTo(size, y); bCtx.stroke();
+   }
+   for (let c = 0; c <= cols; c++) {
+    const x = c * cellW;
+    aCtx.beginPath(); aCtx.moveTo(x, 0); aCtx.lineTo(x, size); aCtx.stroke();
+    bCtx.beginPath(); bCtx.moveTo(x, 0); bCtx.lineTo(x, size); bCtx.stroke();
+   }
+   for (let i = 0; i < 60; i++) {
+    const x = rand() * size, y = rand() * size * 0.4, w = rand() * 14 + 3, h = rand() * size * 0.65 + 40;
+    const grad = aCtx.createLinearGradient(x, y, x, y + h);
+    grad.addColorStop(0, stainColor); grad.addColorStop(1, 'rgba(0,0,0,0)');
+    aCtx.globalAlpha = 0.14 + rand() * 0.20;
+    aCtx.fillStyle = grad; aCtx.fillRect(x, y, w, h);
+   }
+   aCtx.globalAlpha = 1;
+   aCtx.strokeStyle = 'rgba(20,18,15,0.65)'; aCtx.lineWidth = 1.2;
+   bCtx.strokeStyle = '#181818'; bCtx.lineWidth = 2;
+   for (let i = 0; i < 12; i++) {
+    let x = rand() * size, y = rand() * size;
+    aCtx.beginPath(); aCtx.moveTo(x, y); bCtx.beginPath(); bCtx.moveTo(x, y);
+    const steps = 6 + Math.floor(rand() * 8);
+    for (let s = 0; s < steps; s++) {
+     x += (rand() - 0.5) * 28; y += rand() * 24;
+     aCtx.lineTo(x, y); bCtx.lineTo(x, y);
+    }
+    aCtx.stroke(); bCtx.stroke();
+   }
+   if (hasWindows) {
+    for (let r = 0; r < rows; r++) {
+     for (let c = 0; c < cols; c++) {
+      if (rand() < 0.12) continue;
+      const wx = c * cellW + cellW * 0.24, wy = r * cellH + cellH * 0.20;
+      const ww = cellW * 0.52, wh = cellH * 0.55;
+      aCtx.fillStyle = '#191d22'; aCtx.fillRect(wx, wy, ww, wh);
+      aCtx.strokeStyle = '#4a463f'; aCtx.lineWidth = 3; aCtx.strokeRect(wx, wy, ww, wh);
+      aCtx.beginPath(); aCtx.moveTo(wx + ww / 2, wy); aCtx.lineTo(wx + ww / 2, wy + wh); aCtx.stroke();
+      bCtx.fillStyle = '#101010'; bCtx.fillRect(wx, wy, ww, wh);
+      rCtx.fillStyle = '#404040'; rCtx.fillRect(wx, wy, ww, wh);
+     }
+    }
+   }
+   const mudGrad = aCtx.createLinearGradient(0, size * 0.72, 0, size);
+   mudGrad.addColorStop(0, 'rgba(46,38,29,0)'); mudGrad.addColorStop(1, mudColor);
+   aCtx.globalAlpha = 0.78; aCtx.fillStyle = mudGrad; aCtx.fillRect(0, size * 0.72, size, size * 0.28);
+   aCtx.globalAlpha = 1;
+   const map = new THREE.CanvasTexture(aCv), bumpMap = new THREE.CanvasTexture(bCv), roughnessMap = new THREE.CanvasTexture(rCv);
+   [map, bumpMap, roughnessMap].forEach(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; });
+   const mat = new THREE.MeshStandardMaterial({ map, bumpMap, bumpScale: 1.8, roughnessMap, roughness: 0.92, metalness: 0.04 });
+   this.wallCache.set(key, mat);
+   return mat;
   },
   getSmokeSprite() {
    if (_wfSmokeTex) return _wfSmokeTex;
-   const sz = 128, cv = document.createElement('canvas'); cv.width = sz; cv.height = sz;
+   const sz = 128, cv = document.createElement('canvas'); cv.width = cv.height = sz;
    const g = cv.getContext('2d');
-   const img = g.createImageData(sz, sz), d = img.data;
-   for (let y = 0; y < sz; y++) {
-    for (let x = 0; x < sz; x++) {
-     const dx = (x / sz - 0.5) * 2, dy = (y / sz - 0.5) * 2;
-     const r = Math.hypot(dx, dy);
-     const n = this.makeNoise(x * 0.14, y * 0.14, 3) * 0.6 + this.makeNoise(x * 0.35, y * 0.35, 9) * 0.4;
-     const a = Math.max(0, Math.min(1, (1 - r * 1.04) * 1.35 - (1 - n) * 0.28));
-     const i = (y * sz + x) * 4;
-     const v = Math.round(190 + n * 55);
-     d[i] = v; d[i+1] = v; d[i+2] = Math.round(v * 0.96);
-     d[i+3] = Math.round(a * a * 235);
-    }
-   }
-   g.putImageData(img, 0, 0);
+   const gr = g.createRadialGradient(sz / 2, sz / 2, 6, sz / 2, sz / 2, sz / 2);
+   gr.addColorStop(0, 'rgba(225,222,216,0.92)');
+   gr.addColorStop(0.5, 'rgba(135,132,126,0.48)');
+   gr.addColorStop(1, 'rgba(90,88,84,0)');
+   g.fillStyle = gr; g.fillRect(0, 0, sz, sz);
    _wfSmokeTex = new THREE.CanvasTexture(cv);
    return _wfSmokeTex;
   },
   getCraterStamps() {
    if (_wfCraterStamps.length) return _wfCraterStamps;
-   for (let v = 0; v < 4; v++) {
-    const sz = 128, cv = document.createElement('canvas'); cv.width = sz; cv.height = sz;
-    const g = cv.getContext('2d'), cx = sz / 2, cy = sz / 2;
-    // Outer displaced dark mud rim with radial ejecta rays
-    g.save(); g.translate(cx, cy);
-    for (let r = 0; r < 18; r++) {
-     const a = (r / 18) * Math.PI * 2 + this.makeNoise(r, v, 11) * 0.3;
-     const len = 36 + this.makeNoise(r, v, 21) * 24;
-     const gr = g.createLinearGradient(0, 0, Math.cos(a) * len, Math.sin(a) * len);
-     gr.addColorStop(0.2, 'rgba(34,26,18,0.68)');
-     gr.addColorStop(1, 'rgba(42,34,24,0)');
-     g.strokeStyle = gr; g.lineWidth = 4 + this.makeNoise(r, v, 31) * 7;
-     g.beginPath(); g.moveTo(Math.cos(a) * 12, Math.sin(a) * 12); g.lineTo(Math.cos(a) * len, Math.sin(a) * len); g.stroke();
+   for (let seed = 1; seed <= 4; seed++) {
+    const size = 256, rand = _wfSeededRand(seed * 97 + 13);
+    const cv = document.createElement('canvas'); cv.width = cv.height = size;
+    const ctx = cv.getContext('2d'), cx = size / 2, cy = size / 2;
+    ctx.clearRect(0, 0, size, size);
+    for (let i = 0; i < 42; i++) {
+     const angle = (i / 42) * Math.PI * 2 + (rand() - 0.5) * 0.15;
+     const dist = size * (0.28 + rand() * 0.18);
+     const rx = cx + Math.cos(angle) * dist, ry = cy + Math.sin(angle) * dist;
+     const rad = size * (0.04 + rand() * 0.06);
+     const g = ctx.createRadialGradient(rx, ry, 0, rx, ry, rad);
+     g.addColorStop(0, 'rgba(28,22,16,0.85)'); g.addColorStop(1, 'rgba(28,22,16,0)');
+     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(rx, ry, rad, 0, Math.PI * 2); ctx.fill();
     }
-    const rim = g.createRadialGradient(0, 0, 8, 0, 0, 48);
-    rim.addColorStop(0.0, 'rgba(10,8,6,0.92)');
-    rim.addColorStop(0.38, 'rgba(26,20,14,0.84)');
-    rim.addColorStop(0.62, 'rgba(58,45,30,0.58)');
-    rim.addColorStop(0.84, 'rgba(46,38,26,0.22)');
-    rim.addColorStop(1.0, 'rgba(46,38,26,0)');
-    g.fillStyle = rim;
-    g.beginPath();
-    for (let i = 0; i <= 24; i++) {
-     const ang = (i / 24) * Math.PI * 2;
-     const rad = 42 + (this.makeNoise(i, v, 41) - 0.5) * 12;
-     const px = Math.cos(ang) * rad, py = Math.sin(ang) * rad;
-     if (i === 0) g.moveTo(px, py); else g.lineTo(px, py);
+    const core = ctx.createRadialGradient(cx, cy, size * 0.03, cx, cy, size * 0.34);
+    core.addColorStop(0, 'rgba(12,10,8,0.96)');
+    core.addColorStop(0.45, 'rgba(34,26,18,0.92)');
+    core.addColorStop(0.75, 'rgba(60,48,36,0.65)');
+    core.addColorStop(1, 'rgba(60,48,36,0)');
+    ctx.fillStyle = core; ctx.beginPath(); ctx.arc(cx, cy, size * 0.34, 0, Math.PI * 2); ctx.fill();
+    for (let i = 0; i < 90; i++) {
+     const a = rand() * Math.PI * 2, d = size * (0.15 + rand() * 0.32);
+     ctx.fillStyle = rand() > 0.3 ? 'rgba(22,18,14,0.82)' : 'rgba(85,72,58,0.72)';
+     ctx.fillRect(cx + Math.cos(a) * d, cy + Math.sin(a) * d, 2 + rand() * 3, 2 + rand() * 3);
     }
-    g.closePath(); g.fill();
-    g.restore();
     _wfCraterStamps.push(cv);
    }
    return _wfCraterStamps;
-  },
-  makeConcretePanelPBR(seed = 1) {
-   const sz = 512;
-   const cA = document.createElement('canvas'); cA.width = sz; cA.height = sz;
-   const cR = document.createElement('canvas'); cR.width = sz; cR.height = sz;
-   const cB = document.createElement('canvas'); cB.width = sz; cB.height = sz;
-   const gA = cA.getContext('2d'), gR = cR.getContext('2d'), gB = cB.getContext('2d');
-   // Base desaturated Soviet concrete
-   gA.fillStyle = '#8b8e8c'; gA.fillRect(0, 0, sz, sz);
-   gR.fillStyle = '#dcdcdc'; gR.fillRect(0, 0, sz, sz);
-   gB.fillStyle = '#808080'; gB.fillRect(0, 0, sz, sz);
-   // Precast panel grid seams
-   const cols = 4, rows = 4, pw = sz / cols, ph = sz / rows;
-   for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) {
-     const shade = 122 + Math.round((this.makeNoise(c, r, seed) - 0.5) * 28);
-     gA.fillStyle = `rgb(${shade},${shade+2},${shade})`;
-     gA.fillRect(c * pw + 2, r * ph + 2, pw - 4, ph - 4);
-     gA.strokeStyle = 'rgba(38,40,38,0.68)'; gA.lineWidth = 3;
-     gA.strokeRect(c * pw, r * ph, pw, ph);
-     gB.strokeStyle = '#202020'; gB.lineWidth = 4;
-     gB.strokeRect(c * pw, r * ph, pw, ph);
-    }
-   }
-   // Vertical rain grime & mildew streaks
-   for (let i = 0; i < 64; i++) {
-    const x = this.makeNoise(i, 1, seed) * sz;
-    const h = 80 + this.makeNoise(i, 2, seed) * 260;
-    const w = 3 + this.makeNoise(i, 3, seed) * 14;
-    const gr = gA.createLinearGradient(x, 0, x, h);
-    gr.addColorStop(0, 'rgba(42,46,40,0.30)');
-    gr.addColorStop(1, 'rgba(42,46,40,0)');
-    gA.fillStyle = gr; gA.fillRect(x, 0, w, h);
-   }
-   // Bottom mud splash gradient
-   const mg = gA.createLinearGradient(0, sz * 0.72, 0, sz);
-   mg.addColorStop(0, 'rgba(54,44,32,0)');
-   mg.addColorStop(1, 'rgba(50,40,28,0.58)');
-   gA.fillStyle = mg; gA.fillRect(0, sz * 0.72, sz, sz * 0.28);
-   return {
-    map: new THREE.CanvasTexture(cA),
-    roughnessMap: new THREE.CanvasTexture(cR),
-    bumpMap: new THREE.CanvasTexture(cB)
-   };
   }
  };
 
- // 3. Persistent 2048x2048 Decal Layer (tracks, craters, scorch marks, blood/debris)
  function _wfInitDecalBuffer(tGeo) {
   if (_wfDecalMesh) { try { mapGroup.remove(_wfDecalMesh); } catch (e) {} }
   const dSz = (G && G.touchUI) ? 1024 : 2048;
@@ -12398,49 +12440,50 @@ const ENGINE3D = (() =>{
   _wfDecalCtx.clearRect(0, 0, dSz, dSz);
   if (_wfDecalTex) { try { _wfDecalTex.dispose(); } catch (e) {} }
   _wfDecalTex = new THREE.CanvasTexture(_wfDecalCv);
-  _wfDecalTex.anisotropy = 4;
+  _wfDecalTex.anisotropy = 8;
   const dGeo = tGeo.clone();
   const dp = dGeo.attributes.position;
-  for (let i = 0; i < dp.count; i++) dp.setY(i, dp.getY(i) + 1.15);
-  const dMat = new THREE.MeshBasicMaterial({
+  for (let i = 0; i < dp.count; i++) dp.setY(i, dp.getY(i) + 1.05);
+  const dMat = new THREE.MeshStandardMaterial({
    map: _wfDecalTex, transparent: true, depthWrite: false,
-   polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2
+   roughness: 0.96, metalness: 0.0,
+   polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1
   });
   _wfDecalMesh = new THREE.Mesh(dGeo, dMat);
   _wfDecalMesh.position.set(WORLD_W / 2, 0, WORLD_H / 2);
+  _wfDecalMesh.receiveShadow = true;
   _wfDecalMesh.renderOrder = 2;
   mapGroup.add(_wfDecalMesh);
   _wfTrackPrev.clear();
   _wfDeadStamped.clear();
-  _wfCraterStamped = 0;
   _wfDecalDirty = false;
  }
  function _wfStampDecalCrater(wx, wy, rad) {
   if (!_wfDecalCtx || !WORLD_W || !WORLD_H) return;
-  const s = _wfDecalCv.width / WORLD_W, sy = _wfDecalCv.height / WORLD_H;
+  const sx = _wfDecalCv.width / WORLD_W, sy = _wfDecalCv.height / WORLD_H;
   const stamps = WF_ProceduralTextures.getCraterStamps();
   const st = stamps[Math.floor(Math.random() * stamps.length)];
-  const r = Math.max(14, rad || 28) * s * 2.15;
+  const r = Math.max(16, rad || 30) * sx * 2.25;
   _wfDecalCtx.save();
-  _wfDecalCtx.translate(wx * s, wy * sy);
+  _wfDecalCtx.translate(wx * sx, wy * sy);
   _wfDecalCtx.rotate(Math.random() * Math.PI * 2);
-  _wfDecalCtx.globalAlpha = 0.92;
+  _wfDecalCtx.globalAlpha = 0.95;
   _wfDecalCtx.drawImage(st, -r * 0.5, -r * 0.5, r, r);
   _wfDecalCtx.restore();
   _wfDecalDirty = true;
  }
  function _wfStampTrack(wx, wy, angle, halfWid, isSnow) {
   if (!_wfDecalCtx || !WORLD_W || !WORLD_H) return;
-  const s = _wfDecalCv.width / WORLD_W, sy = _wfDecalCv.height / WORLD_H;
+  const sx = _wfDecalCv.width / WORLD_W, sy = _wfDecalCv.height / WORLD_H;
   const nx = -Math.sin(angle) * halfWid, ny = Math.cos(angle) * halfWid;
   _wfDecalCtx.save();
-  _wfDecalCtx.fillStyle = isSnow ? 'rgba(62,68,74,0.34)' : 'rgba(42,35,24,0.28)';
+  _wfDecalCtx.fillStyle = isSnow ? 'rgba(56,62,68,0.34)' : 'rgba(38,31,24,0.30)';
   for (const side of [-1, 1]) {
-   const px = (wx + nx * side) * s, py = (wy + ny * side) * sy;
+   const px = (wx + nx * side) * sx, py = (wy + ny * side) * sy;
    _wfDecalCtx.save();
    _wfDecalCtx.translate(px, py);
    _wfDecalCtx.rotate(angle);
-   _wfDecalCtx.fillRect(-2.6, -2.1, 5.2, 4.2);
+   _wfDecalCtx.fillRect(-2.8, -2.2, 5.6, 4.4);
    _wfDecalCtx.restore();
   }
   _wfDecalCtx.restore();
@@ -12448,67 +12491,68 @@ const ENGINE3D = (() =>{
  }
  function _wfStampBattleMark(wx, wy, kind) {
   if (!_wfDecalCtx || !WORLD_W || !WORLD_H) return;
-  const s = _wfDecalCv.width / WORLD_W, sy = _wfDecalCv.height / WORLD_H;
-  const px = wx * s, py = wy * sy;
+  const sx = _wfDecalCv.width / WORLD_W, sy = _wfDecalCv.height / WORLD_H;
+  const px = wx * sx, py = wy * sy;
   _wfDecalCtx.save();
+  const rad = (kind === 'blood' ? 11 : 36) * sx;
+  const gr = _wfDecalCtx.createRadialGradient(px, py, 1, px, py, rad);
   if (kind === 'blood') {
-   const gr = _wfDecalCtx.createRadialGradient(px, py, 1, px, py, 10 * s);
-   gr.addColorStop(0, 'rgba(92,16,14,0.72)');
-   gr.addColorStop(0.55, 'rgba(72,14,12,0.34)');
-   gr.addColorStop(1, 'rgba(60,12,10,0)');
-   _wfDecalCtx.fillStyle = gr;
-   _wfDecalCtx.beginPath(); _wfDecalCtx.arc(px, py, 10 * s, 0, Math.PI * 2); _wfDecalCtx.fill();
+   gr.addColorStop(0, 'rgba(92,18,16,0.75)'); gr.addColorStop(1, 'rgba(92,18,16,0)');
   } else {
-   const gr = _wfDecalCtx.createRadialGradient(px, py, 4, px, py, 34 * s);
-   gr.addColorStop(0, 'rgba(12,10,8,0.88)');
-   gr.addColorStop(0.55, 'rgba(28,22,16,0.52)');
-   gr.addColorStop(1, 'rgba(28,22,16,0)');
-   _wfDecalCtx.fillStyle = gr;
-   _wfDecalCtx.beginPath(); _wfDecalCtx.arc(px, py, 34 * s, 0, Math.PI * 2); _wfDecalCtx.fill();
+   gr.addColorStop(0, 'rgba(16,14,12,0.88)'); gr.addColorStop(0.55, 'rgba(28,22,16,0.52)'); gr.addColorStop(1, 'rgba(28,22,16,0)');
   }
+  _wfDecalCtx.fillStyle = gr;
+  _wfDecalCtx.beginPath(); _wfDecalCtx.arc(px, py, rad, 0, Math.PI * 2); _wfDecalCtx.fill();
   _wfDecalCtx.restore();
   _wfDecalDirty = true;
  }
 
- // 4. Multi-Layer Explosion FX (flash core + 24 gravity shrapnel + lingering soft smoke puffs)
  function _wfSpawnExplosionFX(wx, wy, intensity = 5) {
   if (!fxGroup) return;
   const gy = getTerrainY(wx, wy);
-  const scale = Math.max(0.6, Math.min(2.4, intensity / 5.5));
-  // Layer 1: Additive orange-white core flash
-  const fMat = new THREE.MeshBasicMaterial({ color: 0xffc66e, transparent: true, opacity: 0.96, blending: THREE.AdditiveBlending, depthWrite: false });
-  const fMesh = new THREE.Mesh(new THREE.SphereGeometry(12 * scale, 10, 8), fMat);
-  fMesh.position.set(wx, gy + 7 * scale, wy);
+  const power = Math.max(0.65, Math.min(2.4, intensity / 5.2));
+  const fMat = new THREE.MeshBasicMaterial({ color: 0xffb347, transparent: true, opacity: 0.96, blending: THREE.AdditiveBlending, depthWrite: false });
+  const fMesh = new THREE.Mesh(new THREE.SphereGeometry(12 * power, 10, 8), fMat);
+  fMesh.position.set(wx, gy + 7 * power, wy);
   fxGroup.add(fMesh);
   _wfFxFlashes.push({ mesh: fMesh, life: 0.16, maxLife: 0.16 });
-  // Layer 2: Gravity-driven ballistic shrapnel / dark debris
-  const shGeo = new THREE.BoxGeometry(2.1 * scale, 1.3 * scale, 2.8 * scale);
-  const shMat = new THREE.MeshBasicMaterial({ color: 0x241d16 });
-  const shCount = (G && G.touchUI) ? 10 : 22;
+  const shGeo = new THREE.BoxGeometry(2.0 * power, 1.4 * power, 2.6 * power);
+  const shMat = new THREE.MeshStandardMaterial({ color: 0x1d1a16, roughness: 0.92, metalness: 0.05 });
+  const shCount = (G && G.touchUI) ? 12 : Math.floor(24 * power);
   for (let i = 0; i < shCount; i++) {
    const m = new THREE.Mesh(shGeo, shMat);
    m.position.set(wx, gy + 4, wy);
-   const ang = Math.random() * Math.PI * 2, spd = (55 + Math.random() * 145) * scale;
+   const ang = Math.random() * Math.PI * 2, spd = (55 + Math.random() * 145) * power;
    fxGroup.add(m);
-   _wfFxShrapnel.push({ mesh: m, vx: Math.cos(ang) * spd, vy: (85 + Math.random() * 140) * scale, vz: Math.sin(ang) * spd, life: 0.75 + Math.random() * 0.55, gy });
+   _wfFxShrapnel.push({ mesh: m, vx: Math.cos(ang) * spd, vy: (85 + Math.random() * 140) * power, vz: Math.sin(ang) * spd, life: 0.8 + Math.random() * 0.7, gy });
   }
-  // Layer 3: Layered soft noisy lingering smoke sprites (3.5 - 5.0s)
   const spTex = WF_ProceduralTextures.getSmokeSprite();
-  const smCount = (G && G.touchUI) ? 3 : 6;
+  const smCount = (G && G.touchUI) ? 4 : Math.floor(9 * power);
   for (let i = 0; i < smCount; i++) {
-   const smMat = new THREE.SpriteMaterial({ map: spTex, color: i < 2 ? 0x3b352e : 0x6f6b64, transparent: true, opacity: 0.68, depthWrite: false });
+   const smCol = (i % 3 === 0) ? 0xffae42 : ((i % 2 === 0) ? 0x454545 : 0x9ea3a8);
+   const smMat = new THREE.SpriteMaterial({ map: spTex, color: smCol, transparent: true, opacity: 0.82, depthWrite: false });
    const sp = new THREE.Sprite(smMat);
-   sp.position.set(wx + (Math.random() - 0.5) * 18 * scale, gy + (8 + i * 5) * scale, wy + (Math.random() - 0.5) * 18 * scale);
-   const startSz = (20 + Math.random() * 16) * scale;
+   sp.position.set(wx + (Math.random() - 0.5) * 20 * power, gy + (8 + i * 3.5) * power, wy + (Math.random() - 0.5) * 20 * power);
+   const startSz = (18 + Math.random() * 14) * power;
    sp.scale.set(startSz, startSz, 1);
    fxGroup.add(sp);
-   _wfFxSmoke.push({ sp, vx: (Math.random() - 0.5) * 12, vy: 14 + Math.random() * 16, vz: (Math.random() - 0.5) * 12, life: 3.6 + Math.random() * 1.4, maxLife: 5.0, startSz, grow: 48 * scale });
+   _wfFxSmoke.push({ sp, vx: (Math.random() - 0.5) * 18, vy: 16 + Math.random() * 20, vz: (Math.random() - 0.5) * 18, life: 3.0 + Math.random() * 2.0, maxLife: 5.0, startSz, grow: 52 * power });
   }
-  // Stamp permanent crater onto decal buffer for heavy impacts
-  if (intensity >= 4.2) _wfStampDecalCrater(wx, wy, 20 * scale);
+  const stCount = (G && G.touchUI) ? 4 : 8;
+  for (let i = 0; i < stCount; i++) {
+   const ang = Math.random() * Math.PI * 2, elev = 0.25 + Math.random() * 0.75;
+   const sGeo = new THREE.BoxGeometry(0.9 * power, 0.9 * power, 14 * power);
+   const sMat = new THREE.MeshBasicMaterial({ color: 0xff6e2e, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false });
+   const sm = new THREE.Mesh(sGeo, sMat);
+   sm.position.set(wx, gy + 6, wy);
+   sm.rotation.set(-elev, ang, 0);
+   fxGroup.add(sm);
+   const spd = (170 + Math.random() * 140) * power;
+   _wfFxStreaks.push({ mesh: sm, vx: Math.sin(ang) * spd, vy: Math.sin(elev) * spd * 0.8, vz: Math.cos(ang) * spd, life: 0.26 + Math.random() * 0.16, maxLife: 0.42 });
+  }
+  if (intensity >= 3.8) _wfStampDecalCrater(wx, wy, 22 * power);
  }
  function _wfUpdateDefiladeTA(dt) {
-  // Update explosion core flashes
   for (let i = _wfFxFlashes.length - 1; i >= 0; i--) {
    const f = _wfFxFlashes[i]; f.life -= dt;
    if (f.life <= 0) { fxGroup.remove(f.mesh); f.mesh.geometry.dispose(); f.mesh.material.dispose(); _wfFxFlashes.splice(i, 1); continue; }
@@ -12516,16 +12560,21 @@ const ENGINE3D = (() =>{
    f.mesh.scale.setScalar(1 + (1 - t) * 2.2);
    f.mesh.material.opacity = t;
   }
-  // Update gravity shrapnel
+  for (let i = _wfFxStreaks.length - 1; i >= 0; i--) {
+   const st = _wfFxStreaks[i]; st.life -= dt;
+   if (st.life <= 0) { fxGroup.remove(st.mesh); st.mesh.geometry.dispose(); st.mesh.material.dispose(); _wfFxStreaks.splice(i, 1); continue; }
+   st.vy -= 260 * dt;
+   st.mesh.position.x += st.vx * dt; st.mesh.position.y += st.vy * dt; st.mesh.position.z += st.vz * dt;
+   st.mesh.material.opacity = Math.max(0, st.life / st.maxLife);
+  }
   for (let i = _wfFxShrapnel.length - 1; i >= 0; i--) {
    const s = _wfFxShrapnel[i]; s.life -= dt;
    if (s.life <= 0) { fxGroup.remove(s.mesh); _wfFxShrapnel.splice(i, 1); continue; }
    s.vy -= 360 * dt;
    s.mesh.position.x += s.vx * dt; s.mesh.position.y += s.vy * dt; s.mesh.position.z += s.vz * dt;
-   s.mesh.rotation.x += dt * 9; s.mesh.rotation.z += dt * 7;
+   s.mesh.rotation.x += dt * 9; s.mesh.rotation.y += dt * 7;
    if (s.mesh.position.y < s.gy + 1) { s.mesh.position.y = s.gy + 1; s.vy *= -0.32; s.vx *= 0.5; s.vz *= 0.5; }
   }
-  // Update lingering smoke plumes
   for (let i = _wfFxSmoke.length - 1; i >= 0; i--) {
    const sm = _wfFxSmoke[i]; sm.life -= dt;
    if (sm.life <= 0) { fxGroup.remove(sm.sp); sm.sp.material.dispose(); _wfFxSmoke.splice(i, 1); continue; }
@@ -12533,9 +12582,8 @@ const ENGINE3D = (() =>{
    sm.sp.position.x += sm.vx * dt; sm.sp.position.y += sm.vy * dt; sm.sp.position.z += sm.vz * dt;
    const sz = sm.startSz + sm.grow * t;
    sm.sp.scale.set(sz, sz, 1);
-   sm.sp.material.opacity = Math.max(0, (sm.life / sm.maxLife) * 0.62);
+   sm.sp.material.opacity = Math.max(0, (sm.life / sm.maxLife) * 0.76);
   }
-  // Stamp vehicle tracks & death marks onto persistent DecalBuffer
   if (_wfDecalCtx && G && G.units) {
    const isSnow = G.map && getMapBiomeId(G.map) === 'ardennes';
    for (let i = 0; i < G.units.length; i++) {
@@ -12550,22 +12598,20 @@ const ENGINE3D = (() =>{
     }
     if (u.spec && u.spec.kind !== 'infantry' && u.spec.kind !== 'atgun') {
      const prev = _wfTrackPrev.get(u.id);
-     if (!prev || Math.hypot(u.x - prev.x, u.y - prev.y) >= 7.5) {
+     if (!prev || Math.hypot(u.x - prev.x, u.y - prev.y) >= 7.0) {
       _wfTrackPrev.set(u.id, { x: u.x, y: u.y });
       _wfStampTrack(u.x, u.y, u.angle || 0, (u.spec.wid || 20) * 0.44, isSnow);
      }
     }
    }
   }
-  // Throttled GPU texture upload for Persistent Decal Layer
   const nowMs = performance.now();
-  if (_wfDecalDirty && _wfDecalTex && (nowMs - _wfLastDecalUpload > 110)) {
+  if (_wfDecalDirty && _wfDecalTex && (nowMs - _wfLastDecalUpload > 100)) {
    _wfDecalTex.needsUpdate = true;
    _wfDecalDirty = false;
    _wfLastDecalUpload = nowMs;
   }
  }
-
  function buildMap() {
  if (!ready && !init()) return;
  clearGroup(mapGroup);
@@ -12965,11 +13011,17 @@ const ENGINE3D = (() =>{
  const bh = b.w >110 ? 44 : 32;
  const grp = new THREE.Group();
  grp.position.set(cx, baseY, cz);
+ grp.rotation.y = (((idx * 37) % 11) - 5) * 0.007;
  const found = new THREE.Mesh(new THREE.BoxGeometry(b.w * 1.04, foundH, b.h * 1.04), foundMat);
  found.position.y = 1.0 - foundH / 2;
  found.castShadow = true; found.receiveShadow = true;
  grp.add(found);
- const intactMat = idx % 2 ? wallMat1 : wallMat2;
+ const _wPalettes = [
+  { baseColor: '#7d7568', stainColor: '#3f392f', mudColor: '#2e261d' },
+  { baseColor: '#76675b', stainColor: '#3a3028', mudColor: '#2a221b' },
+  { baseColor: '#6f7370', stainColor: '#353a36', mudColor: '#29241d' }
+ ];
+ const intactMat = WF_ProceduralTextures.createWeatheredWallPBR(512, 101 + (idx % 3) * 37, _wPalettes[idx % 3]);
  const dmgMat = idx % 2 ? wallDmg1 : wallDmg2;
  const body = new THREE.Mesh(new THREE.BoxGeometry(b.w, bh, b.h), intactMat);
  body.position.y = bh / 2;
@@ -12997,13 +13049,42 @@ const ENGINE3D = (() =>{
  detailGrp.add(quoin);
  });
  grp.add(detailGrp);
- const roofGeo = new THREE.ConeGeometry(Math.SQRT1_2, 18, 4);
- roofGeo.rotateY(Math.PI / 4);
- const roof = new THREE.Mesh(roofGeo, idx % 2 ? roofMat1 : roofMat2);
- roof.scale.set(b.w * 1.09, 1, b.h * 1.09);
- roof.position.y = bh + 9;
- roof.castShadow = true; roof.receiveShadow = true;
+ let roof;
+ if (idx % 3 === 0) {
+  // Soviet flat roof with raised parapet wall + rooftop vent/chimney
+  roof = new THREE.Group();
+  const slab = new THREE.Mesh(new THREE.BoxGeometry(b.w * 1.04, 2.2, b.h * 1.04), foundMat);
+  slab.position.y = bh + 1.1; slab.castShadow = true; slab.receiveShadow = true; roof.add(slab);
+  const pH = 4.6, pT = 2.4;
+  [[0, bh + pH / 2 + 1.5, b.h * 0.5, b.w * 1.04, pH, pT],
+   [0, bh + pH / 2 + 1.5, -b.h * 0.5, b.w * 1.04, pH, pT],
+   [b.w * 0.5, bh + pH / 2 + 1.5, 0, pT, pH, b.h * 1.04],
+   [-b.w * 0.5, bh + pH / 2 + 1.5, 0, pT, pH, b.h * 1.04]].forEach(d => {
+    const pm = new THREE.Mesh(new THREE.BoxGeometry(d[3], d[4], d[5]), foundMat);
+    pm.position.set(d[0], d[1], d[2]); pm.castShadow = true; pm.receiveShadow = true; roof.add(pm);
+  });
+  const vent = new THREE.Mesh(new THREE.BoxGeometry(8, 6, 8), trimMat);
+  vent.position.set(b.w * 0.22, bh + 4.5, -b.h * 0.18); vent.castShadow = true; vent.receiveShadow = true; roof.add(vent);
+ } else {
+  const roofGeo = new THREE.ConeGeometry(Math.SQRT1_2, 18, 4);
+  roofGeo.rotateY(Math.PI / 4);
+  roof = new THREE.Mesh(roofGeo, idx % 2 ? roofMat1 : roofMat2);
+  roof.scale.set(b.w * 1.09, 1, b.h * 1.09);
+  roof.position.y = bh + 9;
+  roof.castShadow = true; roof.receiveShadow = true;
+  const chim = new THREE.Mesh(new THREE.BoxGeometry(5.5, 11, 5.5), foundMat);
+  chim.position.set(-b.w * 0.24, bh + 13, b.h * 0.12); chim.castShadow = true; chim.receiveShadow = true;
+  detailGrp.add(chim);
+ }
  grp.add(roof);
+ // Yard clutter props: weathered supply crates & perimeter wooden fence
+ const _crateMat = makePBRTexture('wood', '#61503c');
+ const cr1 = new THREE.Mesh(new THREE.BoxGeometry(6.5, 5.5, 6.5), _crateMat);
+ cr1.position.set(b.w * 0.5 + 5.5, 2.8, b.h * 0.28); cr1.rotation.y = 0.25; cr1.castShadow = true; cr1.receiveShadow = true; detailGrp.add(cr1);
+ const cr2 = new THREE.Mesh(new THREE.BoxGeometry(5.0, 4.2, 5.0), _crateMat);
+ cr2.position.set(b.w * 0.5 + 11.5, 2.1, b.h * 0.16); cr2.rotation.y = -0.4; cr2.castShadow = true; cr2.receiveShadow = true; detailGrp.add(cr2);
+ const fence = new THREE.Mesh(new THREE.BoxGeometry(b.w * 0.72, 6.5, 1.4), _crateMat);
+ fence.position.set(-b.w * 0.15, 3.2, -b.h * 0.5 - 8.5); fence.castShadow = true; fence.receiveShadow = true; detailGrp.add(fence);
  // 3D Protruding Window Sills, Recessed Glass & Wooden Shutters on Front/Back Facades
  const winGlassMat = getMat(0x162028, 0.16, 0.65);
  const shutMat = getMat(0x364738, 0.88, 0.04);
@@ -14890,7 +14971,7 @@ function render3DOverlay(cw, ch) {
  }
  // Selection ring & Shift waypoint path
  if (isSel) {
- strokeGroundRing(u.x, u.y, (u.radius || 16) + 6, G.dcUnitId === u.id ? '#ffcb47' : '#65e06a', 2.0);
+ strokeGroundRing(u.x, u.y, (u.radius || 16) + 6, G.dcUnitId === u.id ? '#d9b25f' : 'rgba(148,186,136,0.78)', 1.6);
  if (u.moveTarget) {
  ctx.save();
  const routeCol = u.moveTarget.reverse ? 'rgba(247,199,104,0.88)' : (u.attackMove ? 'rgba(255,115,95,0.88)' : 'rgba(110, 235, 125, 0.88)');
@@ -14958,54 +15039,51 @@ function render3DOverlay(cw, ch) {
  }
  continue;
  }
- const bw = 42;
- const _vm = getMPUnitVisualMeta(u);
- const col = _vm.bar;
+ // Hardcore tactical indicator: subtle desaturated ground ring + slim non-intrusive micro-bar (zero neon sticker clutter!)
+ const _isFriendly = u.side === getLocalSide();
+ if (!isSel) {
+  strokeGroundRing(u.x, u.y, (u.radius || 14) + 3, _isFriendly ? 'rgba(122,154,116,0.36)' : 'rgba(176,92,84,0.40)', 1.1);
+ }
+ const bw = isSel ? 34 : 24;
+ const col = _isFriendly ? '#759c6f' : '#b85b52';
  const _isArmorMod = u.spec && u.spec.kind !== 'infantry' && !u.spec.isSupply && u.mods;
- if (_isArmorMod) {
-  // GoH / War Thunder style: Crew Pips + Segmented Module Integrity Bar + Critical Tag
-  const mc = Math.max(1, u.maxCrew || u.spec.crew || 4);
-  const gap = 2;
-  const pw = Math.max(4, Math.floor((bw - gap * (mc - 1)) / mc));
-  const totalPW = pw * mc + gap * (mc - 1);
-  const px0 = p.x - totalPW / 2;
-  for (let ci = 0; ci < mc; ci++) {
-   ctx.fillStyle = 'rgba(12,15,12,0.88)';
-   ctx.fillRect(px0 + ci * (pw + gap), p.y - 17, pw, 4);
-   if (ci < (u.crew || 0)) {
-    ctx.fillStyle = col;
-    ctx.fillRect(px0 + ci * (pw + gap), p.y - 17, pw, 4);
+ const hpPct = clamp(u.hp / Math.max(1, u.maxHp), 0, 1);
+ const showMicroBar = isSel || hpPct < 0.99 || u.fireTimer > 0 || u.suppression > 15;
+ if (showMicroBar) {
+  ctx.save();
+  ctx.globalAlpha = isSel ? 0.88 : 0.62;
+  if (_isArmorMod) {
+   if (isSel) {
+    const mc = Math.max(1, u.maxCrew || u.spec.crew || 4);
+    const gap = 2, pw = Math.max(3, Math.floor((bw - gap * (mc - 1)) / mc));
+    const px0 = p.x - (pw * mc + gap * (mc - 1)) / 2;
+    for (let ci = 0; ci < mc; ci++) {
+     ctx.fillStyle = 'rgba(12,15,12,0.82)'; ctx.fillRect(px0 + ci * (pw + gap), p.y - 15, pw, 2.5);
+     if (ci < (u.crew || 0)) { ctx.fillStyle = col; ctx.fillRect(px0 + ci * (pw + gap), p.y - 15, pw, 2.5); }
+    }
    }
+   const m = u.mods;
+   const mAvg = clamp(((m.tracks ?? 100) + (m.turret ?? 100) + (m.gun ?? 100) + (m.engine ?? 100) + (m.ammoRack ?? 100)) / 500, 0, 1);
+   const mCol = (u.fireTimer > 0 || mAvg < 0.40) ? '#c94c4c' : (mAvg < 0.72 ? '#cc8838' : col);
+   ctx.fillStyle = 'rgba(12,15,12,0.72)'; ctx.fillRect(p.x - bw / 2, p.y - 11, bw, 2.5);
+   ctx.fillStyle = mCol; ctx.fillRect(p.x - bw / 2, p.y - 11, bw * mAvg, 2.5);
+   let faultTag = '';
+   if (u.fireTimer > 0) faultTag = '起火';
+   else if ((m.gun ?? 100) <= 15) faultTag = '损炮';
+   else if ((m.tracks ?? 100) <= 20) faultTag = '断带';
+   else if ((m.turret ?? 100) <= 15) faultTag = '卡塔';
+   else if ((m.engine ?? 100) < 55) faultTag = '失速';
+   if (faultTag) {
+    ctx.font = 'bold 8.5px "Courier New","Noto Sans SC",monospace';
+    ctx.textAlign = 'left'; ctx.fillStyle = u.fireTimer > 0 ? '#e06c5c' : '#d9b56c';
+    ctx.fillText(faultTag, p.x + bw / 2 + 3, p.y - 8.5);
+    ctx.textAlign = 'center';
+   }
+  } else {
+   ctx.fillStyle = 'rgba(12,16,12,0.68)'; ctx.fillRect(p.x - bw / 2, p.y - 11, bw, 2.5);
+   ctx.fillStyle = col; ctx.fillRect(p.x - bw / 2, p.y - 11, bw * hpPct, 2.5);
   }
-  const m = u.mods;
-  const mAvg = clamp(((m.tracks ?? 100) + (m.turret ?? 100) + (m.gun ?? 100) + (m.engine ?? 100) + (m.ammoRack ?? 100)) / 500, 0, 1);
-  const mCol = (u.fireTimer > 0 || mAvg < 0.40) ? '#d64545' : (mAvg < 0.72 ? '#d9822b' : col);
-  ctx.fillStyle = 'rgba(12,15,12,0.85)';
-  ctx.fillRect(p.x - bw / 2, p.y - 12, bw, 4);
-  ctx.fillStyle = mCol;
-  ctx.fillRect(p.x - bw / 2, p.y - 12, bw * mAvg, 4);
-  // Subtle segment ticks
-  ctx.fillStyle = 'rgba(12,15,12,0.72)';
-  for (let ti = 1; ti < 5; ti++) ctx.fillRect(p.x - bw / 2 + (bw * ti) / 5, p.y - 12, 1, 4);
-  // Compact critical fault indicator (no emoji)
-  let faultTag = '';
-  if (u.fireTimer > 0) faultTag = '起火';
-  else if ((m.gun ?? 100) <= 15) faultTag = '损炮';
-  else if ((m.tracks ?? 100) <= 20) faultTag = '断带';
-  else if ((m.turret ?? 100) <= 15) faultTag = '卡塔';
-  else if ((m.engine ?? 100) < 55) faultTag = '失速';
-  if (faultTag) {
-   ctx.font = 'bold 9px "Courier New","Noto Sans SC",monospace';
-   ctx.textAlign = 'left';
-   ctx.fillStyle = u.fireTimer > 0 ? '#ff6b57' : '#f2c166';
-   ctx.fillText(faultTag, p.x + bw / 2 + 3, p.y - 9);
-   ctx.textAlign = 'center';
-  }
- } else {
-  ctx.fillStyle = 'rgba(12,16,12,0.78)';
-  ctx.fillRect(p.x - bw / 2, p.y - 13, bw, 5);
-  ctx.fillStyle = col;
-  ctx.fillRect(p.x - bw / 2, p.y - 13, bw * clamp(u.hp / Math.max(1, u.maxHp), 0, 1), 5);
+  ctx.restore();
  }
  if (u.reloadTimer >0 && u.weapon && u.weapon.reload >0.6) {
  const rPct = clamp(1 - u.reloadTimer / u.weapon.reload, 0, 1);
