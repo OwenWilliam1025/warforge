@@ -5468,7 +5468,7 @@ const FACTIONS = {
  uk: { name: '英国陆军', short: '[英] 英军', color: '#e8bf6a', hull: '#6e6549', turret: '#7f7556', dark: '#47412f' }
 };
 const PHASE_TIMES = [0, 120, 270, 420]; // Phase 1: 0:00, Phase 2: 2:00, Phase 3: 4:30, Phase 4: 7:00
-const PHASE_BASE_MP = [2.2, 3.4, 4.8, 6.4]; // Gradual escalation (no early spam!)
+const PHASE_BASE_MP = [4.4, 6.0, 7.8, 9.8]; // Independent of capture flags; escalates purely per phase
 const WEAPONS = {
  // Small arms & MGs
  mosin_dp: { name: '莫辛纳甘 & DP-27', caliber: 7.62, reload: 0.36, rangeM: 105, dispDeg: 1.85, shells: { AP: { name: '7.62×54mmR', shellType: 'AP', pen10: 10, pen100: 6, pen200: 3, vel: 840, dmg: 26, suppress: 12 } } },
@@ -5554,15 +5554,15 @@ const UNIT_TYPES = {
  ussr_pm38: { id:'ussr_pm38', faction:'ussr', cat:'support', phase:2, kind:'atgun', shape:'mortar', name:'120mm PM-38 重迫击炮', short:'120迫击炮', cost:278, hp:110, crew:2, len:16, wid:16, speed:18, revSpeed:13, turnRate:85, turretRate:65, gunDep:-5, gunElev:85, gunArc:180, armor:{front:2,frontSlope:0,side:2,sideSlope:0,rear:2,turretFront:2,turretSide:2,top:0,openTop:true}, weapon:'mortar_120', ammo:{AP:12,HE:24,SMOKE:8}, visionM:170, stealth:1.7, desc:'远程曲射无视建筑拔除阵地' },
  ussr_katyusha:{ id:'ussr_katyusha', faction:'ussr', cat:'support', phase:4, kind:'tank', shape:'katyusha', name:'BM-13 卡秋莎火箭炮', short:'BM-13卡秋莎', cost:472, hp:160, crew:2, len:42, wid:20, speed:56, revSpeed:16, turnRate:52, turretRate:18, casemate:true, gunDep:-2, gunElev:45, gunArc:10, hasHullMG:false, armor:{front:4,frontSlope:0,lowerFront:4,lowerSlope:0,side:3,sideSlope:0,rear:2,rearSlope:0,turretFront:4,turretFrontSlope:0,turretSide:3,turretSideSlope:0,turretRear:2,top:2,openTop:true}, weapon:'katyusha_132', ammo:{AP:16,HE:32}, visionM:165, stealth:0.75, desc:'720m 16发火箭齐射区域覆盖' },
  ussr_supply: { id:'ussr_supply', faction:'ussr', cat:'light', phase:1, kind:'tank', shape:'truck', name:'GAZ-AAA 补给卡车', short:'补给卡车', cost:128, hp:140, crew:2, len:38, wid:18, speed:62, revSpeed:18, turnRate:65, turretRate:0, isSupply:true, hasHullMG:false, armor:{front:3,frontSlope:0,lowerFront:3,lowerSlope:0,side:2,sideSlope:0,rear:2,rearSlope:0,turretFront:3,turretFrontSlope:0,turretSide:2,turretSideSlope:0,turretRear:2,top:2,openTop:true}, weapon:'none_supply', ammo:{}, visionM:165, stealth:0.85, desc:'45m自动补充弹药与维修' },
- ussr_ba10: { id:'ussr_ba10', faction:'ussr', cat:'light', phase:1, kind:'tank', shape:'armoredcar', name:'BA-10 轮式装甲车', short:'BA-10', cost:142, hp:190, crew:4, len:34, wid:18, speed:65, revSpeed:20, turnRate:68, turretRate:22, gunDep:-6, gunElev:25, hasMG:true, hasHullMG:true, armor:{front:12,frontSlope:25,lowerFront:10,lowerSlope:20,side:10,sideSlope:10,rear:10,rearSlope:10,turretFront:12,turretFrontSlope:10,turretSide:10,turretSideSlope:10,turretRear:10,top:6}, weapon:'gun_45_20k', ammo:{AP:30,APCR:6,HE:20}, visionM:250, stealth:1.05, desc:'高速45mm侦察火力车' },
+ ussr_ba10: { id:'ussr_ba10', faction:'ussr', cat:'light', phase:1, kind:'tank', shape:'armoredcar', name:'BA-10 轮式装甲车', short:'BA-10', cost:142, hp:220, crew:4, len:34, wid:18, speed:65, revSpeed:20, turnRate:68, turretRate:22, gunDep:-6, gunElev:25, hasMG:true, hasHullMG:true, armor:{front:12,frontSlope:25,lowerFront:10,lowerSlope:20,side:10,sideSlope:10,rear:10,rearSlope:10,turretFront:12,turretFrontSlope:10,turretSide:10,turretSideSlope:10,turretRear:10,top:6}, weapon:'gun_45_20k', ammo:{AP:30,APCR:6,HE:20}, visionM:250, stealth:1.05, desc:'高速45mm侦察火力车' },
  ussr_m3a1: { id:'ussr_m3a1', faction:'ussr', cat:'light', phase:1, kind:'tank', shape:'armoredcar', name:'M3A1 侦察车', short:'M3A1侦察', cost:135, hp:180, crew:3, len:34, wid:18, speed:74, revSpeed:24, turnRate:72, turretRate:55, gunDep:-10, gunElev:60, hasHullMG:false, armor:{front:13,frontSlope:20,lowerFront:10,lowerSlope:15,side:7,sideSlope:0,rear:7,rearSlope:0,turretFront:10,turretFrontSlope:10,turretSide:7,turretSideSlope:0,turretRear:7,top:0,openTop:true}, weapon:'m2hb_50', ammo:{AP:400}, visionM:295, stealth:1.15, desc:'295m超远侦察视野+12.7重机' },
  ussr_t70: { id:'ussr_t70', faction:'ussr', cat:'light', phase:1, kind:'tank', name:'T-70 轻型坦克', short:'T-70', cost:172, hp:240, crew:2, len:32, wid:20, speed:52, revSpeed:14, turnRate:64, turretRate:14, gunDep:-6, gunElev:20, hasMG:true, hasHullMG:false, armor:{front:35,frontSlope:60,lowerFront:45,lowerSlope:30,side:15,sideSlope:0,rear:25,rearSlope:30,turretFront:50,turretFrontSlope:20,turretSide:35,turretSideSlope:23,turretRear:35,top:10}, weapon:'gun_45_20k', ammo:{AP:45,APCR:10,HE:35}, visionM:210, stealth:1.15, desc:'首上35mm@60°倾斜甲双人轻坦' },
- ussr_t34_76: { id:'ussr_t34_76', faction:'ussr', cat:'tank', phase:2, kind:'tank', name:'T-34/76 M1943', short:'T-34/76', cost:285, hp:360, crew:4, len:42, wid:24, speed:62, revSpeed:12, turnRate:60, turretRate:22, gunDep:-5, gunElev:28, hasMG:true, hasHullMG:true, armor:{front:45,frontSlope:60,lowerFront:45,lowerSlope:53,side:45,sideSlope:40,rear:40,rearSlope:45,turretFront:70,turretFrontSlope:20,turretSide:52,turretSideSlope:20,turretRear:52,top:16}, weapon:'f34_76', ammo:{AP:45,APCR:8,HE:40,SMOKE:4}, visionM:220, stealth:0.85, desc:'45mm@60°首上高机动中坦，俯角-5°' },
+ ussr_t34_76: { id:'ussr_t34_76', faction:'ussr', cat:'tank', phase:2, kind:'tank', name:'T-34/76 M1943', short:'T-34/76', cost:265, hp:385, crew:4, len:42, wid:24, speed:62, revSpeed:12, turnRate:60, turretRate:22, gunDep:-5, gunElev:28, hasMG:true, hasHullMG:true, armor:{front:45,frontSlope:60,lowerFront:45,lowerSlope:53,side:45,sideSlope:40,rear:40,rearSlope:45,turretFront:70,turretFrontSlope:20,turretSide:52,turretSideSlope:20,turretRear:52,top:16}, weapon:'f34_76', ammo:{AP:45,APCR:8,HE:40,SMOKE:4}, visionM:220, stealth:0.85, desc:'45mm@60°首上高机动中坦，俯角-5°' },
  ussr_t34_85: { id:'ussr_t34_85', faction:'ussr', cat:'tank', phase:3, kind:'tank', name:'T-34/85 M1944', short:'T-34/85', cost:390, hp:410, crew:5, len:44, wid:25, speed:60, revSpeed:12, turnRate:58, turretRate:22, gunDep:-5, gunElev:22, hasMG:true, hasHullMG:true, armor:{front:45,frontSlope:60,lowerFront:45,lowerSlope:53,side:45,sideSlope:40,rear:45,rearSlope:45,turretFront:90,turretFrontSlope:22,turretSide:75,turretSideSlope:20,turretRear:52,top:20}, weapon:'ziss53_85', ammo:{AP:32,APCR:8,HE:24,SMOKE:4}, visionM:240, stealth:0.85, desc:'85mm主炮+90mm铸造炮塔五人车组' },
  ussr_kv1e: { id:'ussr_kv1e', faction:'ussr', cat:'tank', phase:3, kind:'tank', name:'KV-1E 附加装甲重坦', short:'KV-1E', cost:405, hp:520, crew:5, len:46, wid:27, speed:38, revSpeed:10, turnRate:40, turretRate:12, gunDep:-6, gunElev:25, hasMG:true, hasHullMG:true, armor:{front:105,frontSlope:25,lowerFront:75,lowerSlope:25,side:75,sideSlope:0,rear:70,rearSlope:15,turretFront:105,turretFrontSlope:15,turretSide:105,turretSideSlope:15,turretRear:75,top:30}, weapon:'f34_76', ammo:{AP:50,APCR:6,HE:60,SMOKE:4}, visionM:215, stealth:0.78, desc:'全向75-105mm重甲铁龟' },
  ussr_kv2: { id:'ussr_kv2', faction:'ussr', cat:'tank', phase:3, kind:'tank', shape:'kv2', name:'KV-2 M1940 (152mm)', short:'KV-2 152', cost:472, hp:530, crew:6, len:46, wid:27, speed:30, revSpeed:9, turnRate:34, turretRate:6, gunDep:-5, gunElev:18, hasMG:true, hasHullMG:true, armor:{front:75,frontSlope:30,lowerFront:75,lowerSlope:25,side:75,sideSlope:0,rear:70,rearSlope:15,turretFront:75,turretFrontSlope:0,turretSide:75,turretSideSlope:0,turretRear:70,top:35}, weapon:'m10t_152', ammo:{HE:26,AP:10}, visionM:205, stealth:0.65, desc:'152mm重型高爆神教，炮塔转速极慢' },
  ussr_is2: { id:'ussr_is2', faction:'ussr', cat:'tank', phase:4, kind:'tank', name:'IS-2 M1944 重型坦克', short:'IS-2 1944', cost:630, hp:620, crew:4, len:49, wid:28, speed:43, revSpeed:18, turnRate:44, turretRate:14, gunDep:-3, gunElev:20, hasMG:true, hasHullMG:false, armor:{front:120,frontSlope:60,lowerFront:100,lowerSlope:30,side:90,sideSlope:15,rear:60,rearSlope:40,turretFront:100,turretFrontSlope:25,turretSide:90,turretSideSlope:20,turretRear:90,top:30}, weapon:'d25t_122', ammo:{AP:14,HE:14}, visionM:240, stealth:0.75, desc:'120mm@60°首上+高速倒车，俯角仅-3°' },
- ussr_su85: { id:'ussr_su85', faction:'ussr', cat:'td', phase:2, kind:'td', name:'SU-85 坦克歼击车', short:'SU-85', cost:338, hp:360, crew:4, len:43, wid:24, speed:56, revSpeed:12, turnRate:54, turretRate:16, casemate:true, gunDep:-5, gunElev:25, gunArc:10, hasHullMG:false, armor:{front:45,frontSlope:50,lowerFront:45,lowerSlope:53,side:45,sideSlope:20,rear:40,rearSlope:45,turretFront:45,turretFrontSlope:50,turretSide:45,turretSideSlope:20,turretRear:40,top:20}, weapon:'ziss53_85', ammo:{AP:24,APCR:8,HE:16}, visionM:235, stealth:1.18, desc:'±10°射界，低矮隐蔽85mm伏击坦歼' },
+ ussr_su85: { id:'ussr_su85', faction:'ussr', cat:'td', phase:2, kind:'td', name:'SU-85 坦克歼击车', short:'SU-85', cost:315, hp:360, crew:4, len:43, wid:24, speed:56, revSpeed:12, turnRate:54, turretRate:16, casemate:true, gunDep:-5, gunElev:25, gunArc:10, hasHullMG:false, armor:{front:45,frontSlope:50,lowerFront:45,lowerSlope:53,side:45,sideSlope:20,rear:40,rearSlope:45,turretFront:45,turretFrontSlope:50,turretSide:45,turretSideSlope:20,turretRear:40,top:20}, weapon:'ziss53_85', ammo:{AP:24,APCR:8,HE:16}, visionM:235, stealth:1.18, desc:'±10°射界，低矮隐蔽85mm伏击坦歼' },
  ussr_su100: { id:'ussr_su100', faction:'ussr', cat:'td', phase:3, kind:'td', name:'SU-100 重型坦歼', short:'SU-100', cost:495, hp:430, crew:4, len:45, wid:25, speed:54, revSpeed:12, turnRate:50, turretRate:15, casemate:true, gunDep:-3, gunElev:20, gunArc:8, hasHullMG:false, armor:{front:75,frontSlope:50,lowerFront:45,lowerSlope:53,side:45,sideSlope:20,rear:45,rearSlope:45,turretFront:75,turretFrontSlope:50,turretSide:45,turretSideSlope:20,turretRear:45,top:20}, weapon:'d10s_100', ammo:{AP:20,HE:13}, visionM:250, stealth:1.15, desc:'±8°射界/俯角-3°，100mm D-10S重炮' },
  ussr_isu152: { id:'ussr_isu152', faction:'ussr', cat:'td', phase:4, kind:'td', shape:'heavy_td', name:'ISU-152 "猛兽杀手"', short:'ISU-152', cost:608, hp:580, crew:5, len:48, wid:28, speed:40, revSpeed:14, turnRate:38, turretRate:12, casemate:true, gunDep:-3, gunElev:20, gunArc:7, hasMG:true, hasHullMG:false, armor:{front:90,frontSlope:30,lowerFront:90,lowerSlope:30,side:75,sideSlope:15,rear:60,rearSlope:40,turretFront:90,turretFrontSlope:30,turretSide:75,turretSideSlope:15,turretRear:60,top:30}, weapon:'ml20s_152', ammo:{HE:14,AP:6}, visionM:235, stealth:0.9, desc:'±7°窄射界/俯角-3°，152mm ML-20S巨炮' },
  // ---------------- GERMANY (22) ----------------
@@ -5579,13 +5579,13 @@ const UNIT_TYPES = {
  ger_nebel: { id:'ger_nebel', faction:'ger', cat:'support', phase:4, kind:'atgun', shape:'nebel', name:'15cm Nebelwerfer 六管', short:'六管火箭', cost:527, hp:130, crew:3, len:22, wid:18, speed:30, revSpeed:20, turnRate:56, turretRate:42, gunDep:-5, gunElev:45, gunArc:35, armor:{front:4,frontSlope:0,side:2,sideSlope:0,rear:2,turretFront:4,turretSide:2,top:0,openTop:true}, weapon:'nebel_150', ammo:{AP:12,HE:18}, visionM:170, stealth:1.4, desc:'760m 6发150mm火箭齐射 · 含一次性牵引车' },
  ger_supply: { id:'ger_supply', faction:'ger', cat:'light', phase:1, kind:'tank', shape:'truck', name:'Opel Blitz 补给卡车', short:'欧宝补给车', cost:128, hp:140, crew:2, len:38, wid:18, speed:62, revSpeed:18, turnRate:65, turretRate:0, isSupply:true, hasHullMG:false, armor:{front:3,frontSlope:0,lowerFront:3,lowerSlope:0,side:2,sideSlope:0,rear:2,rearSlope:0,turretFront:3,turretFrontSlope:0,turretSide:2,turretSideSlope:0,turretRear:2,top:2,openTop:true}, weapon:'none_supply', ammo:{}, visionM:165, stealth:0.85, desc:'45m自动补弹与维修光环' },
  ger_222: { id:'ger_222', faction:'ger', cat:'light', phase:1, kind:'tank', shape:'armoredcar', name:'Sd.Kfz. 222 侦察装甲车', short:'222装甲车', cost:158, hp:185, crew:3, len:32, wid:18, speed:74, revSpeed:26, turnRate:74, turretRate:40, gunDep:-7, gunElev:70, hasMG:true, mgFast:true, hasHullMG:false, armor:{front:15,frontSlope:35,lowerFront:15,lowerSlope:35,side:8,sideSlope:30,rear:8,rearSlope:30,turretFront:14,turretFrontSlope:20,turretSide:8,turretSideSlope:20,turretRear:8,top:0,openTop:true}, weapon:'flak_20', ammo:{AP:100,HE:100}, visionM:290, stealth:1.15, desc:'290m视野+70°高仰角20mm连射炮' },
- ger_luchs: { id:'ger_luchs', faction:'ger', cat:'light', phase:1, kind:'tank', name:'二号 L型 "山猫" (Luchs)', short:'山猫轻坦', cost:195, hp:245, crew:4, len:34, wid:21, speed:68, revSpeed:18, turnRate:72, turretRate:34, gunDep:-10, gunElev:20, hasMG:true, mgFast:true, hasHullMG:false, armor:{front:30,frontSlope:15,lowerFront:30,lowerSlope:20,side:20,sideSlope:0,rear:20,rearSlope:10,turretFront:30,turretFrontSlope:10,turretSide:20,turretSideSlope:10,turretRear:20,top:10}, weapon:'flak_20', ammo:{AP:120,HE:120}, visionM:275, stealth:1.12, desc:'高速侦察+20mm扫荡敌方炮兵' },
- ger_pz3l: { id:'ger_pz3l', faction:'ger', cat:'light', phase:2, kind:'tank', name:'三号坦克 L型 (Pz.III L)', short:'三号 L', cost:270, hp:320, crew:5, len:40, wid:23, speed:50, revSpeed:12, turnRate:58, turretRate:22, gunDep:-10, gunElev:20, hasMG:true, mgFast:true, hasHullMG:true, armor:{front:70,frontSlope:10,lowerFront:50,lowerSlope:21,side:30,sideSlope:0,rear:50,rearSlope:10,turretFront:57,turretFrontSlope:10,turretSide:30,turretSideSlope:25,turretRear:30,top:16}, weapon:'gun_50_l60', ammo:{AP:42,APCR:10,HE:32}, visionM:230, stealth:0.9, desc:'70mm前甲+5cm长管快射炮，俯角-10°' },
- ger_pz4h: { id:'ger_pz4h', faction:'ger', cat:'tank', phase:2, kind:'tank', name:'四号坦克 H型 (侧裙甲)', short:'四号 H', cost:345, hp:390, crew:5, len:43, wid:25, speed:48, revSpeed:12, turnRate:54, turretRate:20, gunDep:-10, gunElev:20, hasMG:true, mgFast:true, hasHullMG:true, armor:{front:80,frontSlope:10,lowerFront:80,lowerSlope:12,side:35,sideSlope:0,rear:20,rearSlope:10,turretFront:50,turretFrontSlope:11,turretSide:35,turretSideSlope:25,turretRear:30,top:12,skirts:true}, weapon:'kwk40_75', ammo:{AP:40,APCR:8,HEAT:8,HE:30,SMOKE:4}, visionM:245, stealth:0.85, desc:'长75mm KwK 40+侧裙甲抗破甲弹，俯角-10°' },
+ ger_luchs: { id:'ger_luchs', faction:'ger', cat:'light', phase:1, kind:'tank', name:'二号 L型 "山猫" (Luchs)', short:'山猫轻坦', cost:225, hp:215, crew:4, len:34, wid:21, speed:68, revSpeed:18, turnRate:72, turretRate:34, gunDep:-10, gunElev:20, hasMG:true, mgFast:true, hasHullMG:false, armor:{front:30,frontSlope:15,lowerFront:30,lowerSlope:20,side:20,sideSlope:0,rear:20,rearSlope:10,turretFront:30,turretFrontSlope:10,turretSide:20,turretSideSlope:10,turretRear:20,top:10}, weapon:'flak_20', ammo:{AP:120,HE:120}, visionM:275, stealth:1.12, desc:'高速侦察+20mm扫荡敌方炮兵' },
+ ger_pz3l: { id:'ger_pz3l', faction:'ger', cat:'light', phase:2, kind:'tank', name:'三号坦克 L型 (Pz.III L)', short:'三号 L', cost:295, hp:320, crew:5, len:40, wid:23, speed:50, revSpeed:12, turnRate:58, turretRate:22, gunDep:-10, gunElev:20, hasMG:true, mgFast:true, hasHullMG:true, armor:{front:70,frontSlope:10,lowerFront:50,lowerSlope:21,side:30,sideSlope:0,rear:50,rearSlope:10,turretFront:57,turretFrontSlope:10,turretSide:30,turretSideSlope:25,turretRear:30,top:16}, weapon:'gun_50_l60', ammo:{AP:42,APCR:10,HE:32}, visionM:230, stealth:0.9, desc:'70mm前甲+5cm长管快射炮，俯角-10°' },
+ ger_pz4h: { id:'ger_pz4h', faction:'ger', cat:'tank', phase:3, kind:'tank', name:'四号坦克 H型 (侧裙甲)', short:'四号 H', cost:385, hp:390, crew:5, len:43, wid:25, speed:48, revSpeed:12, turnRate:54, turretRate:20, gunDep:-10, gunElev:20, hasMG:true, mgFast:true, hasHullMG:true, armor:{front:80,frontSlope:10,lowerFront:80,lowerSlope:12,side:35,sideSlope:0,rear:20,rearSlope:10,turretFront:50,turretFrontSlope:11,turretSide:35,turretSideSlope:25,turretRear:30,top:12,skirts:true}, weapon:'kwk40_75', ammo:{AP:40,APCR:8,HEAT:8,HE:30,SMOKE:4}, visionM:245, stealth:0.85, desc:'长75mm KwK 40+侧裙甲抗破甲弹，俯角-10°' },
  ger_panther: { id:'ger_panther', faction:'ger', cat:'tank', phase:3, kind:'tank', shape:'panther', name:'豹式坦克 A型 (Panther A)', short:'豹式 A', cost:548, hp:530, crew:5, len:48, wid:28, speed:56, revSpeed:6, turnRate:48, turretRate:20, gunDep:-8, gunElev:18, hasMG:true, mgFast:true, hasHullMG:true, armor:{front:80,frontSlope:55,lowerFront:60,lowerSlope:55,side:40,sideSlope:40,rear:40,rearSlope:30,turretFront:110,turretFrontSlope:25,turretSide:45,turretSideSlope:25,turretRear:45,top:16,skirts:true}, weapon:'kwk42_75', ammo:{AP:38,APCR:8,HE:30,SMOKE:4}, visionM:260, stealth:0.78, desc:'80mm@55°首上+75mm L/70，倒车极慢' },
  ger_tiger1: { id:'ger_tiger1', faction:'ger', cat:'tank', phase:3, kind:'tank', name:'虎式重型坦克 (Tiger I)', short:'虎式 I', cost:592, hp:610, crew:5, len:49, wid:30, speed:44, revSpeed:12, turnRate:42, turretRate:12, gunDep:-8, gunElev:15, hasMG:true, mgFast:true, hasHullMG:true, armor:{front:100,frontSlope:9,lowerFront:100,lowerSlope:24,side:80,sideSlope:0,rear:80,rearSlope:8,turretFront:120,turretFrontSlope:8,turretSide:80,turretSideSlope:0,turretRear:80,top:26}, weapon:'kwk36_88', ammo:{AP:42,APCR:8,HE:34,SMOKE:5}, visionM:260, stealth:0.72, desc:'全向厚甲+88mm神炮，摆角无敌' },
  ger_tiger2: { id:'ger_tiger2', faction:'ger', cat:'tank', phase:4, kind:'tank', shape:'tiger2', name:'虎王重型坦克 (Tiger II)', short:'虎王 II', cost:795, hp:740, crew:5, len:53, wid:31, speed:40, revSpeed:14, turnRate:34, turretRate:14, gunDep:-8, gunElev:15, hasMG:true, mgFast:true, hasHullMG:true, armor:{front:150,frontSlope:50,lowerFront:100,lowerSlope:50,side:80,sideSlope:25,rear:80,rearSlope:30,turretFront:185,turretFrontSlope:10,turretSide:80,turretSideSlope:21,turretRear:80,top:40}, weapon:'kwk43_88', ammo:{AP:36,APCR:8,HE:28}, visionM:275, stealth:0.65, desc:'150mm@50°首上+185mm亨舍尔炮塔+88mm L/71' },
- ger_stug3g: { id:'ger_stug3g', faction:'ger', cat:'td', phase:2, kind:'td', name:'三号突击炮 G型 (StuG III)', short:'三突 G', cost:300, hp:360, crew:4, len:41, wid:24, speed:48, revSpeed:12, turnRate:60, turretRate:18, casemate:true, gunDep:-6, gunElev:20, gunArc:10, hasMG:true, mgFast:true, hasHullMG:false, armor:{front:80,frontSlope:15,lowerFront:80,lowerSlope:21,side:30,sideSlope:0,rear:50,rearSlope:10,turretFront:80,turretFrontSlope:15,turretSide:30,turretSideSlope:10,turretRear:50,top:16,skirts:true}, weapon:'kwk40_75', ammo:{AP:30,APCR:6,HEAT:6,HE:18,SMOKE:4}, visionM:245, stealth:1.22, desc:'±10°射界+侧裙甲，低矮隐蔽80mm前甲' },
+ ger_stug3g: { id:'ger_stug3g', faction:'ger', cat:'td', phase:2, kind:'td', name:'三号突击炮 G型 (StuG III)', short:'三突 G', cost:345, hp:360, crew:4, len:41, wid:24, speed:48, revSpeed:12, turnRate:60, turretRate:18, casemate:true, gunDep:-6, gunElev:20, gunArc:10, hasMG:true, mgFast:true, hasHullMG:false, armor:{front:80,frontSlope:15,lowerFront:80,lowerSlope:21,side:30,sideSlope:0,rear:50,rearSlope:10,turretFront:80,turretFrontSlope:15,turretSide:30,turretSideSlope:10,turretRear:50,top:16,skirts:true}, weapon:'kwk40_75', ammo:{AP:30,APCR:6,HEAT:6,HE:18,SMOKE:4}, visionM:245, stealth:1.22, desc:'±10°射界+侧裙甲，低矮隐蔽80mm前甲' },
  ger_jagdpanther:{ id:'ger_jagdpanther', faction:'ger', cat:'td', phase:4, kind:'td', shape:'heavy_td', name:'猎豹坦克歼击车', short:'猎豹', cost:652, hp:560, crew:5, len:50, wid:28, speed:52, revSpeed:6, turnRate:44, turretRate:14, casemate:true, gunDep:-8, gunElev:14, gunArc:11, hasMG:true, mgFast:true, hasHullMG:true, armor:{front:80,frontSlope:55,lowerFront:60,lowerSlope:55,side:50,sideSlope:30,rear:40,rearSlope:30,turretFront:80,turretFrontSlope:55,turretSide:50,turretSideSlope:30,turretRear:40,top:16}, weapon:'kwk43_88', ammo:{AP:30,APCR:6,HE:20}, visionM:270, stealth:1.05, desc:'±11°射界/俯角-8°，豹式车体+88mm L/71' },
  ger_brummbar: { id:'ger_brummbar', faction:'ger', cat:'td', phase:3, kind:'td', shape:'heavy_td', name:'灰熊突击炮 (150mm)', short:'灰熊150', cost:510, hp:510, crew:5, len:44, wid:26, speed:42, revSpeed:10, turnRate:44, turretRate:14, casemate:true, gunDep:-8, gunElev:30, gunArc:15, hasMG:true, mgFast:true, hasHullMG:true, armor:{front:100,frontSlope:40,lowerFront:80,lowerSlope:12,side:50,sideSlope:15,rear:30,rearSlope:10,turretFront:100,turretFrontSlope:40,turretSide:50,turretSideSlope:15,turretRear:30,top:20,skirts:true}, weapon:'stuh_150', ammo:{HE:24,HEAT:10}, visionM:220, stealth:0.9, desc:'±15°射界+100mm@40°重甲+侧裙甲' },
  // ---------------- USA (22 - GoH Liberation) ----------------
@@ -5600,10 +5600,10 @@ const UNIT_TYPES = {
  usa_m2_107: { id:'usa_m2_107', faction:'usa', cat:'support', phase:2, kind:'atgun', shape:'mortar', name:'107mm M2 重迫击炮', short:'107迫击炮', cost:278, hp:110, crew:2, len:16, wid:16, speed:18, revSpeed:13, turnRate:85, turretRate:65, gunDep:-5, gunElev:85, gunArc:180, armor:{front:2,frontSlope:0,side:2,sideSlope:0,rear:2,turretFront:2,turretSide:2,top:0,openTop:true}, weapon:'mortar_120', ammo:{AP:12,HE:24,SMOKE:10}, visionM:170, stealth:1.7, desc:'远程曲射重迫击炮+烟雾覆盖' },
  usa_calliope: { id:'usa_calliope', faction:'usa', cat:'support', phase:4, kind:'tank', shape:'katyusha', name:'M4A3 Calliope 管风琴', short:'管风琴火箭', cost:570, hp:380, crew:5, len:44, wid:25, speed:46, revSpeed:12, turnRate:52, turretRate:20, gunDep:-10, gunElev:45, hasMG:true, hasHullMG:true, armor:{front:63,frontSlope:47,lowerFront:51,lowerSlope:56,side:38,sideSlope:0,rear:38,rearSlope:10,turretFront:76,turretFrontSlope:15,turretSide:51,turretSideSlope:5,turretRear:51,top:25}, weapon:'calliope_114', ammo:{AP:20,HE:40}, visionM:220, stealth:0.75, desc:'装甲底盘+680m 20发114mm火箭齐射' },
  usa_supply: { id:'usa_supply', faction:'usa', cat:'light', phase:1, kind:'tank', shape:'truck', name:'CCKW 2.5吨补给卡车', short:'美军补给车', cost:128, hp:145, crew:2, len:38, wid:18, speed:62, revSpeed:18, turnRate:65, turretRate:0, isSupply:true, hasHullMG:false, armor:{front:3,frontSlope:0,lowerFront:3,lowerSlope:0,side:2,sideSlope:0,rear:2,rearSlope:0,turretFront:3,turretFrontSlope:0,turretSide:2,turretSideSlope:0,turretRear:2,top:2,openTop:true}, weapon:'none_supply', ammo:{}, visionM:165, stealth:0.85, desc:'45m自动补弹与维修光环' },
- usa_m8: { id:'usa_m8', faction:'usa', cat:'light', phase:1, kind:'tank', shape:'armoredcar', name:'M8 灰狗侦察装甲车', short:'M8 灰狗', cost:158, hp:195, crew:4, len:34, wid:18, speed:76, revSpeed:26, turnRate:74, turretRate:24, gunDep:-10, gunElev:20, hasMG:true, hasHullMG:false, armor:{front:19,frontSlope:35,lowerFront:16,lowerSlope:45,side:10,sideSlope:22,rear:10,rearSlope:10,turretFront:19,turretFrontSlope:15,turretSide:19,turretSideSlope:15,turretRear:19,top:0,openTop:true}, weapon:'gun_37_m6', ammo:{AP:45,HE:35}, visionM:290, stealth:1.15, desc:'290m侦察视野+37mm快射炮，敞篷炮塔' },
+ usa_m8: { id:'usa_m8', faction:'usa', cat:'light', phase:1, kind:'tank', shape:'armoredcar', name:'M8 灰狗侦察装甲车', short:'M8 灰狗', cost:158, hp:225, crew:4, len:34, wid:18, speed:76, revSpeed:26, turnRate:74, turretRate:24, gunDep:-10, gunElev:20, hasMG:true, hasHullMG:false, armor:{front:19,frontSlope:35,lowerFront:16,lowerSlope:45,side:10,sideSlope:22,rear:10,rearSlope:10,turretFront:19,turretFrontSlope:15,turretSide:19,turretSideSlope:15,turretRear:19,top:0,openTop:true}, weapon:'gun_37_m6', ammo:{AP:45,HE:35}, visionM:290, stealth:1.15, desc:'290m侦察视野+37mm快射炮，敞篷炮塔' },
  usa_m3ht: { id:'usa_m3ht', faction:'usa', cat:'light', phase:1, kind:'tank', shape:'halftrack', name:'M3 半履带车 (.50)', short:'M3半履带', cost:142, hp:210, crew:3, len:38, wid:19, speed:64, revSpeed:18, turnRate:62, turretRate:52, gunDep:-10, gunElev:60, hasHullMG:false, armor:{front:13,frontSlope:20,lowerFront:10,lowerSlope:15,side:7,sideSlope:0,rear:7,rearSlope:0,turretFront:12,turretFrontSlope:10,turretSide:7,turretSideSlope:0,turretRear:7,top:0,openTop:true}, weapon:'m2hb_50', ammo:{AP:900}, visionM:240, stealth:0.95, desc:'高机动.50重机火力支援车' },
- usa_m5a1: { id:'usa_m5a1', faction:'usa', cat:'light', phase:1, kind:'tank', name:'M5A1 斯图亚特轻坦', short:'斯图亚特', cost:188, hp:255, crew:4, len:34, wid:20, speed:66, revSpeed:18, turnRate:68, turretRate:28, gunDep:-10, gunElev:20, stabilizer:true, hasMG:true, hasHullMG:true, armor:{front:29,frontSlope:45,lowerFront:44,lowerSlope:20,side:29,sideSlope:0,rear:25,rearSlope:0,turretFront:44,turretFrontSlope:15,turretSide:32,turretSideSlope:5,turretRear:32,top:13}, weapon:'gun_37_m6', ammo:{AP:60,HE:50}, visionM:245, stealth:1.1, desc:'垂稳快射37mm高速侦察轻坦' },
- usa_m4a3: { id:'usa_m4a3', faction:'usa', cat:'tank', phase:2, kind:'tank', name:'M4A3 谢尔曼 (75mm)', short:'谢尔曼75', cost:308, hp:385, crew:5, len:43, wid:25, speed:50, revSpeed:12, turnRate:54, turretRate:24, gunDep:-10, gunElev:25, stabilizer:true, hasMG:true, hasHullMG:true, armor:{front:63,frontSlope:47,lowerFront:51,lowerSlope:56,side:38,sideSlope:0,rear:38,rearSlope:10,turretFront:76,turretFrontSlope:15,turretSide:51,turretSideSlope:5,turretRear:51,top:25}, weapon:'us_75_m3', ammo:{AP:45,HE:45,SMOKE:6}, visionM:240, stealth:0.82, desc:'-10°俯角+垂直稳定器+高速液压炮塔' },
+ usa_m5a1: { id:'usa_m5a1', faction:'usa', cat:'light', phase:1, kind:'tank', name:'M5A1 斯图亚特轻坦', short:'斯图亚特', cost:178, hp:275, crew:4, len:34, wid:20, speed:66, revSpeed:18, turnRate:68, turretRate:28, gunDep:-10, gunElev:20, stabilizer:true, hasMG:true, hasHullMG:true, armor:{front:29,frontSlope:45,lowerFront:44,lowerSlope:20,side:29,sideSlope:0,rear:25,rearSlope:0,turretFront:44,turretFrontSlope:15,turretSide:32,turretSideSlope:5,turretRear:32,top:13}, weapon:'gun_37_m6', ammo:{AP:60,HE:50}, visionM:245, stealth:1.1, desc:'垂稳快射37mm高速侦察轻坦' },
+ usa_m4a3: { id:'usa_m4a3', faction:'usa', cat:'tank', phase:2, kind:'tank', name:'M4A3 谢尔曼 (75mm)', short:'谢尔曼75', cost:285, hp:405, crew:5, len:43, wid:25, speed:50, revSpeed:12, turnRate:54, turretRate:24, gunDep:-10, gunElev:25, stabilizer:true, hasMG:true, hasHullMG:true, armor:{front:63,frontSlope:47,lowerFront:51,lowerSlope:56,side:38,sideSlope:0,rear:38,rearSlope:10,turretFront:76,turretFrontSlope:15,turretSide:51,turretSideSlope:5,turretRear:51,top:25}, weapon:'us_75_m3', ammo:{AP:45,HE:45,SMOKE:6}, visionM:240, stealth:0.82, desc:'-10°俯角+垂直稳定器+高速液压炮塔' },
  usa_m4a3_76: { id:'usa_m4a3_76', faction:'usa', cat:'tank', phase:3, kind:'tank', name:'M4A3 (76)W 谢尔曼', short:'谢尔曼76W', cost:412, hp:415, crew:5, len:44, wid:25, speed:50, revSpeed:12, turnRate:54, turretRate:24, gunDep:-10, gunElev:25, stabilizer:true, hasMG:true, hasHullMG:true, armor:{front:63,frontSlope:47,lowerFront:51,lowerSlope:56,side:38,sideSlope:0,rear:38,rearSlope:10,turretFront:89,turretFrontSlope:15,turretSide:63,turretSideSlope:5,turretRear:63,top:25}, weapon:'us_76_m1', ammo:{AP:38,APCR:8,HE:28,SMOKE:6}, visionM:248, stealth:0.82, desc:'-10°俯角+垂直稳定器，76mm HVAP 198穿' },
  usa_jumbo: { id:'usa_jumbo', faction:'usa', cat:'tank', phase:4, kind:'tank', name:'M4A3E2 巨无霸 (Jumbo)', short:'巨无霸', cost:562, hp:580, crew:5, len:44, wid:26, speed:38, revSpeed:10, turnRate:44, turretRate:22, gunDep:-10, gunElev:25, stabilizer:true, hasMG:true, hasHullMG:true, armor:{front:101,frontSlope:47,lowerFront:114,lowerSlope:45,side:76,sideSlope:0,rear:38,rearSlope:10,turretFront:152,turretFrontSlope:15,turretSide:152,turretSideSlope:5,turretRear:152,top:25}, weapon:'us_76_m1', ammo:{AP:36,APCR:8,HE:30,SMOKE:6}, visionM:240, stealth:0.78, desc:'101mm@47°首上+152mm炮塔铁壁+垂稳-10°俯角' },
  usa_pershing: { id:'usa_pershing', faction:'usa', cat:'tank', phase:4, kind:'tank', name:'M26 潘兴重型坦克', short:'M26 潘兴', cost:668, hp:630, crew:5, len:49, wid:29, speed:46, revSpeed:16, turnRate:44, turretRate:24, gunDep:-10, gunElev:20, hasMG:true, hasHullMG:true, armor:{front:102,frontSlope:46,lowerFront:76,lowerSlope:53,side:76,sideSlope:0,rear:51,rearSlope:10,turretFront:114,turretFrontSlope:15,turretSide:76,turretSideSlope:10,turretRear:76,top:25}, weapon:'us_90_m3', ammo:{AP:34,APCR:8,HE:26}, visionM:262, stealth:0.74, desc:'-10°俯角+24°/s快炮塔+90mm M3重炮' },
@@ -11154,11 +11154,10 @@ function updateFlagsAndEconomy(dt) {
  if (!p2Alive) { G.gameOver = true; G.running = false; G._mpWinner = 'p1'; if (G.mpActive && G.mpIsHost && window.WFMPSync) window.WFMPSync.broadcastEvent({ ev: 'gameover', winner: 'p1', reason: 'annihilate', stats: { ...G.stats } }); showEndModal(true, '敌方作战单位已全部歼灭！'); return; }
  if (!p1Alive) { G.gameOver = true; G.running = false; G._mpWinner = 'p2'; if (G.mpActive && G.mpIsHost && window.WFMPSync) window.WFMPSync.broadcastEvent({ ev: 'gameover', winner: 'p2', reason: 'annihilate', stats: { ...G.stats } }); showEndModal(false, '我方作战单位已全部阵亡。'); return; }
  }
- // Balanced, Lower Flag MP Income + Gradual Time/Phase Escalation!
- const baseMP = PHASE_BASE_MP[G.phase - 1];
- const aiMult = G.aiDiff === 'super' ? 1.55 : (G.aiDiff === 'veteran' ? 1.18 : 0.9);
- G.mpRate.p1 = +(baseMP + p1Owned * 1.1).toFixed(1);
- G.mpRate.p2 = +((baseMP + p2Owned * 1.1) * aiMult).toFixed(1);
+ // Independent MP Income: strictly tied to battle phase, unaffected by capture flags / victory points
+ const baseMP = PHASE_BASE_MP[Math.max(0, Math.min(PHASE_BASE_MP.length - 1, G.phase - 1))];
+ G.mpRate.p1 = +baseMP.toFixed(1);
+ G.mpRate.p2 = +baseMP.toFixed(1);
  if (G.sandboxMode) { G.mp.p1 = 99999; G.mp.p2 = 99999; } else { G.mp.p1 = Math.min(1800, G.mp.p1 + G.mpRate.p1 * dt); G.mp.p2 = Math.min(2000, G.mp.p2 + G.mpRate.p2 * dt); }
  if (!G.gameOver) {
  if (p1Owned >p2Owned) G.tickets.p2 = Math.max(0, G.tickets.p2 - (p1Owned - p2Owned) * 1.55 * dt);
@@ -11260,6 +11259,18 @@ function spawnImpactVFX(p, surface = 'ground') {
   pushVfx(1, dustCol, 5, 18, 2.0, 3.1, 0.38, 'dust', 8, 1.0);
  }
 }
+function pointHitsUnitBody(px, py, u, pad = 3) {
+ if (!u) return false;
+ if (u.spec && u.spec.kind !== 'infantry' && u.spec.kind !== 'atgun' && u.spec.len && u.spec.wid) {
+  const dx = px - u.x, dy = py - u.y;
+  const ang = Number.isFinite(u.angle) ? u.angle : 0;
+  const ca = Math.cos(ang), sa = Math.sin(ang);
+  const lx = dx * ca + dy * sa;
+  const ly = -dx * sa + dy * ca;
+  return Math.abs(lx) <= u.spec.len * 0.54 + pad && Math.abs(ly) <= u.spec.wid * 0.56 + pad;
+ }
+ return dist(px, py, u.x, u.y) <= u.radius + pad;
+}
 function updateProjectiles(dt) {
  for (const p of G.projectiles) {
  if (!p.alive) continue;
@@ -11303,7 +11314,7 @@ function updateProjectiles(dt) {
    for (const _u of G.units) {
     if (_u.id === p.shooterId) continue;
     if (!_u.alive && _u.wreck) {
-     if (_sFl > _u.radius + 16 && dist(_sx, _sy, _u.x, _u.y) <= _u.radius * 0.9) {
+     if (_sFl > _u.radius + 16 && pointHitsUnitBody(_sx, _sy, _u, 0)) {
       p.alive = false; _rHit = true;
       if (typeof spawnImpactVFX === 'function') spawnImpactVFX(p, 'metal');
       break;
@@ -11313,7 +11324,7 @@ function updateProjectiles(dt) {
     if (!_u.alive || _u.inVehicleId != null || _u.garrisonBldId != null) continue;
     if (!_u.abandoned && _u.side === p.side) continue;
     if (_u.abandoned && _sFl < 22) continue;
-    if (dist(_sx, _sy, _u.x, _u.y) <= _u.radius + 3) {
+    if (pointHitsUnitBody(_sx, _sy, _u, 3.5)) {
      p.alive = false; _rHit = true;
      if (typeof spawnImpactVFX === 'function') spawnImpactVFX(p, (_u.spec && _u.spec.kind === 'infantry') ? 'ground' : 'metal');
      break;
@@ -11432,7 +11443,7 @@ function updateProjectiles(dt) {
   // 5) Tank Wrecks physically intercept direct-fire shells!
   let hitWreck = false;
   for (const w of G.units) {
-   if (!w.alive && w.wreck && dist(p.startX, p.startY, w.x, w.y) > w.radius + 16 && dist(sx, sy, w.x, w.y) <= w.radius * 0.9) {
+   if (!w.alive && w.wreck && dist(p.startX, p.startY, w.x, w.y) > w.radius + 16 && pointHitsUnitBody(sx, sy, w, 0)) {
     p.alive = false; stopped = true; hitWreck = true;
     spawnImpactVFX(p, 'metal');
     if ((p.shell.splash || 0) > 0) handleProjectileImpact(p, null);
@@ -11447,7 +11458,7 @@ function updateProjectiles(dt) {
    if (u.id === p.shooterId) continue;
    if (!u.abandoned && u.side === p.side) continue;
    if (u.abandoned && sFlown < 22) continue;
-   if (dist(sx, sy, u.x, u.y) <= u.radius + 3) {
+   if (pointHitsUnitBody(sx, sy, u, 3.5)) {
     p.alive = false; stopped = true; hitEnemy = true;
     handleProjectileImpact(p, u);
     break;
@@ -20367,10 +20378,12 @@ if (document.readyState === 'loading') {
         lastSmallArmsEvTs[sideKey] = now;
       }
       // Batch combat events into the next 10Hz snapshot instead of sending per-shot WS frames
-      if (pendingHostEvents.length < 10) {
+      if (pendingHostEvents.length < 28) {
         pendingHostEvents.push(evObj);
-      } else if (evObj.ev === 'kill') {
-        pendingHostEvents[pendingHostEvents.length - 1] = evObj;
+      } else if (evObj.ev === 'kill' || evObj.ev === 'hit' || evObj.ev === 'explode' || evObj.ev === 'impact') {
+        const _dropIdx = pendingHostEvents.findIndex(x => x && x.ev === 'fire');
+        if (_dropIdx >= 0) pendingHostEvents[_dropIdx] = evObj;
+        else if (evObj.ev === 'kill') pendingHostEvents[pendingHostEvents.length - 1] = evObj;
       }
     }
 
@@ -20690,7 +20703,15 @@ if (document.readyState === 'loading') {
       }
       lastSentIds = curIds;
 
-      const pList = G.projectiles.length > 16 ? G.projectiles.slice(-16) : G.projectiles;
+      let pList = G.projectiles;
+      if (pList.length > 28) {
+        const _bigP = [], _smP = [];
+        for (const _p of pList) {
+          if (!_p.isMG || (_p.caliber || 0) >= 14 || _p.indirect) _bigP.push(_p);
+          else _smP.push(_p);
+        }
+        pList = _bigP.length >= 28 ? _bigP.slice(-28) : _bigP.concat(_smP.slice(-(28 - _bigP.length)));
+      }
       const prArr = pList.map(p => [
         Math.round(p.startX), Math.round(p.startY),
         Math.round(p.x), Math.round(p.y),
@@ -20812,6 +20833,7 @@ if (document.readyState === 'loading') {
       }
       if (Array.isArray(s.pr)) {
         const _nowPr = performance.now();
+        const _prevRemoteBig = G.projectiles.filter(p => p && p._isRemoteVfx && !p._localPredVfx && !p.isMG && p.alive);
         const _keepPred = G.projectiles.filter(p => p && p._localPredVfx && p.alive && (_nowPr - (p._predTs || 0)) < 520);
         G.projectiles = s.pr.map(pr => {
           const ang = pr[4] / 50;
@@ -20835,6 +20857,21 @@ if (document.readyState === 'loading') {
               Math.hypot((hp.startX || 0) - (lp.startX || 0), (hp.startY || 0) - (lp.startY || 0)) < 96
             );
             if (!matchedHost) G.projectiles.push(lp);
+          }
+        }
+        if (_prevRemoteBig.length > 0 && typeof spawnImpactVFX === 'function') {
+          for (const _op of _prevRemoteBig) {
+            const _stillThere = G.projectiles.some(np =>
+              !np._localPredVfx && !np.isMG && np.side === _op.side &&
+              Math.hypot((np.startX || 0) - (_op.startX || 0), (np.startY || 0) - (_op.startY || 0)) < 24
+            );
+            if (!_stillThere) {
+              const _nearTank = G.units.find(u =>
+                u.id !== _op.shooterId && u.side !== _op.side && u.spec && u.spec.kind !== 'infantry' &&
+                pointHitsUnitBody(_op.x + (_op.vx || 0) * 0.05, _op.y + (_op.vy || 0) * 0.05, u, 16)
+              );
+              if (_nearTank) spawnImpactVFX(_op, 'metal');
+            }
           }
         }
       }
@@ -22840,5 +22877,316 @@ window.syncMpBattleUI = syncMpBattleUI;
   setInterval(() => { const g = window.G; if (g && g.running && g.sessionType === 'multiplayer') syncMpBattleUI(); }, 1000);
 })();
 </script>
+
+<style id="wf-ww2-diegetic-ui">
+/* =====================================================================
+ * 《战争工坊 | WAR FORGE》二战拟物化 UI 覆层
+ * 风格：「前线档案袋（菜单/弹窗/百科）」 + 「野战电台铁皮仪表盘（战斗 HUD）」
+ * ===================================================================== */
+:root {
+  --wf-paper-bg: #D8CBB8;
+  --wf-paper-light: #E9E1D3;
+  --wf-ink-black: #1F1D1A;
+  --wf-ink-muted: #5C554C;
+  --wf-steel-bg: #2F332E;
+  --wf-steel-edge: #4C524A;
+  --wf-bakelite-dark: #1B1E1B;
+  --wf-dial-white: #E4DEC9;
+  --wf-stamp-red: #9E2A2B;
+  --wf-olive-green: #4A573B;
+  --wf-pencil-blue: #2B4157;
+  --wf-amber-warn: #B87333;
+  --wf-noise-svg: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.14'/%3E%3C/svg%3E");
+}
+
+/* 一、全局去“AI味”：消除毛玻璃、大圆角与现代胶囊按钮 */
+.modal-backdrop,
+.modal-card,
+.dock-panel,
+.hub-card,
+.opt-card,
+.armory-card,
+.donate-card,
+.mp-panel,
+.cb-panel,
+.me-topbar,
+.me-sidebar,
+.me-status-bar,
+.mp-status-bar,
+.btn,
+.callin-btn,
+.ammo-btn,
+.reinf-btn,
+.mcmd-btn,
+.mtool-btn,
+.me-tool-btn,
+.dc-tps-btn,
+.cb-cat-btn,
+.cb-side-tab-btn,
+.conq-p1-btn,
+.conq-p2-btn,
+.conq-shop-btn,
+.info-mini-btn,
+.mini-fac-btn,
+.flag-badge,
+.mod-chip,
+.msq-chip,
+.mp-code-badge,
+#top-bar,
+#bottom-dock,
+#minimap-panel,
+#reinf-panel,
+#callin-bar,
+#unit-detail-modal .modal-card,
+#dc-hit-toast {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-radius: 0 !important;
+}
+
+/* 二、字体规范：打字机等宽 / 复古衬线宋体 */
+body,
+.dock-panel,
+.btn,
+.callin-btn,
+.ammo-btn,
+.reinf-btn,
+.mcmd-btn,
+.mtool-btn,
+.me-tool-btn,
+.opt-card,
+.armory-card,
+.flag-badge,
+.mod-chip,
+.msq-chip,
+.mp-code-badge,
+.conq-stat-strip,
+.hud-bar,
+#dc-hit-toast {
+  font-family: "Courier New", "IBM Plex Mono", "Noto Serif SC", "Songti SC", "SimSun", monospace !important;
+}
+
+/* 三、战斗内 HUD：德军野战灰烤漆铁皮 + 暗黑胶木内槽 + 机械切角 */
+#top-bar,
+#bottom-dock,
+.dock-panel,
+.me-topbar,
+.me-sidebar,
+.me-status-bar,
+.mp-status-bar,
+.mp-panel,
+#minimap-panel,
+#reinf-panel,
+#callin-bar {
+  background-color: var(--wf-steel-bg) !important;
+  background-image: var(--wf-noise-svg) !important;
+  color: var(--wf-dial-white) !important;
+  border: 2px solid var(--wf-steel-edge) !important;
+  box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.62), 4px 4px 0 rgba(0, 0, 0, 0.45) !important;
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+}
+
+/* 作战图小地图：防水帆布/胶木画框 + 坐标网格质感 */
+.minimap-wrap,
+#minimap-box,
+#minimap-canvas {
+  border-radius: 0 !important;
+  border: 2px solid var(--wf-bakelite-dark) !important;
+  box-shadow: inset 0 0 18px rgba(15, 17, 15, 0.72) !important;
+}
+
+/* 战斗内按钮：切角冲压铁皮 + 干脆按压手感 */
+.dock-panel .btn,
+#top-bar .btn,
+.callin-btn,
+.ammo-btn,
+.reinf-btn,
+.mcmd-btn,
+.mtool-btn,
+.me-tool-btn,
+.dc-tps-btn,
+.info-mini-btn,
+.mini-fac-btn {
+  background: #3B4039 !important;
+  color: var(--wf-dial-white) !important;
+  border: 1px solid #636B5F !important;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.55) !important;
+  clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
+  letter-spacing: 0.6px;
+  transition: background-color 0.06s linear, border-color 0.06s linear, transform 0.05s linear !important;
+}
+
+.dock-panel .btn:hover,
+#top-bar .btn:hover,
+.callin-btn:hover,
+.ammo-btn:hover,
+.reinf-btn:hover,
+.mcmd-btn:hover,
+.mtool-btn:hover,
+.me-tool-btn:hover,
+.dc-tps-btn:hover,
+.info-mini-btn:hover,
+.mini-fac-btn:hover {
+  background: var(--wf-olive-green) !important;
+  border-color: var(--wf-dial-white) !important;
+  color: #F4EFE0 !important;
+}
+
+.dock-panel .btn:active,
+#top-bar .btn:active,
+.callin-btn:active,
+.ammo-btn:active,
+.reinf-btn:active,
+.mcmd-btn:active,
+.mtool-btn:active,
+.me-tool-btn:active {
+  transform: translate(1px, 1px) !important;
+  box-shadow: 0 0 0 rgba(0, 0, 0, 0.55) !important;
+}
+
+.ammo-btn.active,
+.mcmd-btn.active,
+.mtool-btn.active,
+.btn.active,
+.btn.paused-btn {
+  background: var(--wf-stamp-red) !important;
+  border-color: var(--wf-dial-white) !important;
+  color: #F8F3E6 !important;
+}
+
+/* 徽章与状态槽：暗黑胶木底 + 硬朗边框 */
+.flag-badge,
+.mod-chip,
+.msq-chip,
+.mp-code-badge,
+.reinf-cost,
+#dc-hit-toast {
+  background-color: var(--wf-bakelite-dark) !important;
+  border: 1px solid #596154 !important;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.45) !important;
+  color: var(--wf-dial-white) !important;
+}
+
+/* 机械刻度进度条 / 血条纹理 */
+[class*="bar-track"],
+[class*="hp-track"],
+[class*="prog-track"],
+.wf-meter-track {
+  border-radius: 0 !important;
+  background-color: #111311 !important;
+  border: 1px solid #52594E !important;
+  position: relative;
+}
+[class*="bar-fill"],
+[class*="hp-fill"],
+[class*="prog-fill"],
+.wf-meter-fill {
+  border-radius: 0 !important;
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent,
+    transparent 18%,
+    rgba(17, 19, 17, 0.65) 18%,
+    rgba(17, 19, 17, 0.65) 21%
+  ) !important;
+}
+
+/* 四、主菜单 / 弹窗 / 百科：保持暗调硬核纸板对比，避免白闪伤眼同时强化档案袋质感 */
+.modal-card,
+.donate-card {
+  border: 2px solid #8A7D65 !important;
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.62) !important;
+  background-image: var(--wf-noise-svg) !important;
+}
+
+/* 档案袋选项卡片：虚线隔断 + 钢印式选中态 */
+.opt-card,
+.hub-card,
+.armory-card,
+.cb-panel {
+  border: 1.5px solid #6E6452 !important;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.42) !important;
+  transition: transform 0.06s linear, border-color 0.08s linear, background-color 0.08s linear !important;
+}
+
+.opt-card.selected,
+.hub-card.selected,
+.hub-card:hover,
+.opt-card:hover {
+  border-color: var(--wf-stamp-red) !important;
+  box-shadow: inset 0 0 0 1px var(--wf-stamp-red), 3px 3px 0 rgba(0, 0, 0, 0.55) !important;
+}
+
+/* 主要部署按钮：微微倾斜的红色橡皮图章风格 */
+#btn-start-game,
+#btn-quick-start,
+#btn-start-custom-map,
+#btn-start-conquest,
+#btn-start-micro,
+#btn-end-restart {
+  background: transparent !important;
+  background-color: rgba(158, 42, 43, 0.16) !important;
+  color: #F2D8D5 !important;
+  border: 3px solid var(--wf-stamp-red) !important;
+  outline: 1px solid var(--wf-stamp-red) !important;
+  outline-offset: -5px !important;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5) !important;
+  letter-spacing: 2px !important;
+  font-weight: 800 !important;
+  transform: rotate(-1.2deg);
+  transition: transform 0.07s linear, background-color 0.07s linear, color 0.07s linear !important;
+}
+#btn-start-game:hover,
+#btn-quick-start:hover,
+#btn-start-custom-map:hover,
+#btn-start-conquest:hover,
+#btn-start-micro:hover,
+#btn-end-restart:hover {
+  background-color: var(--wf-stamp-red) !important;
+  color: var(--wf-paper-light) !important;
+  transform: rotate(-0.4deg) scale(1.02);
+}
+#btn-start-game:active,
+#btn-quick-start:active,
+#btn-start-custom-map:active,
+#btn-start-conquest:active,
+#btn-start-micro:active,
+#btn-end-restart:active {
+  transform: rotate(0deg) translate(2px, 2px) !important;
+}
+
+/* 章节标题与分隔线：打字机虚线 */
+.cb-section-title,
+.insp-title,
+.donate-title {
+  border-bottom: 2px dashed rgba(184, 172, 146, 0.42) !important;
+  padding-bottom: 4px !important;
+  letter-spacing: 1.5px !important;
+}
+
+/* 保持移动端不出现横向溢出与额外裁切 */
+@media (max-width: 900px) {
+  #btn-start-game,
+  #btn-quick-start,
+  #btn-start-custom-map,
+  #btn-start-conquest,
+  #btn-start-micro,
+  #btn-end-restart {
+    transform: none !important;
+  }
+  .dock-panel,
+  #minimap-panel,
+  #reinf-panel {
+    clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
+  }
+}
+
+/* 战局内单位详情面板：确保暖白文字在深胶木底上清晰可读 */
+#unit-detail-modal .udm-sec,
+#unit-detail-modal .modal-card {
+  color: var(--wf-dial-white) !important;
+}
+</style>
+
 </body>
 </html>
