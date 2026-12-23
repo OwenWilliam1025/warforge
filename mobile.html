@@ -7317,7 +7317,7 @@ function buildTerrainCache() {
  ? [[96,108,118], [118,130,140], [142,154,164], [166,178,186], [188,198,205], [208,216,222]]
  : (isUrban
  ? [[56,55,52], [68,67,63], [82,80,75], [96,94,88], [110,108,101], [124,121,113]]
- : [[54,61,48], [66,73,58], [79,86,69], [94,100,81], [110,114,93], [126,129,107]]));
+ : [[92,90,58], [106,102,65], [121,115,72], [136,127,81], [149,138,90], [161,148,99]]));
  const elevGrid = new Float32Array(gw * gh);
  const stepX = WORLD_W / gw, stepY = WORLD_H / gh;
  for (let y = 0; y < gh; y++) {
@@ -7550,12 +7550,7 @@ function buildTerrainCache() {
  tctx.stroke();
  }
  }
- // 9b. Realistic Photographic Soil Micro-Grain & Natural Earthen Mounds (小土堆/土垄)
- for (let i = 0; i < 650; i++) {
- const sx = rand() * WORLD_W, sy = rand() * WORLD_H;
- tctx.fillStyle = rand() < 0.5 ? 'rgba(20,24,14,0.14)' : 'rgba(185,172,136,0.11)';
- tctx.fillRect(sx, sy, 2 + rand() * 5, 2 + rand() * 4);
- }
+ // 9b. Replaced noisy procedural speckle rectangles with clean Defilade steppe_meadow PBR texture.
  // Mounds stay subtle 3D elevation bumps without cluttering the clean hypsometric ground palette
  // 10. Recessed Irregular Pre-Battle Shell Craters
  for (let ci = 0; ci < m.staticCraters.length; ci++) {
@@ -11757,9 +11752,9 @@ const ENGINE3D = (() =>{
  hemiLight = new THREE.HemisphereLight(0x9fb5c8, 0x3b372e, 0.72);
  scene.add(hemiLight);
  sunLight = new THREE.DirectionalLight(0xf2e6d0, 1.44);
- sunLight.position.set(600, 950, 480);
+ sunLight.position.set(1100, 520, 740);
  sunLight.castShadow = true;
- const shSz = ((window.__WF_EDITION__ === 'mobile') || Boolean(G && G.touchUI)) ? 1024 : 1536;
+ const shSz = ((window.__WF_EDITION__ === 'mobile') || Boolean(G && G.touchUI)) ? 1024 : 2048;
  sunLight.shadow.mapSize.width = shSz;
  sunLight.shadow.mapSize.height = shSz;
  sunLight.shadow.camera.near = 100;
@@ -12237,14 +12232,14 @@ const ENGINE3D = (() =>{
  const f = u.faction || 'ussr';
  if (f === 'ussr') {
   const m = makePBRTexture('armor', '#434d37', '#353e2c');
-  wfAttachExternalPBR(m, 'armor/ussr_4bo', 1, 1, { albedo: true, normal: true, roughness: true, metalness: true, normalScale: 0.28, clearBump: true });
+  wfAttachExternalPBR(m, 'armor/ussr_4bo', 1, 1, { albedo: true, normal: true, roughness: true, metalness: true, normalScale: 0.55, clearBump: true });
   return m;
  }
  if (f === 'ger') {
   const early = u.phase <= 1 || u.id === 'ger_222' || u.id === 'ger_pz3l';
   if (early) return makePBRTexture('armor', '#4a5054', '#3b4044');
   const m = makePBRTexture('armor', '#7a7257', '#444e39', '#5e3f34');
-  wfAttachExternalPBR(m, 'armor/ger_dunkelgelb', 1, 1, { albedo: true, normal: true, roughness: true, metalness: true, normalScale: 0.28, clearBump: true });
+  wfAttachExternalPBR(m, 'armor/ger_dunkelgelb', 1, 1, { albedo: true, normal: true, roughness: true, metalness: true, normalScale: 0.55, clearBump: true });
   return m;
  }
  if (f === 'usa') return makePBRTexture('armor', '#4e563d', '#3f4631');
@@ -12335,6 +12330,332 @@ const ENGINE3D = (() =>{
  });
  while (grp.children.length >0) grp.remove(grp.children[0]);
  }
+
+ // =========================================================================
+ // DEFILADE TA ARCHITECTURE (AssetLoader + ProceduralTextures + DecalBuffer + 4-Layer FX)
+ // =========================================================================
+ let _wfDecalMesh = null, _wfDecalCv = null, _wfDecalCtx = null, _wfDecalTex = null, _wfDecalDirty = false;
+ let _wfTrackPrev = new Map();
+ let _wfDeadStamped = new Set();
+ let _wfCraterStamped = 0;
+ let _wfFxShrapnel = [];
+ let _wfFxSmoke = [];
+ let _wfFxFlashes = [];
+ let _wfSmokeTex = null;
+ let _wfCraterStamps = [];
+ let _wfLastDecalUpload = 0;
+
+ // 1. External .glb/.gltf AssetLoader scaffold (turret/barrel node separation + LOD hooks)
+ const WF_AssetLoader = window.WF_AssetLoader = {
+  cache: new Map(),
+  loading: new Map(),
+  basePath: './assets/models/',
+  loadGLB(key, url, onReady) {
+   if (this.cache.has(key)) { if (onReady) onReady(this.cache.get(key).clone()); return; }
+   if (typeof THREE.GLTFLoader !== 'function') return;
+   if (this.loading.has(key)) { this.loading.get(key).push(onReady); return; }
+   this.loading.set(key, [onReady]);
+   const loader = new THREE.GLTFLoader();
+   loader.load(url || (this.basePath + key + '.glb'), (gltf) => {
+    const root = gltf.scene;
+    root.userData.hull = root.getObjectByName('Hull') || root.getObjectByName('hull') || null;
+    root.userData.turret = root.getObjectByName('Turret') || root.getObjectByName('turret') || null;
+    root.userData.barrel = root.getObjectByName('Barrel') || root.getObjectByName('barrel') || null;
+    root.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (o.material) { o.material.roughness = Math.max(0.75, o.material.roughness || 0.85); } } });
+    this.cache.set(key, root);
+    const cbs = this.loading.get(key) || [];
+    this.loading.delete(key);
+    cbs.forEach(cb => { if (cb) cb(root.clone()); });
+   }, undefined, () => { this.loading.delete(key); });
+  }
+ };
+
+ // 2. Procedural 512x512 PBR Textures + 4 Crater Variants + Soft Noisy Smoke Sprite
+ const WF_ProceduralTextures = window.WF_ProceduralTextures = {
+  makeNoise(x, y, s) {
+   const n = Math.sin(x * 127.1 + y * 311.7 + s * 74.7) * 43758.5453123;
+   return n - Math.floor(n);
+  },
+  getSmokeSprite() {
+   if (_wfSmokeTex) return _wfSmokeTex;
+   const sz = 128, cv = document.createElement('canvas'); cv.width = sz; cv.height = sz;
+   const g = cv.getContext('2d');
+   const img = g.createImageData(sz, sz), d = img.data;
+   for (let y = 0; y < sz; y++) {
+    for (let x = 0; x < sz; x++) {
+     const dx = (x / sz - 0.5) * 2, dy = (y / sz - 0.5) * 2;
+     const r = Math.hypot(dx, dy);
+     const n = this.makeNoise(x * 0.14, y * 0.14, 3) * 0.6 + this.makeNoise(x * 0.35, y * 0.35, 9) * 0.4;
+     const a = Math.max(0, Math.min(1, (1 - r * 1.04) * 1.35 - (1 - n) * 0.28));
+     const i = (y * sz + x) * 4;
+     const v = Math.round(190 + n * 55);
+     d[i] = v; d[i+1] = v; d[i+2] = Math.round(v * 0.96);
+     d[i+3] = Math.round(a * a * 235);
+    }
+   }
+   g.putImageData(img, 0, 0);
+   _wfSmokeTex = new THREE.CanvasTexture(cv);
+   return _wfSmokeTex;
+  },
+  getCraterStamps() {
+   if (_wfCraterStamps.length) return _wfCraterStamps;
+   for (let v = 0; v < 4; v++) {
+    const sz = 128, cv = document.createElement('canvas'); cv.width = sz; cv.height = sz;
+    const g = cv.getContext('2d'), cx = sz / 2, cy = sz / 2;
+    // Outer displaced dark mud rim with radial ejecta rays
+    g.save(); g.translate(cx, cy);
+    for (let r = 0; r < 18; r++) {
+     const a = (r / 18) * Math.PI * 2 + this.makeNoise(r, v, 11) * 0.3;
+     const len = 36 + this.makeNoise(r, v, 21) * 24;
+     const gr = g.createLinearGradient(0, 0, Math.cos(a) * len, Math.sin(a) * len);
+     gr.addColorStop(0.2, 'rgba(34,26,18,0.68)');
+     gr.addColorStop(1, 'rgba(42,34,24,0)');
+     g.strokeStyle = gr; g.lineWidth = 4 + this.makeNoise(r, v, 31) * 7;
+     g.beginPath(); g.moveTo(Math.cos(a) * 12, Math.sin(a) * 12); g.lineTo(Math.cos(a) * len, Math.sin(a) * len); g.stroke();
+    }
+    const rim = g.createRadialGradient(0, 0, 8, 0, 0, 48);
+    rim.addColorStop(0.0, 'rgba(10,8,6,0.92)');
+    rim.addColorStop(0.38, 'rgba(26,20,14,0.84)');
+    rim.addColorStop(0.62, 'rgba(58,45,30,0.58)');
+    rim.addColorStop(0.84, 'rgba(46,38,26,0.22)');
+    rim.addColorStop(1.0, 'rgba(46,38,26,0)');
+    g.fillStyle = rim;
+    g.beginPath();
+    for (let i = 0; i <= 24; i++) {
+     const ang = (i / 24) * Math.PI * 2;
+     const rad = 42 + (this.makeNoise(i, v, 41) - 0.5) * 12;
+     const px = Math.cos(ang) * rad, py = Math.sin(ang) * rad;
+     if (i === 0) g.moveTo(px, py); else g.lineTo(px, py);
+    }
+    g.closePath(); g.fill();
+    g.restore();
+    _wfCraterStamps.push(cv);
+   }
+   return _wfCraterStamps;
+  },
+  makeConcretePanelPBR(seed = 1) {
+   const sz = 512;
+   const cA = document.createElement('canvas'); cA.width = sz; cA.height = sz;
+   const cR = document.createElement('canvas'); cR.width = sz; cR.height = sz;
+   const cB = document.createElement('canvas'); cB.width = sz; cB.height = sz;
+   const gA = cA.getContext('2d'), gR = cR.getContext('2d'), gB = cB.getContext('2d');
+   // Base desaturated Soviet concrete
+   gA.fillStyle = '#8b8e8c'; gA.fillRect(0, 0, sz, sz);
+   gR.fillStyle = '#dcdcdc'; gR.fillRect(0, 0, sz, sz);
+   gB.fillStyle = '#808080'; gB.fillRect(0, 0, sz, sz);
+   // Precast panel grid seams
+   const cols = 4, rows = 4, pw = sz / cols, ph = sz / rows;
+   for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+     const shade = 122 + Math.round((this.makeNoise(c, r, seed) - 0.5) * 28);
+     gA.fillStyle = `rgb(${shade},${shade+2},${shade})`;
+     gA.fillRect(c * pw + 2, r * ph + 2, pw - 4, ph - 4);
+     gA.strokeStyle = 'rgba(38,40,38,0.68)'; gA.lineWidth = 3;
+     gA.strokeRect(c * pw, r * ph, pw, ph);
+     gB.strokeStyle = '#202020'; gB.lineWidth = 4;
+     gB.strokeRect(c * pw, r * ph, pw, ph);
+    }
+   }
+   // Vertical rain grime & mildew streaks
+   for (let i = 0; i < 64; i++) {
+    const x = this.makeNoise(i, 1, seed) * sz;
+    const h = 80 + this.makeNoise(i, 2, seed) * 260;
+    const w = 3 + this.makeNoise(i, 3, seed) * 14;
+    const gr = gA.createLinearGradient(x, 0, x, h);
+    gr.addColorStop(0, 'rgba(42,46,40,0.30)');
+    gr.addColorStop(1, 'rgba(42,46,40,0)');
+    gA.fillStyle = gr; gA.fillRect(x, 0, w, h);
+   }
+   // Bottom mud splash gradient
+   const mg = gA.createLinearGradient(0, sz * 0.72, 0, sz);
+   mg.addColorStop(0, 'rgba(54,44,32,0)');
+   mg.addColorStop(1, 'rgba(50,40,28,0.58)');
+   gA.fillStyle = mg; gA.fillRect(0, sz * 0.72, sz, sz * 0.28);
+   return {
+    map: new THREE.CanvasTexture(cA),
+    roughnessMap: new THREE.CanvasTexture(cR),
+    bumpMap: new THREE.CanvasTexture(cB)
+   };
+  }
+ };
+
+ // 3. Persistent 2048x2048 Decal Layer (tracks, craters, scorch marks, blood/debris)
+ function _wfInitDecalBuffer(tGeo) {
+  if (_wfDecalMesh) { try { mapGroup.remove(_wfDecalMesh); } catch (e) {} }
+  const dSz = (G && G.touchUI) ? 1024 : 2048;
+  _wfDecalCv = document.createElement('canvas'); _wfDecalCv.width = dSz; _wfDecalCv.height = dSz;
+  _wfDecalCtx = _wfDecalCv.getContext('2d');
+  _wfDecalCtx.clearRect(0, 0, dSz, dSz);
+  if (_wfDecalTex) { try { _wfDecalTex.dispose(); } catch (e) {} }
+  _wfDecalTex = new THREE.CanvasTexture(_wfDecalCv);
+  _wfDecalTex.anisotropy = 4;
+  const dGeo = tGeo.clone();
+  const dp = dGeo.attributes.position;
+  for (let i = 0; i < dp.count; i++) dp.setY(i, dp.getY(i) + 1.15);
+  const dMat = new THREE.MeshBasicMaterial({
+   map: _wfDecalTex, transparent: true, depthWrite: false,
+   polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2
+  });
+  _wfDecalMesh = new THREE.Mesh(dGeo, dMat);
+  _wfDecalMesh.position.set(WORLD_W / 2, 0, WORLD_H / 2);
+  _wfDecalMesh.renderOrder = 2;
+  mapGroup.add(_wfDecalMesh);
+  _wfTrackPrev.clear();
+  _wfDeadStamped.clear();
+  _wfCraterStamped = 0;
+  _wfDecalDirty = false;
+ }
+ function _wfStampDecalCrater(wx, wy, rad) {
+  if (!_wfDecalCtx || !WORLD_W || !WORLD_H) return;
+  const s = _wfDecalCv.width / WORLD_W, sy = _wfDecalCv.height / WORLD_H;
+  const stamps = WF_ProceduralTextures.getCraterStamps();
+  const st = stamps[Math.floor(Math.random() * stamps.length)];
+  const r = Math.max(14, rad || 28) * s * 2.15;
+  _wfDecalCtx.save();
+  _wfDecalCtx.translate(wx * s, wy * sy);
+  _wfDecalCtx.rotate(Math.random() * Math.PI * 2);
+  _wfDecalCtx.globalAlpha = 0.92;
+  _wfDecalCtx.drawImage(st, -r * 0.5, -r * 0.5, r, r);
+  _wfDecalCtx.restore();
+  _wfDecalDirty = true;
+ }
+ function _wfStampTrack(wx, wy, angle, halfWid, isSnow) {
+  if (!_wfDecalCtx || !WORLD_W || !WORLD_H) return;
+  const s = _wfDecalCv.width / WORLD_W, sy = _wfDecalCv.height / WORLD_H;
+  const nx = -Math.sin(angle) * halfWid, ny = Math.cos(angle) * halfWid;
+  _wfDecalCtx.save();
+  _wfDecalCtx.fillStyle = isSnow ? 'rgba(62,68,74,0.34)' : 'rgba(42,35,24,0.28)';
+  for (const side of [-1, 1]) {
+   const px = (wx + nx * side) * s, py = (wy + ny * side) * sy;
+   _wfDecalCtx.save();
+   _wfDecalCtx.translate(px, py);
+   _wfDecalCtx.rotate(angle);
+   _wfDecalCtx.fillRect(-2.6, -2.1, 5.2, 4.2);
+   _wfDecalCtx.restore();
+  }
+  _wfDecalCtx.restore();
+  _wfDecalDirty = true;
+ }
+ function _wfStampBattleMark(wx, wy, kind) {
+  if (!_wfDecalCtx || !WORLD_W || !WORLD_H) return;
+  const s = _wfDecalCv.width / WORLD_W, sy = _wfDecalCv.height / WORLD_H;
+  const px = wx * s, py = wy * sy;
+  _wfDecalCtx.save();
+  if (kind === 'blood') {
+   const gr = _wfDecalCtx.createRadialGradient(px, py, 1, px, py, 10 * s);
+   gr.addColorStop(0, 'rgba(92,16,14,0.72)');
+   gr.addColorStop(0.55, 'rgba(72,14,12,0.34)');
+   gr.addColorStop(1, 'rgba(60,12,10,0)');
+   _wfDecalCtx.fillStyle = gr;
+   _wfDecalCtx.beginPath(); _wfDecalCtx.arc(px, py, 10 * s, 0, Math.PI * 2); _wfDecalCtx.fill();
+  } else {
+   const gr = _wfDecalCtx.createRadialGradient(px, py, 4, px, py, 34 * s);
+   gr.addColorStop(0, 'rgba(12,10,8,0.88)');
+   gr.addColorStop(0.55, 'rgba(28,22,16,0.52)');
+   gr.addColorStop(1, 'rgba(28,22,16,0)');
+   _wfDecalCtx.fillStyle = gr;
+   _wfDecalCtx.beginPath(); _wfDecalCtx.arc(px, py, 34 * s, 0, Math.PI * 2); _wfDecalCtx.fill();
+  }
+  _wfDecalCtx.restore();
+  _wfDecalDirty = true;
+ }
+
+ // 4. Multi-Layer Explosion FX (flash core + 24 gravity shrapnel + lingering soft smoke puffs)
+ function _wfSpawnExplosionFX(wx, wy, intensity = 5) {
+  if (!fxGroup) return;
+  const gy = getTerrainY(wx, wy);
+  const scale = Math.max(0.6, Math.min(2.4, intensity / 5.5));
+  // Layer 1: Additive orange-white core flash
+  const fMat = new THREE.MeshBasicMaterial({ color: 0xffc66e, transparent: true, opacity: 0.96, blending: THREE.AdditiveBlending, depthWrite: false });
+  const fMesh = new THREE.Mesh(new THREE.SphereGeometry(12 * scale, 10, 8), fMat);
+  fMesh.position.set(wx, gy + 7 * scale, wy);
+  fxGroup.add(fMesh);
+  _wfFxFlashes.push({ mesh: fMesh, life: 0.16, maxLife: 0.16 });
+  // Layer 2: Gravity-driven ballistic shrapnel / dark debris
+  const shGeo = new THREE.BoxGeometry(2.1 * scale, 1.3 * scale, 2.8 * scale);
+  const shMat = new THREE.MeshBasicMaterial({ color: 0x241d16 });
+  const shCount = (G && G.touchUI) ? 10 : 22;
+  for (let i = 0; i < shCount; i++) {
+   const m = new THREE.Mesh(shGeo, shMat);
+   m.position.set(wx, gy + 4, wy);
+   const ang = Math.random() * Math.PI * 2, spd = (55 + Math.random() * 145) * scale;
+   fxGroup.add(m);
+   _wfFxShrapnel.push({ mesh: m, vx: Math.cos(ang) * spd, vy: (85 + Math.random() * 140) * scale, vz: Math.sin(ang) * spd, life: 0.75 + Math.random() * 0.55, gy });
+  }
+  // Layer 3: Layered soft noisy lingering smoke sprites (3.5 - 5.0s)
+  const spTex = WF_ProceduralTextures.getSmokeSprite();
+  const smCount = (G && G.touchUI) ? 3 : 6;
+  for (let i = 0; i < smCount; i++) {
+   const smMat = new THREE.SpriteMaterial({ map: spTex, color: i < 2 ? 0x3b352e : 0x6f6b64, transparent: true, opacity: 0.68, depthWrite: false });
+   const sp = new THREE.Sprite(smMat);
+   sp.position.set(wx + (Math.random() - 0.5) * 18 * scale, gy + (8 + i * 5) * scale, wy + (Math.random() - 0.5) * 18 * scale);
+   const startSz = (20 + Math.random() * 16) * scale;
+   sp.scale.set(startSz, startSz, 1);
+   fxGroup.add(sp);
+   _wfFxSmoke.push({ sp, vx: (Math.random() - 0.5) * 12, vy: 14 + Math.random() * 16, vz: (Math.random() - 0.5) * 12, life: 3.6 + Math.random() * 1.4, maxLife: 5.0, startSz, grow: 48 * scale });
+  }
+  // Stamp permanent crater onto decal buffer for heavy impacts
+  if (intensity >= 4.2) _wfStampDecalCrater(wx, wy, 20 * scale);
+ }
+ function _wfUpdateDefiladeTA(dt) {
+  // Update explosion core flashes
+  for (let i = _wfFxFlashes.length - 1; i >= 0; i--) {
+   const f = _wfFxFlashes[i]; f.life -= dt;
+   if (f.life <= 0) { fxGroup.remove(f.mesh); f.mesh.geometry.dispose(); f.mesh.material.dispose(); _wfFxFlashes.splice(i, 1); continue; }
+   const t = f.life / f.maxLife;
+   f.mesh.scale.setScalar(1 + (1 - t) * 2.2);
+   f.mesh.material.opacity = t;
+  }
+  // Update gravity shrapnel
+  for (let i = _wfFxShrapnel.length - 1; i >= 0; i--) {
+   const s = _wfFxShrapnel[i]; s.life -= dt;
+   if (s.life <= 0) { fxGroup.remove(s.mesh); _wfFxShrapnel.splice(i, 1); continue; }
+   s.vy -= 360 * dt;
+   s.mesh.position.x += s.vx * dt; s.mesh.position.y += s.vy * dt; s.mesh.position.z += s.vz * dt;
+   s.mesh.rotation.x += dt * 9; s.mesh.rotation.z += dt * 7;
+   if (s.mesh.position.y < s.gy + 1) { s.mesh.position.y = s.gy + 1; s.vy *= -0.32; s.vx *= 0.5; s.vz *= 0.5; }
+  }
+  // Update lingering smoke plumes
+  for (let i = _wfFxSmoke.length - 1; i >= 0; i--) {
+   const sm = _wfFxSmoke[i]; sm.life -= dt;
+   if (sm.life <= 0) { fxGroup.remove(sm.sp); sm.sp.material.dispose(); _wfFxSmoke.splice(i, 1); continue; }
+   const t = 1 - (sm.life / sm.maxLife);
+   sm.sp.position.x += sm.vx * dt; sm.sp.position.y += sm.vy * dt; sm.sp.position.z += sm.vz * dt;
+   const sz = sm.startSz + sm.grow * t;
+   sm.sp.scale.set(sz, sz, 1);
+   sm.sp.material.opacity = Math.max(0, (sm.life / sm.maxLife) * 0.62);
+  }
+  // Stamp vehicle tracks & death marks onto persistent DecalBuffer
+  if (_wfDecalCtx && G && G.units) {
+   const isSnow = G.map && getMapBiomeId(G.map) === 'ardennes';
+   for (let i = 0; i < G.units.length; i++) {
+    const u = G.units[i];
+    if (!u) continue;
+    if (!u.alive) {
+     if (!_wfDeadStamped.has(u.id)) {
+      _wfDeadStamped.add(u.id);
+      _wfStampBattleMark(u.x, u.y, u.spec && u.spec.kind === 'infantry' ? 'blood' : 'wreck');
+     }
+     continue;
+    }
+    if (u.spec && u.spec.kind !== 'infantry' && u.spec.kind !== 'atgun') {
+     const prev = _wfTrackPrev.get(u.id);
+     if (!prev || Math.hypot(u.x - prev.x, u.y - prev.y) >= 7.5) {
+      _wfTrackPrev.set(u.id, { x: u.x, y: u.y });
+      _wfStampTrack(u.x, u.y, u.angle || 0, (u.spec.wid || 20) * 0.44, isSnow);
+     }
+    }
+   }
+  }
+  // Throttled GPU texture upload for Persistent Decal Layer
+  const nowMs = performance.now();
+  if (_wfDecalDirty && _wfDecalTex && (nowMs - _wfLastDecalUpload > 110)) {
+   _wfDecalTex.needsUpdate = true;
+   _wfDecalDirty = false;
+   _wfLastDecalUpload = nowMs;
+  }
+ }
+
  function buildMap() {
  if (!ready && !init()) return;
  clearGroup(mapGroup);
@@ -12373,10 +12694,11 @@ const ENGINE3D = (() =>{
  sunLight.color.setHex(0xffb480); sunLight.intensity = 1.48;
  weatherMode = 'ember';
  } else {
- scene.background = new THREE.Color(0x1d2321);
- scene.fog = new THREE.FogExp2(0x262c2a, 0.00028);
- hemiLight.color.setHex(0x9cb3c7); hemiLight.groundColor.setHex(0x3a362c); hemiLight.intensity = 0.72;
- sunLight.color.setHex(0xf0e4ce); sunLight.intensity = 1.44;
+ // Defilade-inspired sunlit Eastern Front daylight & warm atmospheric haze
+ scene.background = new THREE.Color(0x8899a3);
+ scene.fog = new THREE.FogExp2(0x98a28e, 0.00018);
+ hemiLight.color.setHex(0xcfe0f0); hemiLight.groundColor.setHex(0x766c49); hemiLight.intensity = 0.92;
+ sunLight.color.setHex(0xfff2d2); sunLight.intensity = 1.68;
  weatherMode = 'sand';
  }
  if (scene && scene.fog && WORLD_W > 4600) {
@@ -12414,62 +12736,55 @@ const ENGINE3D = (() =>{
  pos.setY(i, getTerrainY(wx, wy));
  }
  tGeo.computeVertexNormals();
- // Procedural seamless soil/grass micro-detail bumpMap so terrain has realistic sunlit earth grit (zero plastic look!)
- if (!isFastMap && !matCache._terrainBump) {
- const bsz = 256;
- const tbCv = document.createElement('canvas'); tbCv.width = bsz; tbCv.height = bsz;
- const tbg = tbCv.getContext('2d');
- const bImg = tbg.createImageData(bsz, bsz);
- const bd = bImg.data;
- const hash2 = (x, y) =>{
- const n = Math.sin(((x % 64 + 64) % 64) * 127.1 + ((y % 64 + 64) % 64) * 311.7) * 43758.5453;
- return n - Math.floor(n);
- };
- const valN = (px, py, freq) =>{
- const fx = (px / bsz) * freq, fy = (py / bsz) * freq;
- const ix = Math.floor(fx), iy = Math.floor(fy);
- const ux = fx - ix, uy = fy - iy;
- const sx = ux * ux * (3 - 2 * ux), sy = uy * uy * (3 - 2 * uy);
- const a = hash2(ix, iy), b = hash2(ix + 1, iy), c = hash2(ix, iy + 1), d = hash2(ix + 1, iy + 1);
- return (a + (b - a) * sx) + ((c + (d - c) * sx) - (a + (b - a) * sx)) * sy;
- };
- for (let y = 0; y < bsz; y++) {
- for (let x = 0; x < bsz; x++) {
- const n = valN(x, y, 16) * 0.52 + valN(x, y, 32) * 0.30 + valN(x, y, 64) * 0.18;
- const v = clamp(Math.round(n * 255), 0, 255);
- const idx = (y * bsz + x) * 4;
- bd[idx] = v; bd[idx + 1] = v; bd[idx + 2] = v; bd[idx + 3] = 255;
- }
- }
- tbg.putImageData(bImg, 0, 0);
- const bt = new THREE.CanvasTexture(tbCv);
- bt.wrapS = bt.wrapT = THREE.RepeatWrapping;
- bt.repeat.set(28, 16);
- matCache._terrainBump = bt;
- }
  let tMat;
  if (G.terrainCache) {
  const tex = new THREE.CanvasTexture(G.terrainCache);
- tex.anisotropy = renderer.capabilities.getMaxAnisotropy ? Math.min(isFastMap ? 4 : 8, renderer.capabilities.getMaxAnisotropy()) : 1;
- tMat = isFastMap
-  ? new THREE.MeshLambertMaterial({ map: tex })
-  : new THREE.MeshStandardMaterial({
+ tex.anisotropy = renderer.capabilities.getMaxAnisotropy ? Math.min(8, renderer.capabilities.getMaxAnisotropy()) : 1;
+ tMat = new THREE.MeshStandardMaterial({
  map: tex,
- bumpMap: matCache._terrainBump,
- bumpScale: 3.6,
  roughness: 1.0,
  metalness: 0.0
  });
  if (G.map && !/snow|desert|ardenne|el_alamein/i.test(G.map.theme || G.map.id || '')) {
-  wfAttachExternalPBR(tMat, 'terrain/kursk_grass', 20, 12, { albedo: false, normal: true, roughness: true, normalScale: 0.16, clearBump: true });
+  wfAttachExternalPBR(tMat, 'terrain/steppe_meadow', 16, 9, { albedo: false, normal: true, roughness: true, normalScale: 0.52, clearBump: true });
+  if (typeof location !== 'undefined' && location.protocol !== 'file:') {
+   const smImg = new Image();
+   smImg.onload = function() {
+    try {
+     const bc = document.createElement('canvas');
+     bc.width = G.terrainCache.width; bc.height = G.terrainCache.height;
+     const bg = bc.getContext('2d');
+     bg.drawImage(G.terrainCache, 0, 0);
+     const pat = bg.createPattern(smImg, 'repeat');
+     if (pat) {
+      bg.save();
+      bg.globalCompositeOperation = 'soft-light';
+      bg.globalAlpha = 0.72;
+      bg.fillStyle = pat;
+      bg.fillRect(0, 0, bc.width, bc.height);
+      bg.globalCompositeOperation = 'source-over';
+      bg.globalAlpha = 0.24;
+      bg.fillStyle = pat;
+      bg.fillRect(0, 0, bc.width, bc.height);
+      bg.restore();
+      const bTex = new THREE.CanvasTexture(bc);
+      bTex.anisotropy = tex.anisotropy;
+      tMat.map = bTex;
+      tMat.needsUpdate = true;
+     }
+    } catch (e) {}
+   };
+   smImg.src = './assets/textures/terrain/steppe_meadow/albedo.webp';
+  }
  }
  } else {
- tMat = new THREE.MeshStandardMaterial({ color: 0x455238, roughness: 0.92 });
+ tMat = new THREE.MeshStandardMaterial({ color: 0x6f6e48, roughness: 1.0, metalness: 0.0 });
  }
  const terrainMesh = new THREE.Mesh(tGeo, tMat);
  terrainMesh.position.set(WORLD_W / 2, 0, WORLD_H / 2);
  terrainMesh.receiveShadow = true;
  mapGroup.add(terrainMesh);
+ try { _wfInitDecalBuffer(tGeo); } catch (e) {}
  // Terrain-conforming 3D Fog of War sheet (战场迷雾)
  if (typeof ensureFogCanvas === 'function') {
   const fCv = ensureFogCanvas();
@@ -12572,15 +12887,24 @@ const ENGINE3D = (() =>{
  }
  }
  mcCtx.putImageData(cImg, 0, 0); mbCtx.putImageData(bImg, 0, 0); mrCtx.putImageData(rImg, 0, 0);
+ const mudAlphaCv = document.createElement('canvas'); mudAlphaCv.width = msz; mudAlphaCv.height = msz;
+ const maCtx = mudAlphaCv.getContext('2d');
+ const maImg = maCtx.createImageData(msz, msz);
+ for (let i = 0; i < maImg.data.length; i += 4) {
+  const a = cImg.data[i + 3];
+  maImg.data[i] = maImg.data[i + 1] = maImg.data[i + 2] = a;
+  maImg.data[i + 3] = 255;
+ }
+ maCtx.putImageData(maImg, 0, 0);
  const mudColTex = new THREE.CanvasTexture(mudColCv);
- const mudBumpTex = new THREE.CanvasTexture(mudBumpCv);
+ const mudAlphaTex = new THREE.CanvasTexture(mudAlphaCv);
  const mudRoughTex = new THREE.CanvasTexture(mudRoughCv);
  const mudMat = new THREE.MeshStandardMaterial({
- map: mudColTex, bumpMap: mudBumpTex, bumpScale: 4.2,
- roughnessMap: mudRoughTex, roughness: 0.9, metalness: 0.12,
- transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1
+ map: mudColTex, alphaMap: mudAlphaTex,
+ roughnessMap: mudRoughTex, roughness: 1.0, metalness: 0.0,
+ transparent: true, opacity: 0.96, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1
  });
- wfAttachExternalPBR(mudMat, 'terrain/mud_road', 3, 3, { albedo: true, normal: true, roughness: true, normalScale: 0.28, clearBump: true });
+ wfAttachExternalPBR(mudMat, 'terrain/plowed_field', 2, 2, { albedo: true, normal: true, roughness: true, normalScale: 0.62, clearBump: true });
  const wsz = 256;
  const wBumpCv = document.createElement('canvas'); wBumpCv.width = wsz; wBumpCv.height = wsz;
  const wbCtx = wBumpCv.getContext('2d');
@@ -12699,15 +13023,19 @@ const ENGINE3D = (() =>{
  }
  }
  // 4. Architectural 3D Buildings (Stone Plinth + Detailed Facade + Eaves + Door + Quoins + 3-Stage Battle Damage Ruins)
- const wallMat1 = makePBRTexture('brick', '#938574');
- const wallMat2 = makePBRTexture('brick', '#836757');
+ const wallMat1 = makePBRTexture('brick', '#a69682');
+ const wallMat2 = makePBRTexture('brick', '#8d7564');
  const wallDmg1 = makePBRTexture('brick_dmg', '#6e6457');
  const wallDmg2 = makePBRTexture('brick_dmg', '#604c41');
- const foundMat = makePBRTexture('stone', '#5c5851');
+ const foundMat = makePBRTexture('stone', '#666058');
  const trimMat = getMat(0x433b33, 0.88, 0.06);
  const doorMat = getMat(0x3b291d, 0.90, 0.04);
- const roofMat1 = makePBRTexture('roof', '#723d2f');
- const roofMat2 = makePBRTexture('roof', '#434b52');
+ const roofMat1 = makePBRTexture('roof', '#885442');
+ const roofMat2 = makePBRTexture('roof', '#565d63');
+ wfAttachExternalPBR(wallMat1, 'env/village_wall', 2, 1, { albedo: true, normal: true, roughness: true, normalScale: 0.65, clearBump: true });
+ wfAttachExternalPBR(wallMat2, 'env/village_wall', 2, 1, { albedo: true, normal: true, roughness: true, normalScale: 0.65, clearBump: true });
+ wfAttachExternalPBR(roofMat1, 'env/village_roof', 2, 2, { albedo: true, normal: true, roughness: true, normalScale: 0.72, clearBump: true });
+ wfAttachExternalPBR(roofMat2, 'env/village_roof', 2, 2, { albedo: true, normal: true, roughness: true, normalScale: 0.72, clearBump: true });
  const rubbleMat = getMat(0x3a3630, 0.96, 0.02);
  const beamMat = getMat(0x2d231a, 0.94, 0.02);
  if (G.map.buildings) {
@@ -14047,6 +14375,7 @@ const ENGINE3D = (() =>{
  if (!ready || !renderer || !scene || !camera || !G.map) return;
  updateCamera();
  const nowSec = performance.now() * 0.001;
+ try { _wfUpdateDefiladeTA(0.016); } catch (e) {}
  // 0. Update Dynamic Muzzle/Explosion Point-Light Flashes & Weather Particles
  for (const fl of flashPool) {
  if (fl.life >0) {
@@ -14313,7 +14642,7 @@ const ENGINE3D = (() =>{
  const cTex = new THREE.CanvasTexture(cc);
  if (renderer && renderer.capabilities && renderer.capabilities.getMaxAnisotropy) cTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
  matCache._craterMat = new THREE.MeshStandardMaterial({ map: cTex, transparent: true, depthWrite: false, roughness: 0.96, metalness: 0.02, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
- wfAttachExternalPBR(matCache._craterMat, 'terrain/scorched_crater', 1, 1, { albedo: false, normal: true, roughness: true, normalScale: 0.35 });
+ wfAttachExternalPBR(matCache._craterMat, 'terrain/scorched_crater', 1, 1, { albedo: false, normal: true, roughness: true, normalScale: 0.65 });
  }
  let ci = 0;
  const maxCraters = Math.min(G.craters.length, _isMobMP ? 18 : 48);
@@ -14452,6 +14781,7 @@ const ENGINE3D = (() =>{
  slot.light.intensity = intensity;
  slot.light.visible = true;
  slot.peak = intensity; slot.life = dur; slot.maxLife = dur;
+ if (intensity >= 3.2) { try { _wfSpawnExplosionFX(wx, wy, intensity); } catch (e) {} }
  }
  function shake(amt = 3) { camShake = Math.min(12, Math.max(camShake, amt)); }
  return {

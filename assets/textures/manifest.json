@@ -1,74 +1,65 @@
 {
-  "version": "1.0.0",
-  "game": "WAR FORGE | 战争工坊",
-  "format": "webp",
-  "resolution": 1024,
+  "version": "3.0.0-defilade-full-env",
   "normalConvention": "OpenGL (Y+)",
-  "colorSpace": {
-    "albedo": "sRGB",
-    "normal": "NoColor / Linear",
-    "roughness": "NoColor / Linear",
-    "metalness": "NoColor / Linear"
-  },
+  "resolution": 1024,
   "materials": {
-    "terrain/kursk_grass": {
-      "category": "terrain",
-      "albedo": "assets/textures/terrain/kursk_grass/albedo.webp",
-      "normal": "assets/textures/terrain/kursk_grass/normal.webp",
-      "roughness": "assets/textures/terrain/kursk_grass/roughness.webp",
-      "sizeBytes": {
-        "albedo": 484726,
-        "normal": 818730,
-        "roughness": 318578
-      }
+    "terrain/steppe_meadow": {
+      "maps": [
+        "albedo.webp",
+        "normal.webp",
+        "roughness.webp"
+      ]
     },
-    "terrain/mud_road": {
-      "category": "terrain",
-      "albedo": "assets/textures/terrain/mud_road/albedo.webp",
-      "normal": "assets/textures/terrain/mud_road/normal.webp",
-      "roughness": "assets/textures/terrain/mud_road/roughness.webp",
-      "sizeBytes": {
-        "albedo": 263210,
-        "normal": 811178,
-        "roughness": 322918
-      }
+    "terrain/plowed_field": {
+      "maps": [
+        "albedo.webp",
+        "normal.webp",
+        "roughness.webp"
+      ]
+    },
+    "terrain/dirt_track": {
+      "maps": [
+        "albedo.webp",
+        "normal.webp",
+        "roughness.webp"
+      ]
     },
     "terrain/scorched_crater": {
-      "category": "terrain",
-      "albedo": "assets/textures/terrain/scorched_crater/albedo.webp",
-      "normal": "assets/textures/terrain/scorched_crater/normal.webp",
-      "roughness": "assets/textures/terrain/scorched_crater/roughness.webp",
-      "sizeBytes": {
-        "albedo": 290416,
-        "normal": 812524,
-        "roughness": 241632
-      }
+      "maps": [
+        "albedo.webp",
+        "normal.webp",
+        "roughness.webp"
+      ]
     },
     "armor/ussr_4bo": {
-      "category": "armor",
-      "albedo": "assets/textures/armor/ussr_4bo/albedo.webp",
-      "normal": "assets/textures/armor/ussr_4bo/normal.webp",
-      "roughness": "assets/textures/armor/ussr_4bo/roughness.webp",
-      "sizeBytes": {
-        "albedo": 158760,
-        "normal": 790704,
-        "roughness": 9862,
-        "metalness": 37908
-      },
-      "metalness": "assets/textures/armor/ussr_4bo/metalness.webp"
+      "maps": [
+        "albedo.webp",
+        "normal.webp",
+        "roughness.webp",
+        "metalness.webp"
+      ]
     },
     "armor/ger_dunkelgelb": {
-      "category": "armor",
-      "albedo": "assets/textures/armor/ger_dunkelgelb/albedo.webp",
-      "normal": "assets/textures/armor/ger_dunkelgelb/normal.webp",
-      "roughness": "assets/textures/armor/ger_dunkelgelb/roughness.webp",
-      "sizeBytes": {
-        "albedo": 151414,
-        "normal": 794324,
-        "roughness": 6318,
-        "metalness": 3168
-      },
-      "metalness": "assets/textures/armor/ger_dunkelgelb/metalness.webp"
+      "maps": [
+        "albedo.webp",
+        "normal.webp",
+        "roughness.webp",
+        "metalness.webp"
+      ]
+    },
+    "env/village_roof": {
+      "maps": [
+        "albedo.webp",
+        "normal.webp",
+        "roughness.webp"
+      ]
+    },
+    "env/village_wall": {
+      "maps": [
+        "albedo.webp",
+        "normal.webp",
+        "roughness.webp"
+      ]
     }
   }
 }

@@ -28,8 +28,9 @@ war_forge/
         │   ├── ger_dunkelgelb/
         │   └── ussr_4bo/
         └── terrain/
-            ├── kursk_grass/
-            ├── mud_road/
+            ├── steppe_meadow/
+            ├── plowed_field/
+            ├── dirt_track/
             └── scorched_crater/
 ```
 
