@@ -12109,12 +12109,53 @@ const ENGINE3D = (() =>{
  if (!matCache[k]) matCache[k] = new THREE.MeshStandardMaterial({ color: hex, roughness: rough, metalness: metal });
  return matCache[k];
  }
+
+ const _wfExtTexTried = {};
+ function wfAttachExternalPBR(mat, relDir, rx = 1, ry = 1, opts = {}) {
+  if (!mat || !THREE.TextureLoader || _wfExtTexTried[relDir + ':' + (mat.uuid || '')]) return;
+  _wfExtTexTried[relDir + ':' + (mat.uuid || '')] = true;
+  if (typeof location !== 'undefined' && location.protocol === 'file:') return;
+  const base = './assets/textures/' + relDir + '/';
+  const loader = new THREE.TextureLoader();
+  const maxAniso = (renderer && renderer.capabilities && renderer.capabilities.getMaxAnisotropy) ? Math.min(opts.maxAniso || 6, renderer.capabilities.getMaxAnisotropy()) : 1;
+  const cfg = (tex, isColor) => {
+   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+   tex.repeat.set(rx, ry);
+   tex.anisotropy = maxAniso;
+   if (isColor && THREE.sRGBEncoding && 'encoding' in tex) tex.encoding = THREE.sRGBEncoding;
+   return tex;
+  };
+  if (opts.albedo) {
+   loader.load(base + 'albedo.webp', t => { mat.map = cfg(t, true); if (opts.tint != null) mat.color.setHex(opts.tint); mat.needsUpdate = true; }, undefined, () => {});
+  }
+  if (opts.normal !== false) {
+   loader.load(base + 'normal.webp', t => {
+    mat.normalMap = cfg(t, false);
+    if (mat.normalScale && typeof mat.normalScale.set === 'function') mat.normalScale.set(opts.normalScale || 1.0, opts.normalScale || 1.0);
+    if (opts.clearBump) mat.bumpMap = null;
+    mat.needsUpdate = true;
+   }, undefined, () => {});
+  }
+  if (opts.roughness !== false) {
+   loader.load(base + 'roughness.webp', t => { mat.roughnessMap = cfg(t, false); mat.roughness = opts.roughVal != null ? opts.roughVal : 1.0; mat.needsUpdate = true; }, undefined, () => {});
+  }
+  if (opts.metalness) {
+   loader.load(base + 'metalness.webp', t => { mat.metalnessMap = cfg(t, false); mat.metalness = 1.0; mat.needsUpdate = true; }, undefined, () => {});
+  }
+ }
  function getFactionArmorMat(u) {
  const f = u.faction || 'ussr';
- if (f === 'ussr') return makePBRTexture('armor', '#434d37', '#353e2c');
+ if (f === 'ussr') {
+  const m = makePBRTexture('armor', '#434d37', '#353e2c');
+  wfAttachExternalPBR(m, 'armor/ussr_4bo', 1, 1, { albedo: true, normal: true, roughness: true, metalness: true, normalScale: 1.15, clearBump: true });
+  return m;
+ }
  if (f === 'ger') {
- const early = u.phase <= 1 || u.id === 'ger_222' || u.id === 'ger_pz3l';
- return early ? makePBRTexture('armor', '#4a5054', '#3b4044') : makePBRTexture('armor', '#7a7257', '#444e39', '#5e3f34');
+  const early = u.phase <= 1 || u.id === 'ger_222' || u.id === 'ger_pz3l';
+  if (early) return makePBRTexture('armor', '#4a5054', '#3b4044');
+  const m = makePBRTexture('armor', '#7a7257', '#444e39', '#5e3f34');
+  wfAttachExternalPBR(m, 'armor/ger_dunkelgelb', 1, 1, { albedo: true, normal: true, roughness: true, metalness: true, normalScale: 1.2, clearBump: true });
+  return m;
  }
  if (f === 'usa') return makePBRTexture('armor', '#4e563d', '#3f4631');
  return makePBRTexture('armor', '#5c5944', '#424835');
@@ -12326,6 +12367,9 @@ const ENGINE3D = (() =>{
  roughness: 0.90,
  metalness: 0.02
  });
+ if (G.map && !/snow|desert|ardenne|el_alamein/i.test(G.map.theme || G.map.id || '')) {
+  wfAttachExternalPBR(tMat, 'terrain/kursk_grass', 26, 15, { albedo: false, normal: true, roughness: true, normalScale: 0.95, clearBump: true });
+ }
  } else {
  tMat = new THREE.MeshStandardMaterial({ color: 0x455238, roughness: 0.92 });
  }
@@ -12443,6 +12487,7 @@ const ENGINE3D = (() =>{
  roughnessMap: mudRoughTex, roughness: 0.9, metalness: 0.12,
  transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1
  });
+ wfAttachExternalPBR(mudMat, 'terrain/mud_road', 3, 3, { albedo: true, normal: true, roughness: true, normalScale: 1.25, clearBump: true });
  const wsz = 256;
  const wBumpCv = document.createElement('canvas'); wBumpCv.width = wsz; wBumpCv.height = wsz;
  const wbCtx = wBumpCv.getContext('2d');
@@ -14165,7 +14210,8 @@ const ENGINE3D = (() =>{
  }
  const cTex = new THREE.CanvasTexture(cc);
  if (renderer && renderer.capabilities && renderer.capabilities.getMaxAnisotropy) cTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
- matCache._craterMat = new THREE.MeshLambertMaterial({ map: cTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+ matCache._craterMat = new THREE.MeshStandardMaterial({ map: cTex, transparent: true, depthWrite: false, roughness: 0.96, metalness: 0.02, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+ wfAttachExternalPBR(matCache._craterMat, 'terrain/scorched_crater', 1, 1, { albedo: false, normal: true, roughness: true, normalScale: 1.3 });
  }
  let ci = 0;
  const maxCraters = Math.min(G.craters.length, _isMobMP ? 18 : 48);
@@ -19165,7 +19211,7 @@ function spawnStarterForce(faction, side) {
  const dx = side === 'p1' ? 1 : -1;
  const starters = {
  ussr: ['ussr_rifle', 'ussr_rifle', 'ussr_rifle', 'ussr_sapper', 'ussr_maxim', 'ussr_61k'],
- ger: ['ger_grenadier', 'ger_grenadier', 'ger_pgren', 'ger_pionier', 'ger_mg42', 'ger_luchs'],
+ ger: ['ger_pgren', 'ger_pionier', 'ger_mg42', 'ger_222'],
  usa: ['usa_rifle', 'usa_rifle', 'usa_ranger', 'usa_eng', 'usa_m2hb'],
  uk: ['uk_rifle', 'uk_rifle', 'uk_commando', 'uk_sapper', 'uk_sapper', 'uk_vickers', 'uk_piat']
  }[faction];
