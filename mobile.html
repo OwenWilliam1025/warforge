@@ -14501,13 +14501,55 @@ function render3DOverlay(cw, ch) {
  }
  continue;
  }
- const bw = 40;
+ const bw = 42;
  const _vm = getMPUnitVisualMeta(u);
  const col = _vm.bar;
- ctx.fillStyle = 'rgba(12,16,12,0.78)';
- ctx.fillRect(p.x - bw / 2, p.y - 13, bw, 5);
- ctx.fillStyle = col;
- ctx.fillRect(p.x - bw / 2, p.y - 13, bw * clamp(u.hp / Math.max(1, u.maxHp), 0, 1), 5);
+ const _isArmorMod = u.spec && u.spec.kind !== 'infantry' && !u.spec.isSupply && u.mods;
+ if (_isArmorMod) {
+  // GoH / War Thunder style: Crew Pips + Segmented Module Integrity Bar + Critical Tag
+  const mc = Math.max(1, u.maxCrew || u.spec.crew || 4);
+  const gap = 2;
+  const pw = Math.max(4, Math.floor((bw - gap * (mc - 1)) / mc));
+  const totalPW = pw * mc + gap * (mc - 1);
+  const px0 = p.x - totalPW / 2;
+  for (let ci = 0; ci < mc; ci++) {
+   ctx.fillStyle = 'rgba(12,15,12,0.88)';
+   ctx.fillRect(px0 + ci * (pw + gap), p.y - 17, pw, 4);
+   if (ci < (u.crew || 0)) {
+    ctx.fillStyle = col;
+    ctx.fillRect(px0 + ci * (pw + gap), p.y - 17, pw, 4);
+   }
+  }
+  const m = u.mods;
+  const mAvg = clamp(((m.tracks ?? 100) + (m.turret ?? 100) + (m.gun ?? 100) + (m.engine ?? 100) + (m.ammoRack ?? 100)) / 500, 0, 1);
+  const mCol = (u.fireTimer > 0 || mAvg < 0.40) ? '#d64545' : (mAvg < 0.72 ? '#d9822b' : col);
+  ctx.fillStyle = 'rgba(12,15,12,0.85)';
+  ctx.fillRect(p.x - bw / 2, p.y - 12, bw, 4);
+  ctx.fillStyle = mCol;
+  ctx.fillRect(p.x - bw / 2, p.y - 12, bw * mAvg, 4);
+  // Subtle segment ticks
+  ctx.fillStyle = 'rgba(12,15,12,0.72)';
+  for (let ti = 1; ti < 5; ti++) ctx.fillRect(p.x - bw / 2 + (bw * ti) / 5, p.y - 12, 1, 4);
+  // Compact critical fault indicator (no emoji)
+  let faultTag = '';
+  if (u.fireTimer > 0) faultTag = '起火';
+  else if ((m.gun ?? 100) <= 15) faultTag = '损炮';
+  else if ((m.tracks ?? 100) <= 20) faultTag = '断带';
+  else if ((m.turret ?? 100) <= 15) faultTag = '卡塔';
+  else if ((m.engine ?? 100) < 55) faultTag = '失速';
+  if (faultTag) {
+   ctx.font = 'bold 9px "Courier New","Noto Sans SC",monospace';
+   ctx.textAlign = 'left';
+   ctx.fillStyle = u.fireTimer > 0 ? '#ff6b57' : '#f2c166';
+   ctx.fillText(faultTag, p.x + bw / 2 + 3, p.y - 9);
+   ctx.textAlign = 'center';
+  }
+ } else {
+  ctx.fillStyle = 'rgba(12,16,12,0.78)';
+  ctx.fillRect(p.x - bw / 2, p.y - 13, bw, 5);
+  ctx.fillStyle = col;
+  ctx.fillRect(p.x - bw / 2, p.y - 13, bw * clamp(u.hp / Math.max(1, u.maxHp), 0, 1), 5);
+ }
  if (u.reloadTimer >0 && u.weapon && u.weapon.reload >0.6) {
  const rPct = clamp(1 - u.reloadTimer / u.weapon.reload, 0, 1);
  ctx.fillStyle = '#ffd166';
@@ -15832,7 +15874,7 @@ function buildReinfDock() {
  btn.title = spec.desc + (locked ? `（将在阶段 ${spec.phase} 解锁）` : '');
  const meta = locked ? ` 阶段${spec.phase} (${fmtClock(PHASE_TIMES[spec.phase - 1])}) 解锁`
  : (spec.isSupply ? '45m自动补弹与维修' : (spec.kind === 'infantry' ? `${w.name} (${w.rangeM}m)` : `前甲${spec.armor.front}mm · ${w.rangeM}m · ${w.reload}s`));
- btn.innerHTML = `<button type="button" class="info-mini-btn" title="查看详细数据">i</button><div class="reinf-thumb-row"><img class="reinf-thumb" src="${getUnitPortrait(id)}" alt=""><div class="reinf-info-col"><div class="reinf-top"><span>${spec.short}</span><span class="${locked ? 'reinf-lock' : 'reinf-cost'}" style="margin-right:16px;">${locked ? 'P' + spec.phase : 'MP ' + spec.cost}</span></div><div class="reinf-meta">${meta}</div></div></div>`;
+ btn.innerHTML = `<button type="button" class="info-mini-btn" title="查看详细数据">i</button><div class="reinf-info-col"><div class="reinf-top"><span class="reinf-name">${spec.short}</span><span class="${locked ? 'reinf-lock' : 'reinf-cost'}">${locked ? 'P' + spec.phase : 'MP ' + spec.cost}</span></div><div class="reinf-meta">${meta}</div></div>`;
  const infoBtn = btn.querySelector('.info-mini-btn');
  if (infoBtn) {
  infoBtn.addEventListener('click', (ev) =>{
@@ -20677,19 +20719,21 @@ if (document.readyState === 'loading') {
         const rld = Math.round((u.reloadTimer || 0) * 10);
         const own = u.ownerId || '';
         const sh = u.activeShell || 'AP';
-        const sig = `${x},${y},${a},${ta},${hp},${fl},${u.crew || 0},${dep},${st},${spd},${rld},${own},${sh}`;
+        const modsArr = u.mods ? [Math.round(u.mods.tracks ?? 100), Math.round(u.mods.turret ?? 100), Math.round(u.mods.gun ?? 100), Math.round(u.mods.engine ?? 100), Math.round(u.mods.fuel ?? 100), Math.round(u.mods.ammoRack ?? 100)] : null;
+        const mSig = modsArr ? modsArr.join(':') : '';
+        const sig = `${x},${y},${a},${ta},${hp},${fl},${u.crew || 0},${dep},${st},${spd},${rld},${own},${sh},${mSig}`;
         const prev = lastSentUnits.get(u.id);
 
         if (isKeyframe || !prev) {
-          fullRows.push([u.id, u.typeId, u.side === 'p2' ? 1 : 0, own, x, y, a, ta, hp, fl, u.crew || 0, dep, st, spd, sh, rld]);
+          fullRows.push([u.id, u.typeId, u.side === 'p2' ? 1 : 0, own, x, y, a, ta, hp, fl, u.crew || 0, dep, st, spd, sh, rld, modsArr]);
           lastSentUnits.set(u.id, sig);
         } else if (prev !== sig) {
-          // If owner or shell changed, send full row; otherwise ultra-compact 12-int delta row
+          // If owner or shell changed, send full row; otherwise compact delta row
           const prevParts = prev.split(',');
           if (prevParts[11] !== own || prevParts[12] !== sh) {
-            fullRows.push([u.id, u.typeId, u.side === 'p2' ? 1 : 0, own, x, y, a, ta, hp, fl, u.crew || 0, dep, st, spd, sh, rld]);
+            fullRows.push([u.id, u.typeId, u.side === 'p2' ? 1 : 0, own, x, y, a, ta, hp, fl, u.crew || 0, dep, st, spd, sh, rld, modsArr]);
           } else {
-            deltaRows.push([u.id, x, y, a, ta, hp, fl, u.crew || 0, dep, st, spd, rld]);
+            deltaRows.push([u.id, x, y, a, ta, hp, fl, u.crew || 0, dep, st, spd, rld, modsArr]);
           }
           lastSentUnits.set(u.id, sig);
         }
@@ -20911,6 +20955,10 @@ if (document.readyState === 'loading') {
           u.speedCur = row[13];
           u.activeShell = row[14] || u.activeShell;
           u.reloadTimer = (row[15] || 0) / 10;
+          if (Array.isArray(row[16]) && u.mods) {
+            u.mods.tracks = row[16][0]; u.mods.turret = row[16][1]; u.mods.gun = row[16][2];
+            u.mods.engine = row[16][3]; u.mods.fuel = row[16][4]; u.mods.ammoRack = row[16][5];
+          }
         }
       }
 
@@ -20929,6 +20977,10 @@ if (document.readyState === 'loading') {
           u.stance = CODE_TO_ST[row[9]] || 'stand';
           u.speedCur = row[10];
           u.reloadTimer = (row[11] || 0) / 10;
+          if (Array.isArray(row[12]) && u.mods) {
+            u.mods.tracks = row[12][0]; u.mods.turret = row[12][1]; u.mods.gun = row[12][2];
+            u.mods.engine = row[12][3]; u.mods.fuel = row[12][4]; u.mods.ammoRack = row[12][5];
+          }
         }
       }
 
@@ -22968,7 +23020,6 @@ body,
 
 /* 三、战斗内 HUD：德军野战灰烤漆铁皮 + 暗黑胶木内槽 + 机械切角 */
 #top-bar,
-#bottom-dock,
 .dock-panel,
 .me-topbar,
 .me-sidebar,
@@ -23185,6 +23236,122 @@ body,
 #unit-detail-modal .udm-sec,
 #unit-detail-modal .modal-card {
   color: var(--wf-dial-white) !important;
+}
+
+/* 五、移除底部空横条：仅保留小地图、出兵栏与选中单位框浮动显示 */
+#bottom-dock {
+  background: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  clip-path: none !important;
+  padding: 0 8px 8px !important;
+  gap: 8px !important;
+  align-items: flex-end !important;
+  justify-content: space-between !important;
+  pointer-events: none !important;
+}
+#bottom-dock > .dock-panel {
+  pointer-events: auto !important;
+}
+
+/* 六、选中单位框与左侧小地图严格等高持平 */
+@media (min-width: 901px) {
+  #minimap-panel {
+    height: 170px !important;
+    min-height: 170px !important;
+    max-height: 170px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    box-sizing: border-box !important;
+    flex: 0 0 auto !important;
+  }
+  #inspector-panel {
+    height: 170px !important;
+    min-height: 170px !important;
+    max-height: 170px !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    box-sizing: border-box !important;
+    flex: 1 1 auto !important;
+    max-width: 720px !important;
+    padding: 8px 10px !important;
+  }
+  #inspector-panel .insp-header {
+    margin-bottom: 5px !important;
+    padding-bottom: 4px !important;
+  }
+  #inspector-panel .insp-body {
+    gap: 6px !important;
+  }
+}
+
+/* 七、出兵栏去图化与高密度清爽排版 */
+.reinf-thumb {
+  display: none !important;
+}
+.reinf-thumb-row {
+  display: block !important;
+}
+.reinf-card {
+  position: relative !important;
+  border-radius: 0 !important;
+  padding: 6px 24px 6px 8px !important;
+  background: #363B34 !important;
+  border: 1px solid #5D6559 !important;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.45) !important;
+  text-align: left !important;
+  min-height: 44px !important;
+}
+.reinf-card:hover:not(.locked) {
+  background: var(--wf-olive-green) !important;
+  border-color: var(--wf-dial-white) !important;
+}
+.reinf-card .info-mini-btn {
+  position: absolute !important;
+  top: 5px !important;
+  right: 5px !important;
+  width: 16px !important;
+  height: 16px !important;
+  line-height: 14px !important;
+  padding: 0 !important;
+  font-size: 10px !important;
+}
+.reinf-info-col {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+.reinf-top {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+  width: 100% !important;
+}
+.reinf-name {
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  color: var(--wf-dial-white) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+.reinf-cost,
+.reinf-lock {
+  font-size: 10.5px !important;
+  padding: 1px 5px !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  margin-right: 0 !important;
+}
+.reinf-meta {
+  font-size: 10px !important;
+  color: #B4BCAC !important;
+  margin-top: 2px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
 }
 </style>
 
