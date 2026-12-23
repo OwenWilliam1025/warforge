@@ -2,8 +2,8 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<link rel="preload" as="image" href="bg.webp" type="image/webp">
-<link rel="preload" as="script" href="./three.min.js">
+<link rel="preload" as="image" href="./assets/ui/bg.webp" type="image/webp">
+<link rel="preload" as="script" href="./assets/js/three.min.js">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -45,7 +45,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#14130f;overflow:
   var pct=5, done=false, t0=Date.now();
   try {
     if (!window.__WF_BOOT_BGM__) {
-      var _ba = new Audio('./The_High_Ground.mp3');
+      var _ba = new Audio('./assets/audio/The_High_Ground.mp3');
       _ba.loop = true;
       _ba.preload = 'auto';
       _ba.volume = 0.52;
@@ -1640,14 +1640,14 @@ body.touch-ui #btn-dc-fire { width: 84px !important; height: 84px !important; }
 /* === WARFORGE ARCHIVAL DOSSIER UI (PHASE 1: MAIN MENU + FORCE LANDSCAPE) === */
 @font-face {
   font-family: 'WFSerifZH';
-  src: url('./wf_serif_zh.woff2') format('woff2');
+  src: url('./assets/fonts/wf_serif_zh.woff2') format('woff2');
   font-weight: 700 900;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: 'WFTypewriter';
-  src: url('./wf_typewriter.woff2') format('woff2');
+  src: url('./assets/fonts/wf_typewriter.woff2') format('woff2');
   font-weight: 400 700;
   font-style: normal;
   font-display: swap;
@@ -1664,7 +1664,7 @@ body.touch-ui #btn-dc-fire { width: 84px !important; height: 84px !important; }
   flex-direction: row !important;
   justify-content: flex-start !important;
   align-items: stretch !important;
-  background: #141210 url('./wf_bg_dossier_battle.webp') center right / cover no-repeat !important;
+  background: #141210 url('./assets/ui/wf_bg_dossier_battle.webp') center right / cover no-repeat !important;
   box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.72);
 }
 #page-home.active {
@@ -1709,7 +1709,7 @@ body.touch-ui #page-home .tw-left-rail {
   width: clamp(285px, 36vw, 452px) !important;
   margin: 0 0 clamp(2px, 0.8dvh, 8px) clamp(-16px, -1.6vw, -6px) !important;
   padding: clamp(10px, 2.3dvh, 22px) clamp(18px, 2.4vw, 34px) clamp(14px, 3dvh, 28px) clamp(26px, 3.2vw, 44px) !important;
-  background: url('./wf_header_paper_sheet.webp') top left / 100% 100% no-repeat !important;
+  background: url('./assets/ui/wf_header_paper_sheet.webp') top left / 100% 100% no-repeat !important;
   filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.78));
   border: none !important;
   flex-shrink: 0 !important;
@@ -1754,8 +1754,8 @@ body.touch-ui #page-home .tw-left-rail {
   padding: clamp(1px, 0.3dvh, 3px) clamp(5px, 0.7vw, 9px);
   transform: rotate(-10deg) translate(-12%, 4px);
   opacity: 0.88;
-  -webkit-mask-image: url('./wf_stamp_grunge_mask.webp');
-  mask-image: url('./wf_stamp_grunge_mask.webp');
+  -webkit-mask-image: url('./assets/ui/wf_stamp_grunge_mask.webp');
+  mask-image: url('./assets/ui/wf_stamp_grunge_mask.webp');
   -webkit-mask-size: 160px 160px;
   mask-size: 160px 160px;
   flex-shrink: 0;
@@ -1783,8 +1783,8 @@ body.touch-ui #page-home .tw-left-rail {
   background: rgba(130, 27, 23, 0.03) !important;
   line-height: 1.08 !important;
   transform: none !important;
-  -webkit-mask-image: url('./wf_stamp_grunge_mask.webp');
-  mask-image: url('./wf_stamp_grunge_mask.webp');
+  -webkit-mask-image: url('./assets/ui/wf_stamp_grunge_mask.webp');
+  mask-image: url('./assets/ui/wf_stamp_grunge_mask.webp');
   -webkit-mask-size: 210px 210px;
   mask-size: 210px 210px;
 }
@@ -1839,9 +1839,9 @@ body.touch-ui #page-home .tw-menu-btn {
   box-sizing: border-box !important;
   overflow: visible !important;
 }
-#page-home .tw-menu-btn:nth-of-type(3n+1) { background-image: url('./wf_strip_1.webp') !important; }
-#page-home .tw-menu-btn:nth-of-type(3n+2) { background-image: url('./wf_strip_2.webp') !important; }
-#page-home .tw-menu-btn:nth-of-type(3n)   { background-image: url('./wf_strip_3.webp') !important; }
+#page-home .tw-menu-btn:nth-of-type(3n+1) { background-image: url('./assets/ui/wf_strip_1.webp') !important; }
+#page-home .tw-menu-btn:nth-of-type(3n+2) { background-image: url('./assets/ui/wf_strip_2.webp') !important; }
+#page-home .tw-menu-btn:nth-of-type(3n)   { background-image: url('./assets/ui/wf_strip_3.webp') !important; }
 
 /* Realistic metallic staple pinned on left edge of standard strips */
 #page-home .tw-menu-btn::before {
@@ -1852,7 +1852,7 @@ body.touch-ui #page-home .tw-menu-btn {
   width: clamp(11px, 1.4vw, 17px);
   height: clamp(18px, 3.4dvh, 26px);
   transform: translateY(-50%) rotate(-74deg);
-  background: url('./wf_decor_staple.webp') center / contain no-repeat;
+  background: url('./assets/ui/wf_decor_staple.webp') center / contain no-repeat;
   pointer-events: none;
   filter: drop-shadow(0 1px 2px rgba(0,0,0,0.55));
   z-index: 3;
@@ -1868,7 +1868,7 @@ body.touch-ui #page-home .tw-menu-btn {
   top: 6%;
   width: clamp(11px, 1.2vw, 16px);
   height: 88%;
-  background: url('./wf_decor_red_tab.webp') center / contain no-repeat;
+  background: url('./assets/ui/wf_decor_red_tab.webp') center / contain no-repeat;
   pointer-events: none;
   z-index: 2;
 }
@@ -1878,7 +1878,7 @@ body.touch-ui #page-home .tw-menu-btn {
   width: clamp(14px, 1.7vw, 22px);
   height: clamp(32px, 6.2dvh, 48px);
   transform: rotate(-8deg);
-  background: url('./wf_decor_paperclip.webp') center / contain no-repeat;
+  background: url('./assets/ui/wf_decor_paperclip.webp') center / contain no-repeat;
   filter: drop-shadow(0 2px 3px rgba(0,0,0,0.65));
   z-index: 4;
 }
@@ -1925,8 +1925,8 @@ body.touch-ui #page-home .tw-menu-btn {
   flex-shrink: 0;
   line-height: 1.1;
   user-select: none;
-  -webkit-mask-image: url('./wf_stamp_grunge_mask.webp');
-  mask-image: url('./wf_stamp_grunge_mask.webp');
+  -webkit-mask-image: url('./assets/ui/wf_stamp_grunge_mask.webp');
+  mask-image: url('./assets/ui/wf_stamp_grunge_mask.webp');
   -webkit-mask-size: 130px 130px;
   mask-size: 130px 130px;
 }
@@ -1969,8 +1969,8 @@ body.touch-ui #page-home .tw-menu-btn {
   border: 2px solid rgba(186, 46, 38, 0.78);
   padding: clamp(2px, 0.35dvh, 4px) clamp(7px, 0.9vw, 12px);
   transform: rotate(-2deg);
-  -webkit-mask-image: url('./wf_stamp_grunge_mask.webp');
-  mask-image: url('./wf_stamp_grunge_mask.webp');
+  -webkit-mask-image: url('./assets/ui/wf_stamp_grunge_mask.webp');
+  mask-image: url('./assets/ui/wf_stamp_grunge_mask.webp');
   -webkit-mask-size: 160px 160px;
   mask-size: 160px 160px;
 }
@@ -1982,7 +1982,7 @@ body.touch-ui #page-home .tw-menu-btn {
   bottom: max(clamp(10px, 2dvh, 22px), env(safe-area-inset-bottom));
   z-index: 4;
   padding: clamp(5px, 1.1dvh, 10px) clamp(12px, 1.6vw, 20px);
-  background: url('./wf_strip_2.webp') center / 100% 100% no-repeat;
+  background: url('./assets/ui/wf_strip_2.webp') center / 100% 100% no-repeat;
   font-family: 'WFTypewriter', 'Courier New', monospace;
   font-size: clamp(8px, 1.35dvh, 11px);
   line-height: 1.35;
@@ -2016,7 +2016,7 @@ body.touch-ui #page-home .tw-menu-btn {
   max-width: 340px;
   width: 90%;
   padding: 26px 22px 24px;
-  background: #cbb48a url('./wf_header_paper_sheet.webp') center / cover no-repeat;
+  background: #cbb48a url('./assets/ui/wf_header_paper_sheet.webp') center / cover no-repeat;
   color: #1c1610;
   border: 2px solid #4a3a26;
   box-shadow: 0 18px 48px rgba(0, 0, 0, 0.85);
@@ -2091,7 +2091,7 @@ body.wf-portrait-locked #portrait-tip {
   z-index: 6 !important;
   min-height: 0 !important;
   padding: clamp(6px, 1.3dvh, 11px) clamp(14px, 1.8vw, 22px) clamp(6px, 1.3dvh, 11px) clamp(22px, 2.4vw, 30px) !important;
-  background: transparent url('./wf_strip_2.webp') center / 100% 100% no-repeat !important;
+  background: transparent url('./assets/ui/wf_strip_2.webp') center / 100% 100% no-repeat !important;
   border: none !important;
   border-radius: 0 !important;
   color: #1c1610 !important;
@@ -2114,14 +2114,14 @@ body.wf-portrait-locked #portrait-tip {
   width: clamp(9px, 1.1vw, 13px);
   height: clamp(14px, 2.6dvh, 20px);
   transform: translateY(-50%) rotate(-74deg);
-  background: url('./wf_decor_staple.webp') center / contain no-repeat;
+  background: url('./assets/ui/wf_decor_staple.webp') center / contain no-repeat;
   pointer-events: none;
   filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.5));
 }
 #page-home #btn-home-donate:hover {
   transform: rotate(-1.5deg) translateY(-3px) scale(1.03) !important;
   filter: drop-shadow(0 9px 16px rgba(0, 0, 0, 0.88)) brightness(1.05) !important;
-  background: transparent url('./wf_strip_2.webp') center / 100% 100% no-repeat !important;
+  background: transparent url('./assets/ui/wf_strip_2.webp') center / 100% 100% no-repeat !important;
   color: #821b17 !important;
 }
 #page-home #btn-home-donate:active {
@@ -2145,7 +2145,7 @@ body.wf-portrait-locked #portrait-tip {
 
 /* Secondary Menu Pages: Dark Charcoal Archival Folder Desk */
 #menu-modal .menu-page:not(#page-home) {
-  background: #171513 url('./wf_dossier_folder_bg.webp') center / cover no-repeat fixed !important;
+  background: #171513 url('./assets/ui/wf_dossier_folder_bg.webp') center / cover no-repeat fixed !important;
   color: #e8dac0;
 }
 
@@ -2189,7 +2189,7 @@ body.wf-portrait-locked #portrait-tip {
 /* Back-to-Menu Button: Tactile Kraft Paper Tab with Staple */
 #menu-modal .wf-back-top {
   position: relative !important;
-  background: transparent url('./wf_strip_1.webp') center / 100% 100% no-repeat !important;
+  background: transparent url('./assets/ui/wf_strip_1.webp') center / 100% 100% no-repeat !important;
   border: none !important;
   border-radius: 0 !important;
   color: #1c1610 !important;
@@ -2208,7 +2208,7 @@ body.wf-portrait-locked #portrait-tip {
   width: 10px;
   height: 16px;
   transform: translateY(-50%) rotate(-74deg);
-  background: url('./wf_decor_staple.webp') center / contain no-repeat;
+  background: url('./assets/ui/wf_decor_staple.webp') center / contain no-repeat;
   pointer-events: none;
 }
 #menu-modal .wf-back-top:hover {
@@ -2228,7 +2228,7 @@ body.wf-portrait-locked #portrait-tip {
 #menu-modal .conq-panel,
 #menu-modal .conq-card {
   position: relative;
-  background: #cbb68e url('./wf_dossier_paper_tile.webp') repeat !important;
+  background: #cbb68e url('./assets/ui/wf_dossier_paper_tile.webp') repeat !important;
   background-size: 280px 280px !important;
   color: #1f1912 !important;
   border: 1px solid rgba(94, 70, 44, 0.78) !important;
@@ -2246,7 +2246,7 @@ body.wf-portrait-locked #portrait-tip {
   width: 12px;
   height: 18px;
   transform: rotate(-52deg);
-  background: url('./wf_decor_staple.webp') center / contain no-repeat;
+  background: url('./assets/ui/wf_decor_staple.webp') center / contain no-repeat;
   pointer-events: none;
   opacity: 0.88;
 }
@@ -2402,7 +2402,7 @@ body.wf-portrait-locked #portrait-tip {
 #unit-detail-modal .udm-card,
 #help-modal .modal-card,
 #end-modal .modal-card {
-  background: #cbb68e url('./wf_dossier_paper_tile.webp') repeat !important;
+  background: #cbb68e url('./assets/ui/wf_dossier_paper_tile.webp') repeat !important;
   background-size: 280px 280px !important;
   color: #1f1912 !important;
   border: 2px solid #5b442a !important;
@@ -2583,7 +2583,7 @@ body.touch-ui #page-home #btn-home-donate {
   min-width: 0 !important;
   min-height: 0 !important;
   padding: clamp(7px, 1.3dvh, 12px) clamp(14px, 1.8vw, 22px) clamp(7px, 1.3dvh, 12px) clamp(24px, 2.5vw, 32px) !important;
-  background: transparent url('./wf_strip_2.webp') center / 100% 100% no-repeat !important;
+  background: transparent url('./assets/ui/wf_strip_2.webp') center / 100% 100% no-repeat !important;
   border: none !important;
   border-radius: 0 !important;
   appearance: none !important;
@@ -3964,7 +3964,7 @@ body.mp-spectator #mob-reinf-btn { display:none !important; }
  </div>
  </div>
  <div class="modal-backdrop show" id="menu-modal">
- <img class="menu-bg-art" src="bg.webp" alt="" decoding="async" fetchpriority="high">
+ <img class="menu-bg-art" src="./assets/ui/bg.webp" alt="" decoding="async" fetchpriority="high">
  <div class="menu-bg-vignette"></div>
  <div class="menu-shell home-mode" id="menu-shell">
  <div class="menu-page active" id="page-home">
@@ -4761,7 +4761,7 @@ body.mp-spectator #mob-reinf-btn { display:none !important; }
  <button type="button" id="btn-close-donate" aria-label="关闭打赏弹窗">×</button>
  <h2 class="donate-title" id="donate-modal-title">纯免费无广告，感谢游玩！</h2>
  <p class="donate-desc">如果《战争工坊》让你玩得开心，欢迎请开发者喝杯奶茶，支持后续更新～</p>
- <img src="alipay.jpg" alt="支付宝打赏码" style="width:200px; max-width:60vw; border-radius:8px; display:block; margin:12px auto;" loading="lazy" decoding="async">
+ <img src="./assets/ui/alipay.jpg" alt="支付宝打赏码" style="width:200px; max-width:60vw; border-radius:8px; display:block; margin:12px auto;" loading="lazy" decoding="async">
  <p class="donate-tip">打开手机支付宝「扫一扫」上方二维码，即可支持作者</p>
  </div>
  </div>
@@ -4908,7 +4908,7 @@ class AudioManager {
    const _pre = window.__WF_BOOT_BGM__;
    if (_pre && _pre._wfErr) { this._bgmAudioFailed = true; this.bgmAudio = null; }
    else {
-    const _a = _pre || new Audio('./The_High_Ground.mp3');
+    const _a = _pre || new Audio('./assets/audio/The_High_Ground.mp3');
     _a.loop = true;
     _a.preload = 'auto';
     _a.volume = Math.max(0, Math.min(1, (this.bgmVol || 0.8) * 0.65));
@@ -20434,7 +20434,7 @@ if (document.readyState === 'loading') {
   function ensureThreeLoaded() {
     if (window.THREE) { activate3DEngine(); _threeReady = true; _checkBootDone(); return; }
     const urls = [
-      './three.min.js',
+      './assets/js/three.min.js',
       './lib/three.min.js',
       'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js',
       'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'
@@ -22539,7 +22539,7 @@ if (document.readyState === 'loading') {
   try {
     var img = new Image();
     img.onload = function(){ if (img.naturalWidth > 0) document.documentElement.classList.add('wf-strip-art-ready'); };
-    img.src = './wf_strip_1.webp';
+    img.src = './assets/ui/wf_strip_1.webp';
   } catch(e) {}
 })();
 </script>
