@@ -12237,14 +12237,14 @@ const ENGINE3D = (() =>{
  const f = u.faction || 'ussr';
  if (f === 'ussr') {
   const m = makePBRTexture('armor', '#434d37', '#353e2c');
-  wfAttachExternalPBR(m, 'armor/ussr_4bo', 1, 1, { albedo: true, normal: true, roughness: true, metalness: true, normalScale: 1.15, clearBump: true });
+  wfAttachExternalPBR(m, 'armor/ussr_4bo', 1, 1, { albedo: true, normal: true, roughness: true, metalness: true, normalScale: 0.28, clearBump: true });
   return m;
  }
  if (f === 'ger') {
   const early = u.phase <= 1 || u.id === 'ger_222' || u.id === 'ger_pz3l';
   if (early) return makePBRTexture('armor', '#4a5054', '#3b4044');
   const m = makePBRTexture('armor', '#7a7257', '#444e39', '#5e3f34');
-  wfAttachExternalPBR(m, 'armor/ger_dunkelgelb', 1, 1, { albedo: true, normal: true, roughness: true, metalness: true, normalScale: 1.2, clearBump: true });
+  wfAttachExternalPBR(m, 'armor/ger_dunkelgelb', 1, 1, { albedo: true, normal: true, roughness: true, metalness: true, normalScale: 0.28, clearBump: true });
   return m;
  }
  if (f === 'usa') return makePBRTexture('armor', '#4e563d', '#3f4631');
@@ -12457,11 +12457,11 @@ const ENGINE3D = (() =>{
  map: tex,
  bumpMap: matCache._terrainBump,
  bumpScale: 3.6,
- roughness: 0.90,
- metalness: 0.02
+ roughness: 1.0,
+ metalness: 0.0
  });
  if (G.map && !/snow|desert|ardenne|el_alamein/i.test(G.map.theme || G.map.id || '')) {
-  wfAttachExternalPBR(tMat, 'terrain/kursk_grass', 26, 15, { albedo: false, normal: true, roughness: true, normalScale: 0.95, clearBump: true });
+  wfAttachExternalPBR(tMat, 'terrain/kursk_grass', 20, 12, { albedo: false, normal: true, roughness: true, normalScale: 0.16, clearBump: true });
  }
  } else {
  tMat = new THREE.MeshStandardMaterial({ color: 0x455238, roughness: 0.92 });
@@ -12580,7 +12580,7 @@ const ENGINE3D = (() =>{
  roughnessMap: mudRoughTex, roughness: 0.9, metalness: 0.12,
  transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1
  });
- wfAttachExternalPBR(mudMat, 'terrain/mud_road', 3, 3, { albedo: true, normal: true, roughness: true, normalScale: 1.25, clearBump: true });
+ wfAttachExternalPBR(mudMat, 'terrain/mud_road', 3, 3, { albedo: true, normal: true, roughness: true, normalScale: 0.28, clearBump: true });
  const wsz = 256;
  const wBumpCv = document.createElement('canvas'); wBumpCv.width = wsz; wBumpCv.height = wsz;
  const wbCtx = wBumpCv.getContext('2d');
@@ -14313,7 +14313,7 @@ const ENGINE3D = (() =>{
  const cTex = new THREE.CanvasTexture(cc);
  if (renderer && renderer.capabilities && renderer.capabilities.getMaxAnisotropy) cTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
  matCache._craterMat = new THREE.MeshStandardMaterial({ map: cTex, transparent: true, depthWrite: false, roughness: 0.96, metalness: 0.02, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
- wfAttachExternalPBR(matCache._craterMat, 'terrain/scorched_crater', 1, 1, { albedo: false, normal: true, roughness: true, normalScale: 1.3 });
+ wfAttachExternalPBR(matCache._craterMat, 'terrain/scorched_crater', 1, 1, { albedo: false, normal: true, roughness: true, normalScale: 0.35 });
  }
  let ci = 0;
  const maxCraters = Math.min(G.craters.length, _isMobMP ? 18 : 48);
