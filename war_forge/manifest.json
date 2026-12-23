@@ -1,0 +1,12 @@
+{
+  "name": "战争工坊 | WAR FORGE",
+  "short_name": "战争工坊",
+  "description": "战争工坊 | WAR FORGE 二战 3D 战术沙盘网页游戏",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0e110d",
+  "theme_color": "#0e110d",
+  "lang": "zh-CN"
+}

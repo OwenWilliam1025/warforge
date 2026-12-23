@@ -1,0 +1,65 @@
+{
+  "version": "3.0.0-defilade-full-env",
+  "normalConvention": "OpenGL (Y+)",
+  "resolution": 1024,
+  "materials": {
+    "terrain/steppe_meadow": {
+      "maps": [
+        "albedo.webp",
+        "normal.webp",
+        "roughness.webp"
+      ]
+    },
+    "terrain/plowed_field": {
+      "maps": [
+        "albedo.webp",
+        "normal.webp",
+        "roughness.webp"
+      ]
+    },
+    "terrain/dirt_track": {
+      "maps": [
+        "albedo.webp",
+        "normal.webp",
+        "roughness.webp"
+      ]
+    },
+    "terrain/scorched_crater": {
+      "maps": [
+        "albedo.webp",
+        "normal.webp",
+        "roughness.webp"
+      ]
+    },
+    "armor/ussr_4bo": {
+      "maps": [
+        "albedo.webp",
+        "normal.webp",
+        "roughness.webp",
+        "metalness.webp"
+      ]
+    },
+    "armor/ger_dunkelgelb": {
+      "maps": [
+        "albedo.webp",
+        "normal.webp",
+        "roughness.webp",
+        "metalness.webp"
+      ]
+    },
+    "env/village_roof": {
+      "maps": [
+        "albedo.webp",
+        "normal.webp",
+        "roughness.webp"
+      ]
+    },
+    "env/village_wall": {
+      "maps": [
+        "albedo.webp",
+        "normal.webp",
+        "roughness.webp"
+      ]
+    }
+  }
+}
