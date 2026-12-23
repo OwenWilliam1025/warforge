@@ -11709,11 +11709,11 @@ const ENGINE3D = (() =>{
  const isFast3D = () => !G.settings || G.settings.renderMode === '3d_fast';
  const fastMode = isFast3D();
  renderer = new THREE.WebGLRenderer({ canvas: wcv, antialias: !fastMode, powerPreference: 'high-performance' });
- renderer.setPixelRatio(fastMode ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
+ renderer.setPixelRatio(fastMode ? Math.min(window.devicePixelRatio || 1, 1.25) : Math.min(window.devicePixelRatio || 1, 1.5));
  renderer.shadowMap.enabled = !fastMode;
  renderer.shadowMap.type = THREE.PCFShadowMap;
- renderer.toneMapping = fastMode ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
- renderer.toneMappingExposure = 1.02;
+ renderer.toneMapping = THREE.ACESFilmicToneMapping;
+ renderer.toneMappingExposure = fastMode ? 1.05 : 1.02;
  scene = new THREE.Scene();
  scene.background = new THREE.Color(0x181d1c);
  scene.fog = new THREE.FogExp2(0x212726, 0.00030);
@@ -12397,7 +12397,7 @@ const ENGINE3D = (() =>{
  let tMat;
  if (G.terrainCache) {
  const tex = new THREE.CanvasTexture(G.terrainCache);
- tex.anisotropy = isFastMap ? 1 : (renderer.capabilities.getMaxAnisotropy ? Math.min(8, renderer.capabilities.getMaxAnisotropy()) : 1);
+ tex.anisotropy = renderer.capabilities.getMaxAnisotropy ? Math.min(isFastMap ? 4 : 8, renderer.capabilities.getMaxAnisotropy()) : 1;
  tMat = isFastMap
   ? new THREE.MeshLambertMaterial({ map: tex })
   : new THREE.MeshStandardMaterial({
@@ -13982,7 +13982,7 @@ const ENGINE3D = (() =>{
  _mpFrame++;
  const _doStatic = !_isMobMP || (_mpFrame % 3 === 1);
  if (renderer) {
-  const _wantPR = _isMobMP ? 1 : ((!G.settings || G.settings.renderMode === '3d_fast') ? 1 : Math.min(G.touchUI ? 1.5 : 2.0, window.devicePixelRatio || 1));
+  const _wantPR = _isMobMP ? Math.min(window.devicePixelRatio || 1, 1.15) : ((!G.settings || G.settings.renderMode === '3d_fast') ? Math.min(window.devicePixelRatio || 1, 1.25) : Math.min(G.touchUI ? 1.5 : 2.0, window.devicePixelRatio || 1));
   if (_mpPrevPR !== _wantPR) { _mpPrevPR = _wantPR; renderer.setPixelRatio(_wantPR); }
   if (_isMobMP && renderer.shadowMap.enabled) { renderer.shadowMap.enabled = false; _mpShadowAutoOff = true; }
   else if (!_isMobMP && _mpShadowAutoOff && G.settings && G.settings.renderMode !== '3d_fast') { renderer.shadowMap.enabled = true; renderer.shadowMap.needsUpdate = true; _mpShadowAutoOff = false; }
@@ -14400,7 +14400,7 @@ const ENGINE3D = (() =>{
  init, resize, buildMap, renderFrame, screenToWorld3D, worldToScreen3D, pickBuilding3D, getTerrainY,
  flash, shake,
  setPixelRatio: (r) => { if (renderer) renderer.setPixelRatio(r); },
- setFastQuality: (fast) => { if (!renderer) return; renderer.setPixelRatio(fast ? 1 : Math.min(window.devicePixelRatio || 1, 1.5)); renderer.shadowMap.enabled = !fast; renderer.shadowMap.needsUpdate = true; renderer.toneMapping = fast ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping; },
+ setFastQuality: (fast) => { if (!renderer) return; renderer.setPixelRatio(fast ? Math.min(window.devicePixelRatio || 1, 1.25) : Math.min(window.devicePixelRatio || 1, 1.5)); renderer.shadowMap.enabled = !fast; renderer.shadowMap.needsUpdate = true; renderer.toneMapping = THREE.ACESFilmicToneMapping; },
  isReady: () =>ready
  };
 })();
