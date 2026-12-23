@@ -11749,9 +11749,9 @@ const ENGINE3D = (() =>{
  }
  } catch (e) {}
  camera = new THREE.PerspectiveCamera(42, Math.max(1, window.innerWidth / Math.max(1, window.innerHeight)), 10, 9000);
- hemiLight = new THREE.HemisphereLight(0x9fb5c8, 0x3b372e, 0.72);
+ hemiLight = new THREE.HemisphereLight(0x8ea4b8, 0x2c2821, 0.46);
  scene.add(hemiLight);
- sunLight = new THREE.DirectionalLight(0xf5e8cf, 1.78);
+ sunLight = new THREE.DirectionalLight(0xf2e2c4, 1.38);
  if (renderer) {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -12497,13 +12497,36 @@ const ENGINE3D = (() =>{
     }
     return { array: out, itemSize, count };
    };
+   const namedPalette = {
+    leaf_dark: [0.14, 0.21, 0.11],
+    leaf_palm: [0.22, 0.28, 0.14],
+    dirt_bank: [0.24, 0.19, 0.13],
+    dirt_mud: [0.19, 0.15, 0.10],
+    stone_grey: [0.34, 0.33, 0.30],
+    concrete_old: [0.38, 0.37, 0.34],
+    hay_straw: [0.48, 0.41, 0.24],
+    sandstone: [0.54, 0.46, 0.34],
+    canvas_tarp: [0.36, 0.34, 0.26],
+    ussr_uniform: [0.26, 0.28, 0.18],
+    ger_feldgrau: [0.24, 0.27, 0.25],
+    plane_olive: [0.20, 0.25, 0.17],
+    flag_cloth: [0.46, 0.16, 0.14]
+   };
    const mats = (gltf.materials || []).map((m) => {
     const pbr = m.pbrMetallicRoughness || {};
-    const bc = pbr.baseColorFactor || [0.62, 0.62, 0.60, 1];
+    const mName = (m.name || '').toLowerCase();
+    let bc = pbr.baseColorFactor;
+    if (!bc || (bc[0] > 0.94 && bc[1] > 0.94 && bc[2] > 0.94 && pbr.baseColorTexture)) {
+     let matched = null;
+     for (const k in namedPalette) {
+      if (mName.includes(k)) { matched = namedPalette[k]; break; }
+     }
+     bc = matched ? [matched[0], matched[1], matched[2], 1] : [0.34, 0.33, 0.30, 1];
+    }
     const col = new THREE.Color(
-     Math.pow(Math.max(0, bc[0]), 1 / 2.2),
-     Math.pow(Math.max(0, bc[1]), 1 / 2.2),
-     Math.pow(Math.max(0, bc[2]), 1 / 2.2)
+     Math.max(0, Math.min(1, bc[0])),
+     Math.max(0, Math.min(1, bc[1])),
+     Math.max(0, Math.min(1, bc[2]))
     );
     const rough = Math.max(0.78, Math.min(0.92, pbr.roughnessFactor != null ? pbr.roughnessFactor : 0.85));
     const metal = Math.min(0.32, pbr.metallicFactor != null ? pbr.metallicFactor : 0.12);
@@ -12795,7 +12818,7 @@ const ENGINE3D = (() =>{
     grp.add(crHost);
     this._loadWithFallbackUrls([`${this.basePath}props/crates.glb`], 16, 10, 12, crHost, null);
    }
-   return { grp, body, detailGrp: modelHost, roof: modelHost, chim: modelHost, rub };
+   return { grp, body, detailGrp: modelHost, roof: new THREE.Object3D(), chim: new THREE.Object3D(), rub };
   },
   createTreeInstance(t, idx, gy) {
    const grp = new THREE.Group();
@@ -14071,8 +14094,14 @@ const ENGINE3D = (() =>{
  const isDmg = alive && bm.b.hp <= (bm.b.maxHp || 300) * 0.58;
  if (isDmg && !bm.damagedApplied) {
  bm.damagedApplied = true;
- bm.body.material = bm.dmgMat;
- bm.chim.rotation.z = 0.16;
+ if (bm.detailGrp) {
+  bm.detailGrp.traverse(o => {
+   if (o.isMesh && o.material && o.material.color) {
+    o.material = o.material.clone();
+    o.material.color.multiplyScalar(0.72);
+   }
+  });
+ }
  }
  const hasP1 = alive && bm.b.garrisonIds && bm.b.garrisonIds.some(gid =>{
  const gu = G.units.find(x =>x.id === gid && x.alive && x.side === getLocalSide());
@@ -20498,12 +20527,7 @@ if (document.readyState === 'loading') {
   };
   function ensureThreeLoaded() {
     if (window.THREE) {
-      if (typeof THREE.GLTFLoader !== 'function') {
-        const gs = document.createElement('script');
-        gs.src = './assets/js/GLTFLoader.js';
-        gs.onerror = () => { const g2 = document.createElement('script'); g2.src = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js'; document.head.appendChild(g2); };
-        document.head.appendChild(gs);
-      }
+
       activate3DEngine(); _threeReady = true; _checkBootDone(); return;
     }
     const urls = [
@@ -20522,12 +20546,7 @@ if (document.readyState === 'loading') {
     function tryNext() {
       if (done || window.THREE || idx >= urls.length) {
         if (window.THREE) {
-          if (typeof THREE.GLTFLoader !== 'function') {
-            const gs = document.createElement('script');
-            gs.src = './assets/js/GLTFLoader.js';
-            gs.onerror = () => { const g2 = document.createElement('script'); g2.src = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js'; document.head.appendChild(g2); };
-            document.head.appendChild(gs);
-          }
+
           activate3DEngine(); _threeReady = true; _checkBootDone();
         }
         else window.__WF_ENTER_2D_FALLBACK__();
