@@ -17,6 +17,7 @@
 html,body{margin:0;padding:0;width:100%;height:100%;background:#14130f;overflow:hidden;}
 @keyframes wfBootShimmer{0%{background-position:200% 0;}100%{background-position:-200% 0;}}
 @keyframes wfBootPulse{0%,100%{opacity:.58;}50%{opacity:1;}}
+@media (max-height: 460px) { #callin-bar { top: 46px; gap: 3px; } #callin-bar .callin-btn { padding: 3px 7px; font-size: 10px; min-width: 124px; } }
 </style>
 
 <!-- Three.js 改由底部本地优先异步加载，避免外链阻塞首屏 -->
@@ -3801,6 +3802,7 @@ body.touch-ui .reinf-card .reinf-title {
  <button class="callin-btn" id="ci-recon" title="呼叫侦察机沿目标航线飞掠，持续点亮飞过整条航线22秒"><span>侦察机飞掠</span><span class="callin-cost" id="ci-recon-cd">120 MP</span></button>
  <button class="callin-btn" id="ci-smoke" title="呼叫地图外迫击炮在目标处铺设一排浓烟掩护推进"><span>烟幕弹幕</span><span class="callin-cost" id="ci-smoke-cd">160 MP</span></button>
  <button class="callin-btn" id="ci-arty" title="呼叫152mm重炮集群对目标区域进行8发火力覆盖"><span>重炮覆盖</span><span class="callin-cost" id="ci-arty-cd">360 MP</span></button>
+ <button class="callin-btn" id="ci-stuka" title="呼叫俯冲轰炸机对指定地点、建筑或单位实施精准500kg俯冲投弹"><span>俯冲轰炸机</span><span class="callin-cost" id="ci-stuka-cd">280 MP</span></button>
  </div>
  <div id="gunner-sight-overlay">
  <svg id="gunner-sight-svg" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid meet">
@@ -7792,7 +7794,7 @@ const G = {
  tickets: { p1: 2000, p2: 2000 },
  mp: { p1: 260, p2: 260 },
  mpRate: { p1: 2.2, p2: 2.2 },
- units: [], projectiles: [], particles: [], craters: [], smokes: [], tracks: [], floatTexts: [], mines: [], soundBlips: [], groundLoot: [], reconPlanes: [], pendingBarrages: [], clickRipples: [],
+ units: [], projectiles: [], particles: [], craters: [], smokes: [], tracks: [], floatTexts: [], mines: [], soundBlips: [], groundLoot: [], reconPlanes: [], diveBombers: [], pendingBarrages: [], clickRipples: [],
  controlGroups: { 1: new Set(), 2: new Set(), 3: new Set(), 4: new Set(), 5: new Set() }, lastGroupTap: { grp: 0, time: 0 },
  selectedIds: new Set(), dcUnitId: null, dcFreeCam: false, dcCamMode: 'follow', dcSight: false, orderMode: null, touchUI: false, touchJoy: { active: false, x: 0, y: 0 }, touchFire: false, touchCoax: false, mobileReinfOpen: false,
  callinCD: { recon: 0, smoke: 0, arty: 0 }, callinCDBySide: { p1: { recon: 0, smoke: 0, arty: 0 }, p2: { recon: 0, smoke: 0, arty: 0 } }, freeArtyCharges: { p1: 0, p2: 0 }, isConquestBattle: false,
@@ -11151,7 +11153,7 @@ function updateAI(dt) {
  if (G.p1AutoAI) runSideAI('p1', dt);
 }
 function executeCallin(kind, wx, wy, sideOverride = null) {
- const cfg = { recon: { cost: 120, cd: 38 }, smoke: { cost: 160, cd: 32 }, arty: { cost: 360, cd: 55 } }[kind];
+ const cfg = { recon: { cost: 120, cd: 38 }, smoke: { cost: 160, cd: 32 }, arty: { cost: 360, cd: 55 }, stuka: { cost: 280, cd: 48 } }[kind];
  if (!cfg) return;
  if (!sideOverride && G.mpActive && !G.mpIsHost && window.WFMPSync) {
   window.WFMPSync.sendCommand({ cmd: 'callin', kind, wx, wy });
@@ -11159,7 +11161,7 @@ function executeCallin(kind, wx, wy, sideOverride = null) {
   return;
  }
  const side = sideOverride || getLocalSide();
- if (!G.callinCDBySide) G.callinCDBySide = { p1: { recon: 0, smoke: 0, arty: 0 }, p2: { recon: 0, smoke: 0, arty: 0 } };
+ if (!G.callinCDBySide) G.callinCDBySide = { p1: { recon: 0, smoke: 0, arty: 0, stuka: 0 }, p2: { recon: 0, smoke: 0, arty: 0, stuka: 0 } };
  if (!G.freeArtyCharges) G.freeArtyCharges = { p1: 0, p2: 0 };
  const _useFreeArty = (kind === 'arty' && (G.freeArtyCharges[side] || 0) > 0);
  const sideCD = G.callinCDBySide[side] || G.callinCD;
@@ -11194,19 +11196,122 @@ function executeCallin(kind, wx, wy, sideOverride = null) {
    addLog(_useFreeArty ? ' 使用美军免费炮击支援，152mm 重炮覆盖目标区域！' : ' 呼叫地图外 152mm 重炮覆盖目标区域！', 'good');
    Radio.call('炮兵群齐射！152毫米重炮覆盖4.5秒后到达，友军注意规避！', 'warn', true);
   }
+ } else if (kind === 'stuka') {
+  if (!G.diveBombers) G.diveBombers = [];
+  // Lock onto clicked enemy unit or building if within 62px, otherwise exact coordinates
+  let lockUnit = null, bestD = 62;
+  for (const u of G.units) {
+   if (!u.alive || u.side === side) continue;
+   const d = dist(wx, wy, u.x, u.y);
+   if (d < bestD) { bestD = d; lockUnit = u; }
+  }
+  let lockBld = null;
+  if (!lockUnit && G.map && G.map.buildings) {
+   for (const b of G.map.buildings) {
+    if (b.hp > 0 && wx >= b.x - 16 && wx <= b.x + b.w + 16 && wy >= b.y - 16 && wy <= b.y + b.h + 16) { lockBld = b; break; }
+   }
+  }
+  const tx = lockUnit ? lockUnit.x : (lockBld ? lockBld.x + lockBld.w * 0.5 : clamp(wx, 60, WORLD_W - 60));
+  const ty = lockUnit ? lockUnit.y : (lockBld ? lockBld.y + lockBld.h * 0.5 : clamp(wy, 60, WORLD_H - 60));
+  const fromLeft = (side === 'p1');
+  const startX = fromLeft ? Math.max(-220, tx - 1450) : Math.min(WORLD_W + 220, tx + 1450);
+  const startY = clamp(ty + (Math.random() - 0.5) * 320, 120, WORLD_H - 120);
+  const ang = Math.atan2(ty - startY, tx - startX);
+  G.diveBombers.push({
+   side, x: startX, y: startY, startX, startY, tx, ty,
+   targetUnitId: lockUnit ? lockUnit.id : null,
+   targetLabel: lockUnit ? lockUnit.spec.short : (lockBld ? '建筑目标' : '指定坐标'),
+   angle: ang, alt: 430, pitch: 0, roll: 0,
+   t: 0, diveTime: 3.4, totalTime: 5.8, dropped: false, sirenPlayed: false
+  });
+  if (_isLoc) {
+   const lbl = lockUnit ? `锁定 ${lockUnit.spec.short}` : (lockBld ? '锁定建筑' : '锁定坐标');
+   spawnFloatText(tx, ty - 24, `俯冲轰炸机呼啸来袭 (${lbl})!`, '#ff884d', 13);
+   addLog(`呼叫俯冲轰炸机精准轰炸【${lbl}】，3.4 秒后投下 500kg 航空炸弹！`, 'good');
+   Radio.call(`俯冲轰炸机已进入攻击航线，${lbl}，准备投弹！`, 'warn', true);
+  }
  }
 }
 function updateCallins(dt) {
- if (!G.callinCDBySide) G.callinCDBySide = { p1: { recon: 0, smoke: 0, arty: 0 }, p2: { recon: 0, smoke: 0, arty: 0 } };
+ if (!G.callinCDBySide) G.callinCDBySide = { p1: { recon: 0, smoke: 0, arty: 0, stuka: 0 }, p2: { recon: 0, smoke: 0, arty: 0, stuka: 0 } };
  for (const sKey of ['p1', 'p2']) {
-  for (const k of ['recon', 'smoke', 'arty']) {
+  for (const k of ['recon', 'smoke', 'arty', 'stuka']) {
    if (G.callinCDBySide[sKey][k] > 0) G.callinCDBySide[sKey][k] = Math.max(0, G.callinCDBySide[sKey][k] - dt);
   }
  }
  const _locCD = G.callinCDBySide[getLocalSide()] || G.callinCDBySide.p1;
- for (const k of ['recon', 'smoke', 'arty']) G.callinCD[k] = _locCD[k];
+ for (const k of ['recon', 'smoke', 'arty', 'stuka']) G.callinCD[k] = _locCD[k];
  for (const rp of G.reconPlanes) { rp.x += rp.vx * dt; rp.y += rp.vy * dt; rp.life -= dt; }
  G.reconPlanes = G.reconPlanes.filter(rp => rp.life > 0);
+ if (!G.diveBombers) G.diveBombers = [];
+ for (const db of G.diveBombers) {
+  db.t += dt;
+  // Track moving target unit until 0.4s before bomb release
+  if (!db.dropped && db.targetUnitId && db.t < db.diveTime - 0.35) {
+   const tu = G.units.find(u => u.id === db.targetUnitId && u.alive);
+   if (tu) { db.tx = tu.x; db.ty = tu.y; }
+  }
+  const prog = db.t / db.diveTime;
+  if (prog <= 1.0) {
+   const ease = prog < 0.55 ? prog : (0.55 + (prog - 0.55) * 1.12);
+   const k = Math.min(1, ease);
+   db.x = db.startX + (db.tx - db.startX) * k;
+   db.y = db.startY + (db.ty - db.startY) * k;
+   db.angle = Math.atan2(db.ty - db.startY, db.tx - db.startX);
+   if (prog < 0.45) {
+    db.alt = 430 - prog * 140;
+    db.pitch = -0.10;
+   } else {
+    const dp = (prog - 0.45) / 0.55;
+    db.alt = 367 - dp * 272;
+    db.pitch = -0.10 - dp * 0.62;
+    if (!db.sirenPlayed) {
+     db.sirenPlayed = true;
+     try {
+      const ac = SFX && SFX.ctx;
+      if (ac && SFX.enabled !== false) {
+       const o = ac.createOscillator(), g = ac.createGain();
+       o.type = 'sawtooth';
+       o.frequency.setValueAtTime(920, ac.currentTime);
+       o.frequency.exponentialRampToValueAtTime(340, ac.currentTime + 1.55);
+       g.gain.setValueAtTime(0.001, ac.currentTime);
+       g.gain.linearRampToValueAtTime(0.065, ac.currentTime + 0.25);
+       g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 1.6);
+       o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + 1.65);
+      }
+     } catch (_) {}
+    }
+   }
+   if (Math.random() < dt * 16) spawnParticles(db.x, db.y, 1, 'rgba(220,224,228,0.45)', 3, 12, 3, 6, 0.55);
+  } else {
+   // Bomb release on crossing diveTime
+   if (!db.dropped) {
+    db.dropped = true;
+    const bombProj = {
+     x: clamp(db.tx, 40, WORLD_W - 40), y: clamp(db.ty, 40, WORLD_H - 40),
+     angle: db.angle, side: db.side || 'p1', shooterId: null, caliber: 250,
+     indirect: true, isGrenade: false,
+     shell: { name: '500kg 航空穿甲高爆弹', pen10: 145, dmg: 680, splash: 118, vel: 520 }
+    };
+    handleProjectileImpact(bombProj, null);
+    // Extra structural demolition damage to buildings inside blast radius
+    if (G.map && G.map.buildings) {
+     for (const b of G.map.buildings) {
+      if (b.hp > 0 && dist(db.tx, db.ty, b.x + b.w * 0.5, b.y + b.h * 0.5) < 125) {
+       b.hp = Math.max(0, b.hp - 340);
+      }
+     }
+    }
+   }
+   const upT = db.t - db.diveTime;
+   const spd = 640;
+   db.x += Math.cos(db.angle) * spd * dt;
+   db.y += Math.sin(db.angle) * spd * dt;
+   db.alt = 95 + upT * 195;
+   db.pitch = Math.min(0.48, upT * 0.45);
+  }
+ }
+ G.diveBombers = G.diveBombers.filter(db => db.t < db.totalTime);
  G.groundLoot.length = 0;
  for (const b of G.pendingBarrages) {
  if (b.delay >0) {
@@ -11754,6 +11859,8 @@ const ENGINE3D = (() =>{
  sunLight = new THREE.DirectionalLight(0xf2e2c4, 1.38);
  if (renderer) {
   renderer.shadowMap.enabled = true;
+ renderer.shadowMap.autoUpdate = false;
+ renderer.shadowMap.needsUpdate = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.96;
@@ -11761,7 +11868,7 @@ const ENGINE3D = (() =>{
  }
  sunLight.position.set(1180, 470, 810);
  sunLight.castShadow = true;
- const shSz = ((window.__WF_EDITION__ === 'mobile') || Boolean(G && G.touchUI)) ? 1024 : 4096;
+ const shSz = ((window.__WF_EDITION__ === 'mobile') || Boolean(G && G.touchUI)) ? 1024 : 2048;
  sunLight.shadow.mapSize.width = shSz;
  sunLight.shadow.mapSize.height = shSz;
  sunLight.shadow.camera.near = 100;
@@ -12597,6 +12704,88 @@ const ENGINE3D = (() =>{
    const sceneObj = new THREE.Group();
    const sceneDef = (gltf.scenes && gltf.scenes[gltf.scene || 0]) || { nodes: [] };
    for (const rIdx of (sceneDef.nodes || [])) sceneObj.add(buildNode(rIdx));
+
+   // Merge static sub-meshes sharing the same material into 1 BufferGeometry per material (-93%+ draw calls!)
+   const mergeStaticGroup = (rootGrp, preserveMovable) => {
+    rootGrp.updateMatrixWorld(true);
+    const invRoot = new THREE.Matrix4().copy(rootGrp.matrixWorld).invert();
+    const buckets = new Map();
+    const toRemove = [];
+    const collect = (node, skipSubtree) => {
+     const nm = (node.name || '').toLowerCase();
+     const isMovable = preserveMovable && (nm === 'turret' || nm === 'barrel');
+     if (isMovable) {
+      // Merge meshes INSIDE this movable node locally, while keeping the node itself rotatable!
+      mergeStaticGroup(node, false);
+      return;
+     }
+     if (node.isMesh && node.geometry && node.geometry.attributes && node.geometry.attributes.position) {
+      const m = node.material;
+      if (!buckets.has(m)) buckets.set(m, []);
+      const relMat = new THREE.Matrix4().multiplyMatrices(invRoot, node.matrixWorld);
+      buckets.get(m).push({ geo: node.geometry, mat4: relMat });
+      toRemove.push(node);
+      return;
+     }
+     if (node.children) {
+      for (const ch of node.children.slice()) collect(ch, false);
+     }
+    };
+    for (const ch of rootGrp.children.slice()) collect(ch, false);
+    if (toRemove.length <= 1) return;
+    for (const n of toRemove) { if (n.parent) n.parent.remove(n); }
+    for (const [mat, list] of buckets.entries()) {
+     let totalVerts = 0, totalIdx = 0, hasNorm = true, hasUv = true;
+     for (const item of list) {
+      const g = item.geo;
+      totalVerts += g.attributes.position.count;
+      totalIdx += g.index ? g.index.count : g.attributes.position.count;
+      if (!g.attributes.normal) hasNorm = false;
+      if (!g.attributes.uv) hasUv = false;
+     }
+     const posArr = new Float32Array(totalVerts * 3);
+     const normArr = hasNorm ? new Float32Array(totalVerts * 3) : null;
+     const uvArr = hasUv ? new Float32Array(totalVerts * 2) : null;
+     const idxArr = totalVerts > 65535 ? new Uint32Array(totalIdx) : new Uint16Array(totalIdx);
+     const v3 = new THREE.Vector3(), n3 = new THREE.Vector3(), nMat = new THREE.Matrix3();
+     let vOff = 0, iOff = 0;
+     for (const item of list) {
+      const g = item.geo, pAttr = g.attributes.position, nAttr = g.attributes.normal, uAttr = g.attributes.uv;
+      const cnt = pAttr.count;
+      nMat.getNormalMatrix(item.mat4);
+      for (let i = 0; i < cnt; i++) {
+       v3.fromBufferAttribute(pAttr, i).applyMatrix4(item.mat4);
+       posArr[(vOff + i) * 3] = v3.x; posArr[(vOff + i) * 3 + 1] = v3.y; posArr[(vOff + i) * 3 + 2] = v3.z;
+       if (hasNorm && nAttr) {
+        n3.fromBufferAttribute(nAttr, i).applyMatrix3(nMat).normalize();
+        normArr[(vOff + i) * 3] = n3.x; normArr[(vOff + i) * 3 + 1] = n3.y; normArr[(vOff + i) * 3 + 2] = n3.z;
+       }
+       if (hasUv && uAttr) {
+        uvArr[(vOff + i) * 2] = uAttr.getX(i); uvArr[(vOff + i) * 2 + 1] = uAttr.getY(i);
+       }
+      }
+      if (g.index) {
+       const gIdx = g.index.array;
+       for (let i = 0; i < gIdx.length; i++) idxArr[iOff++] = gIdx[i] + vOff;
+      } else {
+       for (let i = 0; i < cnt; i++) idxArr[iOff++] = vOff + i;
+      }
+      vOff += cnt;
+     }
+     const mergedGeo = new THREE.BufferGeometry();
+     mergedGeo.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
+     if (hasNorm) mergedGeo.setAttribute('normal', new THREE.BufferAttribute(normArr, 3));
+     else mergedGeo.computeVertexNormals();
+     if (hasUv) mergedGeo.setAttribute('uv', new THREE.BufferAttribute(uvArr, 2));
+     mergedGeo.setIndex(new THREE.BufferAttribute(idxArr, 1));
+     const mergedMesh = new THREE.Mesh(mergedGeo, mat);
+     mergedMesh.castShadow = true;
+     mergedMesh.receiveShadow = true;
+     rootGrp.add(mergedMesh);
+    }
+   };
+   mergeStaticGroup(sceneObj, true);
+
    return { scene: sceneObj };
   }
  };
@@ -12644,7 +12833,7 @@ const ENGINE3D = (() =>{
     if (nm === 'barrel') exactBarrel = o;
     else if (!fallbackBarrel && (nm.includes('barrel') || nm.includes('cannon') || nm.includes('gun_tube')) && !nm.includes('rifle')) fallbackBarrel = o;
     if (o.isMesh) {
-     o.castShadow = true;
+     o.castShadow = (targetH > 18 || Boolean(exactTurret || fallbackTurret));
      o.receiveShadow = true;
      const mats = Array.isArray(o.material) ? o.material : [o.material];
      mats.forEach(m => {
@@ -12656,7 +12845,7 @@ const ENGINE3D = (() =>{
     }
    });
    wrapper.add(clone);
-   if (typeof document !== 'undefined' && targetW >= 6 && targetD >= 6) {
+   if (typeof document !== 'undefined' && targetW >= 14 && targetD >= 14) {
     const pbrKit = WF_PBRDetailKit.get();
     const cs = new THREE.Mesh(new THREE.PlaneGeometry(targetW * 1.18, targetD * 1.18), pbrKit.shadowMat);
     cs.rotation.x = -Math.PI / 2;
@@ -12732,6 +12921,12 @@ const ENGINE3D = (() =>{
     });
    };
    tryUrl(0);
+  },
+  hasDedicatedUnitModel(spec) {
+   if (!spec || !spec.id) return false;
+   const sub = spec.kind === 'infantry' ? 'infantry' : 'vehicles';
+   const rel = `${sub}/${spec.id}.glb`;
+   return Boolean(WF_EMBEDDED_GLB && WF_EMBEDDED_GLB[rel]);
   },
   getUnitModelUrls(spec) {
    const id = (spec && spec.id) ? spec.id : 'unit';
@@ -13861,11 +14056,450 @@ const ENGINE3D = (() =>{
  grp.add(fill);
  mapGroup.add(grp);
  flagMeshes.push({ fl, banner, bannerMat, ringMat, fillMat });
+ if (renderer && renderer.shadowMap) renderer.shadowMap.needsUpdate = true;
  }
  }
  }
+ function buildProceduralUnitMesh(u) {
+ const spec = u.spec;
+ const grp = new THREE.Group();
+ const armorMat = getFactionArmorMat(spec);
+ const darkMat = getMat(0x212420, 0.72, 0.38);
+ const trackMat = makePBRTexture('track', '#2a2b27');
+ const woodMat = makePBRTexture('wood', '#684a2d');
+ const tarpMat = makePBRTexture('tarp', '#5d6346');
+ const gunMat = getMat(0x2e332d, 0.40, 0.65);
+ const rimMat = getMat(0x4a4d45, 0.55, 0.50);
+ const glassMat = getMat(0x1b2b34, 0.15, 0.65);
+ const fac = spec.faction || 'ussr';
+ if (spec.kind === 'infantry') {
+ // 1:1 Realistic Adult Human Proportions (~1:7.5 head-to-body ratio, ZERO Q-version/chibi deformation!)
+ const uniColor = { ussr: 0x625a42, ger: 0x4b534b, usa: 0x676048, uk: 0x6e6448 }[fac] || 0x5c5848;
+ const helmColor = { ussr: 0x3b4630, ger: 0x353b38, usa: 0x434d34, uk: 0x4b4a36 }[fac] || 0x3c4333;
+ const gearColor = { ussr: 0x5c5039, ger: 0x36342e, usa: 0x6e664d, uk: 0x756c52 }[fac] || 0x504938;
+ const uniMat = getMat(uniColor, 0.92, 0.02);
+ const helmMat = getMat(helmColor, 0.46, 0.32);
+ const gearMat = getMat(gearColor, 0.92, 0.03);
+ const skinMat = getMat(0xc49f80, 0.80, 0.0);
+ const bootMat = getMat(0x1b1815, 0.76, 0.14);
+ if (matCache._aoGeo && matCache._treeAOMat) {
+ const iAO = new THREE.Mesh(matCache._aoGeo, matCache._treeAOMat);
+ iAO.position.y = 0.4; iAO.scale.set(11.5, 1, 11.5); grp.add(iAO);
+ }
+ const bodyGrp = new THREE.Group();
+ // Slender realistic boots, calves & thighs in combat stance
+ [-1.15, 1.15].forEach((lz, li) =>{
+ const xOff = li === 0 ? 0.5 : -0.4;
+ const boot = new THREE.Mesh(new THREE.BoxGeometry(2.3, 2.2, 1.35), bootMat);
+ boot.position.set(xOff + 0.3, 1.1, lz); boot.castShadow = true; bodyGrp.add(boot);
+ const calf = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.64, 3.6, 6), uniMat);
+ calf.position.set(xOff, 3.8, lz); calf.castShadow = true; bodyGrp.add(calf);
+ const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 0.78, 3.4, 6), uniMat);
+ thigh.position.set(xOff * 0.5, 6.8, lz); thigh.castShadow = true; bodyGrp.add(thigh);
+ });
+ // Anatomically tapered waist, greatcoat/tunic torso, shoulders & combat webbing
+ const torso = new THREE.Mesh(new THREE.CylinderGeometry(1.85, 1.48, 5.4, 7), uniMat);
+ torso.scale.set(0.82, 1, 1.35); torso.position.set(0, 10.7, 0); torso.castShadow = true; bodyGrp.add(torso);
+ const belt = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.8, 4.4), bootMat);
+ belt.position.set(0, 8.7, 0); bodyGrp.add(belt);
+ [-1.1, 1.1].forEach(pz =>{
+ const pouch = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.2, 1.1), bootMat);
+ pouch.position.set(1.65, 8.9, pz); bodyGrp.add(pouch);
+ });
+ // Faction-authentic back kit (German gas-mask canister + breadbag / Soviet rolled plash-palatka / Allied pack)
+ const pack = new THREE.Mesh(new THREE.BoxGeometry(1.7, 3.4, 3.2), gearMat);
+ pack.position.set(-2.0, 11.2, 0); pack.castShadow = true; bodyGrp.add(pack);
+ if (fac === 'ger') {
+ const can = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 2.6, 7), darkMat);
+ can.rotation.x = Math.PI / 2; can.position.set(-2.2, 9.2, 0); bodyGrp.add(can);
+ }
+ // Proportionate upper/lower arms aiming weapon
+ const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.54, 4.8, 6), uniMat);
+ armL.position.set(1.6, 11.6, -2.1); armL.rotation.set(0.42, 0, -1.12); bodyGrp.add(armL);
+ const armR = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.54, 4.8, 6), uniMat);
+ armR.position.set(1.4, 11.4, 2.0); armR.rotation.set(-0.38, 0, -1.06); bodyGrp.add(armR);
+ // Neck + Realistic 1:7.5 Head & Faction Helmet
+ const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.68, 0.9, 6), skinMat);
+ neck.position.set(0.15, 13.7, 0); bodyGrp.add(neck);
+ const head = new THREE.Mesh(new THREE.SphereGeometry(1.22, 8, 8), skinMat);
+ head.scale.set(1.0, 1.12, 0.92); head.position.set(0.25, 14.9, 0); head.castShadow = true; bodyGrp.add(head);
+ if (fac === 'uk') {
+ const brim = new THREE.Mesh(new THREE.CylinderGeometry(2.55, 2.75, 0.35, 10), helmMat);
+ brim.position.set(0.25, 15.65, 0); brim.castShadow = true; bodyGrp.add(brim);
+ const dome = new THREE.Mesh(new THREE.SphereGeometry(1.52, 8, 6, 0, Math.PI * 2, 0, Math.PI * 0.5), helmMat);
+ dome.position.set(0.25, 15.65, 0); bodyGrp.add(dome);
+ } else {
+ const dome = new THREE.Mesh(new THREE.SphereGeometry(1.54, 9, 7, 0, Math.PI * 2, 0, Math.PI * 0.58), helmMat);
+ dome.position.set(0.25, 15.25, 0); dome.castShadow = true; bodyGrp.add(dome);
+ if (fac === 'ger') {
+ const skirt = new THREE.Mesh(new THREE.CylinderGeometry(1.54, 1.85, 0.95, 10, 1, true), helmMat);
+ skirt.position.set(0.10, 14.9, 0); bodyGrp.add(skirt);
+ }
+ }
+ // Realistic 1:1 Scale Weapon (Wooden stock + steel barrel + magazine, or AT launcher)
+ const isAT = spec.id.includes('_at') || spec.id.includes('bazooka') || spec.id.includes('piat');
+ if (isAT) {
+ const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.68, 14.5, 8), darkMat);
+ tube.rotation.z = Math.PI / 2; tube.position.set(2.8, 13.6, 1.8); bodyGrp.add(tube);
+ const warhead = new THREE.Mesh(new THREE.ConeGeometry(1.15, 2.6, 7), getMat(0x424a32, 0.68, 0.28));
+ warhead.rotation.z = -Math.PI / 2; warhead.position.set(10.8, 13.6, 1.8); bodyGrp.add(warhead);
+ } else {
+ const stock = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.82, 0.62), woodMat);
+ stock.position.set(3.2, 11.4, 1.1); bodyGrp.add(stock);
+ const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 7.2, 6), gunMat);
+ barrel.rotation.z = Math.PI / 2; barrel.position.set(8.2, 11.55, 1.1); bodyGrp.add(barrel);
+ }
+ grp.add(bodyGrp);
+ grp.userData.bodyGrp = bodyGrp;
+ return grp;
+ }
+ if (spec.kind === 'atgun') {
+ const sh = spec.shape || 'at';
+ const w = WEAPONS[spec.weapon] || { caliber: 75 };
+ if (sh === 'mortar') {
+ const base = new THREE.Mesh(new THREE.CylinderGeometry(6.2, 6.8, 1.8, 10), darkMat);
+ base.position.y = 0.9; base.receiveShadow = true; grp.add(base);
+ const tube = new THREE.Mesh(new THREE.CylinderGeometry(2.0, 2.3, 18.5, 10), gunMat);
+ tube.position.set(3, 9.2, 0); tube.rotation.z = -0.64; tube.castShadow = true; grp.add(tube);
+ [-3.2, 3.2].forEach(bz =>{
+ const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 13, 6), darkMat);
+ leg.position.set(6.5, 6.2, bz); leg.rotation.x = bz >0 ? -0.25 : 0.25; leg.rotation.z = 0.22; grp.add(leg);
+ });
+ const crate = new THREE.Mesh(new THREE.BoxGeometry(6.5, 3.5, 4.2), woodMat);
+ crate.position.set(-5.5, 1.8, 5.2); crate.castShadow = true; grp.add(crate);
+ } else if (sh === 'mg') {
+ // 3-legged tubular tripod + receiver + cooling jacket + ammo box
+ for (let k = 0; k < 3; k++) {
+ const a = k * (Math.PI * 2 / 3) + 0.5;
+ const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 11, 6), darkMat);
+ leg.position.set(Math.cos(a) * 4.2, 4.4, Math.sin(a) * 4.2);
+ leg.rotation.set(Math.sin(a) * 0.55, 0, -Math.cos(a) * 0.55); grp.add(leg);
+ }
+ const rec = new THREE.Mesh(new THREE.BoxGeometry(9.5, 2.8, 2.8), gunMat);
+ rec.position.set(1.5, 9.2, 0); rec.castShadow = true; grp.add(rec);
+ const bbl = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 1.0, 10, 8), gunMat);
+ bbl.rotation.z = Math.PI / 2; bbl.position.set(10.5, 9.3, 0); bbl.castShadow = true; grp.add(bbl);
+ const ammo = new THREE.Mesh(new THREE.BoxGeometry(4.2, 3.2, 2.6), getMat(0x4b5438, 0.75, 0.2));
+ ammo.position.set(1.0, 8.2, 3.2); grp.add(ammo);
+ } else {
+ // Detailed Wheeled AT / AA / Field Gun with hubbed tires, recoil cradle, breech, spades & ammo crate
+ const wheelGeo = new THREE.CylinderGeometry(6.6, 6.6, 2.6, 14); wheelGeo.rotateX(Math.PI / 2);
+ const hubGeo = new THREE.CylinderGeometry(3.6, 3.6, 3.0, 10); hubGeo.rotateX(Math.PI / 2);
+ [-9.2, 9.2].forEach(wz =>{
+ const wh = new THREE.Mesh(wheelGeo, darkMat); wh.position.set(0, 6.6, wz); wh.castShadow = true; grp.add(wh);
+ const hub = new THREE.Mesh(hubGeo, armorMat); hub.position.set(0, 6.6, wz); grp.add(hub);
+ });
+ const axle = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.3, 19, 8), darkMat);
+ axle.rotation.x = Math.PI / 2; axle.position.set(0, 6.6, 0); grp.add(axle);
+ // Split trails + rear ground spades
+ [-1, 1].forEach(side =>{
+ const trail = new THREE.Mesh(new THREE.BoxGeometry(22, 2.1, 2.3), armorMat);
+ trail.position.set(-10.5, 3.2, side * 5.2); trail.rotation.y = -side * 0.28; trail.castShadow = true; grp.add(trail);
+ const spade = new THREE.Mesh(new THREE.BoxGeometry(3.5, 4.2, 4.2), darkMat);
+ spade.position.set(-20.5, 2.1, side * 8.4); grp.add(spade);
+ });
+ // Angled armor gun shield with top cutout
+ const shield = new THREE.Mesh(new THREE.BoxGeometry(2.0, 13.5, 16.5), armorMat);
+ shield.position.set(3.2, 10.2, 0); shield.rotation.z = -0.24; shield.castShadow = true; grp.add(shield);
+ // Breech block + under-barrel recoil recuperator + tapered gun barrel + muzzle brake
+ const breech = new THREE.Mesh(new THREE.BoxGeometry(7.2, 3.6, 3.8), darkMat);
+ breech.position.set(-1.5, 10.8, 0); grp.add(breech);
+ const bLen = clamp(18 + (w.caliber - 37) * 0.22, 18, 38);
+ const bRad = clamp(w.caliber / 42, 0.9, 2.6);
+ const cradle = new THREE.Mesh(new THREE.CylinderGeometry(bRad * 0.95, bRad * 1.05, bLen * 0.42, 8), armorMat);
+ cradle.rotation.z = Math.PI / 2; cradle.position.set(4.5 + bLen * 0.2, 9.2, 0); grp.add(cradle);
+ const barrel = new THREE.Mesh(new THREE.CylinderGeometry(bRad * 0.88, bRad * 1.18, bLen, 10), gunMat);
+ barrel.rotation.z = Math.PI / 2; barrel.position.set(5 + bLen / 2, 11.2, 0); barrel.castShadow = true; grp.add(barrel);
+ if (w.caliber >= 57) {
+ const mb = new THREE.Mesh(new THREE.BoxGeometry(4.0, bRad * 2.5, bRad * 2.5), darkMat);
+ mb.position.set(5 + bLen, 11.2, 0); grp.add(mb);
+ }
+ const crate = new THREE.Mesh(new THREE.BoxGeometry(7.5, 3.8, 4.5), woodMat);
+ crate.position.set(-9, 1.9, 11.5); crate.rotation.y = 0.3; crate.castShadow = true; grp.add(crate);
+ }
+ return grp;
+ }
+ // VEHICLES: Trucks, Katyusha, Armored Cars, Halftracks, Tanks, TDs
+ const len = spec.len || 42;
+ const wid = spec.wid || 24;
+ const sh = spec.shape || '';
+ const w = WEAPONS[spec.weapon] || { caliber: 75 };
+ // Soft Grounded Contact AO Shadow under every vehicle so it sits heavily on the earth!
+ if (matCache._aoGeo && matCache._treeAOMat) {
+ const vAO = new THREE.Mesh(matCache._aoGeo, matCache._treeAOMat);
+ vAO.position.y = 0.55; vAO.scale.set(len * 1.28, 1, wid * 1.38);
+ grp.add(vAO);
+ }
+ if (sh === 'truck' || (sh === 'katyusha' && spec.id === 'ussr_katyusha')) {
+ // Chassis frame + flatbed + cab with glass windshield + hood with radiator grille + headlights
+ const chassis = new THREE.Mesh(new THREE.BoxGeometry(len * 0.94, 2.8, wid * 0.66), darkMat);
+ chassis.position.set(0, 5.0, 0); grp.add(chassis);
+ const bed = new THREE.Mesh(new THREE.BoxGeometry(len * 0.62, 6.2, wid * 0.92), woodMat);
+ bed.position.set(-len * 0.17, 9.0, 0); bed.castShadow = true; bed.receiveShadow = true; grp.add(bed);
+ const cab = new THREE.Mesh(new THREE.BoxGeometry(len * 0.27, 12.2, wid * 0.82), armorMat);
+ cab.position.set(len * 0.25, 11.8, 0); cab.castShadow = true; grp.add(cab);
+ const wind = new THREE.Mesh(new THREE.BoxGeometry(1.2, 4.8, wid * 0.72), glassMat);
+ wind.position.set(len * 0.386, 14.2, 0); grp.add(wind);
+ const hood = new THREE.Mesh(new THREE.BoxGeometry(len * 0.17, 7.6, wid * 0.70), armorMat);
+ hood.position.set(len * 0.44, 9.4, 0); hood.castShadow = true; grp.add(hood);
+ const grille = new THREE.Mesh(new THREE.BoxGeometry(1.0, 5.4, wid * 0.56), darkMat);
+ grille.position.set(len * 0.526, 9.4, 0); grp.add(grille);
+ const bumper = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.2, wid * 0.88), darkMat);
+ bumper.position.set(len * 0.54, 6.2, 0); grp.add(bumper);
+ if (sh === 'truck') {
+ // Curved ribbed canvas tarp arch!
+ const tarpGeo = new THREE.CylinderGeometry(wid * 0.45, wid * 0.45, len * 0.58, 12, 1, false, 0, Math.PI);
+ tarpGeo.rotateZ(Math.PI / 2); tarpGeo.rotateY(Math.PI / 2);
+ const tarp = new THREE.Mesh(tarpGeo, tarpMat);
+ tarp.position.set(-len * 0.17, 12.2, 0); tarp.castShadow = true; grp.add(tarp);
+ } else {
+ // Katyusha 8-rail steel rocket launcher frame + loaded warheads
+ const rackGrp = new THREE.Group();
+ rackGrp.position.set(-len * 0.16, 17.2, 0); rackGrp.rotation.z = 0.36;
+ for (let r = 0; r < 8; r++) {
+ const rz = -wid * 0.38 + (r / 7) * (wid * 0.76);
+ const rail = new THREE.Mesh(new THREE.BoxGeometry(len * 0.72, 1.2, 1.0), gunMat);
+ rail.position.set(0, 0, rz); rail.castShadow = true; rackGrp.add(rail);
+ const rkt = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, len * 0.46, 6), getMat(0x4c5838, 0.6, 0.35));
+ rkt.rotation.z = Math.PI / 2; rkt.position.set(len * 0.08, 1.2, rz); rackGrp.add(rkt);
+ }
+ grp.add(rackGrp);
+ }
+ const wGeo = new THREE.CylinderGeometry(5.2, 5.2, 3.0, 12); wGeo.rotateX(Math.PI / 2);
+ const hGeo = new THREE.CylinderGeometry(2.6, 2.6, 3.3, 8); hGeo.rotateX(Math.PI / 2);
+ [-len * 0.34, -len * 0.12, len * 0.38].forEach(wx =>{
+ [-wid * 0.46, wid * 0.46].forEach(wz =>{
+ const wh = new THREE.Mesh(wGeo, darkMat); wh.position.set(wx, 5.2, wz); wh.castShadow = true; grp.add(wh);
+ const hb = new THREE.Mesh(hGeo, rimMat); hb.position.set(wx, 5.2, wz); grp.add(hb);
+ });
+ });
+ return grp;
+ }
+ // Tracked / Armored Hull
+ const hullH = spec.cat === 'light' ? 9.5 : (spec.armor && spec.armor.front >= 100 ? 14 : 11.5);
+ const trackH = spec.cat === 'light' ? 6.5 : 8.2;
+ if (sh === 'armoredcar') {
+ const hull = new THREE.Mesh(new THREE.BoxGeometry(len * 0.90, hullH, wid * 0.80), armorMat);
+ hull.position.set(0, 9.8, 0); hull.castShadow = true; hull.receiveShadow = true; grp.add(hull);
+ const nose = new THREE.Mesh(new THREE.BoxGeometry(len * 0.22, hullH * 0.76, wid * 0.72), armorMat);
+ nose.position.set(len * 0.46, 8.8, 0); nose.rotation.z = -0.45; nose.castShadow = true; grp.add(nose);
+ const wGeo = new THREE.CylinderGeometry(5.4, 5.4, 3.1, 12); wGeo.rotateX(Math.PI / 2);
+ const hGeo = new THREE.CylinderGeometry(2.8, 2.8, 3.4, 8); hGeo.rotateX(Math.PI / 2);
+ [-len * 0.32, len * 0.32].forEach(wx =>{
+ [-wid * 0.48, wid * 0.48].forEach(wz =>{
+ const wh = new THREE.Mesh(wGeo, darkMat); wh.position.set(wx, 5.4, wz); wh.castShadow = true; grp.add(wh);
+ const hb = new THREE.Mesh(hGeo, armorMat); hb.position.set(wx, 5.4, wz); grp.add(hb);
+ });
+ });
+ } else if (sh === 'halftrack') {
+ // Detailed Halftrack: front tires + rear track assemblies + open armored troop bay + pintle MG!
+ const hull = new THREE.Mesh(new THREE.BoxGeometry(len * 0.90, hullH * 0.85, wid * 0.78), armorMat);
+ hull.position.set(0, 8.8, 0); hull.castShadow = true; hull.receiveShadow = true; grp.add(hull);
+ const bay = new THREE.Mesh(new THREE.BoxGeometry(len * 0.46, 2.4, wid * 0.64), darkMat);
+ bay.position.set(-len * 0.20, 8.8 + hullH * 0.38, 0); grp.add(bay);
+ const nose = new THREE.Mesh(new THREE.BoxGeometry(len * 0.22, hullH * 0.72, wid * 0.66), armorMat);
+ nose.position.set(len * 0.45, 8.4, 0); nose.rotation.z = -0.32; grp.add(nose);
+ const visor = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.6, wid * 0.66), glassMat);
+ visor.position.set(len * 0.24, 12.6, 0); grp.add(visor);
+ const wGeo = new THREE.CylinderGeometry(5.0, 5.0, 2.8, 12); wGeo.rotateX(Math.PI / 2);
+ [-wid * 0.45, wid * 0.45].forEach(wz =>{
+ const fw = new THREE.Mesh(wGeo, darkMat); fw.position.set(len * 0.34, 5.0, wz); fw.castShadow = true; grp.add(fw);
+ const rt = new THREE.Mesh(new THREE.BoxGeometry(len * 0.46, trackH * 0.88, wid * 0.22), trackMat);
+ rt.position.set(-len * 0.18, trackH * 0.44, wz); rt.castShadow = true; grp.add(rt);
+ });
+ // Pintle-mounted MG on forward ring
+ const post = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 5.5, 6), darkMat);
+ post.position.set(len * 0.08, 15.2, 0); grp.add(post);
+ const mg = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.7, 11, 6), gunMat);
+ mg.rotation.z = Math.PI / 2; mg.position.set(len * 0.18, 17.8, 0); grp.add(mg);
+ return grp;
+ } else {
+ // Detailed Tank / TD Running Gear: PBR track belts + road wheels + sprockets + mudguard fenders!
+ const rwCount = len >= 48 ? 6 : 5;
+ const rwRad = trackH * 0.42;
+ const rwGeo = new THREE.CylinderGeometry(rwRad, rwRad, 1.8, 10); rwGeo.rotateX(Math.PI / 2);
+ const hubGeo = new THREE.CylinderGeometry(rwRad * 0.52, rwRad * 0.52, 2.1, 8); hubGeo.rotateX(Math.PI / 2);
+ [-wid * 0.41, wid * 0.41].forEach(tz =>{
+ const trk = new THREE.Mesh(new THREE.BoxGeometry(len * 1.03, trackH, wid * 0.23), trackMat);
+ trk.position.set(0, trackH / 2, tz); trk.castShadow = true; trk.receiveShadow = true; grp.add(trk);
+ // Track fender / mudguard
+ const fend = new THREE.Mesh(new THREE.BoxGeometry(len * 1.06, 1.4, wid * 0.26), armorMat);
+ fend.position.set(0, trackH + 0.6, tz); fend.castShadow = true; grp.add(fend);
+ // Visible recessed road wheels along outer track face
+ const faceZ = tz + (tz >0 ? wid * 0.10 : -wid * 0.10);
+ for (let r = 0; r < rwCount; r++) {
+ const rx = -len * 0.39 + (r / (rwCount - 1)) * (len * 0.78);
+ const rw = new THREE.Mesh(rwGeo, darkMat); rw.position.set(rx, rwRad + 0.5, faceZ); grp.add(rw);
+ const hb = new THREE.Mesh(hubGeo, rimMat); hb.position.set(rx, rwRad + 0.5, faceZ); grp.add(hb);
+ }
+ });
+ // Main armored hull + sloped glacis + driver visor + bow MG + rear engine grilles & twin exhausts
+ const hullY = trackH * 0.55 + hullH / 2;
+ const hull = new THREE.Mesh(new THREE.BoxGeometry(len * 0.94, hullH, wid * 0.76), armorMat);
+ hull.position.set(0, hullY, 0); hull.castShadow = true; hull.receiveShadow = true; grp.add(hull);
+ // Chamfered upper & lower front glacis plates + hull side pioneer tool rack
+ const lowerGlacis = new THREE.Mesh(new THREE.BoxGeometry(len * 0.16, hullH * 0.52, wid * 0.74), armorMat);
+ lowerGlacis.position.set(len * 0.45, trackH * 0.42, 0);
+ lowerGlacis.rotation.z = 0.52; lowerGlacis.castShadow = true; grp.add(lowerGlacis);
+ if (spec.armor && spec.armor.frontSlope >= 40) {
+ const glacis = new THREE.Mesh(new THREE.BoxGeometry(len * 0.24, hullH * 0.88, wid * 0.75), armorMat);
+ glacis.position.set(len * 0.44, trackH * 0.55 + hullH * 0.40, 0);
+ glacis.rotation.z = -0.58; glacis.castShadow = true; grp.add(glacis);
+ }
+ // Hull side tow cable / pioneer shovel bar for close-up mechanical detail
+ const toolBar = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, len * 0.44, 6), woodMat);
+ toolBar.rotation.z = Math.PI / 2; toolBar.position.set(-len * 0.04, trackH + 1.8, -wid * 0.40); grp.add(toolBar);
+ // Driver's armored visor slit + bow hull MG + front headlight
+ const visor = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.6, 5.2), darkMat);
+ visor.position.set(len * 0.46, hullY + hullH * 0.22, -wid * 0.16); grp.add(visor);
+ const bowMG = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.55, 6.2, 6), gunMat);
+ bowMG.rotation.z = Math.PI / 2; bowMG.position.set(len * 0.50, hullY + hullH * 0.10, wid * 0.18); grp.add(bowMG);
+ const lamp = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 1.6, 8), getMat(0xd6cfad, 0.3, 0.4));
+ lamp.rotation.z = Math.PI / 2; lamp.position.set(len * 0.49, trackH + 2.2, -wid * 0.32); grp.add(lamp);
+ // Spare track links bolted to lower front glacis + twin tow shackles
+ const spareTrk = new THREE.Mesh(new THREE.BoxGeometry(2.0, 3.6, wid * 0.44), trackMat);
+ spareTrk.position.set(len * 0.48, trackH * 0.72, 0); spareTrk.rotation.z = -0.35; grp.add(spareTrk);
+ [-wid * 0.28, wid * 0.28].forEach(sz =>{
+ const shackle = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.6, 1.6), darkMat);
+ shackle.position.set(len * 0.49, trackH * 0.52, sz); grp.add(shackle);
+ });
+ // Rear engine deck louvered radiator grilles + twin exhaust mufflers
+ [-wid * 0.19, wid * 0.19].forEach(gz =>{
+ const grl = new THREE.Mesh(new THREE.BoxGeometry(len * 0.22, 1.1, wid * 0.26), darkMat);
+ grl.position.set(-len * 0.30, trackH * 0.55 + hullH + 0.3, gz); grp.add(grl);
+ const exh = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 5.5, 8), getMat(0x4a3428, 0.85, 0.4));
+ exh.position.set(-len * 0.48, hullY, gz * 0.9); grp.add(exh);
+ });
+ // Soviet cylindrical external fuel drums on rear flanks
+ if (fac === 'ussr' && spec.cat !== 'light') {
+ [-wid * 0.44, wid * 0.44].forEach(fz =>{
+ const drum = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.1, len * 0.24, 8), armorMat);
+ drum.rotation.z = Math.PI / 2; drum.position.set(-len * 0.28, trackH + 3.0, fz); drum.castShadow = true; grp.add(drum);
+ });
+ }
+ // Side Schürzen armor skirts
+ if (spec.id === 'ger_pz4h' || spec.id === 'ger_panther' || spec.id === 'ger_stug3g') {
+ const skL = new THREE.Mesh(new THREE.BoxGeometry(len * 0.88, 6.4, 1.2), armorMat);
+ skL.position.set(0, trackH * 0.85, -wid * 0.55); skL.castShadow = true; grp.add(skL);
+ const skR = skL.clone(); skR.position.z = wid * 0.55; grp.add(skR);
+ }
+ }
+ const deckY = trackH * 0.55 + hullH;
+ const bLen = clamp(18 + (w.caliber - 37) * 0.30, 18, 44);
+ const bRad = clamp(w.caliber / 44, 1.0, 2.8);
+ if (spec.casemate || spec.kind === 'td') {
+ // Sculpted Sloped Casemate TD / SPG with armored mantlet & commander cupola
+ const cH = (spec.id === 'ussr_isu152' || spec.id === 'ger_brummbar') ? 13 : 9.5;
+ const cas = new THREE.Mesh(new THREE.BoxGeometry(len * 0.56, cH, wid * 0.72), armorMat);
+ cas.position.set(len * 0.04, deckY + cH / 2 - 1, 0); cas.castShadow = true; cas.receiveShadow = true; grp.add(cas);
+ const mant = new THREE.Mesh(new THREE.CylinderGeometry(bRad * 2.2, bRad * 2.5, 5.2, 8), armorMat);
+ mant.rotation.z = Math.PI / 2; mant.position.set(len * 0.32, deckY + cH * 0.54, 0); grp.add(mant);
+ const cup = new THREE.Mesh(new THREE.CylinderGeometry(3.0, 3.4, 2.6, 8), darkMat);
+ cup.position.set(-len * 0.08, deckY + cH + 0.3, -wid * 0.16); grp.add(cup);
+ const barrel = new THREE.Mesh(new THREE.CylinderGeometry(bRad * 0.88, bRad * 1.18, bLen, 10), gunMat);
+ barrel.rotation.z = Math.PI / 2;
+ barrel.position.set(len * 0.30 + bLen / 2, deckY + cH * 0.55, 0); barrel.castShadow = true;
+ grp.add(barrel);
+ if (w.caliber >= 75) {
+ const mb = new THREE.Mesh(new THREE.BoxGeometry(4.4, bRad * 2.7, bRad * 2.7), darkMat);
+ mb.position.set(len * 0.30 + bLen, deckY + cH * 0.55, 0); grp.add(mb);
+ }
+ grp.userData.barrel = barrel;
+ grp.userData.barrelBaseX = barrel.position.x;
+ } else if (sh !== 'halftrack') {
+ // Independently Rotating Sculpted 3D Turret (Beveled profile + Bustle + Mantlet + Coax MG + Antenna!)
+ const turGrp = new THREE.Group();
+ turGrp.position.set(len * 0.02, deckY, 0);
+ const isKV2 = spec.id === 'ussr_kv2';
+ const tLen = isKV2 ? len * 0.44 : len * 0.48;
+ const tWid = isKV2 ? wid * 0.64 : wid * 0.60;
+ const tH = isKV2 ? 16 : (spec.cat === 'light' ? 7.5 : 9.5);
+ if (isKV2) {
+ const tur = new THREE.Mesh(new THREE.BoxGeometry(tLen, tH, tWid), armorMat);
+ tur.position.set(0, tH / 2 - 0.5, 0); tur.castShadow = true; tur.receiveShadow = true;
+ turGrp.add(tur);
+ } else {
+ // Tapered 8-sided sculpted turret body + rear stowage bustle box
+ const turGeo = new THREE.CylinderGeometry(0.46, 0.56, tH, 8);
+ turGeo.rotateY(Math.PI / 8);
+ const tur = new THREE.Mesh(turGeo, armorMat);
+ tur.scale.set(tLen, 1, tWid);
+ tur.position.set(0, tH / 2 - 0.5, 0); tur.castShadow = true; tur.receiveShadow = true;
+ turGrp.add(tur);
+ const bustle = new THREE.Mesh(new THREE.BoxGeometry(tLen * 0.36, tH * 0.68, tWid * 0.62), armorMat);
+ bustle.position.set(-tLen * 0.46, tH * 0.52, 0); bustle.castShadow = true;
+ turGrp.add(bustle);
+ }
+ // Armored gun mantlet + coaxial MG barrel
+ const mant = new THREE.Mesh(new THREE.CylinderGeometry(tH * 0.30, tH * 0.30, tWid * 0.54, 8), armorMat);
+ mant.rotation.x = Math.PI / 2; mant.position.set(tLen * 0.44, tH * 0.50, 0); mant.castShadow = true;
+ turGrp.add(mant);
+ const coax = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.48, 7.5, 6), gunMat);
+ coax.rotation.z = Math.PI / 2; coax.position.set(tLen * 0.48 + 3.5, tH * 0.50, bRad * 1.9 + 1.2);
+ turGrp.add(coax);
+ // Faction turret side emblem decals (Red Star / Balkenkreuz / White Star)
+ const embMat = getFactionEmblemMat(fac);
+ const embSize = clamp(tH * 0.72, 4.5, 7.8);
+ const embGeo = new THREE.PlaneGeometry(embSize, embSize);
+ const embL = new THREE.Mesh(embGeo, embMat);
+ embL.position.set(-tLen * 0.04, tH * 0.48, -tWid * 0.515); embL.rotation.y = Math.PI;
+ turGrp.add(embL);
+ const embR = new THREE.Mesh(embGeo, embMat);
+ embR.position.set(-tLen * 0.04, tH * 0.48, tWid * 0.515);
+ turGrp.add(embR);
+ // Commander cupola with vision ring + whip radio antenna
+ const cup = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.6, 3.2, 10), darkMat);
+ cup.position.set(-tLen * 0.18, tH + 0.8, -tWid * 0.16); cup.castShadow = true;
+ turGrp.add(cup);
+ const cupLid = new THREE.Mesh(new THREE.CylinderGeometry(3.5, 3.5, 0.8, 10), armorMat);
+ cupLid.position.set(-tLen * 0.18, tH + 2.6, -tWid * 0.16);
+ turGrp.add(cupLid);
+ const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.28, 19, 4), darkMat);
+ ant.position.set(-tLen * 0.36, tH + 9.2, tWid * 0.24); ant.rotation.z = 0.14;
+ turGrp.add(ant);
+ // German turret smoke dischargers (Nebelwurfgerät) or Allied roof pintle AA MG on medium/heavy tanks
+ if (fac === 'ger' && spec.cat !== 'light') {
+ [-tWid * 0.46, tWid * 0.46].forEach(sz =>{
+ const smk = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 3.2, 6), darkMat);
+ smk.position.set(tLen * 0.22, tH * 0.72, sz); smk.rotation.set(sz >0 ? 0.45 : -0.45, 0, -0.55);
+ turGrp.add(smk);
+ });
+ } else if ((fac === 'usa' || fac === 'ussr') && spec.cat === 'heavy') {
+ const aaPost = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 3.8, 6), darkMat);
+ aaPost.position.set(-tLen * 0.08, tH + 2.4, tWid * 0.18); turGrp.add(aaPost);
+ const aaMG = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.65, 9.5, 6), gunMat);
+ aaMG.rotation.z = Math.PI / 2 - 0.18; aaMG.position.set(tLen * 0.06, tH + 4.5, tWid * 0.18); turGrp.add(aaMG);
+ }
+ // Calliope rocket rack on Sherman
+ if (spec.id === 'usa_calliope') {
+ const rack = new THREE.Mesh(new THREE.BoxGeometry(tLen * 0.9, 6.5, tWid * 1.15), gunMat);
+ rack.position.set(0, tH + 6.5, 0); rack.castShadow = true;
+ turGrp.add(rack);
+ }
+ // Tapered main gun barrel + two-piece baffled muzzle brake
+ const gunLen = (isKV2 || spec.id === 'uk_avre') ? 16 : bLen;
+ const barrel = new THREE.Mesh(new THREE.CylinderGeometry(bRad * 0.86, bRad * 1.18, gunLen, 10), gunMat);
+ barrel.rotation.z = Math.PI / 2;
+ barrel.position.set(tLen * 0.48 + gunLen / 2, tH * 0.52, 0); barrel.castShadow = true;
+ turGrp.add(barrel);
+ if (w.caliber >= 75 && !isKV2 && spec.id !== 'uk_avre') {
+ const mb = new THREE.Mesh(new THREE.BoxGeometry(4.4, bRad * 2.8, bRad * 2.8), darkMat);
+ mb.position.set(tLen * 0.48 + gunLen, tH * 0.52, 0);
+ turGrp.add(mb);
+ }
+ grp.add(turGrp);
+ grp.userData.turret = turGrp;
+ grp.userData.barrel = barrel;
+ grp.userData.barrelBaseX = barrel.position.x;
+ }
+ return grp;
+ }
+ 
  function buildUnitMesh(u) {
-  return ModelAssetManager.createUnitInstance(u);
+  if (u && u.spec && ModelAssetManager.hasDedicatedUnitModel(u.spec)) {
+   return ModelAssetManager.createUnitInstance(u);
+  }
+  return buildProceduralUnitMesh(u);
  }
  function updateCamera() {
  if (!camera) return;
@@ -14443,6 +15077,34 @@ const ENGINE3D = (() =>{
    fogMesh.visible = !_fSpec && !G.fullVision;
   }
  }
+ 
+ // Sync Dive Bombers (Stuka / Pe-2 / Dauntless) in 3D sky!
+ if (!ENGINE3D._divePool) ENGINE3D._divePool = [];
+ const _dbList = (G && G.diveBombers) ? G.diveBombers : [];
+ while (ENGINE3D._divePool.length < _dbList.length) {
+  const dg = new THREE.Group();
+  ModelAssetManager._loadWithFallbackUrls(['./assets/models/vehicles/recon_plane.glb'], 48, 15, 52, dg, null, null, -Math.PI / 2);
+  fxGroup.add(dg);
+  ENGINE3D._divePool.push(dg);
+ }
+ for (let di = 0; di < ENGINE3D._divePool.length; di++) {
+  const dg = ENGINE3D._divePool[di];
+  if (di < _dbList.length) {
+   const db = _dbList[di];
+   dg.visible = true;
+   dg.position.set(db.x, db.alt || 260, db.y);
+   dg.rotation.order = 'YXZ';
+   dg.rotation.y = -(db.angle || 0);
+   dg.rotation.z = db.pitch || 0;
+   dg.rotation.x = db.roll || 0;
+  } else {
+   dg.visible = false;
+  }
+ }
+
+ if (!ENGINE3D._shFrame) ENGINE3D._shFrame = 0; ENGINE3D._shFrame++;
+ const _shInt = (window.__WF_EDITION__ === 'mobile' || (G && G.touchUI)) ? 4 : 3;
+ if (ENGINE3D._shFrame % _shInt === 0) renderer.shadowMap.needsUpdate = true;
  renderer.render(scene, camera);
  }
  function pickBuilding3D(sx, sy) {
@@ -14542,6 +15204,16 @@ function getMPUnitVisualMeta(u) {
 }
 function render3DOverlay(cw, ch) {
  render3DOverlay._labels = [];
+
+ if (G && G.diveBombers && G.diveBombers.length) {
+  const pulse = 0.55 + 0.45 * Math.sin(performance.now() * 0.014);
+  for (const db of G.diveBombers) {
+   if (db.dropped) continue;
+   strokeGroundRing(db.tx, db.ty, 36 + (1 - pulse) * 14, `rgba(235, 86, 62, ${(0.55 + 0.35 * pulse).toFixed(2)})`, 1.8, [6, 4]);
+   strokeGroundRing(db.tx, db.ty, 108, 'rgba(220, 92, 68, 0.28)', 1.1, [4, 6]);
+  }
+ }
+
  // Helper to draw a projected 3D ground circle/ring
  function strokeGroundRing(wx, wy, r, color, lineW = 1.4, dash = null) {
  ctx.save();
@@ -14549,7 +15221,7 @@ function render3DOverlay(cw, ch) {
  if (dash) ctx.setLineDash(dash);
  ctx.beginPath();
  let started = false;
- const steps = 28;
+ const steps = 14;
  for (let i = 0; i <= steps; i++) {
  const a = (i / steps) * Math.PI * 2;
  const p = ENGINE3D.worldToScreen3D(wx + Math.cos(a) * r, wy + Math.sin(a) * r, 2);
@@ -15201,7 +15873,7 @@ function render() {
  ctx.clearRect(0, 0, cw, ch);
  ENGINE3D.renderFrame();
  render3DOverlay(cw, ch);
- renderMinimap();
+ const _mmNow = performance.now(); if (!render._lastMM || _mmNow - render._lastMM >= 100) { render._lastMM = _mmNow; renderMinimap(); }
  return;
  }
  ctx.fillStyle = '#0f130e'; ctx.fillRect(0, 0, cw, ch);
@@ -15920,7 +16592,7 @@ function updateHUD() {
  document.getElementById('mp-rate').textContent = G.sandboxMode ? '(无限点数)' : `(+${G.mpRate[_locS] || 0}/s)`;
  // Update Commander Call-in Buttons
  const _freeArty = (G.freeArtyCharges && G.freeArtyCharges[_locS]) || 0;
- const ciMap = { recon: { id: 'ci-recon', cdId: 'ci-recon-cd', cost: 120 }, smoke: { id: 'ci-smoke', cdId: 'ci-smoke-cd', cost: 160 }, arty: { id: 'ci-arty', cdId: 'ci-arty-cd', cost: 360 } };
+ const ciMap = { recon: { id: 'ci-recon', cdId: 'ci-recon-cd', cost: 120 }, smoke: { id: 'ci-smoke', cdId: 'ci-smoke-cd', cost: 160 }, arty: { id: 'ci-arty', cdId: 'ci-arty-cd', cost: 360 }, stuka: { id: 'ci-stuka', cdId: 'ci-stuka-cd', cost: 280 } };
  for (const [k, c] of Object.entries(ciMap)) {
  const b = document.getElementById(c.id), lbl = document.getElementById(c.cdId);
  if (b && lbl) {
@@ -19334,7 +20006,7 @@ function startBattle(p1F, p2F, mapId, aiDiff, sandbox, customRosters = null) {
  G.tickets = { p1: 2000, p2: 2000 };
  const startMP = G.sandboxMode ? 99999 : (sandbox ? 1000 : 260);
  G.mp = { p1: startMP, p2: G.sandboxMode ? 99999 : (aiDiff === 'super' ? Math.round(startMP * 1.45) : startMP) };
- G.units = []; G.projectiles = []; G.particles = []; G.craters = []; G.smokes = []; G.tracks = []; G.floatTexts = []; G.mines = []; G.soundBlips = []; G.groundLoot = []; G.reconPlanes = []; G.pendingBarrages = []; G.callinCD = { recon: 0, smoke: 0, arty: 0 }; G.callinCDBySide = { p1: { recon: 0, smoke: 0, arty: 0 }, p2: { recon: 0, smoke: 0, arty: 0 } }; G.freeArtyCharges = { p1: 0, p2: 0 }; G._aiState = null; G._aiStateP1 = null; G.aiTimer = 1.2; G.fullVision = !!(G._pendingFullVision); G.p1AutoAI = !!(G._pendingP1AutoAI); G.p1AutoAIMode = G.p1AutoAI ? 'full' : 'off'; G.mpAutoAI = { p1: false, p2: false }; G.mpAutoAIMode = { p1: 'off', p2: 'off' }; G._pendingFullVision = false; G._pendingP1AutoAI = false; if (typeof syncAutoP1Buttons === 'function') syncAutoP1Buttons();
+ G.units = []; G.projectiles = []; G.particles = []; G.craters = []; G.smokes = []; G.tracks = []; G.floatTexts = []; G.mines = []; G.soundBlips = []; G.groundLoot = []; G.reconPlanes = []; G.diveBombers = []; G.pendingBarrages = []; G.callinCD = { recon: 0, smoke: 0, arty: 0, stuka: 0 }; G.callinCDBySide = { p1: { recon: 0, smoke: 0, arty: 0, stuka: 0 }, p2: { recon: 0, smoke: 0, arty: 0, stuka: 0 } }; G.freeArtyCharges = { p1: 0, p2: 0 }; G._aiState = null; G._aiStateP1 = null; G.aiTimer = 1.2; G.fullVision = !!(G._pendingFullVision); G.p1AutoAI = !!(G._pendingP1AutoAI); G.p1AutoAIMode = G.p1AutoAI ? 'full' : 'off'; G.mpAutoAI = { p1: false, p2: false }; G.mpAutoAIMode = { p1: 'off', p2: 'off' }; G._pendingFullVision = false; G._pendingP1AutoAI = false; if (typeof syncAutoP1Buttons === 'function') syncAutoP1Buttons();
  G.selectedIds.clear(); G.mouse.dragStartS = null; G.mouse.leftDown = false; G.mouse.rightDown = false; G.mobileReinfOpen = false; { const _rp = document.getElementById('reinf-panel'); if (_rp) _rp.classList.remove('mobile-open'); document.body.classList.remove('reinf-open'); } exitDirectControl();
  G.stats = { kills: 0, losses: 0, shotsFired: 0, pens: 0, ricos: 0, p2ShotsFired: 0, p2Pens: 0, p2Ricos: 0 };
  document.getElementById('combat-log').innerHTML = '';
@@ -20157,7 +20829,7 @@ function __wfInitApp() {
  if (btnOrdLoot) btnOrdLoot.addEventListener('click', () =>triggerLootOrSelfAid());
  const btnOrdBail = document.getElementById('ord-bail');
  if (btnOrdBail) btnOrdBail.addEventListener('click', () =>bailOutSelected());
- ['recon', 'smoke', 'arty'].forEach(k =>{
+ ['recon', 'smoke', 'arty', 'stuka'].forEach(k =>{
  const b = document.getElementById('ci-' + k);
  if (b) b.addEventListener('click', () =>{
  G.orderMode = (G.orderMode === 'callin_' + k) ? null : ('callin_' + k);
